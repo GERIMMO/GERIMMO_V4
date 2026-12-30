@@ -25,68 +25,68 @@
 .site-public section[id] { scroll-margin-top: calc(var(--hauteur-haut) + 20px); }
 
 /* --- Titres ---------------------------------------------------------------------------------------------------------- */
-body.gerimmo-prestige :is(.site-public, .coquille-auth) h1 { font-size: var(--titre-1); line-height: 1.15; letter-spacing: -.02em; }
-body.gerimmo-prestige .site-public .public-hero h1 { font-size: var(--vitrine-affiche); line-height: 1.06; letter-spacing: -.035em; }
-body.gerimmo-prestige .site-public :is(.public-titre-section, .public-suivi, .public-faq, .public-contact-interieur) h2 { font-size: var(--titre-1); line-height: 1.15; }
-.gerimmo-prestige .site-public h3 { font-size: var(--titre-3); line-height: 1.35; font-weight: 600; }
+body.theme-thira :is(.site-public, .coquille-auth) h1 { font-size: var(--titre-1); line-height: 1.15; letter-spacing: -.02em; }
+body.theme-thira .site-public .public-hero h1 { font-size: var(--vitrine-affiche); line-height: 1.06; letter-spacing: -.035em; }
+body.theme-thira .site-public :is(.public-titre-section, .public-suivi, .public-faq, .public-contact-interieur) h2 { font-size: var(--titre-1); line-height: 1.15; }
+.theme-thira .site-public h3 { font-size: var(--titre-3); line-height: 1.35; font-weight: 600; }
 
 /* --- Boutons, liens, anneau de focus sur le bleu nuit ----------------------------------------------------------------- */
-.gerimmo-prestige .site-public :is(.btn-or, .btn-secondaire) { gap: 8px; }
-.gerimmo-prestige .site-public :is(.public-contact-interieur > div, .public-contact-succes, .vitrine-bandeau, .public-suivi-etiquette) :is(a, button, summary):focus-visible { outline-color: var(--champagne-vif); }
-.public-lien { display: inline-flex; align-items: center; gap: 10px; min-height: var(--cible-tactile); font-size: 14px; font-weight: 600; color: var(--encre); }
+.theme-thira .site-public :is(.btn-or, .btn-secondaire) { gap: 8px; }
+.theme-thira .site-public :is(.public-contact-interieur > div, .public-contact-succes, .vitrine-bandeau, .public-suivi-etiquette) :is(a, button, summary):focus-visible { outline-color: var(--champagne-vif); }
+.public-lien { display: inline-flex; align-items: center; gap: 10px; min-height: var(--cible-tactile); font-size: var(--pas-appui); font-weight: 600; color: var(--encre); }
 .public-lien:hover { text-decoration: underline; text-underline-offset: 5px; }
 /* Lien de retour : « ← Libellé de la page d'arrivée », au-dessus du titre. */
-.public-retour { display: inline-flex; align-items: center; gap: 6px; min-height: var(--cible-tactile); font-size: 13px; font-weight: 600; color: var(--texte-secondaire); }
+.public-retour { display: inline-flex; align-items: center; gap: 6px; min-height: var(--cible-tactile); font-size: var(--pas-mention); font-weight: 600; color: var(--texte-secondaire); }
 .public-retour:hover { color: var(--encre); text-decoration: underline; text-underline-offset: 4px; }
 
 /* --- En-tête public : la hauteur de l'en-tête des espaces -------------------------------------------------------------- */
 .public-navigation { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--carte) 94%, transparent); backdrop-filter: blur(16px); }
 .public-navigation-interieur { width: min(100% - 64px, 1200px); margin: auto; min-height: var(--hauteur-haut); display: flex; align-items: center; gap: 32px; }
 .public-logo { display: flex; align-items: center; flex-shrink: 0; min-height: var(--cible-tactile); }
-.gerimmo-prestige .public-navigation .marque-gerimmo { width: 76px; }
+.theme-thira .public-navigation .marque-gerimmo { width: 76px; }
 /* Le doré du logo est assombri sur le fond clair de l'en-tête (décision antérieure, tests/marque-tuile.test.ts). */
 .public-navigation .marque-gerimmo img { filter: brightness(.67) saturate(1.25); }
 .public-nav-bureau { display: flex; align-items: center; gap: 26px; margin-inline: auto; }
-.public-nav-bureau a, .public-connexion { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: 14px; font-weight: 500; color: var(--encre); transition: color var(--duree-rapide) ease, box-shadow var(--duree-rapide) ease; }
+.public-nav-bureau a, .public-connexion { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-appui); font-weight: 500; color: var(--encre); transition: color var(--duree-rapide) ease, box-shadow var(--duree-rapide) ease; }
 .public-nav-bureau a:hover, .public-connexion:hover { text-decoration: underline; text-decoration-color: var(--prestige-champagne); text-underline-offset: 6px; }
 /* L'entrée active porte le liseré champagne, comme dans le menu des espaces. */
 .public-nav-bureau a[aria-current] { font-weight: 600; box-shadow: inset 0 -2px var(--prestige-champagne); }
 .public-acces { display: flex; align-items: center; gap: 23px; }
-.gerimmo-prestige .public-inscription { white-space: nowrap; }
+.theme-thira .public-inscription { white-space: nowrap; }
 .public-menu-mobile { display: none; }
 
 /* --- Héros de l'accueil ------------------------------------------------------------------------------------------------ */
 .public-hero { background: var(--creme); border-bottom: 1px solid var(--filet); }
 /* Le décor de saison teintait le héros d'un dégradé (ambiances.css) : le papier reste uni. */
-html[data-ambiance-site] body.gerimmo-prestige .site-public .public-hero { background: var(--creme); }
+html[data-ambiance-site] body.theme-thira .site-public .public-hero { background: var(--creme); }
 .public-hero-grille { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; padding-block: 56px 64px; }
 .public-hero-texte { padding-block: 20px; }
 .public-hero h1 { margin: 22px 0 26px; }
 .public-hero h1 em { color: var(--prestige-champagne-texte); font-weight: var(--graisse-titre); }
-.public-chapo { max-width: 480px; font-size: 18px; line-height: 1.7; color: var(--texte-secondaire); }
+.public-chapo { max-width: 480px; font-size: var(--pas-sous-titre); line-height: 1.7; color: var(--texte-secondaire); }
 .public-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-block: 30px 23px; }
-.public-essai { display: inline-flex; align-items: center; gap: 9px; min-height: 32px; font-size: 13px; font-weight: 600; color: var(--encre); }
+.public-essai { display: inline-flex; align-items: center; gap: 9px; min-height: 32px; font-size: var(--pas-mention); font-weight: 600; color: var(--encre); }
 a.public-essai { min-height: var(--cible-tactile); }
 a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
 .public-point { width: 7px; height: 7px; background: var(--prestige-champagne); border-radius: 50%; }
-.public-note { font-size: 12px; line-height: 1.7; color: var(--texte-secondaire); margin-top: 8px; }
+.public-note { font-size: var(--pas-mention); line-height: 1.7; color: var(--texte-secondaire); margin-top: 8px; }
 .public-hero-visuel { min-width: 0; position: relative; padding-bottom: 145px; }
 .public-hero-photo { width: 100%; height: 355px; object-fit: cover; border-radius: 140px var(--rayon-carte) var(--rayon-carte) var(--rayon-carte); }
-.public-photo-legende { position: absolute; top: 24px; right: 20px; background: color-mix(in srgb, var(--carte) 86%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--carte); display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--rayon-bouton); font-size: 12px; color: var(--encre); line-height: 1.6; }
+.public-photo-legende { position: absolute; top: 24px; right: 20px; background: color-mix(in srgb, var(--carte) 86%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--carte); display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--rayon-bouton); font-size: var(--pas-mention); color: var(--encre); line-height: 1.6; }
 .public-hero-apercu { position: absolute; bottom: 0; left: -25px; width: 92%; max-width: 480px; }
 .public-hero-apercu > div { box-shadow: var(--ombre-3); }
 .public-hero-apercu .rang-alerte:last-of-type { display: none; }
 .public-reperes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding-block: 24px; border-top: 1px solid var(--filet); }
-.public-reperes span { display: flex; align-items: center; gap: 11px; color: var(--texte-secondaire); font-size: 13px; }
+.public-reperes span { display: flex; align-items: center; gap: 11px; color: var(--texte-secondaire); font-size: var(--pas-mention); }
 .public-reperes svg { width: 19px; flex-shrink: 0; color: var(--prestige-champagne-texte); stroke-width: 1.6; }
 
 /* --- Bande des outils, sous le héros ---------------------------------------------------------------------------------- */
 .public-outils-rapides { padding-block: 34px; display: grid; grid-template-columns: 280px 1fr; gap: 25px; align-items: center; }
 .public-outils-rapides h2 { margin-top: 7px; }
-.public-outils-rapides .public-lien { font-size: 13px; }
+.public-outils-rapides .public-lien { font-size: var(--pas-mention); }
 .public-outils-rapides ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 .public-outils-rapides li { min-width: 0; }
-.public-outils-rapides li a { display: flex; height: 100%; flex-direction: column; align-items: flex-start; gap: 9px; border-left: 1px solid var(--filet); padding: 6px 12px; font-size: 13px; color: var(--encre); font-weight: 600; border-radius: 0 var(--rayon-bouton) var(--rayon-bouton) 0; transition: background-color var(--duree-rapide) ease; }
+.public-outils-rapides li a { display: flex; height: 100%; flex-direction: column; align-items: flex-start; gap: 9px; border-left: 1px solid var(--filet); padding: 6px 12px; font-size: var(--pas-mention); color: var(--encre); font-weight: 600; border-radius: 0 var(--rayon-bouton) var(--rayon-bouton) 0; transition: background-color var(--duree-rapide) ease; }
 .public-outils-rapides li a > svg { margin-top: auto; color: var(--texte-secondaire); }
 .public-outils-rapides li a:hover { background: var(--survol); }
 
@@ -95,27 +95,27 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
 .public-section-blanche { background: var(--carte); border-block: 1px solid var(--filet); }
 .public-titre-section { display: flex; justify-content: space-between; gap: 35px; align-items: flex-end; margin-bottom: 34px; }
 .public-titre-section h2 { margin-top: 13px; }
-.public-titre-section > p { max-width: 365px; line-height: 1.7; color: var(--texte-secondaire); font-size: 15px; }
+.public-titre-section > p { max-width: 365px; line-height: 1.7; color: var(--texte-secondaire); font-size: var(--pas-corps); }
 
 /* Cartes de la vitrine : fond blanc, filet, rayon et ombre du Design System. Ni dégradé ni bord coloré. */
 .public-fonctions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 /* Trois espaces (propriétaires, locataires, artisans) : les colonnes vides se replient. */
 .public-espaces { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-.public-icone, .gerimmo-prestige .site-public .outil-tuile { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; background: var(--or-clair); color: var(--marque); box-shadow: inset 0 0 0 1px var(--or-filet); }
+.public-icone, .theme-thira .site-public .outil-tuile { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; background: var(--or-clair); color: var(--marque); box-shadow: inset 0 0 0 1px var(--or-filet); }
 .public-icone { width: 48px; height: 48px; border-radius: var(--rayon-carte); }
 .public-fonction, .public-espace, .offre-publique, .public-article { background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
 .public-fonction { padding: 26px 23px; }
 .public-fonction h3, .public-espace h3 { margin: 20px 0 10px; }
-.public-fonction p, .public-espace p { color: var(--texte-secondaire); line-height: 1.7; font-size: 14px; }
+.public-fonction p, .public-espace p { color: var(--texte-secondaire); line-height: 1.7; font-size: var(--pas-appui); }
 .public-parcours { margin-top: 35px; padding: 28px 0 0; border-top: 1px solid var(--filet); display: grid; grid-template-columns: 230px 1fr; gap: 32px; }
 .public-parcours :is(h2, h3) { margin-top: 9px; }
 .public-parcours ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .public-parcours li { display: flex; gap: 13px; align-items: flex-start; }
-.public-parcours li > span { color: var(--prestige-champagne-texte); font-family: var(--font-display); font-weight: var(--graisse-titre); font-size: 25px; line-height: 1; }
-.public-parcours strong { font-size: 14px; font-weight: 600; }
-.public-parcours li p { font-size: 13px; line-height: 1.6; margin-top: 5px; color: var(--texte-secondaire); }
+.public-parcours li > span { color: var(--prestige-champagne-texte); font-family: var(--font-display); font-weight: var(--graisse-titre); font-size: var(--pas-titre); line-height: 1; }
+.public-parcours strong { font-size: var(--pas-appui); font-weight: 600; }
+.public-parcours li p { font-size: var(--pas-mention); line-height: 1.6; margin-top: 5px; color: var(--texte-secondaire); }
 .public-espace { display: flex; flex-direction: column; padding: 26px 23px; }
-.public-espace .public-lien { margin-top: auto; padding-top: 14px; font-size: 13px; }
+.public-espace .public-lien { margin-top: auto; padding-top: 14px; font-size: var(--pas-mention); }
 .public-reseau-note { margin-top: 22px; max-width: 900px; }
 
 /* --- Suivi des imprévus : une photo, son étiquette bleu nuit ----------------------------------------------------------- */
@@ -124,36 +124,36 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
 .public-suivi-visuel > img { height: 420px; width: 100%; object-fit: cover; border-radius: var(--rayon-carte); }
 .public-suivi-etiquette { position: absolute; bottom: 0; left: 25px; right: 25px; background: var(--marque); color: var(--sur-marque); border-radius: var(--rayon-bouton); padding: 20px 24px; display: flex; gap: 16px; align-items: center; box-shadow: var(--ombre-2); }
 .public-suivi-etiquette svg { color: var(--champagne-vif); }
-.public-suivi-etiquette span { display: block; font-size: 12px; color: color-mix(in srgb, var(--sur-marque) 84%, transparent); margin-top: 4px; }
+.public-suivi-etiquette span { display: block; font-size: var(--pas-mention); color: color-mix(in srgb, var(--sur-marque) 84%, transparent); margin-top: 4px; }
 .public-suivi h2 { margin-top: 14px; }
-.public-description { margin-top: 20px; line-height: 1.75; font-size: 15px; color: var(--texte-secondaire); }
-.public-liste { display: grid; gap: 12px; margin-top: 23px; font-size: 14px; line-height: 1.6; }
+.public-description { margin-top: 20px; line-height: 1.75; font-size: var(--pas-corps); color: var(--texte-secondaire); }
+.public-liste { display: grid; gap: 12px; margin-top: 23px; font-size: var(--pas-appui); line-height: 1.6; }
 .public-liste li { display: flex; gap: 11px; align-items: flex-start; }
 .public-liste svg { width: 17px; height: 19px; flex-shrink: 0; color: var(--prestige-champagne-texte); margin-top: 2px; }
 .public-exemple { margin-top: 22px; }
-.public-exemple summary { min-height: var(--cible-tactile); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; border-top: 1px solid var(--filet); font-size: 14px; font-weight: 600; cursor: pointer; }
+.public-exemple summary { min-height: var(--cible-tactile); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; border-top: 1px solid var(--filet); font-size: var(--pas-appui); font-weight: 600; cursor: pointer; }
 .public-exemple summary svg, .public-faq summary svg { flex-shrink: 0; color: var(--texte-secondaire); transition: transform var(--duree) var(--courbe); }
 
 /* --- Tarif : le simulateur ------------------------------------------------------------------------------------------- */
 .offres-choix { display: flex; width: fit-content; max-width: 100%; padding: 4px; background: var(--filet-leger); border: 1px solid var(--filet); border-radius: var(--rayon-bouton); margin: 0 0 25px; gap: 4px; }
-.offres-choix button { min-height: var(--cible-tactile); padding: 10px 20px; font-size: 14px; font-weight: 600; border-radius: calc(var(--rayon-bouton) - 3px); color: var(--texte-secondaire); cursor: pointer; transition: background-color var(--duree-rapide) ease, color var(--duree-rapide) ease; }
+.offres-choix button { min-height: var(--cible-tactile); padding: 10px 20px; font-size: var(--pas-appui); font-weight: 600; border-radius: calc(var(--rayon-bouton) - 3px); color: var(--texte-secondaire); cursor: pointer; transition: background-color var(--duree-rapide) ease, color var(--duree-rapide) ease; }
 .offres-choix button:hover:not(:disabled, [aria-pressed="true"]) { color: var(--encre); background: var(--survol); }
 .offres-choix button[aria-pressed="true"] { background: var(--marque); color: var(--sur-marque); }
 .offres-choix button:disabled { cursor: default; }
 .offres-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .offre-publique { min-width: 0; padding: 28px; }
 .offre-publique input[type="range"] { accent-color: var(--marque); min-height: var(--cible-tactile); }
-.site-public .offre-nom { font-size: 14px; font-weight: 600; color: var(--encre); }
-.offre-nom strong { margin-left: 6px; font-family: var(--font-titres), system-ui, sans-serif; font-size: 18px; font-variant-numeric: lining-nums tabular-nums; }
-.offre-biens { color: var(--texte-secondaire); font-size: 13px; margin-top: 4px; }
-.offre-prix { color: var(--encre); font-size: 36px; font-family: var(--font-display); font-weight: var(--graisse-titre); font-variant-numeric: lining-nums; letter-spacing: -.03em; margin: 24px 0 6px; }
-.offre-prix small { margin-left: 6px; font-family: var(--font-interface), sans-serif; font-size: 13px; letter-spacing: normal; color: var(--texte-secondaire); }
-.offre-publique p:not(.offre-prix) { font-size: 14px; line-height: 1.65; color: var(--texte-secondaire); }
-.offre-periode, .offres-note { font-size: 12px; line-height: 1.7; color: var(--texte-secondaire); }
+.site-public .offre-nom { font-size: var(--pas-appui); font-weight: 600; color: var(--encre); }
+.offre-nom strong { margin-left: 6px; font-family: var(--font-titres), system-ui, sans-serif; font-size: var(--pas-sous-titre); font-variant-numeric: lining-nums tabular-nums; }
+.offre-biens { color: var(--texte-secondaire); font-size: var(--pas-mention); margin-top: 4px; }
+.offre-prix { color: var(--encre); font-size: var(--pas-affiche); font-family: var(--font-display); font-weight: var(--graisse-titre); font-variant-numeric: lining-nums; letter-spacing: -.03em; margin: 24px 0 6px; }
+.offre-prix small { margin-left: 6px; font-family: var(--font-interface), sans-serif; font-size: var(--pas-mention); letter-spacing: normal; color: var(--texte-secondaire); }
+.offre-publique p:not(.offre-prix) { font-size: var(--pas-appui); line-height: 1.65; color: var(--texte-secondaire); }
+.offre-periode, .offres-note { font-size: var(--pas-mention); line-height: 1.7; color: var(--texte-secondaire); }
 .offre-publique ul { border-top: 1px solid var(--filet); margin: 22px 0; padding-top: 19px; display: grid; gap: 8px; }
-.offre-publique li { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; line-height: 1.6; }
+.offre-publique li { display: flex; align-items: flex-start; gap: 7px; font-size: var(--pas-mention); line-height: 1.6; }
 .offre-publique li svg { flex-shrink: 0; margin-top: 2px; color: var(--prestige-champagne-texte); }
-.gerimmo-prestige .site-public .offre-publique .btn-secondaire { width: 100%; justify-content: center; }
+.theme-thira .site-public .offre-publique .btn-secondaire { width: 100%; justify-content: center; }
 .offres-note { margin-top: 16px; }
 .public-tarifs-details { max-width: 900px; margin: 40px auto 0; display: grid; gap: 20px; }
 
@@ -164,134 +164,134 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
 .public-article > span { border: 0; border-radius: 0; }
 .public-article > div { padding: 24px; display: flex; flex: 1; flex-direction: column; }
 .public-article h3 { margin: 12px 0; }
-.public-article > div > p:not(.eyebrow) { font-size: 14px; line-height: 1.7; color: var(--texte-secondaire); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.public-article > div > p:not(.eyebrow) { font-size: var(--pas-appui); line-height: 1.7; color: var(--texte-secondaire); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .public-article .public-lien { margin-top: auto; padding-top: 14px; }
 .site-public .journal-carte { padding: 0 22px 20px; height: 100%; }
 .site-public .journal-carte > span:first-child { margin: 0 -22px 18px; }
 .site-public .journal-carte h2 { margin-top: 6px; line-height: 1.3; }
-.site-public .journal-carte > p:not(.mono-discret) { margin-top: 8px; font-size: 14px; line-height: 1.65; color: var(--texte-secondaire); }
-.site-public .journal-carte > span:last-child { margin-top: auto; padding-top: 16px; font-size: 13px; font-weight: 600; color: var(--encre); }
+.site-public .journal-carte > p:not(.mono-discret) { margin-top: 8px; font-size: var(--pas-appui); line-height: 1.65; color: var(--texte-secondaire); }
+.site-public .journal-carte > span:last-child { margin-top: auto; padding-top: 16px; font-size: var(--pas-mention); font-weight: 600; color: var(--encre); }
 /* Une carte qui est un lien se soulève au survol, comme dans les espaces (systeme.css). */
-.gerimmo-prestige .site-public :is(a.public-article, a.vitrine-carte, a.outil-lien-carte) { transition: transform var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe), border-color var(--duree-rapide) ease; }
-.gerimmo-prestige .site-public :is(a.public-article, a.vitrine-carte, a.outil-lien-carte):hover { transform: translateY(-2px); box-shadow: var(--ombre-2); border-color: color-mix(in srgb, var(--marque) 28%, var(--filet)); }
+.theme-thira .site-public :is(a.public-article, a.vitrine-carte, a.outil-lien-carte) { transition: transform var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe), border-color var(--duree-rapide) ease; }
+.theme-thira .site-public :is(a.public-article, a.vitrine-carte, a.outil-lien-carte):hover { transform: translateY(-2px); box-shadow: var(--ombre-2); border-color: color-mix(in srgb, var(--marque) 28%, var(--filet)); }
 /* Lecture d'un article : colonne étroite, chapo au liseré champagne. */
-.public-article-chapo { border-left: 2px solid var(--prestige-champagne); padding-left: 16px; font-size: 16px; line-height: 1.7; color: var(--texte-secondaire); }
+.public-article-chapo { border-left: 2px solid var(--prestige-champagne); padding-left: 16px; font-size: var(--pas-sous-titre); line-height: 1.7; color: var(--texte-secondaire); }
 
 /* --- Questions fréquentes ---------------------------------------------------------------------------------------------- */
 .public-faq { display: grid; grid-template-columns: .7fr 1.3fr; gap: 80px; }
 .public-faq h2 { margin-top: 14px; }
 .public-faq details { border-top: 1px solid var(--filet); }
 .public-faq details:last-child { border-bottom: 1px solid var(--filet); }
-.public-faq summary { min-height: 64px; padding: 20px 0; display: flex; justify-content: space-between; gap: 25px; align-items: center; font-size: 16px; font-weight: 500; cursor: pointer; }
+.public-faq summary { min-height: 64px; padding: 20px 0; display: flex; justify-content: space-between; gap: 25px; align-items: center; font-size: var(--pas-sous-titre); font-weight: 500; cursor: pointer; }
 .public-faq summary::-webkit-details-marker, .public-exemple summary::-webkit-details-marker, .public-menu-mobile summary::-webkit-details-marker { display: none; }
 .public-faq details[open] summary svg, .public-exemple[open] summary svg { transform: rotate(180deg); }
-.public-faq details p { font-size: 14px; line-height: 1.8; color: var(--texte-secondaire); padding-bottom: 22px; max-width: 70ch; }
+.public-faq details p { font-size: var(--pas-appui); line-height: 1.8; color: var(--texte-secondaire); padding-bottom: 22px; max-width: 70ch; }
 
 /* --- Contact : un panneau bleu nuit, le formulaire dans une carte blanche ---------------------------------------------- */
 .public-contact { padding-bottom: 80px; }
 .public-contact-interieur { display: grid; grid-template-columns: .9fr 1.1fr; gap: 65px; align-items: start; background: var(--nuit-menu); padding: 48px; border-radius: var(--rayon-fenetre); color: var(--sur-marque); }
-.gerimmo-prestige .public-contact h2 { color: var(--sur-marque); margin: 16px 0 24px; }
-.gerimmo-prestige .public-contact .eyebrow { color: var(--champagne-vif); }
-.public-contact-interieur > div > p:not(.eyebrow) { color: color-mix(in srgb, var(--sur-marque) 88%, transparent); font-size: 15px; line-height: 1.8; }
+.theme-thira .public-contact h2 { color: var(--sur-marque); margin: 16px 0 24px; }
+.theme-thira .public-contact .eyebrow { color: var(--champagne-vif); }
+.public-contact-interieur > div > p:not(.eyebrow) { color: color-mix(in srgb, var(--sur-marque) 88%, transparent); font-size: var(--pas-corps); line-height: 1.8; }
 .public-contact-interieur > div > .public-liste + p { margin-top: 20px; }
-.public-contact .public-liste { color: color-mix(in srgb, var(--sur-marque) 88%, transparent); font-size: 13px; }
+.public-contact .public-liste { color: color-mix(in srgb, var(--sur-marque) 88%, transparent); font-size: var(--pas-mention); }
 .public-contact .public-liste svg { color: var(--champagne-vif); }
 /* Le formulaire est une carte du Design System : champs de la règle commune, action principale bleu nuit. */
 .public-contact form { align-content: start; background: var(--carte); border-radius: var(--rayon-carte); padding: 24px; color: var(--encre); }
-.gerimmo-prestige .public-contact form label { display: block; margin-bottom: 6px; }
+.theme-thira .public-contact form label { display: block; margin-bottom: 6px; }
 /* 16 px dans les champs : sous cette taille, iOS zoome au focus. Le reste vient de la règle commune des champs. */
-.public-contact :is(input:not([aria-hidden]), select, textarea) { width: 100%; font-size: 16px; }
-.gerimmo-prestige .public-contact form .btn-or { width: 100%; justify-content: center; }
-.public-contact-erreur { border-radius: var(--rayon-bouton); background: var(--destructive-soft); padding: 9px 12px; font-size: 14px; font-weight: 500; color: var(--destructive-soft-foreground); }
+.public-contact :is(input:not([aria-hidden]), select, textarea) { width: 100%; font-size: var(--pas-sous-titre); }
+.theme-thira .public-contact form .btn-or { width: 100%; justify-content: center; }
+.public-contact-erreur { border-radius: var(--rayon-bouton); background: var(--destructive-soft); padding: 9px 12px; font-size: var(--pas-appui); font-weight: 500; color: var(--destructive-soft-foreground); }
 /* Le message de succès remplace le formulaire : il se pose à même le bleu nuit. */
-.public-contact-succes { border: 1px solid color-mix(in srgb, var(--sur-marque) 24%, transparent); border-radius: var(--rayon-carte); background: color-mix(in srgb, var(--sur-marque) 10%, transparent); padding: 16px 18px; font-size: 14px; line-height: 1.6; color: var(--sur-marque); }
+.public-contact-succes { border: 1px solid color-mix(in srgb, var(--sur-marque) 24%, transparent); border-radius: var(--rayon-carte); background: color-mix(in srgb, var(--sur-marque) 10%, transparent); padding: 16px 18px; font-size: var(--pas-appui); line-height: 1.6; color: var(--sur-marque); }
 
 /* --- Pied public -------------------------------------------------------------------------------------------------------- */
 .public-pied { background: var(--nuit-menu); color: color-mix(in srgb, var(--sur-marque) 84%, transparent); }
 .public-pied-grille { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 50px; padding-block: 55px 40px; }
-.gerimmo-prestige .public-pied .marque-gerimmo { width: 140px; }
+.theme-thira .public-pied .marque-gerimmo { width: 140px; }
 .public-pied-marque > a { display: inline-flex; min-height: var(--cible-tactile); }
-.public-pied-marque p { font-size: 13px; line-height: 1.8; margin-top: 18px; }
-.public-pied nav p { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--champagne-vif); margin-bottom: 13px; }
-.public-pied nav a { display: flex; align-items: center; min-height: var(--cible-tactile); font-size: 13px; line-height: 1.4; }
+.public-pied-marque p { font-size: var(--pas-mention); line-height: 1.8; margin-top: 18px; }
+.public-pied nav p { font-size: var(--pas-mention); font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--champagne-vif); margin-bottom: 13px; }
+.public-pied nav a { display: flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-mention); line-height: 1.4; }
 .public-pied nav a:hover { text-decoration: underline; text-underline-offset: 5px; color: var(--sur-marque); }
 .public-pied nav a[aria-current="page"] { color: var(--sur-marque); font-weight: 600; text-decoration: underline; text-decoration-color: var(--champagne-vif); text-underline-offset: 5px; }
-.public-pied-bas { border-top: 1px solid color-mix(in srgb, var(--sur-marque) 15%, transparent); padding-block: 20px; display: flex; justify-content: space-between; font-size: 12px; color: color-mix(in srgb, var(--sur-marque) 78%, transparent); }
+.public-pied-bas { border-top: 1px solid color-mix(in srgb, var(--sur-marque) 15%, transparent); padding-block: 20px; display: flex; justify-content: space-between; font-size: var(--pas-mention); color: color-mix(in srgb, var(--sur-marque) 78%, transparent); }
 
 /* --- En-tête des pages secondaires (tarifs, agences, journal, outils) : même gabarit ----------------------------------- */
 /* Comme le titre d'un écran dans les espaces : posé sur le papier, un filet dessous. Ni aplat ni dégradé. */
 .public-page-intro { background: var(--creme); padding-block: 36px 40px; border-bottom: 1px solid var(--filet); }
 .public-page-intro h1 { margin-block: 10px 14px; max-width: 26ch; }
 .public-page-intro .public-retour + :is(.eyebrow, h1, .public-page-titre) { margin-top: 6px; }
-.public-page-intro p:not(.eyebrow, .public-essai) { max-width: 650px; font-size: 15px; line-height: 1.7; color: var(--texte-secondaire); }
+.public-page-intro p:not(.eyebrow, .public-essai) { max-width: 650px; font-size: var(--pas-corps); line-height: 1.7; color: var(--texte-secondaire); }
 /* Avec une tuile d'icône (pages d'outils) : la tuile à gauche, le texte à droite. */
 .public-page-titre { display: flex; align-items: flex-start; gap: 18px; }
 .public-page-titre > div { min-width: 0; flex: 1; }
 .public-page-titre h1 { margin-top: 6px; }
 .public-page-reperes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
-.public-page-intro .public-page-reperes > p { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.public-page-intro .public-page-reperes > p { display: flex; align-items: center; gap: 6px; font-size: var(--pas-mention); }
 /* La colonne de lecture (articles, pages légales). */
 .public-lecture { width: 100%; max-width: 48rem; margin-inline: auto; padding: 24px 16px; }
 
 /* --- Outils gratuits : les classes outil-* de globals.css, ramenées aux jetons du Design System ------------------------ */
-.gerimmo-prestige .site-public :is(.vitrine-carte, .outil-saisie, .outil-resultat, .outil-lien-carte, .outil-repli, .outil-bon-a-savoir) { background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
-.gerimmo-prestige .site-public .outil-repli > summary { border-radius: var(--rayon-carte); min-height: 60px; }
+.theme-thira .site-public :is(.vitrine-carte, .outil-saisie, .outil-resultat, .outil-lien-carte, .outil-repli, .outil-bon-a-savoir) { background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
+.theme-thira .site-public .outil-repli > summary { border-radius: var(--rayon-carte); min-height: 60px; }
 /* Plus de bord haut coloré sur le panneau de résultat : le chiffre porte l'accent. */
-.gerimmo-prestige .site-public .outil-resultat::before { content: none; }
-.gerimmo-prestige .site-public .outil-carte-titre { font-family: var(--font-display); font-size: var(--titre-2) !important; font-weight: var(--graisse-titre); letter-spacing: -.02em; }
-.gerimmo-prestige .site-public h2.outil-panneau-titre { font-family: var(--font-interface), sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .13em; line-height: 1.4; text-transform: uppercase; color: var(--prestige-champagne-texte); }
-.gerimmo-prestige .site-public .outil-groupe-titre { color: var(--prestige-champagne-texte); font-weight: 600; letter-spacing: .13em; }
+.theme-thira .site-public .outil-resultat::before { content: none; }
+.theme-thira .site-public .outil-carte-titre { font-family: var(--font-display); font-size: var(--titre-2); font-weight: var(--graisse-titre); letter-spacing: -.02em; }
+.theme-thira .site-public h2.outil-panneau-titre { font-family: var(--font-interface), sans-serif; font-size: var(--pas-mention); font-weight: 600; letter-spacing: .13em; line-height: 1.4; text-transform: uppercase; color: var(--prestige-champagne-texte); }
+.theme-thira .site-public .outil-groupe-titre { color: var(--prestige-champagne-texte); font-weight: 600; letter-spacing: .13em; }
 /* « Gratuit », « Sans compte » : une réassurance, pas un état métier. Le vert reste aux états. */
-.gerimmo-prestige .site-public .outil-puce { background: var(--or-clair); color: var(--prestige-champagne-texte); box-shadow: inset 0 0 0 1px var(--or-filet); }
-.gerimmo-prestige .site-public .outil-puce::before { background: var(--prestige-champagne); }
-.gerimmo-prestige .site-public .vitrine-bandeau .outil-puce { background: color-mix(in srgb, var(--sur-marque) 14%, transparent); color: var(--sur-marque); box-shadow: none; }
+.theme-thira .site-public .outil-puce { background: var(--or-clair); color: var(--prestige-champagne-texte); box-shadow: inset 0 0 0 1px var(--or-filet); }
+.theme-thira .site-public .outil-puce::before { background: var(--prestige-champagne); }
+.theme-thira .site-public .vitrine-bandeau .outil-puce { background: color-mix(in srgb, var(--sur-marque) 14%, transparent); color: var(--sur-marque); box-shadow: none; }
 /* Contrôle segmenté : le choix retenu en bleu nuit, comme le rythme de paiement du simulateur. */
-.gerimmo-prestige .site-public .outil-segments { border-radius: var(--rayon-bouton); }
-.gerimmo-prestige .site-public .outil-segment { border-radius: calc(var(--rayon-bouton) - 3px); }
-.gerimmo-prestige .site-public .outil-segment:hover { background: var(--survol); }
-.gerimmo-prestige .site-public .outil-segment:has(input:checked) { background: var(--marque); color: var(--sur-marque); box-shadow: none; }
-.gerimmo-prestige .site-public .outil-segment:has(input:focus-visible) { outline: 3px solid var(--prestige-champagne-texte); outline-offset: 2px; }
-.gerimmo-prestige .site-public .outil-suffixe { border-radius: calc(var(--rayon-champ) - 3px); }
+.theme-thira .site-public .outil-segments { border-radius: var(--rayon-bouton); }
+.theme-thira .site-public .outil-segment { border-radius: calc(var(--rayon-bouton) - 3px); }
+.theme-thira .site-public .outil-segment:hover { background: var(--survol); }
+.theme-thira .site-public .outil-segment:has(input:checked) { background: var(--marque); color: var(--sur-marque); box-shadow: none; }
+.theme-thira .site-public .outil-segment:has(input:focus-visible) { outline: 3px solid var(--prestige-champagne-texte); outline-offset: 2px; }
+.theme-thira .site-public .outil-suffixe { border-radius: calc(var(--rayon-champ) - 3px); }
 /* Le libellé d'un interrupteur est une phrase : il se lit à la taille du texte, pas à celle d'un libellé de champ. */
-.gerimmo-prestige .site-public label:has(> .outil-interrupteur) { font-size: 14px; font-weight: 500; line-height: 1.4; }
+.theme-thira .site-public label:has(> .outil-interrupteur) { font-size: var(--pas-appui); font-weight: 500; line-height: 1.4; }
 /* Le champ d'adresse (liste de suggestions) échappe à la règle commune des champs : mêmes filet, rayon et halo. */
-.gerimmo-prestige .site-public .outil-champ { border-color: var(--filet-champ); border-radius: var(--rayon-champ); }
-.gerimmo-prestige .site-public .outil-champ:hover:not(:focus) { border-color: var(--encre); }
-.gerimmo-prestige .site-public .outil-champ:focus { border-color: var(--marque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--champagne-vif) 38%, transparent); }
-.gerimmo-prestige .site-public .outil-barre-marque { background: var(--marque); }
+.theme-thira .site-public .outil-champ { border-color: var(--filet-champ); border-radius: var(--rayon-champ); }
+.theme-thira .site-public .outil-champ:hover:not(:focus) { border-color: var(--encre); }
+.theme-thira .site-public .outil-champ:focus { border-color: var(--marque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--champagne-vif) 38%, transparent); }
+.theme-thira .site-public .outil-barre-marque { background: var(--marque); }
 /* Le chiffre héros garde le droit de se couper s'il déborde d'un petit écran (la règle commune des montants l'interdit). */
-.gerimmo-prestige .site-public .outil-hero { white-space: normal; }
+.theme-thira .site-public .outil-hero { white-space: normal; }
 /* Le verdict en toutes lettres d'un panneau de résultat (« Quittance de loyer », « Visale est possible »). */
 .outil-verdict { font-family: var(--font-display); font-size: var(--titre-2); font-weight: var(--graisse-titre); line-height: 1.2; letter-spacing: -.02em; }
-.gerimmo-prestige .site-public :is(.outil-chiffre, .outil-formule, .outil-alerte) { border-radius: var(--rayon-bouton); }
-.gerimmo-prestige .site-public .outil-chiffre { background: var(--filet-leger); }
-.gerimmo-prestige .site-public .outil-formule { background: var(--filet-leger); border-color: var(--filet); }
+.theme-thira .site-public :is(.outil-chiffre, .outil-formule, .outil-alerte) { border-radius: var(--rayon-bouton); }
+.theme-thira .site-public .outil-chiffre { background: var(--filet-leger); }
+.theme-thira .site-public .outil-formule { background: var(--filet-leger); border-color: var(--filet); }
 /* L'information prend le ton du conseil (fond or clair) ; succès, attention et erreur gardent leurs couleurs d'état. */
-.gerimmo-prestige .site-public .outil-alerte-info { background: var(--or-clair); border-color: var(--or-filet); color: var(--encre); }
-.gerimmo-prestige .site-public .outil-pastille-info { background: var(--filet-leger); color: var(--texte-secondaire); }
-.gerimmo-prestige .site-public .outil-bon-a-savoir { background: var(--or-clair); border-color: var(--or-filet); box-shadow: none; padding: 20px 22px 22px; }
-.gerimmo-prestige .site-public .outil-prose li::before { background: var(--prestige-champagne); }
-.gerimmo-prestige .site-public .outil-bureau { background: var(--filet-leger); border-color: var(--filet); border-radius: var(--rayon-carte); }
+.theme-thira .site-public .outil-alerte-info { background: var(--or-clair); border-color: var(--or-filet); color: var(--encre); }
+.theme-thira .site-public .outil-pastille-info { background: var(--filet-leger); color: var(--texte-secondaire); }
+.theme-thira .site-public .outil-bon-a-savoir { background: var(--or-clair); border-color: var(--or-filet); box-shadow: none; padding: 20px 22px 22px; }
+.theme-thira .site-public .outil-prose li::before { background: var(--prestige-champagne); }
+.theme-thira .site-public .outil-bureau { background: var(--filet-leger); border-color: var(--filet); border-radius: var(--rayon-carte); }
 /* La colonne du résultat suit le défilement, sous l'en-tête (et sous le bandeau de retour vers l'espace). */
 @media (min-width: 1024px) {
   .outil-colonne-resultat { position: sticky; top: calc(var(--hauteur-haut) + 12px); }
   html[data-depuis-espace] .outil-colonne-resultat { top: calc(var(--hauteur-haut) + 60px); }
 }
 /* L'invitation à créer un compte : un panneau bleu nuit uni, sans dégradé ni halo. */
-.gerimmo-prestige .site-public .vitrine-bandeau { background: var(--nuit-menu); border-radius: var(--rayon-fenetre); }
-.gerimmo-prestige .site-public .vitrine-bandeau .eyebrow { color: var(--champagne-vif); }
-.gerimmo-prestige .site-public .outil-appel::after { content: none; }
-.gerimmo-prestige .site-public .outil-appel h2 { font-size: var(--titre-1); line-height: 1.18; }
+.theme-thira .site-public .vitrine-bandeau { background: var(--nuit-menu); border-radius: var(--rayon-fenetre); }
+.theme-thira .site-public .vitrine-bandeau .eyebrow { color: var(--champagne-vif); }
+.theme-thira .site-public .outil-appel::after { content: none; }
+.theme-thira .site-public .outil-appel h2 { font-size: var(--titre-1); line-height: 1.18; }
 .public-appel-liste { border: 1px solid color-mix(in srgb, var(--sur-marque) 20%, transparent); border-radius: var(--rayon-carte); background: color-mix(in srgb, var(--sur-marque) 8%, transparent); }
-.public-appel-bouton { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); padding: 10px 18px; border-radius: var(--rayon-bouton); background: var(--carte); color: var(--encre); font-size: 14px; font-weight: 600; transition: background-color var(--duree-rapide) ease, box-shadow var(--duree-rapide) ease; }
+.public-appel-bouton { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); padding: 10px 18px; border-radius: var(--rayon-bouton); background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; transition: background-color var(--duree-rapide) ease, box-shadow var(--duree-rapide) ease; }
 .public-appel-bouton:hover { background: var(--or-clair); box-shadow: var(--ombre-2); }
 
 /* --- Portes d'entrée (connexion, inscription, mots de passe, liens reçus par e-mail) ----------------------------------- */
-.gerimmo-prestige .coquille-auth .panneau-marque .auth-promesse { max-width: 16ch; font-family: var(--font-display); font-weight: var(--graisse-titre); font-size: var(--titre-1); line-height: 1.12; letter-spacing: -.02em; color: var(--sur-marque); text-wrap: balance; }
+.theme-thira .coquille-auth .panneau-marque .auth-promesse { max-width: 16ch; font-family: var(--font-display); font-weight: var(--graisse-titre); font-size: var(--titre-1); line-height: 1.12; letter-spacing: -.02em; color: var(--sur-marque); text-wrap: balance; }
 /* Sans chapo (lien reçu par e-mail incomplet), la carte ne colle pas au titre. */
 .coquille-auth h1 + [data-slot="card"] { margin-top: 20px; }
 /* Messages d'arrivée et de confirmation : un seul dessin, le ton vient de l'état. */
-.auth-message { border: 1px solid var(--filet); border-radius: var(--rayon-bouton); background: var(--filet-leger); padding: 12px 14px; font-size: 14px; line-height: 1.55; color: var(--encre); }
+.auth-message { border: 1px solid var(--filet); border-radius: var(--rayon-bouton); background: var(--filet-leger); padding: 12px 14px; font-size: var(--pas-appui); line-height: 1.55; color: var(--encre); }
 .auth-message[data-ton="succes"] { border-color: color-mix(in srgb, var(--success) 25%, transparent); background: var(--success-soft); color: var(--success-soft-foreground); }
 .auth-message[data-ton="attention"] { border-color: color-mix(in srgb, var(--warning) 30%, transparent); background: var(--warning-soft); color: var(--warning-soft-foreground); }
 
@@ -312,10 +312,10 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
   .public-nav-bureau { display: none; }
   .public-acces { margin-left: auto; }
   .public-menu-mobile { display: block; }
-  .public-menu-mobile summary { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: var(--cible-tactile); min-height: var(--cible-tactile); border: 1px solid var(--filet-champ); border-radius: var(--rayon-bouton); background: var(--carte); color: var(--encre); cursor: pointer; font-size: 12px; }
+  .public-menu-mobile summary { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: var(--cible-tactile); min-height: var(--cible-tactile); border: 1px solid var(--filet-champ); border-radius: var(--rayon-bouton); background: var(--carte); color: var(--encre); cursor: pointer; font-size: var(--pas-mention); }
   .public-menu-mobile summary span { display: none; }
   .public-menu-mobile nav { position: absolute; top: 100%; right: 0; left: 0; background: var(--carte); border-bottom: 1px solid var(--filet); box-shadow: var(--ombre-2); padding: 10px 32px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
-  .public-menu-mobile nav a { display: flex; align-items: center; min-height: 48px; padding: 12px 10px; border-radius: var(--rayon-bouton); font-size: 14px; font-weight: 500; color: var(--encre); }
+  .public-menu-mobile nav a { display: flex; align-items: center; min-height: 48px; padding: 12px 10px; border-radius: var(--rayon-bouton); font-size: var(--pas-appui); font-weight: 500; color: var(--encre); }
   .public-menu-mobile nav a:hover { background: var(--survol); }
   .public-menu-mobile nav a[aria-current] { font-weight: 600; box-shadow: inset 3px 0 var(--prestige-champagne); }
   .public-hero-grille { grid-template-columns: 1fr; padding-block: 30px 45px; gap: 35px; }
@@ -336,32 +336,32 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
 @media (max-width: 600px) {
   .public-conteneur, .public-navigation-interieur { width: calc(100% - 36px); }
   .public-navigation-interieur { min-height: 64px; gap: 12px; }
-  .gerimmo-prestige .public-navigation .marque-gerimmo { width: 56px; }
+  .theme-thira .public-navigation .marque-gerimmo { width: 56px; }
   .public-acces .public-connexion { display: inline-flex; padding-inline: 12px; border: 1px solid var(--filet-champ); border-radius: var(--rayon-bouton); background: var(--carte); white-space: nowrap; }
-  .gerimmo-prestige .public-inscription { display: none; }
+  .theme-thira .public-inscription { display: none; }
   .public-menu-mobile nav { padding-inline: 18px; }
   .public-hero-grille { padding-top: 22px; gap: 22px; }
   .public-hero h1 { margin-block: 19px 22px; }
-  .public-chapo { font-size: 16px; }
+  .public-chapo { font-size: var(--pas-sous-titre); }
   .public-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 25px; gap: 10px; }
-  .gerimmo-prestige .site-public .public-actions :is(.btn-or, .btn-secondaire) { justify-content: center; padding-inline: 10px; gap: 6px; }
+  .theme-thira .site-public .public-actions :is(.btn-or, .btn-secondaire) { justify-content: center; padding-inline: 10px; gap: 6px; }
   .public-hero-visuel { padding-bottom: 175px; }
   .public-hero-photo { height: 265px; border-top-left-radius: 75px; }
-  .public-photo-legende { top: 15px; right: 12px; padding: 9px 12px; font-size: 12px; }
+  .public-photo-legende { top: 15px; right: 12px; padding: 9px 12px; font-size: var(--pas-mention); }
   .public-hero-apercu { left: 10px; width: calc(100% - 20px); }
   .public-hero-apercu .grid.grid-cols-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .public-hero-apercu .kpi.rouge { grid-column: auto; }
-  .public-hero-apercu .kpi .chiffre { font-size: 20px; }
-  .public-hero-apercu .kpi .libelle-champ { font-size: 12px; letter-spacing: .03em; }
-  .public-hero-apercu .kpi { padding: 8px !important; }
+  .public-hero-apercu .kpi .chiffre { font-size: var(--pas-section); }
+  .public-hero-apercu .kpi .libelle-champ { font-size: var(--pas-mention); letter-spacing: .03em; }
+  .public-hero-apercu .kpi { padding: 8px; }
   .public-reperes { gap: 14px 8px; padding-block: 22px; }
-  .public-reperes span { font-size: 12px; gap: 7px; }
+  .public-reperes span { font-size: var(--pas-mention); gap: 7px; }
   .public-outils-rapides ul { grid-template-columns: 1fr; gap: 0; }
   .public-outils-rapides li a { flex-direction: row; align-items: center; border-left: 0; border-top: 1px solid var(--filet); border-radius: 0; padding: 12px 0; min-height: 60px; gap: 12px; }
   .public-outils-rapides li a > svg { margin: 0 0 0 auto; }
   .public-section { padding-block: 48px; }
   .public-titre-section { flex-direction: column; gap: 18px; margin-bottom: 25px; }
-  .public-titre-section > p { max-width: none; font-size: 14px; }
+  .public-titre-section > p { max-width: none; font-size: var(--pas-appui); }
   .public-fonctions, .public-espaces { grid-template-columns: 1fr; gap: 14px; }
   .public-fonction { padding: 21px; }
   .public-fonction h3 { margin-top: 14px; }
@@ -376,7 +376,7 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
   .offres-choix button { padding-inline: 13px; }
   .public-journal-grille { grid-template-columns: 1fr; }
   .public-faq { grid-template-columns: 1fr; gap: 28px; }
-  .public-faq summary { font-size: 15px; gap: 15px; }
+  .public-faq summary { font-size: var(--pas-corps); gap: 15px; }
   .public-contact { padding-bottom: 48px; }
   .public-contact-interieur { padding: 27px 22px; gap: 32px; }
   .public-pied-grille { grid-template-columns: 1fr 1fr; padding-block: 35px; gap: 25px 18px; }
@@ -389,9 +389,9 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
 @media (max-width: 350px) { .public-actions { grid-template-columns: 1fr; } }
 @media (min-width: 640px) { .public-lecture { padding: 40px 28px; } }
 @media (prefers-reduced-motion: reduce) {
-  .gerimmo-prestige .site-public :is(a.public-article, a.vitrine-carte, a.outil-lien-carte),
+  .theme-thira .site-public :is(a.public-article, a.vitrine-carte, a.outil-lien-carte),
   .public-exemple summary svg, .public-faq summary svg, .public-appel-bouton, .offres-choix button { transition: none; }
-  .gerimmo-prestige .site-public :is(a.public-article, a.vitrine-carte, a.outil-lien-carte):hover { transform: none; }
+  .theme-thira .site-public :is(a.public-article, a.vitrine-carte, a.outil-lien-carte):hover { transform: none; }
 }
 @media print { .site-public { background: var(--carte); } .site-public .public-conteneur { width: 100%; } }
 
@@ -402,18 +402,18 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
 .demande-rappel { display: grid; grid-template-columns: .85fr 1.15fr; gap: 32px; align-items: start; border: 1px solid var(--border); border-radius: var(--rayon-carte); background: var(--carte); padding: 28px; box-shadow: var(--ombre-1); color: var(--encre); }
 .demande-rappel-texte { display: flex; gap: 14px; align-items: flex-start; }
 .demande-rappel-icone { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--or-clair); color: var(--encre); }
-.gerimmo-prestige .demande-rappel h2 { font-size: var(--titre-2); line-height: 1.2; margin: 0; }
-.demande-rappel-texte p { margin-top: 10px; font-size: 15px; line-height: 1.7; color: var(--texte-secondaire); }
+.theme-thira .demande-rappel h2 { font-size: var(--titre-2); line-height: 1.2; margin: 0; }
+.demande-rappel-texte p { margin-top: 10px; font-size: var(--pas-corps); line-height: 1.7; color: var(--texte-secondaire); }
 .demande-rappel-formulaire { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.gerimmo-prestige .demande-rappel-formulaire label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--encre); }
-.demande-rappel-formulaire :is(input:not([type="checkbox"], [aria-hidden]), select) { width: 100%; font-size: 16px; }
-.gerimmo-prestige .demande-rappel-formulaire label.demande-rappel-accord { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; margin: 0; font-weight: 500; line-height: 1.5; }
+.theme-thira .demande-rappel-formulaire label { display: block; margin-bottom: 6px; font-size: var(--pas-appui); font-weight: 600; color: var(--encre); }
+.demande-rappel-formulaire :is(input:not([type="checkbox"], [aria-hidden]), select) { width: 100%; font-size: var(--pas-sous-titre); }
+.theme-thira .demande-rappel-formulaire label.demande-rappel-accord { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; margin: 0; font-weight: 500; line-height: 1.5; }
 .demande-rappel-accord input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; accent-color: var(--nuit-menu); }
 .demande-rappel-envoi { grid-column: 1 / -1; }
-.gerimmo-prestige .demande-rappel-envoi .btn-or { width: 100%; justify-content: center; min-height: 44px; }
-.demande-rappel-envoi p { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--texte-secondaire); }
-.demande-rappel-erreur { grid-column: 1 / -1; border-radius: var(--rayon-bouton); background: var(--destructive-soft); padding: 9px 12px; font-size: 14px; font-weight: 500; color: var(--destructive-soft-foreground); }
-.demande-rappel-succes { border: 1px solid var(--or-filet); border-radius: var(--rayon-carte); background: var(--or-clair); padding: 16px 18px; font-size: 15px; line-height: 1.6; color: var(--encre); }
+.theme-thira .demande-rappel-envoi .btn-or { width: 100%; justify-content: center; min-height: 44px; }
+.demande-rappel-envoi p { margin-top: 10px; font-size: var(--pas-mention); line-height: 1.6; color: var(--texte-secondaire); }
+.demande-rappel-erreur { grid-column: 1 / -1; border-radius: var(--rayon-bouton); background: var(--destructive-soft); padding: 9px 12px; font-size: var(--pas-appui); font-weight: 500; color: var(--destructive-soft-foreground); }
+.demande-rappel-succes { border: 1px solid var(--or-filet); border-radius: var(--rayon-carte); background: var(--or-clair); padding: 16px 18px; font-size: var(--pas-corps); line-height: 1.6; color: var(--encre); }
 @media (max-width: 900px) { .demande-rappel { grid-template-columns: 1fr; gap: 22px; } }
 @media (max-width: 600px) { .demande-rappel { padding: 22px 18px; } .demande-rappel-formulaire { grid-template-columns: 1fr; } }
 .public-rappel { padding-top: 24px; padding-bottom: 24px; }

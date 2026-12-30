@@ -120,7 +120,7 @@ export default async function PageArticle({ params }: PageProps<"/journal/[slug]
           <p className="public-article-chapo mt-5">{a.chapo}</p>
         )}
 
-        <div className="mt-8 text-[15px]">
+        <div className="mt-8 text-[length:var(--pas-corps)]">
           <TexteMarkdown contenu={a.corps ?? ""} />
         </div>
 
@@ -131,7 +131,7 @@ export default async function PageArticle({ params }: PageProps<"/journal/[slug]
             ou un article sur le produit, la phrase ne voulait rien dire. */}
         <aside className="loc-carte mt-12" data-appel-inscription>
           <p className="eyebrow">Dans {MARQUE.nom}</p>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--texte-secondaire)]">
+          <p className="mt-1.5 text-[length:var(--pas-appui)] leading-relaxed text-[var(--texte-secondaire)]">
             {a.veine ? (
               <>
                 Depuis le dossier du logement, vous pouvez préparer une quittance

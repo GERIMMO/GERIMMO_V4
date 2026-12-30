@@ -111,7 +111,7 @@ export function FormulaireListeAttenteAgences() {
         <button type="submit" disabled={enCours} className="btn-or">
           {enCours ? <><Spinner className="size-3" /> Envoi…</> : "Rejoindre la liste d’attente"}
         </button>
-        <p className="mt-3 text-[13px] leading-relaxed text-[var(--texte-secondaire)]">
+        <p className="mt-3 text-[length:var(--pas-mention)] leading-relaxed text-[var(--texte-secondaire)]">
           {/* Plan de conformité du 23/10 (lot 4, constat R44) : déclencheur « Inscription » et retrait traité dans le mois. */}
           Vos coordonnées servent uniquement à vous prévenir de l’ouverture de l’offre aux agences et à donner suite à
           vos réponses. Vous pouvez vous y opposer à tout moment, en répondant à l’un de nos messages ou en nous

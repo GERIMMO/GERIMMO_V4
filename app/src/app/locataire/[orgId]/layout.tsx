@@ -116,7 +116,7 @@ export default async function LayoutLocataire({
   );
 
   return (
-    <div className="loc-app gerimmo-prestige experience-unifiee" style={styleMarque(apparence)}>
+    <div className="loc-app theme-thira experience-unifiee" style={styleMarque(apparence)}>
       <LienContenu />
       <aside className="loc-late">
         <div className="loc-logo min-w-0">

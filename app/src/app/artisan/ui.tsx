@@ -28,17 +28,17 @@ import { initialesAgence } from "./libelles";
  * leurs props et leurs cibles de terrain, mais parlent la langue commune —
  * rayons `--rayon-bouton` / `--rayon-champ` / `--rayon-carte`, bouton
  * principal bleu nuit, contour des champs `--filet-champ` (3:1), survol
- * `--survol`. La classe `bouton-gerimmo` leur donne la forme, la graisse et le
+ * `--survol`. La classe `bouton-thira` leur donne la forme, la graisse et le
  * retour au toucher des boutons des autres espaces (systeme.css) ; l'anneau de
  * focus est celui de la feuille commune. Au bureau (≥ 1000 px), la coquille
  * ramène les cibles à 44 px (portail-artisan.module.css).
  */
 
 export const CLASSE_BOUTON_PRINCIPAL =
-  "bouton-gerimmo flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--marque)] px-4 text-center text-[1.0625rem] font-semibold text-[var(--sur-marque)] hover:border-[var(--marque-sombre)] hover:bg-[var(--marque-sombre)] disabled:opacity-60";
+  "bouton-thira flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--marque)] px-4 text-center text-[length:var(--pas-sous-titre)] font-semibold text-[var(--sur-marque)] hover:border-[var(--marque-sombre)] hover:bg-[var(--marque-sombre)] disabled:opacity-60";
 
 export const CLASSE_BOUTON_SECONDAIRE =
-  "bouton-gerimmo flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--ivoire)] px-4 text-center text-[1.0625rem] font-semibold text-[var(--encre)] hover:bg-[var(--survol)] disabled:opacity-60";
+  "bouton-thira flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--ivoire)] px-4 text-center text-[length:var(--pas-sous-titre)] font-semibold text-[var(--encre)] hover:bg-[var(--survol)] disabled:opacity-60";
 
 /**
  * Le bouton secondaire posé à côté d'un champ (« Rechercher », « Choisir »),
@@ -48,10 +48,10 @@ export const CLASSE_BOUTON_SECONDAIRE =
  * largeur : un seul langage de boutons dans le portail.
  */
 export const CLASSE_BOUTON_SECONDAIRE_EN_LIGNE =
-  "bouton-gerimmo flex min-h-14 w-auto shrink-0 items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--ivoire)] px-5 text-center text-[1.0625rem] font-semibold text-[var(--encre)] hover:bg-[var(--survol)] disabled:opacity-60";
+  "bouton-thira flex min-h-14 w-auto shrink-0 items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--marque)] bg-[var(--ivoire)] px-5 text-center text-[length:var(--pas-sous-titre)] font-semibold text-[var(--encre)] hover:bg-[var(--survol)] disabled:opacity-60";
 
 export const CLASSE_BOUTON_SOBRE =
-  "bouton-gerimmo flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--filet-champ)] bg-[var(--ivoire)] px-4 text-center text-base font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] disabled:opacity-60";
+  "bouton-thira flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--filet-champ)] bg-[var(--ivoire)] px-4 text-center text-base font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] disabled:opacity-60";
 
 /**
  * Lot C du visuel (17/12) : le bouton sobre à la largeur de son libellé, pour deux gestes de second rôle posés côte à
@@ -59,10 +59,10 @@ export const CLASSE_BOUTON_SOBRE =
  * un écran et un bouton sur l'autre.
  */
 export const CLASSE_BOUTON_SOBRE_EN_LIGNE =
-  "bouton-gerimmo flex min-h-12 w-auto shrink-0 items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--filet-champ)] bg-[var(--ivoire)] px-5 text-center text-base font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] disabled:opacity-60";
+  "bouton-thira flex min-h-12 w-auto shrink-0 items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--filet-champ)] bg-[var(--ivoire)] px-5 text-center text-base font-semibold text-[var(--encre)] hover:border-[var(--marque)] hover:bg-[var(--survol)] disabled:opacity-60";
 
 export const CLASSE_BOUTON_REFUS =
-  "bouton-gerimmo flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--destructive)] bg-[var(--ivoire)] px-4 text-center text-[1.0625rem] font-semibold text-[var(--destructive-soft-foreground)] hover:bg-[var(--destructive-soft)] disabled:opacity-60";
+  "bouton-thira flex min-h-14 w-full items-center justify-center gap-2 rounded-[var(--rayon-bouton)] border-2 border-[var(--destructive)] bg-[var(--ivoire)] px-4 text-center text-[length:var(--pas-sous-titre)] font-semibold text-[var(--destructive-soft-foreground)] hover:bg-[var(--destructive-soft)] disabled:opacity-60";
 
 /** 16 px minimum : en dessous, iOS zoome à la mise au point du champ. */
 export const CLASSE_CHAMP =
@@ -71,14 +71,14 @@ export const CLASSE_CHAMP =
 export const CLASSE_ZONE_TEXTE =
   "w-full rounded-[var(--rayon-champ)] border-2 border-[var(--filet-champ)] bg-[var(--ivoire)] px-3 py-2.5 text-base leading-relaxed text-[var(--corps)] focus:border-[var(--marque)]";
 
-export const CLASSE_LIBELLE = "block text-[0.9375rem] font-semibold text-[var(--encre)] min-[1000px]:text-xs";
+export const CLASSE_LIBELLE = "block text-[length:var(--pas-corps)] font-semibold text-[var(--encre)] min-[1000px]:text-xs";
 
 /**
  * Une ligne d'aide sous un champ ou un bouton. 15 px, comme l'aide de
  * « Quelle attestation » : il en existait une seconde taille, à 13 px, trop
  * petite pour le plein soleil (tour du 24/09).
  */
-export const CLASSE_AIDE = "text-[0.9375rem] text-[var(--texte-secondaire)]";
+export const CLASSE_AIDE = "text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]";
 
 /**
  * L'en-tête d'une page de second niveau : le titre, une mention, une action
@@ -106,7 +106,7 @@ export function EnteteSousPage({
       <div className="min-w-0">
         <TitreEcran rubrique={rubrique}>{titre}</TitreEcran>
         {mention && (
-          <p className="mt-1 text-[0.9375rem] text-[var(--texte-secondaire)]">{mention}</p>
+          <p className="mt-1 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">{mention}</p>
         )}
         {children}
       </div>
@@ -142,7 +142,7 @@ export function Carte({
 
 export function TitreSection({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-3 text-[1.0625rem] font-medium text-[var(--encre)]">
+    <h2 className="mb-3 text-[length:var(--pas-sous-titre)] font-medium text-[var(--encre)]">
       {children}
     </h2>
   );
@@ -168,7 +168,7 @@ export function Etiquette({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.8125rem] font-medium ${TONS[ton]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[length:var(--pas-mention)] font-medium ${TONS[ton]}`}
     >
       {children}
     </span>
@@ -190,7 +190,7 @@ export function MarqueAgence({
   nom: string | null;
   taille?: "normale" | "grande";
 }) {
-  const cote = taille === "grande" ? "size-11 text-sm" : "size-9 text-[0.8125rem]";
+  const cote = taille === "grande" ? "size-11 text-sm" : "size-9 text-[length:var(--pas-mention)]";
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <span
@@ -199,7 +199,7 @@ export function MarqueAgence({
       >
         {initialesAgence(nom)}
       </span>
-      <span className="min-w-0 truncate text-[0.9375rem] font-medium text-[var(--encre)]">
+      <span className="min-w-0 truncate text-[length:var(--pas-corps)] font-medium text-[var(--encre)]">
         {nom ?? "Votre interlocuteur"}
       </span>
     </span>
@@ -244,7 +244,7 @@ export function Erreur({ children }: { children: React.ReactNode }) {
   return (
     <p
       role="alert"
-      className="rounded-[var(--rayon-champ)] border-l-4 border-[var(--destructive)] bg-[var(--destructive-soft)] px-3.5 py-3 text-[0.9375rem] text-[var(--destructive-soft-foreground)]"
+      className="rounded-[var(--rayon-champ)] border-l-4 border-[var(--destructive)] bg-[var(--destructive-soft)] px-3.5 py-3 text-[length:var(--pas-corps)] text-[var(--destructive-soft-foreground)]"
     >
       {children}
     </p>
@@ -255,7 +255,7 @@ export function Succes({ children }: { children: React.ReactNode }) {
   return (
     <p
       role="status"
-      className="rounded-[var(--rayon-champ)] border-l-4 border-[var(--success)] bg-[var(--success-soft)] px-3.5 py-3 text-[0.9375rem] text-[var(--success-soft-foreground)]"
+      className="rounded-[var(--rayon-champ)] border-l-4 border-[var(--success)] bg-[var(--success-soft)] px-3.5 py-3 text-[length:var(--pas-corps)] text-[var(--success-soft-foreground)]"
     >
       {children}
     </p>
@@ -271,7 +271,7 @@ export function Avertissement({ children }: { children: React.ReactNode }) {
   return (
     <div
       role="alert"
-      className="rounded-[var(--rayon-champ)] border-l-4 border-[var(--warning)] bg-[var(--warning-soft)] px-3.5 py-3 text-[0.9375rem] text-[var(--warning-soft-foreground)]"
+      className="rounded-[var(--rayon-champ)] border-l-4 border-[var(--warning)] bg-[var(--warning-soft)] px-3.5 py-3 text-[length:var(--pas-corps)] text-[var(--warning-soft-foreground)]"
     >
       {children}
     </div>
@@ -283,7 +283,7 @@ export function Information({ children }: { children: React.ReactNode }) {
   return (
     <p
       role="status"
-      className="rounded-[var(--rayon-champ)] border border-[var(--filet)] bg-[var(--filet-leger)] px-3.5 py-3 text-[0.9375rem] text-[var(--corps)]"
+      className="rounded-[var(--rayon-champ)] border border-[var(--filet)] bg-[var(--filet-leger)] px-3.5 py-3 text-[length:var(--pas-corps)] text-[var(--corps)]"
     >
       {children}
     </p>
@@ -300,7 +300,7 @@ export function Retour({ href, children }: { href: string; children: React.React
   return (
     <Link
       href={href}
-      className="artisan-retour -ml-1 inline-flex min-h-11 w-fit items-center gap-1.5 px-1 text-[0.9375rem] font-medium text-[var(--texte-secondaire)] underline-offset-4 hover:text-[var(--encre)] hover:underline"
+      className="artisan-retour -ml-1 inline-flex min-h-11 w-fit items-center gap-1.5 px-1 text-[length:var(--pas-corps)] font-medium text-[var(--texte-secondaire)] underline-offset-4 hover:text-[var(--encre)] hover:underline"
     >
       <span aria-hidden>←</span>
       {children}
@@ -318,8 +318,8 @@ export function LigneInfo({
 }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-[var(--filet-leger)] py-2.5 last:border-b-0">
-      <span className="text-[0.9375rem] text-[var(--texte-secondaire)]">{libelle}</span>
-      <span className="min-w-0 text-right text-[0.9375rem] font-medium text-[var(--corps)]">
+      <span className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">{libelle}</span>
+      <span className="min-w-0 text-right text-[length:var(--pas-corps)] font-medium text-[var(--corps)]">
         {children}
       </span>
     </div>

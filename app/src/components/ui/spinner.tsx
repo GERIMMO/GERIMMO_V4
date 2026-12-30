@@ -15,7 +15,7 @@ export function Spinner({ className }: { className?: string }) {
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden
-      className={cn("size-4 shrink-0 animate-spin", className)}
+      className={cn("size-4 shrink-0 icone-chargement", className)}
     >
       <circle
         cx="12"

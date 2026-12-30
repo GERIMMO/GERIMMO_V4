@@ -1,32 +1,32 @@
 .formulaire { display: grid; gap: 22px; }
 .fichier { display: grid; gap: 20px; padding: 22px; border: 1px dashed var(--prestige-champagne); border-radius: var(--rayon-carte); background: var(--or-clair); min-width: 0; }
 .enteteFichier { display: flex; align-items: center; gap: 13px; color: var(--encre); }
-.enteteFichier label { font-size: 15px; font-weight: 600; }
-.enteteFichier p { margin-top: 5px; color: var(--texte-secondaire); font-size: 13px; }
+.enteteFichier label { font-size: var(--pas-corps); font-weight: 600; }
+.enteteFichier p { margin-top: 5px; color: var(--texte-secondaire); font-size: var(--pas-mention); }
 .champ { display: grid; gap: 8px; min-width: 0; }
-.champ select, .champ input { width: 100%; min-width: 0; min-height: var(--cible-tactile); border: 1px solid var(--filet-champ); border-radius: var(--rayon-champ); background: var(--carte); padding: 9px 12px; font-size: 14px; }
-.aide { font-size: 12px; line-height: 1.5; color: var(--texte-secondaire); }
+.champ select, .champ input { width: 100%; min-width: 0; min-height: var(--cible-tactile); border: 1px solid var(--filet-champ); border-radius: var(--rayon-champ); background: var(--carte); padding: 9px 12px; font-size: var(--pas-appui); }
+.aide { font-size: var(--pas-mention); line-height: 1.5; color: var(--texte-secondaire); }
 .options { border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
-.options summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; font-size: 13px; cursor: pointer; list-style: none; }
+.options summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; font-size: var(--pas-mention); cursor: pointer; list-style: none; }
 .options summary::-webkit-details-marker { display: none; }
-.options summary small { margin-left: 8px; font-size: 12px; color: var(--texte-secondaire); }
+.options summary small { margin-left: 8px; font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .options summary svg { transition: transform var(--duree-rapide) ease; }
 .options[open] summary svg { transform: rotate(180deg); }
 .champsOptions { display: grid; gap: 18px; padding: 5px 0 20px; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .actions > * { min-height: var(--cible-tactile); display: inline-flex; align-items: center; justify-content: center; }
-.resumeLien { font-size: 13px; overflow-wrap: anywhere; color: var(--texte-secondaire); }
-.lienLot { display: flex; align-items: flex-start; gap: 10px; min-height: var(--cible-tactile); font-size: 14px; color: var(--encre); cursor: pointer; overflow-wrap: anywhere; }
+.resumeLien { font-size: var(--pas-mention); overflow-wrap: anywhere; color: var(--texte-secondaire); }
+.lienLot { display: flex; align-items: flex-start; gap: 10px; min-height: var(--cible-tactile); font-size: var(--pas-appui); color: var(--encre); cursor: pointer; overflow-wrap: anywhere; }
 .lienLot input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--marque); }
-.lienLot small { display: block; margin-top: 3px; font-size: 12px; color: var(--texte-secondaire); }
+.lienLot small { display: block; margin-top: 3px; font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .succes { display: grid; justify-items: start; gap: 20px; padding: 8px 0; }
-.succes > p[role="status"] { font-size: 18px; font-weight: 600; }
+.succes > p[role="status"] { font-size: var(--pas-sous-titre); font-weight: 600; }
 .iconeSucces { padding: 12px; border-radius: 50%; background: var(--success-soft); color: var(--success-soft-foreground); }
-.avertissement { font-size: 13px; line-height: 1.6; color: var(--texte-secondaire); }
+.avertissement { font-size: var(--pas-mention); line-height: 1.6; color: var(--texte-secondaire); }
 @media (max-width: 640px) {
   .formulaire { gap: 18px; }
   .fichier { padding: 16px; gap: 16px; }
-  .champ select, .champ input { font-size: 16px; }
+  .champ select, .champ input { font-size: var(--pas-sous-titre); }
   .options summary small { display: block; margin: 4px 0 0; }
   .actions > :first-child { flex: 1; }
 }

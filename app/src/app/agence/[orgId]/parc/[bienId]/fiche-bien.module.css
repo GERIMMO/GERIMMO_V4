@@ -3,17 +3,17 @@
    L'ordre de lecture fait la hiérarchie : logements, incidents, dépenses, puis le dossier du bâtiment replié. */
 .fiche { min-width:0; }
 .locations { overflow:hidden; }
-.locations :global(.puce) { font-size:12px; }
+.locations :global(.puce) { font-size:var(--pas-mention); }
 
 /* Location en cours d'un lot : qui, quel loyer, et les deux accès utiles. */
 .locationResume { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:4px 0 4px 8px; }
 .locationResume > div:first-child { display:grid;gap:4px;min-width:0; }
-.locationResume strong { font-size:13px;font-weight:600;color:var(--encre); }
-.locationResume span { font-size:12px;color:var(--texte-secondaire);line-height:1.5; }
+.locationResume strong { font-size:var(--pas-mention);font-weight:600;color:var(--encre); }
+.locationResume span { font-size:var(--pas-mention);color:var(--texte-secondaire);line-height:1.5; }
 .accesLocation { display:flex;flex-wrap:wrap;gap:4px 14px; }
-.accesLocation a { min-height:36px;display:inline-flex;align-items:center;color:var(--marque);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px; }
+.accesLocation a { min-height:36px;display:inline-flex;align-items:center;color:var(--marque);font-size:var(--pas-mention);font-weight:600;text-decoration:underline;text-underline-offset:3px; }
 .optionsLot { padding-left:8px; }
-.optionsLot > summary { width:fit-content;min-height:32px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--texte-secondaire); }
+.optionsLot > summary { width:fit-content;min-height:32px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:var(--pas-mention);color:var(--texte-secondaire); }
 .optionsLot > summary::after { content:'⌄'; }
 .optionsLot[open] > summary::after { content:'⌃'; }
 
@@ -24,16 +24,16 @@
 .batiment > summary { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;min-height:66px;cursor:pointer;list-style:none;color:var(--encre); }
 .batiment > summary::-webkit-details-marker { display:none; }
 .batiment > summary > span { font-size:var(--titre-3);font-weight:600; }
-.batiment > summary::after { content:'⌄';font-size:20px;margin-left:auto;color:var(--texte-secondaire); }
+.batiment > summary::after { content:'⌄';font-size:var(--pas-section);margin-left:auto;color:var(--texte-secondaire); }
 .batiment[open] > summary::after { content:'⌃'; }
-.batiment > summary small { font-size:12px;color:var(--texte-secondaire); }
+.batiment > summary small { font-size:var(--pas-mention);color:var(--texte-secondaire); }
 
 .administration { border-top:1px solid var(--filet);padding-top:4px; }
-.administration > summary { display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--texte-secondaire);font-size:13px; }
+.administration > summary { display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--texte-secondaire);font-size:var(--pas-mention); }
 .administration > summary::after { content:'⌄';margin-left:8px; }
 
 .preparation { border:1px solid var(--filet);border-radius:var(--rayon-bouton);background:var(--carte);padding:0 12px; }
-.preparation > summary { display:flex;align-items:center;min-height:44px;font-size:13px;color:var(--encre);cursor:pointer; }
+.preparation > summary { display:flex;align-items:center;min-height:44px;font-size:var(--pas-mention);color:var(--encre);cursor:pointer; }
 .preparation > summary::after { content:"⌄";margin-left:auto;color:var(--texte-secondaire); }
 
 @media(max-width:600px){

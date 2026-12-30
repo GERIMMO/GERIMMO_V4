@@ -250,7 +250,7 @@ function PageTarifsAbonnement() {
           chemins={["/outils/rentabilite-locative", "/outils/simulateur-lmnp", "/outils/comparateur-gli-visale"]}
         />
 
-        <p className="text-[13px] text-[var(--texte-secondaire)]">{mentionTaxes}</p>
+        <p className="text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">{mentionTaxes}</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/inscription" className="btn-or">
             Commencer l’essai gratuit

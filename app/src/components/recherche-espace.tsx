@@ -83,7 +83,7 @@ function FenetreRecherche({ orgId, racine, fermer }: { orgId: string; racine: st
       </div>
       <div className="recherche-resultats" aria-busy={chargement}>
         <p id="recherche-aide" className="text-sm text-muted-foreground">{texte.length < 2 ? "Saisissez au moins 2 caractères, ou accédez directement à une rubrique." : "Les résultats sont limités à vos accès dans cet espace."}</p>
-        {chargement && <p role="status" className="flex items-center gap-2 py-5 text-sm"><LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden="true" />Recherche en cours…</p>}
+        {chargement && <p role="status" className="flex items-center gap-2 py-5 text-sm"><LoaderCircle className="size-4 icone-chargement" aria-hidden="true" />Recherche en cours…</p>}
         {resultat?.erreur && <div role="alert" className="err mt-3"><p>{resultat.erreur}</p><button type="button" className="mt-2 underline" onClick={() => recommencer((n) => n + 1)}>Réessayer</button></div>}
         {texte.length >= 2 && resultat && !resultat.erreur && resultat.resultats.length === 0 && <p role="status" className="py-5">Aucun dossier trouvé. Essayez un nom, un titre de document, un numéro d’incident ou un montant.</p>}
         {resultat && <ul className="mt-3 divide-y divide-border" onKeyDown={(e) => {

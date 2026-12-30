@@ -68,11 +68,11 @@ export function ChiffreHero({
           : "text-[var(--marque-sombre)]";
   return (
     <div className="min-w-0">
-      <p className="text-[13.5px] font-medium text-[var(--texte-secondaire)]">{libelle}</p>
+      <p className="text-[length:var(--pas-appui)] font-medium text-[var(--texte-secondaire)]">{libelle}</p>
       <p data-testid={testId} className={`outil-hero montant ${couleur}`}>
         {valeur}
       </p>
-      {sous && <div className="mt-1.5 text-[13.5px] text-[var(--texte-secondaire)]">{sous}</div>}
+      {sous && <div className="mt-1.5 text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">{sous}</div>}
     </div>
   );
 }
@@ -91,10 +91,10 @@ export function Chiffre({
 }) {
   return (
     <div className="outil-chiffre min-w-0">
-      <p className="text-[12.5px] font-medium text-[var(--texte-secondaire)]">{libelle}</p>
+      <p className="text-[length:var(--pas-mention)] font-medium text-[var(--texte-secondaire)]">{libelle}</p>
       <p
         data-testid={testId}
-        className={`montant mt-0.5 font-heading text-[20px] font-bold leading-tight tracking-[-0.01em] ${
+        className={`montant mt-0.5 font-heading text-[length:var(--pas-section)] font-bold leading-tight tracking-[-0.01em] ${
           accent ? "text-[var(--marque-sombre)]" : "text-[var(--encre)]"
         }`}
       >
@@ -167,7 +167,7 @@ export function Barres({ barres, max, libelle }: { barres: Barre[]; max?: number
         const part = plafond > 0 ? Math.min(100, (Math.max(0, b.valeur) / plafond) * 100) : 0;
         return (
           <div key={b.libelle} className="min-w-0">
-            <div className="flex items-baseline justify-between gap-3 text-[13.5px]">
+            <div className="flex items-baseline justify-between gap-3 text-[length:var(--pas-appui)]">
               <span className="min-w-0 text-[var(--corps)]">{b.libelle}</span>
               <span data-testid={b.testId} className="montant shrink-0 font-semibold text-[var(--encre)]">
                 {b.texte}
@@ -176,7 +176,7 @@ export function Barres({ barres, max, libelle }: { barres: Barre[]; max?: number
             <div className="outil-piste mt-1.5" aria-hidden>
               <span className={`outil-barre outil-barre-${b.ton ?? "marque"}`} style={{ width: `${part}%` }} />
             </div>
-            {b.note && <p className="mt-1 text-[12.5px] text-[var(--texte-secondaire)]">{b.note}</p>}
+            {b.note && <p className="mt-1 text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">{b.note}</p>}
           </div>
         );
       })}

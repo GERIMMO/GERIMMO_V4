@@ -149,7 +149,7 @@ export default async function PageArtisanAccueil() {
           <TitreSection>Vos attestations</TitreSection>
           <ul className="space-y-1.5">
             {piecesTendues.map(({ piece, degre }) => (
-              <li key={piece.piece_id} className="text-[0.9375rem] text-[var(--corps)]">
+              <li key={piece.piece_id} className="text-[length:var(--pas-corps)] text-[var(--corps)]">
                 <span className="font-medium">{libelle(PIECES_ARTISAN, piece.type)}</span> —{" "}
                 {texteEcheance(piece.jours_avant_echeance, piece.expiree)}
                 {piece.type === "decennale" && degre === "expiree" && (
@@ -163,7 +163,7 @@ export default async function PageArtisanAccueil() {
           </ul>
           <Link
             href="/artisan/attestations"
-            className="mt-3 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
+            className="mt-3 inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-medium text-[var(--encre)] underline underline-offset-4"
           >
             Déposer une attestation à jour
           </Link>
@@ -314,7 +314,7 @@ export default async function PageArtisanAccueil() {
           </div>
           <Link
             href="/artisan/agenda"
-            className="mt-3 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
+            className="mt-3 inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-medium text-[var(--encre)] underline underline-offset-4"
           >
             Voir tout mon agenda
           </Link>

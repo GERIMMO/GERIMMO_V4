@@ -113,7 +113,7 @@ describe("ChiffresBien — la liste de définitions de la fiche d'un bien (DES-A
 
 describe("feuilles de style — barres fixes, rail de tablette", () => {
   const globals = css("globals.css");
-  const prestige = css("prestige.css");
+  const prestige = css("composants.css");
 
   it("DES-A-01 : la racine réserve la barre basse à l'espace agence/propriétaire/locataire pour le focus", () => {
     const bloc = /@media \(max-width: 640px\) \{[\s\S]*?html:has\(\.coquille-basse\)\s*\{\s*scroll-padding-bottom:\s*calc\((\d+)px \+ env\(safe-area-inset-bottom, 0px\)\)/.exec(globals);
@@ -162,7 +162,7 @@ describe("feuilles de style — barres fixes, rail de tablette", () => {
 
   it("rails propriétaire et locataire : même largeur (76 px) et mêmes marges de libellé", () => {
     expect(globals).toMatch(/@media \(max-width: 1023px\) \{\s*:root \{ --largeur-late: 76px; \}/);
-    expect(prestige).toMatch(/\.gerimmo-prestige \.coquille-late \.coquille-menu a \{ padding: 9px 2px; \}/);
-    expect(prestige).toMatch(/\.gerimmo-prestige \.loc-late \.loc-menu a \{ padding: 9px 2px; \}/);
+    expect(prestige).toMatch(/\.theme-thira \.coquille-late \.coquille-menu a \{ padding: 9px 2px; \}/);
+    expect(prestige).toMatch(/\.theme-thira \.loc-late \.loc-menu a \{ padding: 9px 2px; \}/);
   });
 });

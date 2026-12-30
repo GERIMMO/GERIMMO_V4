@@ -31,7 +31,7 @@ import { Avertissement, Erreur, Succes } from "../../../ui";
 function Etat({ dejaEnvoyee, pending }: { dejaEnvoyee: boolean; pending: boolean }) {
   if (pending) {
     return (
-      <p className="flex items-center justify-center gap-2.5 text-[0.9375rem] text-[var(--texte-secondaire)]">
+      <p className="flex items-center justify-center gap-2.5 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
         <span className="rond-attente" aria-hidden />
         Envoi de la photo…
       </p>
@@ -39,7 +39,7 @@ function Etat({ dejaEnvoyee, pending }: { dejaEnvoyee: boolean; pending: boolean
   }
   if (dejaEnvoyee) return null;
   return (
-    <p className="text-center text-[0.9375rem] text-[var(--texte-secondaire)]">
+    <p className="text-center text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
       La photo part dès que vous l’avez prise.
     </p>
   );
@@ -97,12 +97,12 @@ export function PhotoChantier({
           />
           <circle cx="12" cy="13" r="3.4" />
         </svg>
-        <span className="text-[1.0625rem] font-medium">
+        <span className="text-[length:var(--pas-sous-titre)] font-medium">
           {envoyee ? `${titre} — envoyée` : titre}
         </span>
-        {aide && <span className="text-[0.9375rem] font-normal">{aide}</span>}
+        {aide && <span className="text-[length:var(--pas-corps)] font-normal">{aide}</span>}
         {envoyee && (
-          <span className="text-[0.9375rem] font-normal">
+          <span className="text-[length:var(--pas-corps)] font-normal">
             Toucher pour en ajouter une autre
           </span>
         )}

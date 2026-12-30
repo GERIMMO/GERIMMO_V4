@@ -20,7 +20,7 @@ export function MarqueGerimmo({
   tuile?: boolean;
 }) {
   return (
-    <span className={`marque-gerimmo ${surEncre ? "marque-gerimmo-sur-encre" : ""} ${tuile ? "marque-gerimmo-tuile" : ""} ${className}`}>
+    <span className={`marque-gerimmo ${surEncre ? "marque-gerimmo-sur-encre" : ""} ${tuile ? "marque-thira-tuile" : ""} ${className}`}>
       <Image
         src={CHARTE_GERIMMO.logoTransparent}
         alt={`${MARQUE.nom} — L’immobilier en confiance`}

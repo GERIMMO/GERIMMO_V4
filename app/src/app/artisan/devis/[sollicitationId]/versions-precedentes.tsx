@@ -66,14 +66,14 @@ export function VersionsPrecedentes({
                 )}
               </div>
               {v.note_revision && (
-                <p className="mt-2 whitespace-pre-wrap break-words text-[0.9375rem]">Ce qui changeait : « {v.note_revision} »</p>
+                <p className="mt-2 whitespace-pre-wrap break-words text-[length:var(--pas-corps)]">Ce qui changeait : « {v.note_revision} »</p>
               )}
               {v.decision_motif && (
-                <p className="mt-2 whitespace-pre-wrap break-words text-[0.9375rem]">
+                <p className="mt-2 whitespace-pre-wrap break-words text-[length:var(--pas-corps)]">
                   {v.decision === "revision" ? "Ce que le client demandait" : "Motif du client"} : « {v.decision_motif} »
                 </p>
               )}
-              <a href={`/api/devis/${sollicitationId}/pdf?version=${v.version}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-[var(--encre)] underline underline-offset-4">Ouvrir le PDF de la version {v.version}</a>
+              <a href={`/api/devis/${sollicitationId}/pdf?version=${v.version}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-semibold text-[var(--encre)] underline underline-offset-4">Ouvrir le PDF de la version {v.version}</a>
             </li>
           );
         })}

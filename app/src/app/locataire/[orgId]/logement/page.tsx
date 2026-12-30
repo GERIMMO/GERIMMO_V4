@@ -220,7 +220,7 @@ export default async function PageLogementLocataire(
         >
           <span className="min-w-0 flex-1">
             <span className="font-heading block text-lg text-[var(--encre)]">{bail.adresse || bail.lot_nom}</span>
-            <span className="block text-[13px] text-muted-foreground">
+            <span className="block text-[length:var(--pas-mention)] text-muted-foreground">
               {[
                 bail.adresse ? bail.lot_nom : null,
                 bail.surface_m2 != null ? `${nombreAffiche(Number(bail.surface_m2))}\u00a0m²` : null,
@@ -234,7 +234,7 @@ export default async function PageLogementLocataire(
             {/* Un seul signe de clic pour un seul déclencheur (25/09, D44) :
                 le libellé porte la flèche, plus de chevron à part qui
                 ressemblait à un second lien. */}
-            <span className="mt-1 block text-[13px] font-medium text-[var(--marque)]">
+            <span className="mt-1 block text-[length:var(--pas-mention)] font-medium text-[var(--marque)]">
               Tout mon logement en un coup d’œil&nbsp;→
             </span>
           </span>
@@ -272,7 +272,7 @@ export default async function PageLogementLocataire(
             </span>
           </div>
           {!bailMeuble && (
-            <details className="border-b border-[var(--filet)] text-[13px] text-muted-foreground" data-motifs-preavis>
+            <details className="border-b border-[var(--filet)] text-[length:var(--pas-mention)] text-muted-foreground" data-motifs-preavis>
               <summary className="min-h-11 cursor-pointer content-center font-medium text-[var(--encre)]">
                 Quels motifs réduisent le préavis à 1 mois ?
               </summary>
@@ -331,7 +331,7 @@ export default async function PageLogementLocataire(
           )}
         </div>
         {depot && depotDu > 0 && (
-          <p className="mt-3 text-[13px] text-muted-foreground">
+          <p className="mt-3 text-[length:var(--pas-mention)] text-muted-foreground">
             {/* Audit « droit visible » du 01/12/2026 (défaut 3) : le délai court à compter de la remise des clés, pas
                 de l'état des lieux (art. 22) ; formulation commune : lib/rappels-droit-locataire. */}
             {depotRecu > 0 ? "Cet argent reste le vôtre : il vous est restitué" : "Le dépôt de garantie est restitué"}{" "}

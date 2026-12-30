@@ -19,17 +19,16 @@ import { contraste, styleMarque } from "../src/lib/marque-organisation";
 const racine = resolve(__dirname, "..");
 const chrome = [process.env.GERIMMO_CHROME, process.env.PLAYWRIGHT_CHROMIUM, chromium.executablePath()].find((p): p is string => Boolean(p && existsSync(p)));
 // L'ordre d'import de src/app/layout.tsx : c'est lui qui départage les règles de même spécificité.
-// 20/11/2026 : le layout charge en dernier `systeme.css` (Design System « Maison »), qui porte les jetons du menu.
-const FEUILLES = ["globals", "prestige", "harmonie", "proprietaire", "experience-unifiee", "ambiances", "systeme"]
+const FEUILLES = ["globals", "jetons", "composants"]
   .map(nom => readFileSync(resolve(racine, `src/app/${nom}.css`), "utf8"));
 const charte = Object.entries(styleMarque({ couleur_primaire: "#0a6e46", couleur_secondaire: "#3b1f5c" }) as Record<string, string>)
   .map(([cle, valeur]) => `${cle}:${valeur}`).join(";");
 
 const CORPS = `
   <div class="admin-coquille experience-unifiee"><aside class="admin-late"><nav><a class="admin-nav-lien" href="#">Utilisateurs</a></nav></aside></div>
-  <div class="loc-app gerimmo-prestige experience-unifiee" id="locataire"><aside class="loc-late"><div class="loc-logo"><a href="#">Agence Alpha</a></div></aside><a class="btn-or" href="#">Signaler un problème</a></div>
-  <div class="loc-app gerimmo-prestige experience-unifiee" id="locataire-charte" style="${charte}"><a class="btn-or" href="#">Signaler un problème</a></div>
-  <div class="coquille gerimmo-prestige espace-proprietaire"><aside class="coquille-late"></aside><div class="coquille-corps"><header class="coquille-haut"><span class="ambiance-repere"></span></header></div></div>`;
+  <div class="loc-app theme-thira experience-unifiee" id="locataire"><aside class="loc-late"><div class="loc-logo"><a href="#">Agence Alpha</a></div></aside><a class="btn-or" href="#">Signaler un problème</a></div>
+  <div class="loc-app theme-thira experience-unifiee" id="locataire-charte" style="${charte}"><a class="btn-or" href="#">Signaler un problème</a></div>
+  <div class="coquille theme-thira espace-proprietaire"><aside class="coquille-late"></aside><div class="coquille-corps"><header class="coquille-haut"><span class="ambiance-repere"></span></header></div></div>`;
 
 describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
   let navigateur: Browser;
@@ -44,7 +43,7 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
       const chemin = new URL(route.request().url()).pathname;
       if (chemin.startsWith("/illustrations/")) { photos.push(chemin); return route.fulfill({ status: 204, body: "" }); }
       if (chemin !== "/banc") return route.fulfill({ status: 404, body: "" });
-      const html = `<!doctype html><html lang="fr" ${ambiance ? 'data-ambiance-site="automne" style="--ambiance-image:url(/illustrations/accueil-evenements/automne.webp)"' : ""}><head>${FEUILLES.map(f => `<style>${f}</style>`).join("")}</head><body class="gerimmo-prestige">${CORPS}</body></html>`;
+      const html = `<!doctype html><html lang="fr" ${ambiance ? 'data-ambiance-site="automne" style="--ambiance-image:url(/illustrations/accueil-evenements/automne.webp)"' : ""}><head>${FEUILLES.map(f => `<style>${f}</style>`).join("")}</head><body class="theme-thira">${CORPS}</body></html>`;
       return route.fulfill({ contentType: "text/html; charset=utf-8", body: html });
     });
     await page.goto("http://localhost/banc", { waitUntil: "load" });

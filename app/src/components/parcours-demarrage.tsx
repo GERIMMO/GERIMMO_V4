@@ -155,7 +155,7 @@ export async function ParcoursDemarrage({
             >
               <span
                 aria-hidden
-                className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] ${
+                className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-[length:var(--pas-mention)] ${
                   e.faite
                     ? "bg-[var(--marque)] text-[var(--sur-marque)]"
                     : courante
@@ -173,7 +173,7 @@ export async function ParcoursDemarrage({
                   <span className="sr-only">{e.faite ? "— fait" : "— à faire"}</span>
                 </span>
                 {e.detail && (
-                  <span className="mt-1 block text-[13px] text-muted-foreground">{e.detail}</span>
+                  <span className="mt-1 block text-[length:var(--pas-mention)] text-muted-foreground">{e.detail}</span>
                 )}
                 {/* CHAQUE étape non faite porte son geste (25/09, D05) : seule
                     la suivante avait un bouton, et « Un lot en état d'être
@@ -181,7 +181,7 @@ export async function ParcoursDemarrage({
                     devait deviner que ça se passe dans la fiche du lot. La
                     suivante garde le bouton plein ; les autres, un lien. */}
                 {!e.faite && !courante && (
-                  <Link href={lien(base, e)} className="lien-discret mt-1.5 inline-block text-[13px]">
+                  <Link href={lien(base, e)} className="lien-discret mt-1.5 inline-block text-[length:var(--pas-mention)]">
                     {libelle?.geste ?? "Continuer"}&nbsp;→
                   </Link>
                 )}
@@ -218,7 +218,7 @@ export async function ParcoursDemarrage({
       ) : (
         // « Vous n'aurez plus rien à lancer » était faux (27/09) : chaque
         // encaissement se déclare. On dit ce qui reste à faire, et seulement ça.
-        <p className="mt-3 text-[13px] text-muted-foreground">
+        <p className="mt-3 text-[length:var(--pas-mention)] text-muted-foreground">
           Une fois le bail actif, le loyer du mois est calculé seul le 1ᵉʳ
           . Il vous
           reste un geste&nbsp;: déclarer chaque encaissement — la quittance

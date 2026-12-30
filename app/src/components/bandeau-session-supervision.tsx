@@ -27,7 +27,7 @@ export async function BandeauSessionSupervision() {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[var(--destructive)] px-4 py-2 text-center text-[13px] text-[var(--sur-encre)]"
+      className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[var(--destructive)] px-4 py-2 text-center text-[length:var(--pas-mention)] text-[var(--sur-encre)]"
     >
       <span>
         <b>Diagnostic en lecture seule</b> — espace de{" "}

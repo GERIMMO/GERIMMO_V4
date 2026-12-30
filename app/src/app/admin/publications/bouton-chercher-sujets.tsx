@@ -29,8 +29,8 @@ export function BoutonChercherSujets() {
   return (
     <form data-saisie-confirmee action={action} className="flex flex-wrap items-center gap-3">
       <Envoi />
-      {etat.succes && <span className="text-[13px] text-[var(--success)]">{etat.succes}</span>}
-      {etat.erreur && <span className="text-[13px] text-[var(--destructive)]">{etat.erreur}</span>}
+      {etat.succes && <span className="text-[length:var(--pas-mention)] text-[var(--success)]">{etat.succes}</span>}
+      {etat.erreur && <span className="text-[length:var(--pas-mention)] text-[var(--destructive)]">{etat.erreur}</span>}
     </form>
   );
 }

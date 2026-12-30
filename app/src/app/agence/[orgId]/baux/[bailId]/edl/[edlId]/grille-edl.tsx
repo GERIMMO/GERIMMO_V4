@@ -335,7 +335,7 @@ export function GrilleEdl({
           <div key={g.titre} id={ancrePiece(i)} className="scroll-mt-20 space-y-1">
             {/* Le nom de la pièce est le repère de la grille : un titre, pas
                 un sur-titre gris de 11 px plus pâle que ses lignes (24/09). */}
-            <h3 className="text-[15px] font-semibold text-foreground">{g.titre}</h3>
+            <h3 className="text-[length:var(--pas-corps)] font-semibold text-foreground">{g.titre}</h3>
             {g.lignes.map((l) => (
               <div key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-1.5 text-sm">
                 <span className="min-w-0 flex-1 sm:w-40 sm:flex-none sm:truncate">{l.libelle}</span>
@@ -479,7 +479,7 @@ export function GrilleEdl({
             <div className="flex flex-wrap items-center justify-between gap-2">
               {/* Le nom de la pièce est le repère de la grille : un titre, pas
                   un sur-titre gris de 11 px plus pâle que ses lignes (24/09). */}
-              <h3 className="text-[15px] font-semibold text-foreground">{g.titre}</h3>
+              <h3 className="text-[length:var(--pas-corps)] font-semibold text-foreground">{g.titre}</h3>
               <span className="flex flex-wrap items-center gap-3">
                 {/* Maquette v3 : toute la section conforme à l'entrée d'un geste */}
                 {reprenables.length > 0 && (

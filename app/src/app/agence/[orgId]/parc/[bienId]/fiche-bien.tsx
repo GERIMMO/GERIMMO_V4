@@ -428,7 +428,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
                   {locationsCourantes.data.filter(b=>b.lot_id===lot.id).map(b=>{const personne=Array.isArray(b.locataire)?b.locataire[0]:b.locataire;const edl=b.etats_des_lieux?.find(e=>e.type==="entree");return <div key={b.id} className={styles.locationResume}><div><strong>{personne?nomComplet(personne):"Locataire à renseigner"}</strong><span>{TYPES_BAIL[b.type]??b.type}{b.loyer_hc!=null&&b.charges!=null?` · ${eur(Number(b.loyer_hc)+Number(b.charges))} / mois, charges comprises`:" · Loyer à compléter"}</span></div><div className={styles.accesLocation}><Link href={`${base}/baux/${b.id}`}>Bail →</Link>{edl&&<Link href={`${base}/baux/${b.id}/edl/${edl.id}`}>État des lieux →</Link>}</div></div>})}
                   {propres.length > 0 && (
                     <details className="group">
-                      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center text-[13px] text-muted-foreground hover:text-foreground">
+                      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center text-[length:var(--pas-mention)] text-muted-foreground hover:text-foreground">
                         <span className="group-open:hidden">
                           Voir ce qui bloque ce lot ({propres.length})
                         </span>

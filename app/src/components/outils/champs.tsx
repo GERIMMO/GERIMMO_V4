@@ -12,11 +12,11 @@ import { InfoContextuelle } from "@/components/info-contextuelle";
 // cocher deviennent des interrupteurs (case native, dessinée en CSS).
 
 const CLASSE_CHAMP = "outil-champ";
-const CLASSE_LIBELLE = "mb-1.5 block text-[13px] font-semibold text-[var(--encre)]";
+const CLASSE_LIBELLE = "mb-1.5 block text-[length:var(--pas-mention)] font-semibold text-[var(--encre)]";
 
 function Aide({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <p id={id} className="mt-1.5 text-[12.5px] leading-snug text-[var(--texte-secondaire)]">
+    <p id={id} className="mt-1.5 text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">
       {children}
     </p>
   );
@@ -188,7 +188,7 @@ export function Case({
   const idAide = aide ? `${id}-aide` : undefined;
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center justify-between gap-4 text-[14px] text-[var(--corps)]">
+      <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center justify-between gap-4 text-[length:var(--pas-appui)] text-[var(--corps)]">
         <span>{libelle}</span>
         <input
           id={id}
@@ -217,7 +217,7 @@ export function Groupe({
   return (
     <fieldset className="outil-groupe min-w-0">
       <legend className="outil-groupe-titre">{legende}</legend>
-      {description && <p className="-mt-1 mb-3 text-[13px] leading-snug text-[var(--texte-secondaire)]">{description}</p>}
+      {description && <p className="-mt-1 mb-3 text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">{description}</p>}
       <div className="space-y-4">{children}</div>
     </fieldset>
   );

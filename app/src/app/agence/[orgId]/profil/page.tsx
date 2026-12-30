@@ -255,7 +255,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
             {/* Le lien reste visible ; sur téléphone il se coupe au « ? »
                 plutôt qu'au milieu de « parrain » (24/09), et les gestes
                 « Copier » / « Partager » sont juste dessous. */}
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[length:var(--pas-mention)] text-muted-foreground">
               Lien à partager :{" "}
               <code className="text-[var(--corps)] [overflow-wrap:anywhere]">
                 {lienParrainage.split("?")[0]}

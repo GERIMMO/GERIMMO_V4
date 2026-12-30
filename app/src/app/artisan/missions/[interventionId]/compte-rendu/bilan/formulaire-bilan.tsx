@@ -86,7 +86,7 @@ export function FormulaireBilan({
   return (
     <div className="space-y-5">
       {montantDevisCents !== null && <Carte><TitreSection>Budget autorisé : {euros(montantDevisCents)}</TitreSection>
-        {avenants.map(a => <div key={a.id} className="mt-3 border-t border-[var(--filet-leger)] pt-3 text-[0.9375rem]">
+        {avenants.map(a => <div key={a.id} className="mt-3 border-t border-[var(--filet-leger)] pt-3 text-[length:var(--pas-corps)]">
           <p className="font-semibold">{a.statut === "a_decider" ? "Accord attendu" : a.statut === "accepte" ? "Dépassement accepté" : a.statut === "refuse" ? "Dépassement refusé" : "Demande annulée"} · {euros(a.nouveau_montant_cents)}</p>
           <p>{a.motif}</p>{a.decision_motif && <p className="text-[var(--texte-secondaire)]">Réponse : {a.decision_motif}</p>}
         </div>)}
@@ -103,7 +103,7 @@ export function FormulaireBilan({
             Le coût dépasse le devis accepté ?
             <span aria-hidden className="information-chevron">⌄</span>
           </summary>
-          <p className="mt-4 text-[0.9375rem] text-[var(--texte-secondaire)]">
+          <p className="mt-4 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
             Demandez l’accord avant de terminer. Le nouveau total, la raison et la décision restent dans le dossier.
           </p>
           <form data-saisie-confirmee action={actionAvenant} className="mt-4 space-y-3">
@@ -124,7 +124,7 @@ export function FormulaireBilan({
         <label htmlFor={idTravaux} className={CLASSE_LIBELLE}>
           Ce que vous avez fait
         </label>
-        <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           Une ou deux phrases suffisent. C’est ce que lira votre interlocuteur avant de
           facturer.
         </p>
@@ -143,7 +143,7 @@ export function FormulaireBilan({
           Montant final TTC{" "}
           <span className="font-normal text-[var(--texte-secondaire)]">(facultatif)</span>
         </label>
-        <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           {montantDevisCents !== null
             ? "À renseigner seulement s’il diffère du devis retenu. S’il est supérieur, l’avenant doit être accepté avant l’envoi."
             : "Si vous connaissez déjà le montant de votre facture."}
@@ -160,7 +160,7 @@ export function FormulaireBilan({
 
       <Carte>
         <TitreSection>Avez-vous trouvé autre chose que prévu ?</TitreSection>
-        <p className="text-[0.9375rem] text-[var(--corps)]">
+        <p className="text-[length:var(--pas-corps)] text-[var(--corps)]">
           Vous êtes le seul à avoir vu la cause réelle. Si elle ne correspond pas
           à ce qu’on vous avait décrit, dites-le : votre interlocuteur réexaminera la prise en charge
           avant la facturation. Vous signalez la cause, votre interlocuteur décide de l’imputation.
@@ -207,7 +207,7 @@ export function FormulaireBilan({
                   </option>
                 ))}
               </select>
-              <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+              <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
                 Une suggestion, jamais une décision.
               </p>
             </div>

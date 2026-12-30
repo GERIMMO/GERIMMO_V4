@@ -190,7 +190,7 @@ export function NavArtisan({
                   <Icone nom={e.icone} />
                   {nb > 0 && (
                     <span
-                      className="absolute -top-1.5 -right-2.5 min-w-5 rounded-full bg-[var(--marque)] px-1 text-center text-[11px] leading-5 font-medium text-[var(--sur-marque)]"
+                      className="absolute -top-1.5 -right-2.5 min-w-5 rounded-full bg-[var(--marque)] px-1 text-center text-[length:var(--pas-mention)] leading-5 font-medium text-[var(--sur-marque)]"
                     >
                       {nb > 9 ? "9+" : nb}
                     </span>
@@ -202,7 +202,7 @@ export function NavArtisan({
                     />
                   )}
                 </span>
-                <span className="w-full truncate text-[0.6875rem] leading-tight font-medium">
+                <span className="w-full truncate text-[length:var(--pas-mention)] leading-tight font-medium">
                   {e.libelle}
                 </span>
                 {nb > 0 ? <span className="sr-only"> — {nb} en attente</span> : e.point ? <span className="sr-only"> — attestations à déposer ou à renouveler</span> : null}
@@ -213,7 +213,7 @@ export function NavArtisan({
         {/* Audit visuel du 15/12/2026 (lot B) : « Menu » était toujours écrit en encre, comme un onglet allumé, et les
             pages rangées dans le menu (fiche entreprise, attestations, évaluations…) n'allumaient aucun onglet. Il
             s'allume désormais quand la page n'est sous aucun des quatre onglets, et seulement alors. */}
-        <li className="min-w-0 flex-1">{/* `data-assistance` (reprise du lot 60, R7) : ouvrir le menu pour atteindre l'aide ne remplace pas la dernière action rapportée avec la demande (bouton-assistance.tsx). */}<button type="button" data-assistance aria-haspopup="dialog" aria-expanded={menuOuvert} onClick={() => setMenuOuvert(true)} data-actif={dansMenu ? "" : undefined} className={`relative flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 py-2 transition-colors ${dansMenu ? "text-[var(--encre)]" : "text-[var(--texte-secondaire)] hover:text-[var(--encre)]"}`}>{dansMenu && <span aria-hidden className="absolute inset-x-3 top-0 h-[3px] rounded-b bg-[var(--prestige-champagne)]" />}<Icone nom="menu" /><span className="text-[0.6875rem] font-medium">Menu</span>{dansMenu && pageDuMenu && <span className="sr-only"> — page actuelle : {pageDuMenu.libelle}</span>}{!piecesAAJour && <span className="absolute right-3 top-2 size-2 rounded-full bg-[var(--warning)]"><span className="sr-only">Attestations à déposer ou à renouveler</span></span>}</button></li>
+        <li className="min-w-0 flex-1">{/* `data-assistance` (reprise du lot 60, R7) : ouvrir le menu pour atteindre l'aide ne remplace pas la dernière action rapportée avec la demande (bouton-assistance.tsx). */}<button type="button" data-assistance aria-haspopup="dialog" aria-expanded={menuOuvert} onClick={() => setMenuOuvert(true)} data-actif={dansMenu ? "" : undefined} className={`relative flex min-h-16 w-full flex-col items-center justify-center gap-1 px-1 py-2 transition-colors ${dansMenu ? "text-[var(--encre)]" : "text-[var(--texte-secondaire)] hover:text-[var(--encre)]"}`}>{dansMenu && <span aria-hidden className="absolute inset-x-3 top-0 h-[3px] rounded-b bg-[var(--prestige-champagne)]" />}<Icone nom="menu" /><span className="text-[length:var(--pas-mention)] font-medium">Menu</span>{dansMenu && pageDuMenu && <span className="sr-only"> — page actuelle : {pageDuMenu.libelle}</span>}{!piecesAAJour && <span className="absolute right-3 top-2 size-2 rounded-full bg-[var(--warning)]"><span className="sr-only">Attestations à déposer ou à renouveler</span></span>}</button></li>
       </ul>
     </nav>
     {/* Phase 3, lot 60.
@@ -223,7 +223,7 @@ export function NavArtisan({
         sur « Mes attestations », avec les mêmes mots qu'en présentation bureau.
         E121, E127 : la page s'appelle « Ma fiche entreprise » partout (« Mon entreprise » reste le titre du groupe du menu bureau). */}
     {menuOuvert && <Tiroir titre="Menu artisan" fermer={() => setMenuOuvert(false)}><nav aria-label="Autres rubriques artisan" className="grid gap-1">
-      {entreesMenuArtisan({ clientsExternes, piecesAAJour }).map((e) => e.aide ? <LienAssistance key={e.href} nomVisible onClick={() => setMenuOuvert(false)} className="flex min-h-12 items-center gap-2 rounded-[var(--rayon-bouton)] px-3 text-[0.9375rem] font-medium text-[var(--encre)] transition-colors hover:bg-[var(--survol)]">{e.libelle}</LienAssistance> : <Link key={e.href} href={e.href} aria-current={entreeActive(pathname, e) ? "page" : undefined} onClick={() => setMenuOuvert(false)} className="flex min-h-12 items-center gap-2 rounded-[var(--rayon-bouton)] px-3 text-[0.9375rem] font-medium text-[var(--encre)] transition-colors hover:bg-[var(--survol)] aria-[current=page]:bg-[var(--filet-leger)] aria-[current=page]:font-semibold">{e.libelle}{e.point && <span data-point-attestations className="ml-auto size-2.5 shrink-0 rounded-full bg-[var(--warning)]"><span className="sr-only"> — attestations à déposer ou à renouveler</span></span>}</Link>)}
+      {entreesMenuArtisan({ clientsExternes, piecesAAJour }).map((e) => e.aide ? <LienAssistance key={e.href} nomVisible onClick={() => setMenuOuvert(false)} className="flex min-h-12 items-center gap-2 rounded-[var(--rayon-bouton)] px-3 text-[length:var(--pas-corps)] font-medium text-[var(--encre)] transition-colors hover:bg-[var(--survol)]">{e.libelle}</LienAssistance> : <Link key={e.href} href={e.href} aria-current={entreeActive(pathname, e) ? "page" : undefined} onClick={() => setMenuOuvert(false)} className="flex min-h-12 items-center gap-2 rounded-[var(--rayon-bouton)] px-3 text-[length:var(--pas-corps)] font-medium text-[var(--encre)] transition-colors hover:bg-[var(--survol)] aria-[current=page]:bg-[var(--filet-leger)] aria-[current=page]:font-semibold">{e.libelle}{e.point && <span data-point-attestations className="ml-auto size-2.5 shrink-0 rounded-full bg-[var(--warning)]"><span className="sr-only"> — attestations à déposer ou à renouveler</span></span>}</Link>)}
     </nav></Tiroir>}
     </>
   );

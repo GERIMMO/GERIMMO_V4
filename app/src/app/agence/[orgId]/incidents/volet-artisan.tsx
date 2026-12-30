@@ -825,7 +825,7 @@ export async function VoletArtisan({
                     // la ligne.
                     <div key={c.id} className="ligne-info">
                       <span className="min-w-0">
-                        <b className="block text-[13px] font-medium text-foreground">
+                        <b className="block text-[length:var(--pas-mention)] font-medium text-foreground">
                           {formaterDateHeure(c.debut)}
                         </b>
                         {/* 24/09 : « tour 1 » était le vocabulaire interne de

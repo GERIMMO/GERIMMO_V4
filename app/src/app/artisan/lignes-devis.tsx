@@ -25,7 +25,7 @@ export type MesLignesGardees = {
 
 /** Cellule de la grille : le champ se cale en bas, même si un libellé passe sur deux lignes. */
 const CLASSE_CELLULE = "flex flex-col justify-end gap-1.5";
-const CLASSE_ERREUR_CHAMP = "text-[0.9375rem] text-[var(--destructive-soft-foreground)]";
+const CLASSE_ERREUR_CHAMP = "text-[length:var(--pas-corps)] text-[var(--destructive-soft-foreground)]";
 /** Bordure d'un champ refusé : le texte d'erreur dit pourquoi, la couleur seule ne suffit pas. */
 const CLASSE_CHAMP_INVALIDE = "aria-invalid:border-[var(--destructive)]";
 /** Dans une carte déjà ouverte, le bloc garde sa structure mais pas son habillage. */
@@ -81,21 +81,21 @@ export function LignesDevis({ initiales = [], saisieInitiale, titre = "Détail d
     <legend className="float-left mb-0 w-full"><TitreSection>{titre}</TitreSection></legend>
     <input type="hidden" name="lignes_devis_saisie" value={JSON.stringify(lignes)} />
     <input type="hidden" name="lignes_devis" value={JSON.stringify(donnees)} />
-    <p className="clear-both text-[0.9375rem] text-[var(--texte-secondaire)]">Précisez chaque prestation ou fourniture. Choisissez le taux de TVA adapté à votre situation et aux travaux.</p>
+    <p className="clear-both text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">Précisez chaque prestation ou fourniture. Choisissez le taux de TVA adapté à votre situation et aux travaux.</p>
     {/* Phase 3, lot 60 (E117) : en `flex`, le titre du volet perd le triangle du navigateur et rien ne disait qu'il s'ouvre ; un chevron le remplace et se retourne à l'ouverture. */}
     {mesLignes && <details data-mes-lignes className="group rounded-[var(--rayon-champ)] border border-[var(--filet)] px-3.5 open:pb-3">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold text-[var(--encre)] [&::-webkit-details-marker]:hidden"><span>Mes lignes gardées{offertes && gardees.length ? ` (${gardees.length})` : ""}</span><ChevronDown size={18} aria-hidden="true" className="shrink-0 text-[var(--texte-secondaire)] group-open:rotate-180" /></summary>
       {!offertes ? <p role="alert" className={CLASSE_ERREUR_CHAMP}>Vos lignes gardées n’ont pas pu être lues : rechargez la page avant d’en reprendre une.</p>
         : gardees.length === 0 ? <p className={CLASSE_AIDE}>Aucune ligne gardée pour l’instant. Sous une ligne de ce devis, « Garder cette ligne » la met de côté, avec son prix et sa TVA, pour vos prochains devis.</p>
         : <ul className="space-y-3">{gardees.map(g => <li key={g.id} data-ligne-gardee className="space-y-2 border-t border-[var(--filet-leger)] pt-3 first:border-t-0 first:pt-0">
-          <p className="text-base text-[var(--encre)] [overflow-wrap:anywhere]"><strong>{g.libelle}</strong><span className="block text-[0.9375rem] font-normal text-[var(--texte-secondaire)]">{detailLigneGardee(g)}</span></p>
+          <p className="text-base text-[var(--encre)] [overflow-wrap:anywhere]"><strong>{g.libelle}</strong><span className="block text-[length:var(--pas-corps)] font-normal text-[var(--texte-secondaire)]">{detailLigneGardee(g)}</span></p>
           <div className="flex flex-wrap gap-2">
             <button type="button" data-reprendre-ligne className={`${CLASSE_BOUTON_SOBRE} sm:w-auto`} aria-label={`Ajouter au devis : ${g.libelle}`} disabled={lignes.length >= 100 && !lignes.some(l => !l.libelle.trim() && !l.prix.trim())} onClick={() => setLignes(ls => reprendreLigne(ls, g))}>Ajouter au devis</button>
-            <button type="button" data-retirer-ligne-gardee className="lien-discret inline-flex min-h-11 items-center px-2 text-[0.9375rem] underline underline-offset-2" aria-label={`Retirer de ma liste : ${g.libelle}`} disabled={enCours} onClick={() => retirer(g)}>Retirer de ma liste</button>
+            <button type="button" data-retirer-ligne-gardee className="lien-discret inline-flex min-h-11 items-center px-2 text-[length:var(--pas-corps)] underline underline-offset-2" aria-label={`Retirer de ma liste : ${g.libelle}`} disabled={enCours} onClick={() => retirer(g)}>Retirer de ma liste</button>
           </div>
         </li>)}</ul>}
     </details>}
-    {mesLignes && <p role="status" aria-live="polite" data-avis-lignes-gardees className={avis ? (avis.ton === "erreur" ? CLASSE_ERREUR_CHAMP : "text-[0.9375rem] text-[var(--success-soft-foreground)]") : "sr-only"}>{avis?.texte ?? ""}</p>}
+    {mesLignes && <p role="status" aria-live="polite" data-avis-lignes-gardees className={avis ? (avis.ton === "erreur" ? CLASSE_ERREUR_CHAMP : "text-[length:var(--pas-corps)] text-[var(--success-soft-foreground)]") : "sr-only"}>{avis?.texte ?? ""}</p>}
     {/* 24/09 : plus de fond teinté par ligne — un filet sépare les lignes, rien pour une ligne seule. */}
     {lignes.map((ligne, index) => { const idQuantite = `${id}-${index}-quantite`, idPrix = `${id}-${index}-prix`, erreur = erreurs[index]; return <div data-ligne-devis key={`${id}-${index}`} className={`space-y-3 ${index > 0 ? "border-t border-[var(--filet-leger)] pt-4" : ""}`}>
       <label className="block space-y-1.5"><span className={CLASSE_LIBELLE}>Prestation ou fourniture</span>
@@ -113,19 +113,19 @@ export function LignesDevis({ initiales = [], saisieInitiale, titre = "Détail d
         {erreur.quantite && <p id={idQuantite} className={CLASSE_ERREUR_CHAMP}>{erreur.quantite}</p>}
         {erreur.prix && <p id={idPrix} className={CLASSE_ERREUR_CHAMP}>{erreur.prix}</p>}
       </div>}
-      {offertes && <button data-garder-ligne type="button" className="lien-discret inline-flex min-h-11 items-center text-left text-[0.9375rem] underline underline-offset-2" disabled={enCours || !ligne.libelle.trim()} onClick={() => garder(index)}>Garder cette ligne pour mes prochains devis</button>}
+      {offertes && <button data-garder-ligne type="button" className="lien-discret inline-flex min-h-11 items-center text-left text-[length:var(--pas-corps)] underline underline-offset-2" disabled={enCours || !ligne.libelle.trim()} onClick={() => garder(index)}>Garder cette ligne pour mes prochains devis</button>}
       {lignes.length>1 && <button data-retirer-ligne type="button" className={CLASSE_BOUTON_SOBRE} onClick={() => setLignes(ls => ls.filter((_,i) => i!==index))}>Retirer cette ligne</button>}
     </div>; })}
     <button data-ajouter-ligne type="button" disabled={lignes.length>=100} className={CLASSE_BOUTON_SOBRE} onClick={() => setLignes(ls => [...ls,vide()])}>Ajouter une prestation ou fourniture</button>
     <div data-totaux-devis aria-live="polite">
       {afficherHtIncomplet ? <>
-        <p className="text-[1.0625rem] text-[var(--encre)]"><strong>Total HT : {totalHt === null ? "À compléter" : euros(totalHt)}</strong><span className="block text-sm font-normal">{total ? `TVA : ${euros(total.montant_tva_cents)}` : tvaManquante ? "TVA : à préciser" : "TVA : calcul en attente"}</span></p>
-        <p className="text-[1.0625rem] font-semibold text-[var(--encre)]">Total TTC : {total ? euros(total.montant_ttc_cents) : "À compléter"}</p>
-        {!total && <p id={`${id}-tva-aide`} className="mt-1 text-[0.9375rem] text-[var(--texte-secondaire)]">{aDesErreurs ? "Corrigez les quantités ou prix signalés pour calculer le total." : tvaManquante ? "Choisissez la TVA de chaque prestation pour calculer le TTC, y compris 0 % si elle ne s’applique pas." : "Complétez la prestation, la quantité et le prix pour calculer le TTC."}</p>}
+        <p className="text-[length:var(--pas-sous-titre)] text-[var(--encre)]"><strong>Total HT : {totalHt === null ? "À compléter" : euros(totalHt)}</strong><span className="block text-sm font-normal">{total ? `TVA : ${euros(total.montant_tva_cents)}` : tvaManquante ? "TVA : à préciser" : "TVA : calcul en attente"}</span></p>
+        <p className="text-[length:var(--pas-sous-titre)] font-semibold text-[var(--encre)]">Total TTC : {total ? euros(total.montant_ttc_cents) : "À compléter"}</p>
+        {!total && <p id={`${id}-tva-aide`} className="mt-1 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">{aDesErreurs ? "Corrigez les quantités ou prix signalés pour calculer le total." : tvaManquante ? "Choisissez la TVA de chaque prestation pour calculer le TTC, y compris 0 % si elle ne s’applique pas." : "Complétez la prestation, la quantité et le prix pour calculer le TTC."}</p>}
       </> : <>
-        <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">Total HT : {euros(total?.montant_ht_cents ?? 0)} · TVA : {euros(total?.montant_tva_cents ?? 0)}</p>
-        <p className="text-[1.0625rem] font-semibold text-[var(--encre)]">Total TTC : {euros(total?.montant_ttc_cents ?? 0)}</p>
-        {!total && <p className="mt-1 text-[0.9375rem] text-[var(--texte-secondaire)]">{aDesErreurs ? "Le total n’est pas calculé : corrigez les champs signalés ci-dessus." : "Le total se met à jour à mesure que les lignes se complètent (prestation, prix et taux de TVA)."}</p>}
+        <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">Total HT : {euros(total?.montant_ht_cents ?? 0)} · TVA : {euros(total?.montant_tva_cents ?? 0)}</p>
+        <p className="text-[length:var(--pas-sous-titre)] font-semibold text-[var(--encre)]">Total TTC : {euros(total?.montant_ttc_cents ?? 0)}</p>
+        {!total && <p className="mt-1 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">{aDesErreurs ? "Le total n’est pas calculé : corrigez les champs signalés ci-dessus." : "Le total se met à jour à mesure que les lignes se complètent (prestation, prix et taux de TVA)."}</p>}
       </>}
       {ecart !== null && <p className="text-sm">
         Écart avec {libelleReference} : {ecart > 0 ? "+" : ""}{euros(ecart)} TTC

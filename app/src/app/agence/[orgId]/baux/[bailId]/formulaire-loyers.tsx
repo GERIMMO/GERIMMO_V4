@@ -21,6 +21,7 @@ import {
   type EtatLoyers,
 } from "@/app/actions/loyers";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+import { afficherToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { BoutonGenererDocument } from "@/components/bouton-generer-document";
 import { Input } from "@/components/ui/input";
@@ -365,7 +366,11 @@ export function FormulaireLoyers({
 }) {
   const base = baseDepuisRacine(orgId, racine);
   const [etatEnc, formEnc] = useActionState<EtatLoyers, FormData>(
-    ajouterEncaissement.bind(null, orgId, bailId),
+    async (avant, donnees) => {
+      const resultat = await ajouterEncaissement(orgId, bailId, avant, donnees);
+      if (resultat.succes) afficherToast(resultat.succes);
+      return resultat;
+    },
     {}
   );
   const [modeEncaissement, choisirModeEncaissement] = useState("virement");

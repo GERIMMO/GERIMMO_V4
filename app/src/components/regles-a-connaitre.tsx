@@ -106,7 +106,7 @@ export function ReglesAConnaitre({
       <header className="entete-page">
         <div>
           <TitreEcran rubrique="regles">Les règles à connaître</TitreEcran>
-          <p className="mt-2 text-[0.9375rem] text-[var(--texte-secondaire)]">
+          <p className="mt-2 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
             {SOUS_TITRE_REGLES[lecteur]}
           </p>
         </div>

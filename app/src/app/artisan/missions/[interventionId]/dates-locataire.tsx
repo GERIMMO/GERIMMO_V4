@@ -106,7 +106,7 @@ export function DatesLocataire({
             <label htmlFor={idMotif} className={CLASSE_LIBELLE}>
               Pourquoi ?
             </label>
-            <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+            <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
               Le gérant fixera le rendez-vous avec vous et le locataire, par
               téléphone : dites-lui vos disponibilités.
             </p>

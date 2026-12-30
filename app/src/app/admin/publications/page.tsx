@@ -48,11 +48,11 @@ function Rang({ p }: { p: Publication }) {
   return (
     <Link href={`/admin/publications/${p.id}`} className="rang flex-col items-stretch gap-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span className="font-heading text-[15px] text-[var(--encre)]">{p.titre}</span>
+        <span className="font-heading text-[length:var(--pas-corps)] text-[var(--encre)]">{p.titre}</span>
         {periode && <span className="mono-discret sans-majuscules">{periode}</span>}
       </div>
       {p.chapo && (
-        <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-[var(--texte-secondaire)]">
+        <p className="mt-1 line-clamp-2 text-[length:var(--pas-mention)] leading-relaxed text-[var(--texte-secondaire)]">
           {p.chapo}
         </p>
       )}
@@ -68,7 +68,7 @@ function Rang({ p }: { p: Publication }) {
         )}
       </div>
       {p.refus_motif && (
-        <p className="mt-1.5 text-[12px] italic text-[var(--texte-secondaire)]">
+        <p className="mt-1.5 text-[length:var(--pas-mention)] italic text-[var(--texte-secondaire)]">
           Écarté : {p.refus_motif}
         </p>
       )}

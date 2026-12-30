@@ -90,7 +90,7 @@ export function CarteMission({
           travaux et l'adresse. */}
       {!attendLocataire && (
         <p
-          className={`mt-3 text-[1.0625rem] font-medium ${
+          className={`mt-3 text-[length:var(--pas-sous-titre)] font-medium ${
             planifiee ? "text-[var(--encre)]" : "text-[var(--texte-secondaire)]"
           }`}
         >
@@ -102,7 +102,7 @@ export function CarteMission({
           l'agence quand il appelle depuis le chantier. Elle n'était que sur la
           fiche de mission, un écran plus loin. Nommée et à 15 px (24/09) : nue
           et en 11 px, c'était le plus petit texte de la carte. */}
-      <p className={`${attendLocataire ? "mt-3" : "mt-2"} text-[0.9375rem] tabular-nums text-[var(--texte-secondaire)]`}>
+      <p className={`${attendLocataire ? "mt-3" : "mt-2"} text-[length:var(--pas-corps)] tabular-nums text-[var(--texte-secondaire)]`}>
         {dossierLisible(ligne.incident_numero)}
       </p>
 
@@ -115,7 +115,7 @@ export function CarteMission({
         )}
       </p>
 
-      <p className="mt-1 text-[0.9375rem] break-words text-[var(--texte-secondaire)]">
+      <p className="mt-1 text-[length:var(--pas-corps)] break-words text-[var(--texte-secondaire)]">
         {[ligne.adresse, [ligne.code_postal, ligne.ville].filter(Boolean).join(" ")]
           .filter(Boolean)
           .join(" — ") || "Adresse communiquée par votre interlocuteur"}
@@ -128,7 +128,7 @@ export function CarteMission({
           la couleur d'action) : il dit « s'ouvre », pas « à faire ». */}
       {aFaire &&
         (attendLocataire ? (
-          <p className="mt-2.5 flex items-center justify-between gap-3 text-[0.9375rem] text-[var(--texte-secondaire)]">
+          <p className="mt-2.5 flex items-center justify-between gap-3 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
             <span>{aFaire}</span>
             <span className="flex shrink-0 items-center gap-1 font-medium text-[var(--encre)]">
               Voir
@@ -138,7 +138,7 @@ export function CarteMission({
             </span>
           </p>
         ) : (
-          <p className="mt-2.5 flex items-center gap-1.5 text-[0.9375rem] font-medium text-[var(--or-texte)]">
+          <p className="mt-2.5 flex items-center gap-1.5 text-[length:var(--pas-corps)] font-medium text-[var(--or-texte)]">
             <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0 fill-none stroke-current stroke-2">
               <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -147,7 +147,7 @@ export function CarteMission({
         ))}
 
       {datesAGarder.length > 0 && (
-        <div data-dates-a-garder className="mt-1.5 text-[0.9375rem] text-[var(--corps)]">
+        <div data-dates-a-garder className="mt-1.5 text-[length:var(--pas-corps)] text-[var(--corps)]">
           <p className="text-[var(--texte-secondaire)]">À garder libre{datesAGarder.length > 1 ? "s" : ""} jusqu’à sa réponse :</p>
           <ul className="mt-0.5 space-y-0.5 font-medium">
             {datesAGarder.map((d) => (

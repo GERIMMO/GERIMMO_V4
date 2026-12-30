@@ -35,7 +35,7 @@ export default async function PageFacturation(props: PageProps<"/artisan/factura
     <EnteteSousPage rubrique="finances" titre="Ma facturation"
       action={<Link href="/artisan/agenda" className={styles.lienAgenda}><CalendarDays size={17} aria-hidden/>Mon agenda</Link>}>
       <div className="mt-1 flex items-center gap-2">
-        <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           {/* Lot A du visuel (15/12/2026) : l'écran montre deux déclarations distinctes, celle du client (l'état de sa
               facture, D23) et celle de l'artisan (son registre). La mise en garde n'est dite qu'ici. */}
           {MARQUE.nom} affiche l’état de règlement déclaré par vos clients et les règlements que vous déclarez dans votre

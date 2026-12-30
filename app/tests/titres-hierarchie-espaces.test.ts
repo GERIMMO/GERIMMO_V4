@@ -52,14 +52,14 @@ describe("DES-A-03 : hiérarchie des titres", () => {
       expect(accueil).toMatch(new RegExp(`<h2[^>]*titre-carte[^>]*>${titre}</h2>`));
   });
 
-  it("prestige.css rend leur apparence aux <h2 class=titre-carte> malgré `.gerimmo-prestige h2`", () => {
-    const css = readFileSync("src/app/prestige.css", "utf8");
-    const regle = /\.gerimmo-prestige h2\.titre-carte\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+  it("composants.css rend leur apparence aux <h2 class=titre-carte> malgré `.theme-thira h2`", () => {
+    const css = readFileSync("src/app/composants.css", "utf8");
+    const regle = /\.theme-thira h2\.titre-carte\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(regle).toMatch(/font-family:\s*var\(--font-interface\), sans-serif/);
-    expect(regle).toMatch(/font-size:\s*16px/);
+    expect(regle).toMatch(/font-size:\s*var\(--pas-sous-titre\)/);
     expect(regle).toMatch(/font-weight:\s*revert-layer/);
     expect(regle).toMatch(/line-height:\s*revert-layer/);
-    // Plus spécifique que `.gerimmo-prestige h2` : elle doit venir d'un sélecteur à deux classes/éléments au moins.
-    expect(css.indexOf(".gerimmo-prestige h2.titre-carte")).toBeGreaterThan(css.indexOf(".gerimmo-prestige h2 { font-size: 24px; }"));
+    // Plus spécifique que `.theme-thira h2` : elle doit venir d'un sélecteur à deux classes/éléments au moins.
+    expect(css.indexOf(".theme-thira h2.titre-carte")).toBeGreaterThan(css.indexOf(".theme-thira h2 {"));
   });
 });

@@ -33,7 +33,7 @@ describe("polices : aucune police déclarée sans être préchargée", () => {
   it("aucun fichier de police italique : l'emphase d'un titre se marque par la couleur, jamais par une oblique fabriquée", () => {
     for (const chemin of declarants) expect(sansCommentaires(lire(chemin)), chemin).not.toMatch(/italic/);
     expect(readdirSync("src/app/polices").filter(nom => /italic/.test(nom))).toEqual([]);
-    const regle = /\.gerimmo-prestige :is\(h1, h2\) :is\(em, i\) \{([^}]*)\}/.exec(lire("src/app/systeme.css"))?.[1] ?? "";
+    const regle = /\.theme-thira :is\(h1, h2\) :is\(em, i\) \{([^}]*)\}/.exec(lire("src/app/composants.css"))?.[1] ?? "";
     expect(regle).toContain("font-style: normal");
     expect(regle).toContain("font-synthesis: none");
   });

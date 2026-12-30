@@ -240,11 +240,11 @@ export default async function PageJournaux({ searchParams }: { searchParams: Pro
                       <span className="font-medium">{libelleActionAudit(l.action)}</span>
                       {organisation && <span className="text-muted-foreground"> · {organisation}</span>}
                       {auteur && <span className="text-muted-foreground [overflow-wrap:anywhere]"> · {auteur}</span>}
-                      <span className="ml-2 text-[13px] text-muted-foreground">
+                      <span className="ml-2 text-[length:var(--pas-mention)] text-muted-foreground">
                         {formaterDateHeureParis(l.created_at)}
                       </span>
                       {precision && (
-                        <span className="mt-1 block text-[13px] text-muted-foreground">{precision}</span>
+                        <span className="mt-1 block text-[length:var(--pas-mention)] text-muted-foreground">{precision}</span>
                       )}
                     </li>
                   );
@@ -291,10 +291,10 @@ export default async function PageJournaux({ searchParams }: { searchParams: Pro
                   return (
                     <li key={i} className="py-3 text-sm">
                       <span className="font-medium">{libelleEvenement(l.evenement)}</span>
-                      <span className="ml-2 text-[13px] text-muted-foreground">
+                      <span className="ml-2 text-[length:var(--pas-mention)] text-muted-foreground">
                         {formaterDateHeureParis(l.created_at)}
                       </span>
-                      <p className="mt-1 text-[13px] text-muted-foreground">
+                      <p className="mt-1 text-[length:var(--pas-mention)] text-muted-foreground">
                         {tache
                           ? detail === "—" ? "Aucun résultat détaillé enregistré pour ce passage." : detail
                           : detail ?? `Code interne : ${l.evenement}`}
@@ -330,7 +330,7 @@ export default async function PageJournaux({ searchParams }: { searchParams: Pro
                       </span>
                       {organisation && <span className="text-muted-foreground"> · {organisation}</span>}
                       {auteur && <span className="text-muted-foreground [overflow-wrap:anywhere]"> · {auteur}</span>}
-                      <span className="ml-2 text-[13px] text-muted-foreground">
+                      <span className="ml-2 text-[length:var(--pas-mention)] text-muted-foreground">
                         {formaterDateHeureParis(l.created_at)}
                       </span>
                     </li>
@@ -361,7 +361,7 @@ export default async function PageJournaux({ searchParams }: { searchParams: Pro
                       <li key={r.id} className="py-3 text-sm">
                         <p className="font-medium">{r.libelle}</p>
                         <p className="mt-0.5 text-muted-foreground">{finalite(r.finalite)}</p>
-                        <p className="mt-1 text-[13px]">
+                        <p className="mt-1 text-[length:var(--pas-mention)]">
                           {r.declencheur} · {duree(r.duree_mois)} · {SORTS[r.sort] ?? r.sort}
                         </p>
                       </li>
@@ -385,7 +385,7 @@ export default async function PageJournaux({ searchParams }: { searchParams: Pro
                 {groupes.map(([groupe, liste]) => (
                   <tbody key={groupe}>
                     <tr className="bg-[var(--filet-leger)]">
-                      <th colSpan={5} scope="colgroup" className="py-2 pl-2 text-left text-[13px] font-semibold normal-case tracking-normal text-[var(--encre)]">
+                      <th colSpan={5} scope="colgroup" className="py-2 pl-2 text-left text-[length:var(--pas-mention)] font-semibold normal-case tracking-normal text-[var(--encre)]">
                         {groupe}
                       </th>
                     </tr>

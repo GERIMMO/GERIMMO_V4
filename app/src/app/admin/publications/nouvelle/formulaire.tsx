@@ -16,7 +16,7 @@ export function FormulaireArticleVierge() {
         <Label htmlFor="titre-vierge" className="libelle-champ">Titre de l’article *</Label>
         <input id="titre-vierge" name="titre" required minLength={5} maxLength={180} defaultValue={etat.valeurs?.titre}
           className="w-full rounded-[var(--rayon-champ)] border border-[var(--filet-champ)] bg-[var(--carte)] p-3 text-sm" />
-        <p className="text-[12px] text-[var(--texte-secondaire)]">Le brouillon s’ouvre ensuite dans l’éditeur : vous y écrivez le chapô, le texte et le message Facebook. Rien n’est publié avant votre validation.</p>
+        <p className="text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">Le brouillon s’ouvre ensuite dans l’éditeur : vous y écrivez le chapô, le texte et le message Facebook. Rien n’est publié avant votre validation.</p>
       </div>
       <BoutonEnvoi variant="outline">Créer un brouillon vierge</BoutonEnvoi>
       {etat.erreur && <p role="alert" className="text-sm text-[var(--destructive)]">{etat.erreur}</p>}
@@ -45,7 +45,7 @@ export function FormulaireNouvelArticle() {
         <textarea id="faits" name="faits" rows={8} required defaultValue={etat.valeurs?.faits}
           placeholder={`Listez les fonctionnalités réellement disponibles et les informations vérifiées. ${MARQUE.nom} n’ajoutera aucun fait de lui-même.`}
           className="w-full rounded-[var(--rayon-champ)] border border-[var(--filet-champ)] bg-[var(--carte)] p-3 text-sm leading-relaxed" />
-        <p className="text-[12px] text-[var(--texte-secondaire)]">Ces faits sont la seule matière autorisée. Le brouillon devra ensuite être relu avant sa parution.</p>
+        <p className="text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">Ces faits sont la seule matière autorisée. Le brouillon devra ensuite être relu avant sa parution.</p>
       </div>
       <BoutonEnvoi>Créer le brouillon avec {MARQUE.nom}</BoutonEnvoi>
       {etat.erreur && <p role="alert" className="text-sm text-[var(--destructive)]">{etat.erreur}</p>}

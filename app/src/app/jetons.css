@@ -1,0 +1,287 @@
+/* Valeurs communes aux espaces et à la vitrine. */
+:root {
+  --palette-nuit: #14304f;
+  --palette-encre: #16243a;
+  --palette-ardoise: #293a51;
+  --palette-texte-doux: #4b5870;
+  --palette-blanc: #ffffff;
+  --palette-papier: #f7f5f0;
+  --palette-filet: #e2ddd3;
+  --palette-filet-champ: #9a9387;
+  --palette-or: #b7975a;
+  --palette-or-texte: #826838;
+  --palette-or-vif: #d5b777;
+  --palette-creme-dore: #fbf0dc;
+  --palette-sauge: #365848;
+  --palette-sauge-clair: #e9f2eb;
+  --palette-terre: #763626;
+  --palette-terre-claire: #f7ddd1;
+  --palette-alerte: #a12a2a;
+  --palette-alerte-claire: #fdeaea;
+  --palette-attente: #7a4a08;
+  --palette-positif: #0b5c40;
+  --palette-turquoise: #0b6b62;
+  --palette-bleu-clair: #cad4e1;
+
+  --survol-critique: color-mix(in srgb, var(--palette-terre-claire) 45%, var(--palette-alerte-claire));
+  --font-libelles: var(--font-interface);
+  --success: color-mix(in srgb, var(--palette-sauge-clair) 5%, var(--palette-turquoise));
+  --success-soft: var(--palette-sauge-clair);
+  --success-soft-foreground: var(--palette-positif);
+  --warning: color-mix(in srgb, var(--palette-or-vif) 35%, var(--palette-attente));
+  --warning-soft: color-mix(in srgb, var(--palette-blanc) 5%, var(--palette-creme-dore));
+  --warning-soft-foreground: var(--palette-attente);
+  --destructive: color-mix(in srgb, var(--palette-terre-claire) 15%, var(--palette-alerte));
+  --destructive-soft: var(--palette-alerte-claire);
+  --destructive-soft-foreground: var(--palette-alerte);
+  --chart-4: var(--terre);
+  --chart-5: var(--or-texte);
+  --radius: 0.625rem;
+  --cible-tactile: 44px;
+  --duree-rapide: 120ms;
+  --duree: 180ms;
+  --duree-lente: 240ms;
+  --courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pas-affiche: 2.5rem;
+  --pas-titre: 1.75rem;
+  --pas-section: 1.25rem;
+  --pas-sous-titre: 1rem;
+  --pas-corps: 0.9375rem;
+  --pas-appui: 0.875rem;
+  --rythme-1: 0.25rem;
+  --rythme-2: 0.5rem;
+  --rythme-6: 4.5rem;
+  --ombre-flottante: 0 12px 40px color-mix(in srgb, var(--encre) 14%, transparent);
+  --turquoise: color-mix(in srgb, var(--palette-blanc) 15%, var(--palette-turquoise));
+  --turquoise-doux: color-mix(in srgb, var(--palette-sauge-clair) 95%, var(--palette-turquoise));
+  --turquoise-texte: var(--palette-turquoise);
+  --rythme-3: 1.125rem;
+  --rythme-4: 1.75rem;
+  --rythme-5: 3rem;
+  --prestige-nuit: var(--palette-nuit);
+  --prestige-champagne: var(--palette-or);
+  --prestige-champagne-texte: var(--palette-or-texte);
+  --marque: var(--palette-nuit);
+  --marque-sombre: var(--palette-ardoise);
+  --marque-clair: color-mix(in srgb, var(--palette-blanc) 65%, var(--palette-bleu-clair));
+  --sur-marque: var(--palette-blanc);
+  --or: var(--palette-or);
+  --or-sombre: var(--palette-or-texte);
+  --or-texte: var(--palette-or-texte);
+  --sur-or: var(--palette-encre);
+  --or-clair: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or-vif));
+  --or-filet: color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-or));
+  --encre: var(--palette-encre);
+  --graphite: var(--palette-ardoise);
+  --sur-encre: var(--palette-blanc);
+  --encre-profond: var(--palette-nuit);
+  --corps: var(--palette-encre);
+  --texte-secondaire: var(--palette-texte-doux);
+  --libelle: var(--palette-texte-doux);
+  --survol: color-mix(in srgb, var(--palette-papier) 85%, var(--palette-filet));
+  --creme: var(--palette-papier);
+  --ivoire: var(--palette-blanc);
+  --carte: var(--palette-blanc);
+  --filet: var(--palette-filet);
+  --filet-leger: color-mix(in srgb, var(--palette-papier) 60%, var(--palette-filet));
+  --ardoise: color-mix(in srgb, var(--palette-papier) 60%, var(--palette-filet));
+  --bleu: var(--palette-ardoise);
+  --background: var(--creme);
+  --foreground: var(--corps);
+  --card: var(--carte);
+  --card-foreground: var(--corps);
+  --popover: var(--carte);
+  --popover-foreground: var(--corps);
+  --primary: var(--marque);
+  --primary-foreground: var(--sur-marque);
+  --secondary: var(--filet-leger);
+  --secondary-foreground: var(--encre);
+  --muted: var(--filet-leger);
+  --muted-foreground: var(--texte-secondaire);
+  --accent: var(--ardoise);
+  --accent-foreground: var(--encre);
+  --border: var(--filet);
+  --input: var(--filet);
+  --ring: var(--prestige-champagne);
+  --chart-1: var(--or);
+  --chart-2: var(--encre);
+  --chart-3: var(--sauge);
+  --sidebar: var(--creme);
+  --sidebar-foreground: var(--corps);
+  --sidebar-primary: var(--encre);
+  --sidebar-primary-foreground: var(--sur-encre);
+  --sidebar-accent: var(--filet-leger);
+  --sidebar-accent-foreground: var(--encre);
+  --sidebar-border: var(--filet);
+  --sidebar-ring: var(--or);
+  --surface: var(--carte);
+  --surface-2: var(--creme);
+  --trait: var(--filet);
+  --trait-doux: var(--filet-leger);
+  --texte: var(--corps);
+  --texte-2: var(--texte-secondaire);
+  --texte-3: var(--libelle);
+  --ombre-portee: var(--ombre-1);
+  --largeur-late: 275px;
+  --largeur-etape: 175px;
+  --hauteur-haut: 76px;
+  --ambiance-accent: var(--champagne-vif);
+  --ambiance-encre: color-mix(in srgb, var(--palette-ardoise) 15%, var(--palette-or-texte));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or-vif));
+  --ambiance-filet: color-mix(in srgb, var(--ambiance-accent) 42%, color-mix(in srgb, var(--palette-papier) 60%, var(--palette-bleu-clair)));
+  --ambiance-motif: none;
+  --font-display: var(--font-affiche), var(--font-affiche-etendue), Georgia, "Times New Roman", serif;
+  --graisse-titre: 430;
+  --titre-1: var(--pas-titre);
+  --titre-2: var(--pas-section);
+  --titre-3: var(--pas-sous-titre);
+  --texte-bouton: var(--pas-appui);
+  --hauteur-bouton: var(--cible-tactile, 44px);
+  --champagne-vif: var(--palette-or-vif);
+  --nuit-menu: var(--palette-nuit);
+  --action-secondaire: var(--carte);
+  --action-secondaire-texte: var(--encre);
+  --action-secondaire-filet: var(--filet-champ);
+  --action-secondaire-survol: var(--survol);
+  --action-danger: var(--destructive);
+  --action-danger-texte: var(--ivoire);
+  --action-danger-survol: color-mix(in srgb, var(--action-danger) 90%, var(--encre));
+  --pas-mention: 0.75rem;
+  --sur-nuit-doux: var(--palette-bleu-clair);
+  --nuit-menu-survol: color-mix(in srgb, var(--palette-nuit) 95%, var(--palette-blanc));
+  --nuit-menu-actif: color-mix(in srgb, var(--palette-nuit) 90%, var(--palette-blanc));
+  --vignette-menu-hauteur: 230px;
+  --vignette-menu: linear-gradient(180deg, var(--nuit-menu) 0%, color-mix(in srgb, var(--nuit-menu) 92%, transparent) 38%, color-mix(in srgb, var(--nuit-menu) 80%, transparent) 100%);
+  --rayon-champ: 10px;
+  --rayon-bouton: 10px;
+  --rayon-carte: 14px;
+  --rayon-fenetre: 18px;
+  --filet-champ: var(--palette-filet-champ);
+  --ombre-1: 0 1px 2px color-mix(in srgb, var(--palette-encre) 4%, transparent), 0 3px 12px color-mix(in srgb, var(--palette-encre) 4%, transparent);
+  --ombre-2: 0 2px 6px color-mix(in srgb, var(--palette-encre) 6%, transparent), 0 12px 28px color-mix(in srgb, var(--palette-encre) 9%, transparent);
+  --ombre-3: 0 24px 70px color-mix(in srgb, var(--palette-nuit) 22%, transparent);
+  --font-titres: var(--font-interface);
+  --or-fond: var(--palette-creme-dore);
+  --sauge: var(--palette-sauge);
+  --sauge-fond: var(--palette-sauge-clair);
+  --terre: var(--palette-terre);
+  --terre-fond: var(--palette-terre-claire);
+  --fond-proprietaire: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or));
+  --fond-locataire: color-mix(in srgb, var(--palette-blanc) 35%, var(--palette-sauge-clair));
+  --fond-artisan: color-mix(in srgb, var(--palette-papier) 80%, var(--palette-alerte-claire));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animations-reduites: none;
+    --duree-rapide: 0s;
+    --duree: 0s;
+    --duree-lente: 0s;
+  }
+}
+
+/* Accents des illustrations saisonnières. */
+html[data-ambiance-site="hiver"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-turquoise) 25%, var(--palette-bleu-clair));
+  --ambiance-encre: color-mix(in srgb, var(--palette-nuit) 75%, var(--palette-sauge-clair));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 75%, var(--palette-bleu-clair));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/hiver.svg");
+}
+
+html[data-ambiance-site="printemps"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-creme-dore) 65%, var(--palette-positif));
+  --ambiance-encre: color-mix(in srgb, var(--palette-or-texte) 55%, var(--palette-turquoise));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 40%, var(--palette-sauge-clair));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/printemps.svg");
+}
+
+html[data-ambiance-site="ete"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-blanc) 50%, var(--palette-turquoise));
+  --ambiance-encre: color-mix(in srgb, var(--palette-or-texte) 30%, var(--palette-turquoise));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 95%, var(--palette-turquoise));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/ete.svg");
+}
+
+html[data-ambiance-site="automne"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-or-vif) 85%, var(--palette-alerte));
+  --ambiance-encre: color-mix(in srgb, var(--palette-or-texte) 65%, var(--palette-terre));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 70%, var(--palette-terre-claire));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/automne.svg");
+}
+
+html[data-ambiance-site="nouvel-an"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-or-vif) 90%, var(--palette-sauge-clair));
+  --ambiance-encre: color-mix(in srgb, var(--palette-or-texte) 75%, var(--palette-attente));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or-vif));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/nouvel-an.svg");
+}
+
+html[data-ambiance-site="saint-valentin"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-alerte));
+  --ambiance-encre: color-mix(in srgb, var(--palette-terre) 80%, var(--palette-bleu-clair));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 40%, var(--palette-alerte-claire));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/saint-valentin.svg");
+}
+
+html[data-ambiance-site="paques"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-nuit) 30%, var(--palette-alerte-claire));
+  --ambiance-encre: color-mix(in srgb, var(--palette-encre) 65%, var(--palette-alerte-claire));
+  --ambiance-fond: color-mix(in srgb, var(--palette-ardoise) 5%, var(--palette-blanc));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/paques.svg");
+}
+
+html[data-ambiance-site="fete-travail"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-creme-dore) 65%, var(--palette-turquoise));
+  --ambiance-encre: color-mix(in srgb, var(--palette-or-texte) 45%, var(--palette-turquoise));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 45%, var(--palette-sauge-clair));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/fete-travail.svg");
+}
+
+html[data-ambiance-site="fete-meres"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-alerte));
+  --ambiance-encre: color-mix(in srgb, var(--palette-terre) 80%, var(--palette-bleu-clair));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 45%, var(--palette-alerte-claire));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/fete-meres.svg");
+}
+
+html[data-ambiance-site="fete-peres"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-nuit) 20%, var(--palette-bleu-clair));
+  --ambiance-encre: color-mix(in srgb, var(--palette-nuit) 70%, var(--palette-bleu-clair));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 75%, var(--palette-bleu-clair));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/fete-peres.svg");
+}
+
+html[data-ambiance-site="fete-musique"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-texte-doux) 45%, var(--palette-alerte-claire));
+  --ambiance-encre: color-mix(in srgb, var(--palette-encre) 70%, var(--palette-alerte-claire));
+  --ambiance-fond: color-mix(in srgb, var(--palette-ardoise) 5%, var(--palette-blanc));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/fete-musique.svg");
+}
+
+html[data-ambiance-site="14-juillet"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-nuit) 20%, var(--palette-bleu-clair));
+  --ambiance-encre: color-mix(in srgb, var(--palette-nuit) 70%, var(--palette-bleu-clair));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 80%, var(--palette-bleu-clair));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/14-juillet.svg");
+}
+
+html[data-ambiance-site="rentree"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-sauge) 25%, var(--palette-bleu-clair));
+  --ambiance-encre: color-mix(in srgb, var(--palette-nuit) 75%, var(--palette-creme-dore));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 95%, var(--palette-positif));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/rentree.svg");
+}
+
+html[data-ambiance-site="halloween"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-or-vif) 90%, var(--palette-alerte));
+  --ambiance-encre: color-mix(in srgb, var(--palette-or-texte) 70%, var(--palette-alerte));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 65%, var(--palette-terre-claire));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/halloween.svg");
+}
+
+html[data-ambiance-site="noel"] {
+  --ambiance-accent: color-mix(in srgb, var(--palette-sauge) 35%, var(--palette-sauge-clair));
+  --ambiance-encre: color-mix(in srgb, var(--palette-creme-dore) 10%, var(--palette-sauge));
+  --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 45%, var(--palette-sauge-clair));
+  --ambiance-motif: url("/illustrations/ambiances-motifs/noel.svg");
+}

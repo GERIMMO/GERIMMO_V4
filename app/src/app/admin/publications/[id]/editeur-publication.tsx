@@ -150,9 +150,9 @@ export function EditeurPublication(p: Props) {
   );
   const retourEnregistrement = (
     <>
-      {paru && <p className="text-[12.5px] leading-snug text-[var(--texte-secondaire)]">L’article reste en ligne ; la version enregistrée remplace la précédente dans le journal.</p>}
-      {etat.succes && <p role="status" className="text-[12.5px] text-[var(--success)]">{etat.succes}</p>}
-      {etat.erreur && <p role="alert" className="text-[12.5px] text-[var(--destructive)]">{etat.erreur}</p>}
+      {paru && <p className="text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">L’article reste en ligne ; la version enregistrée remplace la précédente dans le journal.</p>}
+      {etat.succes && <p role="status" className="text-[length:var(--pas-mention)] text-[var(--success)]">{etat.succes}</p>}
+      {etat.erreur && <p role="alert" className="text-[length:var(--pas-mention)] text-[var(--destructive)]">{etat.erreur}</p>}
     </>
   );
 
@@ -200,7 +200,7 @@ export function EditeurPublication(p: Props) {
               name="corps"
               value={corps}
               onChange={(e) => setCorps(e.target.value)}
-              className="min-h-56 w-full rounded-[10px] border border-[var(--filet)] bg-[var(--ivoire)] p-3 font-mono text-base leading-relaxed [field-sizing:content] sm:text-[13px]"
+              className="min-h-56 w-full rounded-[10px] border border-[var(--filet)] bg-[var(--ivoire)] p-3 font-mono text-base leading-relaxed [field-sizing:content] sm:text-[length:var(--pas-mention)]"
             />
           </div>
 
@@ -232,7 +232,7 @@ export function EditeurPublication(p: Props) {
               <div>
                 <p className="libelle-champ">Diffusion Facebook</p>
                 {/* E198 : la phrase affirmait toujours une « Page Facebook connectée », même « À relier » dans Marketing. */}
-                <p className="mt-1 text-[12px] text-[var(--texte-secondaire)]">{MARQUE.nom} ajoute automatiquement le lien de l’article. La diffusion utilise la Page Facebook reliée à {MARQUE.nom}.</p>
+                <p className="mt-1 text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">{MARQUE.nom} ajoute automatiquement le lien de l’article. La diffusion utilise la Page Facebook reliée à {MARQUE.nom}.</p>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="facebook_texte" className="libelle-champ">Texte de la publication</Label>
@@ -257,7 +257,7 @@ export function EditeurPublication(p: Props) {
                   placeholder={exempleVisuel} />
               </div>
               <input type="hidden" name="facebook_texte" value={p.facebookTexte ?? ""} />
-              <DiffusionFacebookMasquee etat={p.facebook} className="text-[12px] leading-snug text-[var(--texte-secondaire)]" />
+              <DiffusionFacebookMasquee etat={p.facebook} className="text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]" />
             </section>
           )}
 
@@ -290,7 +290,7 @@ export function EditeurPublication(p: Props) {
             {paru ? "Article en ligne" : trous.length > 0 ? "Faits à fournir" : pret ? "Prêt à paraître" : "Avant la parution"}
           </p>
           {trous.length === 0 ? (
-            <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--texte-secondaire)]">
+            <p className="mt-1.5 text-[length:var(--pas-mention)] leading-relaxed text-[var(--texte-secondaire)]">
               {paru ? "La version enregistrée est visible dans le journal." : pret ? "Aucun passage à compléter ne subsiste. Le texte enregistré peut paraître après votre relecture." : "Complétez les contrôles ci-dessous avant de faire paraître l’article."}
             </p>
           ) : (
@@ -299,7 +299,7 @@ export function EditeurPublication(p: Props) {
                 {trous.map((t, i) => (
                   <li
                     key={i}
-                    className="text-[12.5px] leading-snug text-[var(--warning-soft-foreground)]"
+                    className="text-[length:var(--pas-mention)] leading-snug text-[var(--warning-soft-foreground)]"
                   >
                     {t || "(passage à compléter)"}
                   </li>
@@ -313,7 +313,7 @@ export function EditeurPublication(p: Props) {
             </>
           )}
           {controles.length > 0 && (
-            <ul className="mt-2 space-y-2 text-[13px] text-[var(--warning-soft-foreground)]">
+            <ul className="mt-2 space-y-2 text-[length:var(--pas-mention)] text-[var(--warning-soft-foreground)]">
               {controles.map((controle) => <li key={controle}>{controle}</li>)}
             </ul>
           )}
@@ -330,7 +330,7 @@ export function EditeurPublication(p: Props) {
               Faire paraître
             </Soumettre>
             {etatParution.erreur && (
-              <p className="text-[12.5px] leading-snug text-[var(--destructive)]">
+              <p className="text-[length:var(--pas-mention)] leading-snug text-[var(--destructive)]">
                 {etatParution.erreur}
               </p>
             )}
@@ -357,39 +357,39 @@ export function EditeurPublication(p: Props) {
               </div>
             )}
             {confirmation === "brouillon" && (
-              <div role="group" aria-label="Confirmer le passage en brouillon" className="space-y-2 rounded-xl border border-[var(--warning)] bg-[var(--warning-soft)] p-3 text-[12.5px] text-[var(--warning-soft-foreground)]">
+              <div role="group" aria-label="Confirmer le passage en brouillon" className="space-y-2 rounded-xl border border-[var(--warning)] bg-[var(--warning-soft)] p-3 text-[length:var(--pas-mention)] text-[var(--warning-soft-foreground)]">
                 <p>L’article quitte le journal et redevient un brouillon, avec vos modifications en cours. Vous pourrez le faire paraître à nouveau.</p>
                 <button type="submit" form={ID_FORMULAIRE} name="passer_en_brouillon" value="oui" className={`btn-or w-full justify-center ${DESACTIVE}`} disabled={enregistrement} onClick={() => setConfirmation(null)}>Confirmer le passage en brouillon</button>
                 <button type="button" className="btn-secondaire w-full justify-center" onClick={() => setConfirmation(null)}>Annuler</button>
               </div>
             )}
             {confirmation === "retrait" && (
-              <form data-saisie-confirmee action={actionRetrait} className="space-y-2 rounded-xl border border-[var(--warning)] bg-[var(--warning-soft)] p-3 text-[12.5px] text-[var(--warning-soft-foreground)]">
+              <form data-saisie-confirmee action={actionRetrait} className="space-y-2 rounded-xl border border-[var(--warning)] bg-[var(--warning-soft)] p-3 text-[length:var(--pas-mention)] text-[var(--warning-soft-foreground)]">
                 <p>L’article est retiré du journal public et conservé ici, dans « Retirés ». Les modifications non enregistrées ne sont pas gardées.</p>
                 <Soumettre classe="btn-or">Confirmer le retrait</Soumettre>
                 <button type="button" className="btn-secondaire w-full justify-center" onClick={() => setConfirmation(null)}>Annuler</button>
               </form>
             )}
             {etatRetrait.succes && (
-              <p className="text-[12.5px] text-[var(--success)]">{etatRetrait.succes}</p>
+              <p className="text-[length:var(--pas-mention)] text-[var(--success)]">{etatRetrait.succes}</p>
             )}
           </div>
         )}
 
         {!paru && etatRetrait.succes && (
-          <p role="status" className="text-[12.5px] text-[var(--success)]">{etatRetrait.succes}</p>
+          <p role="status" className="text-[length:var(--pas-mention)] text-[var(--success)]">{etatRetrait.succes}</p>
         )}
 
         {paru && (
           <div className="rounded-xl border border-[var(--filet)] bg-[var(--ivoire)] p-3.5 shadow-[var(--ombre-portee)]">
             <p className="libelle-champ">Facebook</p>
             {p.facebookPostId ? (
-              <p className="mt-1.5 text-[13px] text-[var(--success)]">Publié par {MARQUE.nom}{p.facebookPublieLe ? ` le ${new Date(p.facebookPublieLe).toLocaleDateString("fr-FR")}` : ""}.</p>
+              <p className="mt-1.5 text-[length:var(--pas-mention)] text-[var(--success)]">Publié par {MARQUE.nom}{p.facebookPublieLe ? ` le ${new Date(p.facebookPublieLe).toLocaleDateString("fr-FR")}` : ""}.</p>
             ) : p.facebook !== "relie" && !p.tentativeFacebook ? (
               // E198 : sans Page reliée et lisible, « Publier sur Facebook » consignait un envoi puis échouait.
               // Une tentative incertaine reste, elle, vérifiable ci-dessous quelle que soit la connexion : ce n'est
               // pas une diffusion, mais le constat d'un envoi déjà engagé.
-              <DiffusionFacebookMasquee etat={p.facebook} className="mt-1.5 text-[12.5px] leading-snug text-[var(--texte-secondaire)]" />
+              <DiffusionFacebookMasquee etat={p.facebook} className="mt-1.5 text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]" />
             ) : (
               <form data-saisie-confirmee action={actionFacebook} className="mt-2 space-y-2">
                 {p.tentativeFacebook && <>
@@ -403,14 +403,14 @@ export function EditeurPublication(p: Props) {
             )}
             {(etatFacebook.succes || etatFacebook.erreur || p.facebookErreur) && (
               <p role={etatFacebook.erreur || p.facebookErreur ? "alert" : "status"}
-                className={`mt-2 text-[12px] ${etatFacebook.erreur || p.facebookErreur ? "text-[var(--destructive)]" : "text-[var(--success)]"}`}>
+                className={`mt-2 text-[length:var(--pas-mention)] ${etatFacebook.erreur || p.facebookErreur ? "text-[var(--destructive)]" : "text-[var(--success)]"}`}>
                 {etatFacebook.succes || etatFacebook.erreur || p.facebookErreur}
               </p>
             )}
           </div>
         )}
         {etatRetrait.erreur && (
-          <p role="alert" className="text-[12.5px] text-[var(--destructive)]">{etatRetrait.erreur}</p>
+          <p role="alert" className="text-[length:var(--pas-mention)] text-[var(--destructive)]">{etatRetrait.erreur}</p>
         )}
 
         {/* Sources : d'où vient la règle */}
@@ -419,7 +419,7 @@ export function EditeurPublication(p: Props) {
             <p className="libelle-champ">Appuyé sur</p>
             <ul className="mt-1.5 space-y-1">
               {p.sources.map((s) => (
-                <li key={s} className="text-[12px] text-[var(--texte-secondaire)]">
+                <li key={s} className="text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">
                   {s === "contenu-editorial-gerimmo" ? `Conseils pratiques de ${MARQUE.nom}` : s.startsWith("audience:") ? `Public concerné : ${s.slice(9)}` : s.replace(/^wiki\//, "").replace(/\.md$/, "")}
                 </li>
               ))}
@@ -437,7 +437,7 @@ export function EditeurPublication(p: Props) {
                 Écarter
               </BoutonEnvoi>
               {etatRefus.erreur && (
-                <p className="text-[12px] text-[var(--destructive)]">{etatRefus.erreur}</p>
+                <p className="text-[length:var(--pas-mention)] text-[var(--destructive)]">{etatRefus.erreur}</p>
               )}
             </form>
           </details>

@@ -37,7 +37,7 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
     const Icone = icones[tache.nature];
     if ("taches" in tache) return <li key={tache.cle}><details className={styles.groupe}>
       <summary className={styles.tache}>
-        <span className={styles.icone}><Icone size={18} aria-hidden="true" /></span>
+        <span className={styles.icone} data-nature={tache.nature}><Icone size={18} aria-hidden="true" /></span>
         <span className={styles.contenu}><b>{titreAlerteLisible(tache.titre)}</b>{tache.detail && <small>{tache.detail}</small>}
           {tache.echeance && (echeanceDeTache(tache.echeance.slice(0, 10), reference)?.enRetard
             ? echeance(tache.echeance)
@@ -52,7 +52,7 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
       </Link></li>)}</ul>
     </details></li>;
     return <li key={tache.cle}><Link href={tache.href} className={styles.tache}>
-      <span className={styles.icone}><Icone size={18} aria-hidden="true" /></span>
+      <span className={styles.icone} data-nature={tache.nature} data-type={tache.type}><Icone size={18} aria-hidden="true" /></span>
       <span className={styles.contenu}><b>{titreAlerteLisible(tache.titre)}</b>
         {(tache.contexte || tache.detail) && <small>{[tache.contexte, tache.detail].filter(Boolean).join(" · ")}</small>}
         {tache.echeance && echeance(tache.echeance)}

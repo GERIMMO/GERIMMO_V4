@@ -386,13 +386,13 @@ export default async function PagePaiementsLocataire(
                       <b className="block font-medium capitalize">{moisLong(l.periode)}</b>
                       {/* Mois payé en partie : ce qui a été REÇU, pour que le
                           locataire y retrouve son virement (24/09). */}
-                      <span className="montant block whitespace-normal! text-[13px] text-muted-foreground">
+                      <span className="montant block whitespace-normal! text-[length:var(--pas-mention)] text-muted-foreground">
                         {l.statut === "partiel"
                           ? `${eur(Number(l.montant_couvert))} reçus sur ${eur(Number(l.montant_du))}`
                           : eur(Number(l.montant_du))}
                       </span>
                       {parts && parts.caf > 0 && (
-                        <span className="block text-[13px] text-muted-foreground">
+                        <span className="block text-[length:var(--pas-mention)] text-muted-foreground">
                           <span className="block">{resumeVersementsCaf(parts)}</span>
                           {parts.historique && <span className="block">{MENTION_CAF_HISTORIQUE}</span>}
                         </span>

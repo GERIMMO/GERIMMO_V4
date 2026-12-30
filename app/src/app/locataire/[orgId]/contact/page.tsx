@@ -67,7 +67,7 @@ export default async function PageContactLocataire(
         {(g || identiteContact.nom) && (
             <div className="loc-carte">
               <h2 className="titre-carte text-base font-medium">{identiteContact.nom ?? "Identité à confirmer"}</h2>
-              <p className="mt-1 text-[13px] text-muted-foreground">{libelleBailleur}</p>
+              <p className="mt-1 text-[length:var(--pas-mention)] text-muted-foreground">{libelleBailleur}</p>
               <div className="mt-2">
                 {g && <Interlocuteur gestionnaire={g} />}
               </div>

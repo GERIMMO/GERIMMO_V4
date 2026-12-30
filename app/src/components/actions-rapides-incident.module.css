@@ -1,7 +1,7 @@
 .ensemble { min-width: 0; }
-.description { margin: 0 0 14px; color: var(--texte-secondaire); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
+.description { margin: 0 0 14px; color: var(--texte-secondaire); font-size: var(--pas-mention); line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.actions button, .fiche { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 13px; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.4; cursor: pointer; transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease; }
+.actions button, .fiche { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 13px; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); font: inherit; font-size: var(--pas-mention); font-weight: 600; line-height: 1.4; cursor: pointer; transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease; }
 .actions svg { flex-shrink: 0; }
 .actions .principale { color: var(--sur-marque); background: var(--marque); border-color: var(--marque); }
 .actions .principale:hover { background: var(--marque-sombre); }
@@ -13,7 +13,7 @@
 .saisie { margin-top: 16px; padding: 16px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--creme); min-width: 0; }
 .saisie[hidden] { display: none; }
 .entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -6px -6px 10px 0; }
-.entete h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--encre); }
+.entete h3 { margin: 0; font-size: var(--pas-sous-titre); font-weight: 600; color: var(--encre); }
 .entete button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; border-radius: var(--rayon-bouton); color: var(--texte-secondaire); background: transparent; cursor: pointer; }
 .entete button:hover { background: var(--survol); }
 .saisie input[type='radio'] { accent-color: var(--marque); }

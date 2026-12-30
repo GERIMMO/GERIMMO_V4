@@ -457,7 +457,7 @@ export async function PaneIncident({
                         {libelleEvenementIncident(e)}
                       </p>
                       {detail && (
-                        <p className="text-[0.8125rem] text-muted-foreground">{detail}</p>
+                        <p className="text-[length:var(--pas-mention)] text-muted-foreground">{detail}</p>
                       )}
                     </div>
                   );

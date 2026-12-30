@@ -675,7 +675,7 @@ export default async function PageConditions() {
         </p>
         {/* Annexe à R. 221-1, comparée sur Légifrance le 24/10/2026 (LEGIARTI000045418600).
             Conserver le modèle officiel, y compris les choix à rayer ; même texte dans courriers-contrat.ts. */}
-        <div className="rounded-lg border border-[var(--filet)] p-4 text-[13px]">
+        <div className="rounded-lg border border-[var(--filet)] p-4 text-[length:var(--pas-mention)]">
           <p className="font-semibold">Formulaire de rétractation</p>
           <p className="mt-2">
             (Veuillez compléter et renvoyer le présent formulaire uniquement si

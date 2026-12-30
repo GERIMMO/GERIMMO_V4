@@ -59,10 +59,10 @@ export function CoquilleAuth({
               dans un même document se disputeraient la structure. */}
           <p className="auth-promesse">{promesse}</p>
           {benefices ? (
-            <ul className="mt-6 max-w-[26em] space-y-4 text-[15px] leading-relaxed text-[var(--sur-marque)]/90">
+            <ul className="mt-6 max-w-[26em] space-y-4 text-[length:var(--pas-corps)] leading-relaxed text-[var(--sur-marque)]/90">
               {benefices.map(benefice => <li key={benefice} className="flex gap-3"><span aria-hidden="true">✓</span><span>{benefice}</span></li>)}
             </ul>
-          ) : <p className="mt-3.5 max-w-[26em] text-[15px] leading-relaxed text-[var(--sur-marque)]/80">{sousPromesse}</p>}
+          ) : <p className="mt-3.5 max-w-[26em] text-[length:var(--pas-corps)] leading-relaxed text-[var(--sur-marque)]/80">{sousPromesse}</p>}
         </div>
         {/* Pleine opacité (24/09) : à 70 %, sur la zone claire de la photo,
             c'était le texte le moins lisible de la page. */}

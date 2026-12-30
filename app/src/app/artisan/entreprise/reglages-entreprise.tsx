@@ -98,7 +98,7 @@ export function ReglageVisibilite({
         </p>
       )}
       {!publique && !siretVerifie && !enAttente ? (
-        <p className="mt-3 text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="mt-3 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           La publication s’ouvrira quand votre SIRET aura été vérifié par{" "}
           {MARQUE.nom}. C’est une vérification, effectuée par {MARQUE.nom}.
         </p>
@@ -202,7 +202,7 @@ export function FormulaireMetiersZones({
       >
         <fieldset>
           <legend className={CLASSE_LIBELLE}>Mes métiers</legend>
-          <p className="mb-2 text-[0.9375rem] text-[var(--texte-secondaire)]">
+          <p className="mb-2 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
             Un artisan n’est proposé que dans son métier.
           </p>
           <div className={styles.metiers}>
@@ -233,7 +233,7 @@ export function FormulaireMetiersZones({
           <label htmlFor={idZones} className={CLASSE_LIBELLE}>
             Ma zone d’intervention
           </label>
-          <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+          <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
             Des codes postaux (91300) ou des départements entiers (91, 94, 77),
             séparés par des virgules. Un département couvre tous ses codes postaux.
             Le réseau {MARQUE.nom} vous propose pour les biens de cette zone ; un métier

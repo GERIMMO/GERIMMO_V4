@@ -169,15 +169,15 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
               const estAujourdhui = cle === aujourdhui;
               const contenu = (
                 <>
-                  <span className="text-[0.75rem] uppercase tracking-wide text-[var(--texte-secondaire)]">
+                  <span className="text-[length:var(--pas-mention)] uppercase tracking-wide text-[var(--texte-secondaire)]">
                     {JOURS_COURTS[d.getUTCDay()]}
                   </span>
-                  <span className="text-[1.0625rem] font-medium tabular-nums text-[var(--encre)]">
+                  <span className="text-[length:var(--pas-sous-titre)] font-medium tabular-nums text-[var(--encre)]">
                     {d.getUTCDate()}
                   </span>
                   {(nombre > 0 || gardees === 0) && (
                     <span
-                      className={`text-[0.8125rem] tabular-nums ${
+                      className={`text-[length:var(--pas-mention)] tabular-nums ${
                         nombre > 0 ? "font-semibold text-[var(--encre)]" : "text-[var(--texte-secondaire)]"
                       }`}
                       aria-label={
@@ -222,7 +222,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
             })}
           </ol>
           {semaine.some((d) => aGarder.has(jourCivil(d))) && (
-            <p data-legende-a-garder className="mt-3 flex items-center gap-2 text-[0.9375rem] text-[var(--texte-secondaire)]">
+            <p data-legende-a-garder className="mt-3 flex items-center gap-2 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
               <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-[var(--warning)]" />
               Date proposée à un locataire : à garder libre jusqu’à sa réponse.
             </p>
@@ -306,7 +306,7 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
           <div className="space-y-6">
             {joursPasses.map(([cle, lignes]) => (
               <div key={cle} id={`historique-${cle}`} className="scroll-mt-28">
-                <p className="mb-3 text-[0.9375rem] font-medium text-[var(--texte-secondaire)]">
+                <p className="mb-3 text-[length:var(--pas-corps)] font-medium text-[var(--texte-secondaire)]">
                   {jourLong(lignes[0].debut_prevu)}
                 </p>
                 <div className="artisan-liste">

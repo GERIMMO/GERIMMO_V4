@@ -350,7 +350,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                   responsable. Un agent devant un portefeuille vide se voyait
                   proposer un chemin qui lui répond « page introuvable ». */}
               {ROLES_RESPONSABLES.includes(role) && (
-                <p className="mt-3 text-[13px] text-muted-foreground">
+                <p className="mt-3 text-[length:var(--pas-mention)] text-muted-foreground">
                   Vous arrivez avec un parc déjà constitué ?{" "}
                   <Link href={`${base}/parc/import`} className="lien-discret">
                     Reprenez-le depuis un tableur
@@ -359,7 +359,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                 </p>
               )}
               {biensRetires.length > 0 && (
-                <p className="mt-3 text-[13px] text-muted-foreground">
+                <p className="mt-3 text-[length:var(--pas-mention)] text-muted-foreground">
                   Biens retirés&nbsp;:{" "}
                   {biensRetires.map((bien, i) => (
                     <span key={bien.id}>
@@ -433,7 +433,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                 {bien.lotsVisibles.length === 0 && (
                   <BoutonResumeBien orgId={orgId} bien={bien} className={estProprietaire ? styles.carte : "rang-lot"}>
                     {estProprietaire ? <IdentiteLotListe nom={bien.nom} bien={bien} surface={null} /> : (
-                    <span className="min-w-0 flex-1 text-left text-[13px]">
+                    <span className="min-w-0 flex-1 text-left text-[length:var(--pas-mention)]">
                       <b className="block break-words font-medium">{bien.nom}</b>
                       <span className="mt-1 block text-xs text-muted-foreground">
                         {TYPES_BIEN[bien.type] ?? bien.type} · Surface non renseignée
@@ -458,7 +458,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                       <IdentiteLotListe nom={lot.nom === "Lot unique" ? bien.nom : lot.nom} bien={bien} surface={lot.surface_m2} etat={lot.etat} />
                       <AvancementLot avancement={progressions.get(lot.id) ?? null} nom={lot.nom === "Lot unique" ? bien.nom : lot.nom} />
                     </> : (
-                    <span className="min-w-0 flex-1 text-left text-[13px]">
+                    <span className="min-w-0 flex-1 text-left text-[length:var(--pas-mention)]">
                       <b className="block break-words font-medium">{lot.nom === "Lot unique" ? bien.nom : lot.nom}</b>
                       <span className="mt-1 block text-xs text-muted-foreground">
                         {TYPES_BIEN[bien.type] ?? bien.type} · {lot.surface_m2 !== null ? formaterSurface(lot.surface_m2) : "Surface non renseignée"}
@@ -481,7 +481,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                 className={estProprietaire ? `${styles.carte} ${styles.retire} rang-lot-retire` : "rang-lot rang-lot-retire"}
               >
                 {estProprietaire ? <IdentiteLotListe nom={bien.nom} bien={bien} surface={(bien.lots as LotResume[]).length === 1 ? (bien.lots as LotResume[])[0].surface_m2 : undefined} etat="archive" /> : (
-                <span className="min-w-0 flex-1 text-left text-[13px]">
+                <span className="min-w-0 flex-1 text-left text-[length:var(--pas-mention)]">
                   <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <b className="min-w-0 break-words font-medium">{bien.nom}</b>
                     <span className="lot-etiquette-archive">Archivé</span>
@@ -607,7 +607,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
                     // mener (24/09) : le lien y mène.
                     <p className="text-sm text-muted-foreground">
                       Aucun lot disponible pour l’instant.{" "}
-                      <a href="#liste-lots" className="lien-discret text-[13px]">
+                      <a href="#liste-lots" className="lien-discret text-[length:var(--pas-mention)]">
                         Voir {enPreparation.length > 1 ? `les ${enPreparation.length} lots` : "le lot"} en
                         préparation&nbsp;→
                       </a>

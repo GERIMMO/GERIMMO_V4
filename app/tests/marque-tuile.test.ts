@@ -32,17 +32,17 @@ const rapport = (a: string, b: string) => {
 };
 
 describe("la tuile bleu nuit (D28 A)", () => {
-  const prestige = lire("src/app/prestige.css");
+  const prestige = lire("src/app/composants.css");
   const composant = lire("src/components/marque-gerimmo.tsx");
 
   it("le composant du logo sait se poser sur la tuile", () => {
     expect(composant).toMatch(/tuile\??\s*[:=]/);
-    expect(composant).toContain("marque-gerimmo-tuile");
+    expect(composant).toContain("marque-thira-tuile");
   });
 
   it("la feuille de style définit UNE tuile : fond bleu nuit, rayon du thème, 4 px sur 12 px de marge", () => {
-    const regle = /\.marque-gerimmo-tuile\s*\{([^}]*)\}/.exec(prestige)?.[1] ?? "";
-    expect(regle).toMatch(/background:\s*#152f4b/i);
+    const regle = /\.marque-thira-tuile\s*\{([^}]*)\}/.exec(prestige)?.[1] ?? "";
+    expect(regle).toMatch(/background:\s*var\(--nuit-menu\)/);
     expect(regle).toMatch(/border-radius:\s*var\(--radius-xl\)/);
     expect(regle).toMatch(/padding:\s*4px 12px/);
     // La marge ne doit pas rogner le logo : le logo garde sa largeur, la tuile s'y ajoute.

@@ -118,7 +118,7 @@ export function BarreLaterale({
             id="selecteur-organisation"
             value={orgId}
             onChange={(ev) => router.push(`${racine}/${ev.target.value}`)}
-            className="w-full rounded-lg border border-[var(--trait)] bg-[var(--surface)] px-2 py-1.5 text-[12.5px] text-[var(--texte)]"
+            className="w-full rounded-lg border border-[var(--trait)] bg-[var(--surface)] px-2 py-1.5 text-[length:var(--pas-mention)] text-[var(--texte)]"
           >
             {organisations.map((o) => (
               <option key={o.id} value={o.id}>
@@ -272,7 +272,7 @@ export function BarreBasse({
                   setOuvert(false);
                   router.push(`${racine}/${ev.target.value}`);
                 }}
-                className="w-full rounded-lg border border-[var(--trait)] bg-[var(--surface)] px-2 py-1.5 text-[12.5px] text-[var(--texte)]"
+                className="w-full rounded-lg border border-[var(--trait)] bg-[var(--surface)] px-2 py-1.5 text-[length:var(--pas-mention)] text-[var(--texte)]"
               >
                 {organisations.map((o) => (
                   <option key={o.id} value={o.id}>

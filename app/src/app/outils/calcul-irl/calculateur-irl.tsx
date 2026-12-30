@@ -349,7 +349,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
               {MESSAGE_ZONE_SPECIFIQUE[zoneSpecifique]}
             </Alerte>
           ) : serie == null ? (
-            <p data-testid="irl-serie-indisponible" className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-3.5 py-2.5 text-[13px] text-[var(--texte-secondaire)]">
+            <p data-testid="irl-serie-indisponible" className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-3.5 py-2.5 text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">
               Les indices de l’Insee n’ont pas pu être chargés : saisissez-les ci-dessous, depuis{" "}
               <a href={URL_SERIE_INSEE_IRL} target="_blank" rel="noopener noreferrer" className="lien-texte">
                 la série de l’IRL publiée par l’Insee
@@ -376,7 +376,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
               </button>
             )}
           </Groupe>
-          <p className="text-[12.5px] text-[var(--texte-secondaire)]">
+          <p className="text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">
             Relevez les indices officiels sur{" "}
             <a href={URL_SERIE_INSEE_IRL} target="_blank" rel="noopener noreferrer" className="lien-texte">
               la série de l’IRL publiée par l’Insee
@@ -443,11 +443,11 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
               fort
             />
           </ListeDetail>
-          <p className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-3.5 py-2.5 text-[13px] tabular-nums lining-nums text-[var(--texte-secondaire)]">
+          <p className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-3.5 py-2.5 text-[length:var(--pas-mention)] tabular-nums lining-nums text-[var(--texte-secondaire)]">
             {formaterEuros(loyerActuel ?? 0)} × {texteNouv} ÷ {texteRef} = {formaterEuros(r.nouveauLoyer)}, arrondi au centime.
           </p>
           {auto && (
-            <p data-testid="irl-source" className="text-[12.5px] leading-snug text-[var(--texte-secondaire)]">
+            <p data-testid="irl-source" className="text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">
               Source : Insee, publié au Journal officiel (série{" "}
               <a href={URL_SERIE_INSEE_IRL} target="_blank" rel="noopener noreferrer" className="lien-texte">
                 001515333
@@ -458,7 +458,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
           )}
         </>
       ) : (
-        <p className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-4 py-5 text-[14px] text-[var(--texte-secondaire)]">{manque}</p>
+        <p className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-4 py-5 text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">{manque}</p>
       )}
       {!gel && r.alertes.length > 0 && (
         <div className="space-y-2" data-testid="irl-alertes">
@@ -470,7 +470,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
         </div>
       )}
       {!gel && (dpe == null || dpe === "inconnue") && (
-        <p className="text-[12.5px] leading-snug text-[var(--texte-secondaire)]">
+        <p className="text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">
           Vérifiez la classe du diagnostic de performance énergétique. {RAPPEL_GEL_DPE}
         </p>
       )}
@@ -484,7 +484,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
       {!gel && (
         <>
           <CarteSaisie id="irl-lettre-saisie" titre="La lettre au locataire" className="print:hidden">
-            <p className="mt-1.5 text-[14px] text-[var(--texte-secondaire)]">
+            <p className="mt-1.5 text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">
               Complétez ces champs : la lettre ci-dessous se met à jour, puis imprimez-la ou enregistrez-la en PDF.
               L’adresse du logement est celle saisie plus haut. Rien n’est envoyé ni conservé.
             </p>
@@ -523,7 +523,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
                 Imprimer la lettre
               </button>
               {raisonLettre && (
-                <p id="irl-lettre-manque" data-testid="irl-lettre-manque" className="mt-2 text-[13px] leading-snug text-[var(--texte-secondaire)]">
+                <p id="irl-lettre-manque" data-testid="irl-lettre-manque" className="mt-2 text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">
                   {raisonLettre}
                 </p>
               )}
@@ -539,7 +539,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
               legende={
                 <>
                   <p className="eyebrow">Aperçu de la lettre</p>
-                  <p className="text-[12.5px] text-[var(--texte-secondaire)]">
+                  <p className="text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">
                     {lettrePrete ? "Format A4, prête à imprimer" : "Format A4, à compléter avant impression"}
                   </p>
                 </>
@@ -555,7 +555,7 @@ export function CalculateurIrl({ serie }: { serie: ObservationIrl[] | null }) {
                   <p>{adresse || <ACompleter quoi="Adresse du logement" />}</p>
                   <p className="mt-4">Le {formaterDateIso(dateLettre) || <ACompleter quoi="date" />}</p>
                 </div>
-                <p className="papier-titre pt-2 !text-[18px]">Objet : révision annuelle du loyer</p>
+                <p className="papier-titre pt-2 !text-[length:var(--pas-sous-titre)]">Objet : révision annuelle du loyer</p>
                 <p>Madame, Monsieur,</p>
                 <p>
                   Conformément à la clause de révision de votre bail et à l’article 17-1 de la loi n° 89-462 du 6 juillet

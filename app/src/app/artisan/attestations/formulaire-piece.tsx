@@ -83,7 +83,7 @@ export function FormulairePiece({ typeSuggere }: { typeSuggere?: string }) {
               </option>
             ))}
           </select>
-          <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+          <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
             {PORTEE_PIECES[type]}
           </p>
         </div>

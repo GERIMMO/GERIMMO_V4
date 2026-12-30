@@ -471,7 +471,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
               l'agence, passe en appui avec les caractéristiques. */}
           <div className="min-w-0">
             <p className="font-heading text-xl text-[var(--encre)]">{bail.adresse || bail.lot_nom}</p>
-            <p className="mt-0.5 text-[13px] text-muted-foreground">
+            <p className="mt-0.5 text-[length:var(--pas-mention)] text-muted-foreground">
               {[
                 bail.adresse ? bail.lot_nom : null,
                 bail.surface_m2 != null ? `${nombreAffiche(Number(bail.surface_m2))}\u00a0m²` : null,
@@ -537,7 +537,7 @@ export default async function PageAccueilLocataire(props: PageProps<"/locataire/
                     <b className="block font-medium">{t.titre}</b>
                     {/* 13 px et non <small> (≈ 11 px) : c'est la phrase qui dit
                         la conséquence, pas une note de bas de page (24/09). */}
-                    <span className="block text-[13px] text-muted-foreground">{t.detail}</span>
+                    <span className="block text-[length:var(--pas-mention)] text-muted-foreground">{t.detail}</span>
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--filet)] bg-[var(--carte)] px-2.5 py-1 text-xs font-semibold text-[var(--marque-sombre)] transition-colors group-hover:border-[var(--marque)]">
                     {t.action}

@@ -28,7 +28,7 @@ export function RepereJuridique({ slug, estProprietaire = false }: { slug: strin
   const repere = categorieIncident(slug)?.repere;
   if (!repere) return null;
   return (
-    <p className="text-[0.8125rem] text-muted-foreground">
+    <p className="text-[length:var(--pas-mention)] text-muted-foreground">
       Repère : en général{" "}
       <span className="font-medium">
         {IMPUTATIONS_INCIDENT[repere.charge]?.toLowerCase()}

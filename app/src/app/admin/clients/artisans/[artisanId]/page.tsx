@@ -147,7 +147,7 @@ export default async function PageFicheArtisan(
           <div className="flex min-w-0 items-center gap-3">
             <span
               aria-hidden
-              className="pastille-marque flex size-11 shrink-0 items-center justify-center rounded-full text-[15px]"
+              className="pastille-marque flex size-11 shrink-0 items-center justify-center rounded-full text-[length:var(--pas-corps)]"
             >
               {initiales(artisan.raison_sociale)}
             </span>
@@ -169,7 +169,7 @@ export default async function PageFicheArtisan(
             (audit 25/09, C13). Depuis l'audit console du 27/09, l'écran offre
             l'issue : suspendre la validation (carte « Statut de l'inscription »). */}
         {artisan.statut_plateforme === "valide" && !pieces.error && !assuranceEnCours && (
-          <div role="alert" className="mb-6 border border-[var(--warning)] bg-[var(--warning-soft)] p-3.5 text-[13px] text-[var(--warning-soft-foreground)]">
+          <div role="alert" className="mb-6 border border-[var(--warning)] bg-[var(--warning-soft)] p-3.5 text-[length:var(--pas-mention)] text-[var(--warning-soft-foreground)]">
             <b>Anomalie : validé sans ses deux assurances</b> — {assurancesManquantes} en cours
             manquante{assurancesManquantes.includes(" et ") ? "s" : ""} alors que l’inscription est validée.
             Demandez les pièces à l’artisan, ou suspendez la validation ci-dessous.{" "}
@@ -179,7 +179,7 @@ export default async function PageFicheArtisan(
         {artisan.blacklist_globale_le && (
           <div
             role="alert"
-            className="mb-6 border border-[var(--destructive)] bg-[var(--destructive-soft)] p-3.5 text-[13px] text-[var(--destructive-soft-foreground)]"
+            className="mb-6 border border-[var(--destructive)] bg-[var(--destructive-soft)] p-3.5 text-[length:var(--pas-mention)] text-[var(--destructive-soft-foreground)]"
           >
             Écarté de la plateforme le {formaterDate(artisan.blacklist_globale_le)}
             {decisions.blacklist_globale_motif ? ` — ${decisions.blacklist_globale_motif}` : "."}
@@ -267,7 +267,7 @@ export default async function PageFicheArtisan(
                       href={`/admin/organisations/${a.organization.id}`}
                       className="rang"
                     >
-                      <span className="min-w-0 flex-1 text-[14px] text-[var(--corps)]">
+                      <span className="min-w-0 flex-1 text-[length:var(--pas-appui)] text-[var(--corps)]">
                         {a.organization.name}
                       </span>
                       <span

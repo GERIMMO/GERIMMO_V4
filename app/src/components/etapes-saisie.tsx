@@ -117,7 +117,7 @@ export function EtapesSaisie({ titre, etapes, contenus, conclusion, activer = tr
       <p className="mb-5 mt-1 text-sm text-muted-foreground">{etapes[etape].detail}</p>
       {erreur && <p role="alert" className="mb-4 text-sm text-destructive">{erreur}</p>}
       {contenus.map((contenu, i) => <div key={i} data-panneau={i} hidden={i !== etape} className="space-y-4">{contenu}</div>)}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--filet)] pt-4">
+      <div className={`${styles.piedEtapes} mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--filet)] pt-4`}>
         {etape > 0 ? <button type="button" className="btn-secondaire" onClick={() => changer(etape - 1)}>Précédent</button> : <span />}
         {etape < etapes.length - 1 ? <button type="button" className="btn-or" disabled={enCours} onClick={suivant}>{enCours ? "Enregistrement…" : "Suivant →"}</button> : conclusion}
       </div>

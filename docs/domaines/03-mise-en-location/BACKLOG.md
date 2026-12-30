@@ -33,7 +33,7 @@ N’activer chaque ligne qu’avec les contrats, tables, droits et routes corres
 - [x] **16 · candidatures · 1 j** — F, G, H. L’inscription seule ne crée aucune sélection. Une projection liée alimente la comparaison. Correction, révocation et retrait actualisent uniquement le dossier visé.
 - [x] **17 · transaction · 1 j** — H, I. Vérifier sous concurrence le choix unique, les UUID exacts, les trois destinataires, le double clic, la révision périmée et le retour arrière sur panne.
 - [x] **18 · reprises · 1 j** — D, J. Sur partenaires factices, simuler une réponse perdue puis reprendre. Compter une publication et un retrait effectifs par destination, sans réémission du choix.
-- [ ] **19 · confidentialite · 1 j** — K. Tester le refus interorganisation et entre candidats en lecture et écriture, l’absence de secrets au journal et la purge à échéance.
+- [x] **19 · confidentialite · 1 j** — K. Tester le refus interorganisation et entre candidats en lecture et écriture, l’absence de secrets au journal et la purge à échéance.
 - [ ] **20 · parcours · 1 j** — A à L. Automatiser sur l’aperçu isolé le parcours vacance, annonce, visite, dossier, choix humain et clôture au fait de bail signé. Vérifier les résultats des tests ciblés de panne, doublon et isolation. Documenter les gestes de recette pour le propriétaire.
 
 La sortie de phase requiert le contrôle de Claude Code et la validation humaine de l’aperçu isolé. Le propriétaire conserve la décision de publication.

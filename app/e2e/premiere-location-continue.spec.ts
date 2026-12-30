@@ -66,9 +66,11 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await page.getByRole("button",{name:"Créer le lot et continuer"}).click();
   await page.waitForURL(/\/lots\/[a-f0-9-]{36}/);
   const lot = new URL(page.url()).pathname;
-  for(const [nom,valeur] of Object.entries({etage:"2",identifiant_fiscal:"123456789012",chauffage:"Électrique individuel",eau_chaude:"Ballon électrique",locaux_privatifs:"Séjour et chambre",description:"Balcon sur cour"})) {
+  for(const [nom,valeur] of Object.entries({etage:"2",identifiant_fiscal:"123456789012",locaux_privatifs:"Séjour et chambre",description:"Balcon sur cour"})) {
     await page.locator("[name="+nom+"]:visible").fill(valeur);
   }
+  await page.locator("select[name=chauffage]:visible").selectOption("Individuel : Électricité");
+  await page.locator("select[name=eau_chaude]:visible").selectOption("Individuelle : Ballon électrique");
   await continuer();
   await expect(page.getByText("Étape 3 sur 6",{exact:true})).toBeVisible();
   await page.waitForLoadState("networkidle");

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Modale } from "@/components/ui/modale";
 import { BoutonLot } from "@/components/fenetre-lot";
 import { buttonVariants } from "@/components/ui/button";
-import { TYPES_BIEN, formaterSurface } from "@/lib/parc";
+import { TYPES_BIEN, formaterSurface, libelleLot } from "@/lib/parc";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 
 type BienResume = {
@@ -26,7 +26,7 @@ export function BoutonResumeBien({ orgId, bien, className, children }: {
   const consultables = lots.length ? lots : bien.lots;
   if (consultables.length === 1) {
     const lot = consultables[0];
-    return <BoutonLot lotId={lot.id} libelle={`${bien.nom} · ${lot.nom}`} href={`${href}/lots/${lot.id}`} className={className}>{children}</BoutonLot>;
+    return <BoutonLot lotId={lot.id} libelle={libelleLot(lot.nom, bien.nom)} href={`${href}/lots/${lot.id}`} className={className}>{children}</BoutonLot>;
   }
   return <>
     <button type="button" onClick={() => setOuvert(true)} className={className}>{children}</button>

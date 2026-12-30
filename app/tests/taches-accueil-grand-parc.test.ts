@@ -97,6 +97,21 @@ describe("regroupement des tâches d’un grand parc", () => {
     expect(regrouperTachesAccueil(petitParc(SEUIL_REGROUPEMENT_TACHES + 1))).toHaveLength(1);
   });
 
+  it("réunit les relevés attendus et à venir dans une seule ligne sur À faire, y compris pour un petit parc", () => {
+    const [location] = petitParc(1);
+    const eau = { ...location, cle: "releve-1", type: "releve_attendu", titre: "Eau · Relevé manquant", lieu: null, echeance: "2026-12-29", href: `${base}/parc/bien-1#consommations` };
+    const electricite = { ...eau, cle: "releve-2", type: "releve_prevu", titre: "Électricité · Relevé à venir", echeance: "2027-01-03", href: `${base}/parc/bien-2#consommations` };
+    const destinataire = { ...eau, cle: "destinataire", type: "releve_destinataire", titre: "Désigner le nouvel occupant" };
+    const taches = [location, electricite, destinataire, eau];
+
+    expect(regrouperTachesAccueil(taches)).toBe(taches);
+    expect(regrouperTachesAccueil(taches, true)).toEqual([
+      location,
+      expect.objectContaining({ titre: "2 relevés de compteurs", unite: "relevés", echeance: "2026-12-29", taches: [eau, electricite] }),
+      destinataire,
+    ]);
+  });
+
   it("distingue deux obligations de même type mais de titres différents, et deux types de même titre", () => {
     const taches = construireTachesAccueil({ base, lots, lotsSansBail: [], preparation: [], diagnostics: [], actions: [
       ...Array.from({ length: 13 }, (_, i) => attendue(`dpe-${i}`, `DPE absent ou expiré — Lot ${i}`, `${base}/parc/b/lots/${i}#diagnostics`)),

@@ -9,6 +9,8 @@ Ce dossier **n'est pas** un dossier de migrations. Aucun chantier ne le lit : `m
 
 | Fichier | Défait | Objets touchés |
 |---|---|---|
+| `20261229200325_zone_tendue_commune_bail.retour.sql` | `20261229200325_zone_tendue_commune_bail.sql` | Rend au zonage des honoraires sa priorité historique sur les futurs calculs du déclencheur des baux. Garde explicite du texte rétabli. Aucun bail ni zonage déjà enregistré n’est réécrit. Retire sa seule version d’historique. |
+| `20261229200326_attestation_demandee_ferme_alerte.retour.sql` | `20261229200326_attestation_demandee_ferme_alerte.sql` | Rétablit le filtre de clôture des futures validations et retire sa version de l’historique des migrations. Les attestations vérifiées et leurs alertes déjà fermées restent consultables. |
 | `20261219232435_socle_etats_journal.retour.sql` | `20261219232435_socle_etats_journal.sql` | Retire le contrôle des états de socle.journal sans modifier les lignes. Voir docs/EVENEMENTS.md. |
 | `20261220170247_socle_imputations_loyer.retour.sql` | `20261220170247_socle_imputations_loyer.sql` | Retire la table privée des imputations uniquement si elle est vide. En présence de lignes, retour applicatif seul. Voir docs/EVENEMENTS.md. |
 | `20261220184030_socle_archives_loyer.retour.sql` | `20261220184030_socle_archives_loyer.sql` | Retour réservé au banc vide. En présence de pièces, conserver les archives et leur journal. Voir docs/EVENEMENTS.md. |

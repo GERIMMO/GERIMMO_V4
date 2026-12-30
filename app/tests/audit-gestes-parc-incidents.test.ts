@@ -8,7 +8,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { ajouterMembre, annuler, banc, creer, creerArtisan, creerDossier, creerEspace, creerLocation, debuter, fermerBanc, formulaire, lire, oublierAppels, ouvrirBanc, seConnecter, terminerEtFacturer, urlBase, type Artisan, type Dossier, type Location } from "./audit-gestes-parc-banc.test";
+import { ajouterMembre, annuler, banc, creer, creerArtisan, creerDossier, creerEspace, creerLocation, creerLogement, debuter, fermerBanc, formulaire, lire, oublierAppels, ouvrirBanc, seConnecter, terminerEtFacturer, urlBase, type Artisan, type Dossier, type Location } from "./audit-gestes-parc-banc.test";
 
 vi.mock("@/lib/supabase/server", async () => (await import("./audit-gestes-parc-banc.test")).simulacreServeur());
 vi.mock("next/cache", async () => (await import("./audit-gestes-parc-banc.test")).simulacreCache());
@@ -36,6 +36,27 @@ describe.skipIf(!urlBase)("gestes des incidents et des alertes joués pour de vr
     seConnecter(gerant);
   });
   afterEach(annuler);
+
+  it("rattache un rappel au bien ou au lot de l'espace et refuse les cibles d'un autre espace", async () => {
+    const autre = await creerLogement(voisin.org);
+    const archive = await creerLogement(org, "archive");
+    const saisir = (titre: string, rattachement: string) =>
+      creerAlerte(org, {}, formulaire({ titre, rattachement, assignee: gerant, echeance: "2026-12-30" }));
+    expect(await saisir("Rappel bien", `bien:${location.bien}`)).toEqual({ succes: "Alerte créée." });
+    expect(await saisir("Rappel lot", `lot:${location.lot}`)).toEqual({ succes: "Alerte créée." });
+    for (const cible of [`bien:${autre.bien}`, `lot:${autre.lot}`, `lot:${archive.lot}`]) {
+      expect(await saisir("Rappel refusé", cible)).toMatchObject({
+        erreurRattachement: "Ce bien ou ce lot n’est pas disponible dans votre espace.",
+      });
+    }
+    expect(await saisir("Rappel refusé", `lot:${location.lot}:bien:${location.bien}`)).toMatchObject({
+      erreurRattachement: "Choisissez un bien ou un lot de votre espace.",
+    });
+    expect(await lire("select titre, details from alerts where type='manuelle' and organization_id=$1 order by titre", [org])).toEqual([
+      { titre: "Rappel bien", details: { rattachement_rappel: { type: "bien", id: location.bien } } },
+      { titre: "Rappel lot", details: { rattachement_rappel: { type: "lot", id: location.lot } } },
+    ]);
+  });
 
   // ───────────────────────────────────────── Facture d'artisan ─────────────────────────────────────────
   describe("validerFactureArtisan — « Valider cette facture »", () => {

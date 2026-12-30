@@ -80,8 +80,8 @@ describe("Chaque page de l'espace allume une rubrique du menu", () => {
     }
   });
 
-  it("propriétaire : ses alertes et statistiques allument le tableau de bord, ses règles l'aide, la rénovation Finances", () => {
-    expect(active("proprietaire_direct", "/alertes")).toBe("Tableau de bord");
+  it("propriétaire : ses alertes allument À faire, ses statistiques le tableau de bord, ses règles l'aide, la rénovation Finances", () => {
+    expect(active("proprietaire_direct", "/alertes")).toBe("À faire");
     expect(active("proprietaire_direct", "/statistiques")).toBe("Tableau de bord");
     expect(active("proprietaire_direct", "/regles")).toBe("Aide");
     expect(active("proprietaire_direct", "/renovation")).toBe("Finances");
@@ -102,6 +102,7 @@ describe("La barre du téléphone allume toujours un onglet", () => {
   it("hors des quatre onglets, c'est « Menu », même pour une page sans entrée à son nom", () => {
     expect(menuAllume(barre("proprietaire_direct", "/abonnement"))).toBe(true);
     expect(menuAllume(barre("proprietaire_direct", "/agenda"))).toBe(true);
+    expect(menuAllume(barre("proprietaire_direct", "/alertes"))).toBe(true);
     expect(menuAllume(barre("agent", "/regles"))).toBe(true);
   });
 
@@ -109,7 +110,6 @@ describe("La barre du téléphone allume toujours un onglet", () => {
     const fiche = barre("proprietaire_direct", "/baux/b1");
     expect(fiche).toMatch(/<a[^>]*class="actif"[^>]*aria-current="page"[^>]*>(?:(?!<\/a>).)*Biens/);
     expect(menuAllume(fiche)).toBe(false);
-    expect(menuAllume(barre("proprietaire_direct", "/alertes"))).toBe(false);
   });
 
   it("locataire : le signalement allume « Demandes », les relevés « Mon logement »", () => {

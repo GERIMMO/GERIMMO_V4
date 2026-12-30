@@ -27,12 +27,14 @@ import { etiquetteNouveauxMessages, lireEchangesNonLus, nonLusPar } from "@/lib/
 import { lireToutEnReponse } from "@/lib/lecture-complete";
 import { lireDevisADecider } from "@/lib/incidents-verifications";
 import { MARQUE } from "@/lib/marque";
+import { dateParis } from "@/lib/heure-paris-calcul";
 
 export const metadata = { title: `Incidents — ${MARQUE.nom}` };
 
 // Les dossiers clos sont bornés — ils ne sont là que pour la consultation.
 // Le plafond est NOMMÉ, et l'écran dit combien de dossiers il tait.
 const PLAFOND_CLOS = 200;
+const JOURS_AVANT_SIGNAL_ANCIENNETE = 7;
 
 type Rang = {
   id: string;
@@ -86,6 +88,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   const base = baseEspace(orgId, estProprietaire);
   const vueDefaut = estProprietaire ? "tous" : "en-cours";
   const vue = VUES.some((v) => v.cle === vueBrute) ? vueBrute! : vueDefaut;
+  const aujourdhui = aujourdhuiParis();
 
   // Revue 23/08 : un plafond global faisait sortir les plus VIEUX dossiers —
   // précisément ceux que la file « À traiter » ne doit jamais perdre. Les
@@ -115,7 +118,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   };
   let closQuery = supabase.from("incidents").select(colonnes, { count: "exact" })
     .eq("organization_id", orgId).eq("etat", "clos")
-    .order("created_at", { ascending: false }).limit(PLAFOND_CLOS);
+    .order("created_at", { ascending: false }).order("id").limit(PLAFOND_CLOS);
   // Le périmètre précède le comptage et le plafond : les dossiers des
   // collègues ne doivent ni gonfler les onglets, ni consommer la fenêtre.
   if (portefeuille) {
@@ -144,7 +147,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
       ),
       // D19 (PRO2-13) : un devis reçu, encore valable et pas encore retenu, met
       // l'incident dans « À traiter » — l'e-mail seul ne suffisait pas.
-      lireDevisADecider(supabase, orgId, aujourdhuiParis()),
+      lireDevisADecider(supabase, orgId, aujourdhui),
       // Audit palier 1 (P1-05) : les discussions d'intervention qui portent un message que CE compte n'a pas lu.
       // L'alerte « Nouveau message sur l'intervention » est le signal principal ; l'étiquette de la liste le double.
       // Si cette lecture échoue, l'étiquette manque — l'alerte, elle, reste.
@@ -152,11 +155,14 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
     ]);
   const messagesALire = nonLusPar(echangesNonLus.lignes, "incident_id");
 
-  const incidents = [
+  const lignesLues = [
     ...((vivantsBruts ?? []) as unknown as Rang[]),
     ...((closBruts ?? []) as unknown as Rang[]),
   ].filter(i => !portefeuille || portefeuille.has(i.lot_id));
-  const incidentsParId = new Map(incidents.map(incident => [incident.id, incident]));
+  const incidentsParId = new Map(lignesLues.map(incident => [incident.id, incident]));
+  const incidents = [...incidentsParId.values()];
+  // Un changement de statut entre les lectures peut faire apparaître le même dossier dans les deux résultats.
+  const lectureModifiee = lignesLues.length !== incidents.length;
   const membres = (donneesMembres ?? []) as MembreGerant[];
   // La fonction filtre déjà le portefeuille. Les dossiers clos hors de la liste récente restent à noter.
   const aEvaluer = aEvaluerBrut ?? [];
@@ -182,31 +188,25 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   // Ce que les onglets ont le droit d'annoncer : le nombre RÉEL de dossiers de
   // chaque vue, pas la longueur de la fenêtre lue. Sous le plafond, les deux
   // coïncident ; au-dessus, l'onglet « Clos » disait 200 pour 1 400.
-  const totalClos = totalClosBrut ?? filtres.clos.length;
-  const comptes: Record<string, number> = {
-    "en-cours": enCours.length,
-    "a-traiter": aTraiter.length,
+  const totalClos = erreurClos || lectureModifiee || totalClosBrut == null || totalClosBrut < filtres.clos.length
+    ? null
+    : totalClosBrut;
+  const totalEnCours = erreurVivants || lectureModifiee ? null : enCours.length;
+  const comptes: Record<string, number | null> = {
+    "en-cours": totalEnCours,
+    "a-traiter": totalEnCours === null || erreurDevisADecider ? null : aTraiter.length,
     clos: totalClos,
-    tous: enCours.length + totalClos,
+    tous: totalEnCours === null || totalClos === null ? null : totalEnCours + totalClos,
   };
   const libelleVue = VUES.find((v) => v.cle === vue)!.libelle;
-  const tronque = !erreurClos && visibles.length < comptes[vue];
-
-  // Un onglet ne chiffre que ce qu'il a pu lire : « Clos · 0 » sur une lecture
-  // refusée serait le même mensonge, en plus petit.
-  const vueIllisible = (cle: string) =>
-    cle === "clos"
-      ? Boolean(erreurClos)
-      : cle === "tous"
-        ? Boolean(erreurVivants || erreurClos)
-        : cle === "a-traiter"
-          ? Boolean(erreurVivants || erreurDevisADecider)
-          : Boolean(erreurVivants);
-  const compteVue = (cle: string) => (vueIllisible(cle) ? "—" : String(comptes[cle]));
+  const compteVue = comptes[vue];
+  const tronque = compteVue !== null && visibles.length < compteVue;
 
   const lecturesManquees = [
     erreurVivants && "les incidents en cours",
     erreurClos && "les incidents clos",
+    !erreurClos && !lectureModifiee && totalClos === null && "le nombre d’incidents clos",
+    lectureModifiee && "les compteurs après un changement de statut",
     erreurDevisADecider && "les devis reçus à décider",
     erreurAEvaluer && "les interventions à noter",
     erreurMembres &&
@@ -238,6 +238,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   // le retour au-dessus ; sur bureau, la liste reste à gauche et le titre « Incidents » demeure.
   const dossierSelectionne = sel ? incidentsParId.get(sel) : undefined;
   const titreDossier = dossierSelectionne ? `${dossierLisible(dossierSelectionne.numero)} · ${intitule(dossierSelectionne)}` : null;
+  const debutDuJour = Date.parse(`${aujourdhui}T00:00:00Z`);
 
   return (
     <main className="incidents-page mx-auto w-full max-w-7xl flex-1 p-4 sm:p-7" data-parcours-intervention={estProprietaire || undefined} data-proprietaire={estProprietaire || undefined} data-selection={sel ? "active" : undefined}>
@@ -275,7 +276,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
           return (
             <Link key={v.cle} href={lien(v.cle, sel && filtres[v.cle as keyof typeof filtres].some((i) => i.id === sel) ? sel : null)} aria-current={vue === v.cle ? "page" : undefined} className="incidents-filtre" data-vue={v.cle}>
               {!estProprietaire && <span className="incidents-filtre-icone"><Icone size={19} aria-hidden="true" /></span>}
-              <span className="incidents-filtre-libelle">{v.libelle}<strong>{compteVue(v.cle)}</strong></span>
+              <span className="incidents-filtre-libelle">{v.libelle}<strong>{comptes[v.cle] ?? "—"}</strong></span>
               <IndicateurLien />
             </Link>
           );
@@ -317,7 +318,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
             <h2>Les signalements</h2>
             <span>{libelleVue}</span>
           </div>}
-          {visibles.length === 0 && vueIllisible(vue) ? (
+          {visibles.length === 0 && compteVue === null ? (
             /* Ni liste ni état vide : « aucun incident déclaré » serait faux —
                c'est la lecture qui a échoué, pas l'agence qui n'a rien. */
             <div className="p-3.5">
@@ -351,7 +352,9 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
                     <p className="explication">
                       {/* comptes.tous, pas incidents.length : le second ne
                           compte que la fenêtre lue. */}
-                      {comptes.tous === 1
+                      {comptes.tous === null
+                        ? "Des dossiers sont disponibles dans les autres filtres."
+                        : comptes.tous === 1
                         ? "Le dossier est disponible dans un autre filtre."
                         : estProprietaire
                           ? `Vos ${comptes.tous} dossiers sont dans les autres filtres.`
@@ -370,6 +373,10 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
             visibles.map((i) => {
               const lot = premier(i.lot);
               const actif = i.id === ouvert;
+              const ouverture = new Date(i.created_at);
+              const joursOuvert = i.etat !== "clos" && Number.isFinite(ouverture.getTime())
+                ? (debutDuJour - Date.parse(`${dateParis(ouverture)}T00:00:00Z`)) / 86_400_000
+                : 0;
               // Ouvert d'office (sans `sel`) : le dossier n'est affiché que sur
               // bureau — sous 1100 px, le rang ne se marque pas comme ouvert.
               const actifBureauSeul = actif && !sel;
@@ -393,6 +400,9 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
                   <span className="incident-rang-lot">{estProprietaire ? (i.lot_id?lot?.nom??titreIncident(i.categorie):"Parties communes") : [intitule(i) !== titreIncident(i.categorie) && titreIncident(i.categorie), lot?.nom ?? "Parties communes"].filter(Boolean).join(" · ")}</span>
                   <span className="incident-rang-etats">
                     {i.urgence === "urgente" && <span className="puce puce-rouge">Urgent</span>}
+                    {joursOuvert >= JOURS_AVANT_SIGNAL_ANCIENNETE && (
+                      <span className="puce puce-ambre">Ouvert depuis {joursOuvert} jours</span>
+                    )}
                     {i.etat !== "clos" && idsAvecDevisADecider.has(i.id) && (
                       <span className={`puce ${estProprietaire ? "puce-ambre" : "puce-rouge"}`}>Devis à décider</span>
                     )}
@@ -418,8 +428,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
               total, la fenêtre lue s'arrête au plafond. */}
           {tronque && (
             <p className="border-t border-border px-3.5 py-2.5 text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">
-              Les {visibles.length} dossiers les plus récents, sur{" "}
-              {comptes[vue]}. Les dossiers clos plus anciens restent
+              {visibles.length} dossiers affichés sur {compteVue}. Les dossiers clos plus anciens restent
               accessibles par leur lien ou depuis la fiche du lot.
             </p>
           )}

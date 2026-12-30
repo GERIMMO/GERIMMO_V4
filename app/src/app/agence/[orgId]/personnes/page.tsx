@@ -9,6 +9,7 @@ import { ListePersonnes, type PersonneListe } from "./liste-personnes";
 import { lireRetourBailPersonne, suiteCreationPersonne } from "@/lib/retour-bail-personne";
 import { lireToutEnReponse } from "@/lib/lecture-complete";
 import { MARQUE } from "@/lib/marque";
+import { situerDetention } from "@/lib/dates-detention";
 
 // La rubrique comprend aussi les propriétaires : son titre couvre tous les rôles.
 export async function generateMetadata(props: PageProps<"/agence/[orgId]/personnes">) {
@@ -47,8 +48,8 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
         .eq("organization_id", orgId).is("archived_at", null).order("nom").order("id").range(debut, fin),
       (p) => p.id
     ),
-    lireToutEnReponse<{ id: string; person_id: string; date_fin: string | null; lot_id: string | null }>(
-      (debut, fin) => supabase.from("detentions").select("id, person_id, date_fin, lot_id", { count: "exact" })
+    lireToutEnReponse<{ id: string; person_id: string; date_debut: string; date_fin: string | null; lot_id: string }>(
+      (debut, fin) => supabase.from("detentions").select("id, person_id, date_debut, date_fin, lot_id", { count: "exact" })
         .eq("organization_id", orgId).order("id").range(debut, fin),
       (d) => d.id
     ),
@@ -62,8 +63,8 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
         .eq("organization_id", orgId).order("id").range(debut, fin),
       (b) => b.id
     ),
-    lireToutEnReponse<{ id: string; person_id: string; role: string; bail_id: string }>(
-      (debut, fin) => supabase.from("bail_personnes").select("id, person_id, role, bail_id", { count: "exact" })
+    lireToutEnReponse<{ id: string; person_id: string; role: string; bail_id: string; date_depart: string | null }>(
+      (debut, fin) => supabase.from("bail_personnes").select("id, person_id, role, bail_id, date_depart", { count: "exact" })
         .eq("organization_id", orgId).order("id").range(debut, fin),
       (l) => l.id
     ),
@@ -78,7 +79,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
     ),
     lireToutEnReponse<{ id: string; address_line1: string; city: string }>(
       (debut, fin) => supabase.from("biens").select("id, address_line1, city", { count: "exact" })
-        .eq("organization_id", orgId).order("id").range(debut, fin),
+        .eq("organization_id", orgId).is("archived_at", null).order("id").range(debut, fin),
       (b) => b.id
     ),
     supabase.rpc("messages_non_lus_gerant", { p_org: orgId }),
@@ -91,30 +92,33 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
     ])
   );
 
-  // Seuls les liens vivants font un rôle : une détention close ou un bail
-  // terminé font une histoire, pas un rôle courant.
+  const bienParId = new Map((biens ?? []).map((b) => [b.id, b]));
+  const lotsActifs = (lots ?? []).filter((lot) => bienParId.has(lot.bien_id));
+  const idsLotsActifs = new Set(lotsActifs.map((lot) => lot.id));
+  const detentionsCourantes = (detentions ?? []).filter((detention) =>
+    idsLotsActifs.has(detention.lot_id) && situerDetention(detention, aujourdhui) === "actuelle",
+  );
+  const liensBailCourants = (bailPersonnes ?? []).filter((lien) => !lien.date_depart || lien.date_depart >= aujourdhui);
+
+  // Les rôles en cours se déduisent des détentions actuelles et des baux vivants.
   const bauxVivants = new Set(
     ((baux ?? []) as { id: string; etat: string }[])
       .filter((b) => b.etat === "actif" || b.etat === "preavis")
       .map((b) => b.id)
   );
   const liens = {
-    proprietaires: new Set(
-      ((detentions ?? []) as { person_id: string; date_fin: string | null }[])
-        .filter((d) => d.date_fin === null || d.date_fin >= aujourdhui)
-        .map((d) => d.person_id)
-    ),
+    proprietaires: new Set(detentionsCourantes.map((d) => d.person_id)),
     mandants: new Set(((mandats ?? []) as { person_id: string }[]).map((m) => m.person_id)),
     locataires: new Set([
       ...((baux ?? []) as { locataire_principal: string | null; etat: string }[])
         .filter((b) => (b.etat === "actif" || b.etat === "preavis") && b.locataire_principal)
         .map((b) => b.locataire_principal as string),
-      ...((bailPersonnes ?? []) as { person_id: string; role: string; bail_id: string }[])
+      ...liensBailCourants
         .filter((l) => l.role === "colocataire" && bauxVivants.has(l.bail_id))
         .map((l) => l.person_id),
     ]),
     garants: new Set(
-      ((bailPersonnes ?? []) as { person_id: string; role: string; bail_id: string }[])
+      liensBailCourants
         .filter((l) => l.role === "garant" && bauxVivants.has(l.bail_id))
         .map((l) => l.person_id)
     ),
@@ -130,12 +134,12 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
       ...((baux ?? []) as { id: string; locataire_principal: string | null }[])
         .filter((b) => bauxEnPreparation.has(b.id) && b.locataire_principal)
         .map((b) => b.locataire_principal as string),
-      ...((bailPersonnes ?? []) as { person_id: string; role: string; bail_id: string }[])
+      ...liensBailCourants
         .filter((l) => l.role === "colocataire" && bauxEnPreparation.has(l.bail_id))
         .map((l) => l.person_id),
     ]),
     garants: new Set(
-      ((bailPersonnes ?? []) as { person_id: string; role: string; bail_id: string }[])
+      liensBailCourants
         .filter((l) => l.role === "garant" && bauxEnPreparation.has(l.bail_id))
         .map((l) => l.person_id)
     ),
@@ -152,13 +156,11 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
       ...(!liens.garants.has(p.id) && enPreparation.garants.has(p.id)
         ? [{ libelle: "Garant · Bail en préparation", classe: "text-muted-foreground", puce: "puce-grise" }] : []),
     ],
+    bailEnPreparation: enPreparation.locataires.has(p.id) || enPreparation.garants.has(p.id),
     messagesNonLus: nonLusParPersonne.get(p.id) ?? 0,
   }));
 
-  const bienParId = new Map(
-    ((biens ?? []) as { id: string; address_line1: string; city: string }[]).map((b) => [b.id, b])
-  );
-  const lotsRattachables = ((lots ?? []) as { id: string; nom: string; bien_id: string }[]).map(
+  const lotsRattachables = lotsActifs.map(
     (l) => {
       const bien = bienParId.get(l.bien_id);
       return {
@@ -181,13 +183,14 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
     (erreurLots || erreurBiens) && "les lots rattachables",
     erreurNonLus && "les messages non lus",
   ].filter((q): q is string => Boolean(q));
+  const rolesIllisibles = Boolean(erreurDetentions || erreurMandats || erreurBaux || erreurBailPersonnes || erreurLots || erreurBiens);
 
   // Ce que la fin de la création propose pour un bail : retour d'office au bail d'origine, ou suite proposée.
   const suiteBail = suiteCreationPersonne({
     retour: retourDemande,
     baux: erreurBaux ? null : (baux ?? []) as { id: string; etat: string; lot_id: string | null; locataire_principal: string | null }[],
-    lots: erreurLots ? null : (lots ?? []) as { id: string; nom: string; bien_id: string }[],
-    detentions: erreurDetentions ? null : (detentions ?? []) as { lot_id: string | null; date_fin: string | null }[],
+    lots: erreurLots || erreurBiens ? null : lotsActifs,
+    detentions: erreurDetentions ? null : detentions ?? [],
     aujourdhui,
   });
 
@@ -197,7 +200,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
       <VuePersonnes titre="Personnes"
         estProprietaire={role === "proprietaire_direct"}
         nombre={erreurPersonnes ? "nombre indisponible" : `${fiches.length} fiche${fiches.length > 1 ? "s" : ""}`}
-        liste={<ListePersonnes orgId={orgId} personnes={fiches} listeIllisible={Boolean(erreurPersonnes)} estBailleurDirect={role === "proprietaire_direct"} />}
+        liste={<ListePersonnes orgId={orgId} personnes={fiches} listeIllisible={Boolean(erreurPersonnes)} rolesIllisibles={rolesIllisibles} estBailleurDirect={role === "proprietaire_direct"} />}
         creation={<FormulairePersonne compteId={user.id} orgId={orgId} lots={lotsRattachables} estBailleurDirect={role === "proprietaire_direct"} suiteBail={suiteBail} />}
       />
     </main>

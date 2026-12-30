@@ -287,11 +287,9 @@ export function FormulaireBien({
   }, [codePostal]);
   const communesDuCodePostal = communes.filter(c => c.codes_postaux.includes(codePostal.trim()));
   const villeNormalisee = nomCommuneNormalise(ville);
-  const communeProposee = communeEvidente(
-    communesDuCodePostal.filter(c => nomCommuneNormalise(c.nom) === villeNormalisee),
-    ville,
-  );
-  const communeRetenue = communesDuCodePostal.some((c) => c.code === commune)
+  const communesCompatibles = communesDuCodePostal.filter(c => nomCommuneNormalise(c.nom) === villeNormalisee);
+  const communeProposee = communeEvidente(communesCompatibles, ville);
+  const communeRetenue = communesCompatibles.some((c) => c.code === commune)
     ? commune
     : communeProposee?.code ?? "";
 
@@ -350,6 +348,8 @@ export function FormulaireBien({
   const majLot = (i: number, champ: "nom" | "surface" | "pieces", valeur: string) =>
     setLots((l) => l.map((x, j) => (j === i ? { ...x, [champ]: valeur } : x)));
   const [lotUnique, setLotUnique] = useState<{nom?: string; surface: string; pieces: string}>(brouillonInitial?.lotUnique ?? {surface: "", pieces: ""});
+  const majLotUnique = (champ: "nom" | "surface" | "pieces", valeur: string) =>
+    setLotUnique(lot => ({ ...lot, [champ]: valeur }));
   const ajouterLot = () => { modifie.current = true; setLots((l) => [...l, { nom: "", surface: "", pieces: "" }]); if (guideActif) actualiserReperes(); };
 
   function effacerErreursLots() {
@@ -531,8 +531,8 @@ export function FormulaireBien({
             value={codePostal}
             aria-invalid={Boolean(erreurCodePostal)}
             aria-describedby={erreurCodePostal ? `${idCodePostal}-erreur` : undefined}
-            onChange={(e) => {
-              setCodePostal(e.target.value);
+            onInput={(e) => {
+              setCodePostal(e.currentTarget.value);
               setCommune("");
             }}
           />
@@ -616,24 +616,12 @@ export function FormulaireBien({
             une case décochée valait « hors zone tendue » pour un bien que
             personne n'avait qualifié. */}
         <div hidden={masquer("zone_tendue")} className="space-y-1">
-          <Label htmlFor="bien-zone-tendue">Zone tendue{guideActif && <span className="text-xs font-normal text-muted-foreground"> (facultatif à cette étape)</span>}</Label>
-          <select
-            id="bien-zone-tendue"
-            name="zone_tendue"
-            defaultValue={
-              etat.valeurs?.zone_tendue ?? brouillonInitial?.champs.zone_tendue ??
-              (bien?.zone_tendue === true ? "oui" : bien?.zone_tendue === false ? "non" : "")
-            }
-            className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
-          >
-            <option value="">Non vérifiée</option>
-            <option value="oui">Oui — commune en zone tendue</option>
-            <option value="non">Non — hors zone tendue</option>
-          </select>
+          <p className="text-sm font-medium">Zone tendue</p>
+          {bien && bien.postal_code === codePostal.trim() && nomCommuneNormalise(bien.city) === nomCommuneNormalise(ville) && (
+            <p className="text-sm">{bien.zone_tendue == null ? "À vérifier" : bien.zone_tendue ? "Oui" : "Non"}</p>
+          )}
           <p className="text-sm text-muted-foreground">
-            Zone tendue : préavis du locataire d&apos;1 mois s’il le précise et le
-            justifie dans sa lettre de congé. Tant qu’elle n’est pas vérifiée,
-            un congé à 1 mois est accepté et signalé à vérifier.
+            La zone est déterminée à partir de la commune lors de l’enregistrement.
           </p>
         </div>
       </div>
@@ -786,7 +774,7 @@ export function FormulaireBien({
                 <Label htmlFor={`${idLot}-unique-nom`}>Nom du lot{guideActif && " *"}</Label>
                 <Input id={`${idLot}-unique-nom`} data-validation="nom_lot" maxLength={200} required={guideActif}
                   {...attributsErreur(`${idLot}-unique-nom`)}
-                  value={lotUnique.nom ?? ""} onChange={e => setLotUnique(lot => ({...lot, nom:e.target.value}))}
+                  value={lotUnique.nom ?? ""} onChange={e => majLotUnique("nom", e.currentTarget.value)}
                   placeholder="Appartement, studio, maison…" />
                 <ErreurChampBien champ={`${idLot}-unique-nom`} erreur={erreursSaisie[`${idLot}-unique-nom`]} />
                 <p className="text-xs text-muted-foreground">Le nom affiché dans votre parc. Vous pouvez l’adapter ici.</p>
@@ -803,7 +791,7 @@ export function FormulaireBien({
                   inputMode="decimal"
                   required
                   value={lotUnique.surface}
-                  onChange={e => setLotUnique(l => ({...l, surface:e.target.value}))}
+                  onChange={e => majLotUnique("surface", e.currentTarget.value)}
                   {...attributsErreur("lot-surface", `${idLot}-surface-aide`)}
                 />
                 <ErreurChampBien champ="lot-surface" erreur={erreursSaisie["lot-surface"]} />
@@ -811,7 +799,7 @@ export function FormulaireBien({
               </div>
               <div className="space-y-2">
                 <Label htmlFor="lot-pieces">Nombre de pièces *</Label>
-                <Input id="lot-pieces" name="pieces" type="number" min={1} required {...attributsErreur("lot-pieces")} value={lotUnique.pieces} onChange={e => setLotUnique(l => ({...l, pieces:e.target.value}))} />
+                <Input id="lot-pieces" name="pieces" type="number" min={1} required {...attributsErreur("lot-pieces")} value={lotUnique.pieces} onChange={e => majLotUnique("pieces", e.currentTarget.value)} />
                 <ErreurChampBien champ="lot-pieces" erreur={erreursSaisie["lot-pieces"]} />
               </div>
             </div>

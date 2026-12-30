@@ -161,7 +161,7 @@ describe("la coquille de l'espace (layout) : contexte, barres, recherche, menu d
   }
 });
 
-it("le menu propriétaire ne duplique plus les tâches du tableau de bord", async () => {
+it("le menu propriétaire donne accès à À faire sans recompter les tâches du tableau de bord", async () => {
   const lues: string[] = [];
   const db = client(table => (lues.push(table), table) === "rappels_loyers_proprietaire" ? [{
     appel_id: "appel", bail_id: "bail", lot_nom: "Appartement", locataire: "Camille", periode: "2020-01-01",
@@ -171,7 +171,7 @@ it("le menu propriétaire ne duplique plus les tâches du tableau de bord", asyn
     organisation: { id: ORG, name: "Parc", status: "active", essai_fin: null } });
   renderToStaticMarkup(await LayoutAgence({ children: null, params: Promise.resolve({ orgId: ORG }) } as never));
   expect(m.navigation).toHaveBeenCalledWith(expect.objectContaining({
-    principales: expect.not.arrayContaining([expect.objectContaining({ libelle: "À faire" })]),
+    principales: expect.arrayContaining([expect.objectContaining({ libelle: "À faire", href: `/espace/${ORG}/alertes` })]),
   }));
   expect(m.compter).not.toHaveBeenCalled();
   // Une seule lecture pour la synthèse ; le menu ne rajoute aucun second compteur.

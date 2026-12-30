@@ -4,6 +4,8 @@
  * alerte EDL contextualisée. Nécessite SUPABASE_DB_URL. Transaction annulée.
  */
 import { verifierBaseDeTest } from "./garde-base";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { config } from "dotenv";
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -208,6 +210,85 @@ describe.skipIf(!DB_URL)("Recette 21/08 — attestation et alertes", () => {
     );
     expect(alerte2.statut).toBe("fermee");
     expect(alerte2.closed_action).toMatch(/validée/);
+  });
+
+  it("ferme la pièce déposée pour une attestation demandée, y compris si elle était déjà vérifiée", async () => {
+    const nomMigration = "20261229200326_attestation_demandee_ferme_alerte";
+    const migration = readFileSync(`supabase/migrations/${nomMigration}.sql`, "utf8");
+    const retour = readFileSync(`supabase/retours-arriere/${nomMigration}.retour.sql`, "utf8");
+    async function deposerPieceDemandee(type: "attestation_assurance" | "justificatif") {
+      await db.query("reset role");
+      const { rows: [demande] } = await db.query(
+        `insert into public.pieces_demandees (organization_id, person_id, type, libelle)
+         values ($1,$2,$3,'Pièce de recette') returning id`,
+        [orgA, personne, type],
+      );
+      const chemin = `${orgA}/${randomUUID()}.pdf`;
+      await simuler(db, compteLocataire);
+      await db.query(
+        `insert into storage.objects (bucket_id, name, owner, metadata)
+         values ('documents',$1,(select auth.uid()),'{"size":1000}')`, [chemin],
+      );
+      const { rows: [document] } = await db.query(
+        `select public.deposer_ma_piece($1,$2,$3,'application/pdf',1000,$4) as id`,
+        [orgA, demande.id, chemin, `recette-${randomUUID()}`],
+      );
+      return document.id as string;
+    }
+
+    // Reproduire une ancienne validation et l'alerte restée ouverte.
+    await db.query(retour);
+    const dejaVerifiee = await deposerPieceDemandee("attestation_assurance");
+    const aVerifier = await deposerPieceDemandee("attestation_assurance");
+    const justificatif = await deposerPieceDemandee("justificatif");
+    await simuler(db, adminA);
+    await db.query("select public.valider_attestation($1,$2)", [orgA, dejaVerifiee]);
+    await attendreEchec(db, /Attestation introuvable/, "select public.valider_attestation($1,$2)", [orgA, justificatif]);
+    await db.query("reset role");
+    const { rows: [voisin] } = await db.query(
+      "insert into public.organizations (name, status) values ('R21 Voisin','active') returning id",
+    );
+    // Un justificatif générique marqué par un autre flux ne relève pas de cette réparation.
+    await db.query("update public.documents set verifie_le=now(), verifie_par=$1 where id=$2", [adminA, justificatif]);
+    await db.query(
+      `insert into public.alerts (organization_id, type, titre, details) values
+        ($1,'piece_deposee','Même référence hors espace',jsonb_build_object('document_id',$2::text)),
+        ($1,'piece_deposee','Même référence hors espace',jsonb_build_object('document_id',$3::text)),
+        ($4,'assurance_expiration','Autre type',jsonb_build_object('document_id',$2::text)),
+        ($4,'assurance_expiration','Autre type',jsonb_build_object('document_id',$3::text)),
+        ($4,'piece_deposee','Document absent',jsonb_build_object('document_id','ancienne-référence'))`,
+      [voisin.id, dejaVerifiee, aVerifier, orgA],
+    );
+    const alerte = async (org: string, document: string, type = "piece_deposee") => (await db.query(
+      `select statut, closed_by, closed_action from public.alerts
+       where organization_id=$1 and details->>'document_id'=$2 and type=$3`,
+      [org, document, type],
+    )).rows[0];
+    expect(await alerte(orgA, dejaVerifiee)).toMatchObject({ statut: "ouverte" });
+    await db.query(migration);
+    await db.query(migration);
+    expect(await alerte(orgA, dejaVerifiee)).toEqual({
+      statut: "fermee", closed_by: null, closed_action: "Attestation déjà vérifiée",
+    });
+    expect(await alerte(orgA, aVerifier)).toMatchObject({ statut: "ouverte" });
+    expect(await alerte(orgA, justificatif)).toMatchObject({ statut: "ouverte" });
+    expect(await alerte(orgA, "ancienne-référence")).toMatchObject({ statut: "ouverte" });
+
+    await simuler(db, compteLocataire);
+    await attendreEchec(db, /Accès refusé/, "select public.valider_attestation($1,$2)", [orgA, aVerifier]);
+    await simuler(db, adminA);
+    await db.query("select public.valider_attestation($1,$2)", [orgA, aVerifier]);
+    await db.query("reset role");
+    expect(await alerte(orgA, aVerifier)).toEqual({
+      statut: "fermee", closed_by: adminA, closed_action: "Attestation vérifiée et validée",
+    });
+    for (const document of [dejaVerifiee, aVerifier]) {
+      expect(await alerte(voisin.id, document)).toMatchObject({ statut: "ouverte" });
+      expect(await alerte(orgA, document, "assurance_expiration")).toMatchObject({ statut: "ouverte" });
+    }
+    await db.query(retour);
+    await db.query(retour);
+    expect(await alerte(orgA, dejaVerifiee)).toMatchObject({ statut: "fermee" });
   });
 
   it("le dossier expose l'échéance et la vérification, côté agence comme côté locataire", async () => {

@@ -10,6 +10,7 @@ import { chargerSyntheseAlertes } from "@/lib/alertes";
 import { chargerVerificationsProprietaire } from "@/lib/lecture-verifications-proprietaire";
 import { compterActionsDuJour } from "@/lib/actions-du-jour";
 import { totalMessagesNonLus } from "@/lib/messagerie";
+import { compterIncidentsOuverts } from "@/lib/incidents-verifications";
 import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { ROLES_RESPONSABLES, aujourdhuiParis } from "@/lib/ged";
 import { navigationEspace, type RoleEspace } from "@/lib/navigation-espace";
@@ -107,26 +108,14 @@ export default async function LayoutAgence({
 
   const [
     alertes,
-    { data: incidentsOuverts },
+    badgeIncidents,
     { data: donneesMembres },
     messagesNonLus,
     actionsDuJour,
     { data: etatAbonnementBrut },
   ] = await Promise.all([
     traverseeLectureSeule ? Promise.resolve([]) : chargerSyntheseAlertes(supabase, { orgId }),
-    // Badge maquette : les incidents encore ouverts (tout sauf clos).
-    // Les lignes plutôt que le compte : le badge doit compter la MÊME chose
-    // que la tuile du tableau de bord, à 200 px de là — c'est-à-dire les
-    // incidents de MON portefeuille (RM-18.1.3). La RLS des incidents, elle,
-    // n'est pas restreinte au portefeuille : le compte brut montrait à
-    // l'agent des dossiers qu'aucun de ses écrans ne lui listait.
-    portefeuilleIllisible
-      ? Promise.resolve({ data: [] as { lot_id: string | null }[] })
-      : supabase
-          .from("incidents")
-          .select("lot_id")
-          .eq("organization_id", orgId)
-          .neq("etat", "clos"),
+    compterIncidentsOuverts(supabase, orgId, portefeuille),
     // « Traiter » depuis la synthèse ouvre la pop-up sur place (recette
     // 24/08) : il lui faut la liste des gérants pour « Confier à »
     supabase.rpc("org_membres_gerants", { org: orgId }),
@@ -153,9 +142,6 @@ export default async function LayoutAgence({
   // Fermée seulement si la base le dit : une lecture en échec ne ferme rien à
   // l'écran (la base, elle, refuse déjà les écritures si c'est le cas).
   const ecritureFermee = etatAbonnement?.ecriture_ouverte === false;
-  const badgeIncidents = ((incidentsOuverts ?? []) as { lot_id: string | null }[]).filter(
-    (i) => !portefeuille || (i.lot_id != null && portefeuille.has(i.lot_id))
-  ).length;
   const membres = (donneesMembres ?? []) as {
     account_id: string;
     email: string;
@@ -202,7 +188,7 @@ export default async function LayoutAgence({
     badges: portefeuilleIllisible
       ? { messages: messagesNonLus ?? 0 }
       : {
-          incidents: badgeIncidents,
+          incidents: badgeIncidents ?? undefined,
           alertes: actionsDuJour.total,
           // Rouge dès qu'un rang est critique — un impayé sur un bail compris.
           alertesCritiques: actionsDuJour.critiques,

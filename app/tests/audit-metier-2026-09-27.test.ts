@@ -351,13 +351,16 @@ describe.skipIf(!DB_URL)("Audit métier du 27/09 — corrections en base", () =>
     await echec(/figée/i, `update public.baux set zone_tendue = true where id = $1`, [b]);
   });
 
-  it("zone tendue : en brouillon, la zone des honoraires fait foi (une seule valeur)", async () => {
+  it("zone tendue : en brouillon, la commune prime et les honoraires renseignent une zone inconnue", async () => {
     const b = await bail({ etat: "brouillon" });
-    await db.query(`update public.baux set zone_honoraires = 'tendue' where id = $1`, [b]);
-    const {
-      rows: [z],
-    } = await db.query(`select zone_tendue from public.baux where id = $1`, [b]);
-    expect(z.zone_tendue).toBe(true);
+    const enregistrerHonoraires = async () => (await db.query(
+      `update public.baux set zone_honoraires = 'tendue' where id = $1 returning zone_tendue, zone_honoraires`, [b],
+    )).rows[0];
+
+    expect(await enregistrerHonoraires()).toEqual({ zone_tendue: false, zone_honoraires: "tendue" });
+
+    await db.query(`update public.biens set zone_tendue = null where id = $1`, [bien]);
+    expect(await enregistrerHonoraires()).toEqual({ zone_tendue: true, zone_honoraires: "tendue" });
   });
 
   // ------------------------------------------------------------------------

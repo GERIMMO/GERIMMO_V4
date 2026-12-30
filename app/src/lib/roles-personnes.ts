@@ -65,7 +65,11 @@ export function rolesDePersonne(
 // rôles-là, ou aucun, reste « sans bail en cours » pour les filtres et la
 // recherche (audit #264, FL-09).
 export function sansRoleEnCours(roles: readonly Pick<RolePersonne, "libelle">[]): boolean {
-  return roles.every((role) => role.libelle.toLowerCase().endsWith(" · bail en préparation"));
+  return roles.every(roleEnPreparation);
+}
+
+export function roleEnPreparation(role: Pick<RolePersonne, "libelle">): boolean {
+  return role.libelle.toLowerCase().endsWith(" · bail en préparation");
 }
 
 // « Alice Dupont » — dix-sept endroits concaténaient nom et prénom à la main. Lot E du visuel (17/12) : le prénom
@@ -97,4 +101,20 @@ export function correspond(recherche: string, ...champs: (string | null | undefi
   // Chaque mot de la recherche doit se retrouver quelque part : « leroy sab »
   // trouve « LEROY Sabine », dans n'importe quel ordre.
   return aiguille.split(/\s+/).every((mot) => botte.includes(mot));
+}
+
+export function correspondFichePersonne(
+  recherche: string,
+  fiche: {
+    nom: string; prenom: string | null; email: string | null; telephone: string | null;
+    roles: readonly Pick<RolePersonne, "libelle">[]; bailEnPreparation?: boolean;
+  },
+  sansRole: string,
+): boolean {
+  return correspond(
+    recherche, fiche.nom, fiche.prenom, fiche.email, fiche.telephone,
+    ...fiche.roles.map((role) => role.libelle),
+    sansRoleEnCours(fiche.roles) ? sansRole : null,
+    fiche.bailEnPreparation ? "Bail en préparation" : null,
+  );
 }

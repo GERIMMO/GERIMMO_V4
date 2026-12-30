@@ -32,10 +32,12 @@ vi.mock("next/navigation", () => ({
 }));
 // Les listes et formulaires clients ne sont pas l'objet de ce test : la liste des personnes rend ce qu'elle reçoit.
 vi.mock("@/app/agence/[orgId]/personnes/liste-personnes", () => ({
-  ListePersonnes: ({ personnes }: { personnes: { roles: { libelle: string }[] }[] }) =>
+  ListePersonnes: ({ personnes }: { personnes: { bailEnPreparation?: boolean; roles: { libelle: string }[] }[] }) =>
     createElement("output", {
       "data-fiches": personnes.length,
       "data-locataires": personnes.filter((p) => p.roles.some((r) => r.libelle === "Locataire")).length,
+      "data-proprietaires": personnes.filter((p) => p.roles.some((r) => r.libelle.startsWith("Propriétaire"))).length,
+      "data-preparation": personnes.filter((p) => p.bailEnPreparation).length,
     }),
 }));
 vi.mock("@/app/agence/[orgId]/personnes/formulaire-personne", () => ({ FormulairePersonne: () => null }));
@@ -123,6 +125,44 @@ describe("PA-VOLUME-06 : au-delà du plafond de 1 000 lignes, aucune omission si
     expect(html).toContain('data-fiches="1200"');
     expect(html).toContain('data-locataires="1200"');
     expect(html).not.toContain('role="alert"');
+  });
+
+  it("Personnes : compte les détentions actuelles et écarte les liens échus, à venir ou retirés", async () => {
+    const fiches = ["bailleur", "futur", "lot-retire", "bien-retire", "ancien", "locataire", "sorti"];
+    banc.supabase = baseSimulee({
+      persons: fiches.map((id) => ({ id, organization_id: ORG, nom: id, archived_at: null })),
+      biens: [
+        { id: "bien", organization_id: ORG, archived_at: null },
+        { id: "retire", organization_id: ORG, archived_at: "2025-01-01" },
+      ],
+      lots: [
+        { id: "lot", organization_id: ORG, bien_id: "bien", etat: "loue" },
+        { id: "lot-retire", organization_id: ORG, bien_id: "bien", etat: "archive" },
+        { id: "bien-retire", organization_id: ORG, bien_id: "retire", etat: "disponible" },
+      ],
+      detentions: [
+        { id: "a1", organization_id: ORG, person_id: "bailleur", lot_id: "lot", date_debut: "2020-01-01", date_fin: null },
+        { id: "a2", organization_id: ORG, person_id: "futur", lot_id: "lot", date_debut: "2099-01-01", date_fin: null },
+        { id: "a3", organization_id: ORG, person_id: "lot-retire", lot_id: "lot-retire", date_debut: "2020-01-01", date_fin: null },
+        { id: "a4", organization_id: ORG, person_id: "bien-retire", lot_id: "bien-retire", date_debut: "2020-01-01", date_fin: null },
+        { id: "a5", organization_id: ORG, person_id: "ancien", lot_id: "lot", date_debut: "2020-01-01", date_fin: "2025-01-01" },
+        { id: "a6", organization_id: "voisin", person_id: "futur", lot_id: "lot", date_debut: "2020-01-01", date_fin: null },
+      ],
+      baux: [
+        { id: "en-cours", organization_id: ORG, locataire_principal: "locataire", etat: "actif" },
+        { id: "brouillon", organization_id: ORG, locataire_principal: "locataire", etat: "brouillon" },
+      ],
+      bail_personnes: [
+        { id: "sorti", organization_id: ORG, bail_id: "en-cours", person_id: "sorti", role: "colocataire", date_depart: "2025-01-01" },
+      ],
+      mandats: [],
+    }, { plafondLignes: PLAFOND, rpc: { messages_non_lus_gerant: () => ({ data: [], error: null }) } }).client;
+
+    const html = renderToStaticMarkup(await PagePersonnes(params()));
+    expect(html).toContain('data-fiches="7"');
+    expect(html).toContain('data-proprietaires="1"');
+    expect(html).toContain('data-locataires="1"');
+    expect(html).toContain('data-preparation="1"');
   });
 
   it("Mandats : le nombre de lots, le nom du mandant et le dernier rapport de chaque mandat", async () => {

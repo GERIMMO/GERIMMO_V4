@@ -178,9 +178,10 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     await expect(ligneArtisan).toContainText("Inscrit, en attente de validation par Thira");
     await expect(ligneArtisan).toContainText("0611223344");
     await p.goto(`/espace/${ORG}/incidents/${incident}`);
-    await p.getByLabel("Quel artisan ? *").selectOption("plomberie");
+    const aucunArtisan = p.getByText(/^Aucun artisan du réseau n’est actuellement disponible pour ce métier et ces travaux dans cette zone\./);
+    await expect(p.getByLabel("Quel artisan ? *")).toHaveValue("plomberie");
     await p.getByLabel("Pour quels travaux ? *").selectOption("entretien_courant");
-    await expect(p.getByText(/^Aucun artisan du réseau n’est actuellement disponible pour ce métier et ces travaux dans cette zone\./)).toBeVisible();
+    await expect(aucunArtisan).toBeVisible();
     await expect(p.getByRole("link", { name: "Inviter un artisan" })).toHaveAttribute("href", `/espace/${ORG}/artisans#inviter-un-artisan`);
     await expect(p.getByRole("button", { name: "Chercher un artisan" })).toBeDisabled();
     // Seconde relecture du 15/10 : la fiche dit pourquoi l'artisan du carnet n'est pas proposé pour ce bien.
@@ -218,9 +219,10 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     await expect(ligneValidee.getByText("Validé", { exact: true })).toBeVisible();
     await expect(ligneValidee).not.toContainText("peut être sollicité");
     await p.goto(`/espace/${ORG}/incidents/${incident}`);
-    await p.getByLabel("Quel artisan ? *").selectOption("plomberie");
+    await expect(p.getByLabel("Quel artisan ? *")).toHaveValue("plomberie");
     await p.getByLabel("Pour quels travaux ? *").selectOption("entretien_courant");
     await expect(p.getByText(/Vous pouvez continuer avec 1 artisan de votre carnet personnel/)).toBeVisible();
+    await expect(aucunArtisan).toHaveCount(0);
     await p.locator("summary").filter({hasText:"Options du devis"}).click();
     await p.getByRole("checkbox", { name: /Demander un seul devis/ }).check();
     await p.getByRole("button", { name: "Ouvrir avec mon carnet" }).click();
@@ -229,6 +231,7 @@ test("invitation d'un artisan : inviter, s'inscrire, attendre Thira, solliciter 
     await expect(prochaineAction).toContainText("Artisan à solliciter");
     await expect(prochaineAction).toContainText("Responsable : Vous");
     await p.getByRole("link", { name: "Devis et facture", exact: true }).click();
+    await expect(aucunArtisan).toHaveCount(0);
     await p.getByRole("button", { name: `Demander un devis à ${raisonSociale}` }).click();
     await expect.poll(async () => (await db.query(
       "select origine_reseau from public.incident_sollicitations where incident_id=$1 and artisan_id=$2", [incident, fiche.id]

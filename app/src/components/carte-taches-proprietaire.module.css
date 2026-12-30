@@ -2,7 +2,7 @@
 .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 6px; }
 .entete h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: var(--graisse-titre) var(--titre-2)/1.25 var(--font-display); color: var(--encre); }
 .compteur { display: inline-flex; align-items: center; justify-content: center; min-width: 25px; min-height: 23px; padding-inline: 9px; border-radius: 999px; background: var(--filet-leger); color: var(--encre); font: 600 var(--pas-mention)/1.3 var(--font-interface), sans-serif; }
-.entete a, .pied button, .colocations { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--marque); font-size: var(--pas-mention); font-weight: 600; }
+.entete a, .pied button, .colocations { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); color: var(--marque); font-size: var(--pas-mention); font-weight: 600; }
 .pied { display: flex; justify-content: flex-end; border-top: 1px solid var(--filet); }
 .pied:has(button[aria-expanded="true"]) { position: sticky; bottom: 0; z-index: 1; background: var(--carte); overflow-anchor: none; }
 .pied button { cursor: pointer; }
@@ -37,7 +37,7 @@
 }
 /* Sur le tableau de bord (maquette du 30/12/2026) : une rangée encadrée par tâche, le bord gauche dit l'urgence, le geste
    est un bouton. */
-.carteAccueil { padding: 20px 22px 22px; }
+.carteAccueil { padding: var(--marge-carte); }
 .carteAccueil .liste { display: grid; gap: 10px; margin-top: 12px; }
 .carteAccueil .liste > li + li { margin-top: 0; border-top: 0; }
 .carteAccueil .liste > li > a.tache,
@@ -52,7 +52,7 @@
 .carteAccueil :is(.liste > li > a.tache, .groupe):has(.icone[data-type="prioritaire"], .icone[data-type="loyers"], [data-en-retard="true"]) { border-left-color: var(--destructive); }
 .carteAccueil :is(.icone[data-type="prioritaire"], .icone[data-type="loyers"]),
 .carteAccueil .tache:has([data-en-retard="true"]) > .icone { background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
-.carteAccueil .liste > li > a.tache .geste { justify-content: center; max-width: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--filet-champ); border-radius: 11px; }
+.carteAccueil .liste > li > a.tache .geste { justify-content: center; max-width: none; min-height: var(--cible-tactile); padding: 0 16px; border: 1px solid var(--filet-champ); border-radius: 11px; }
 .carteAccueil .liste > li > a.tache:hover .geste { border-color: var(--marque); }
 .carteAccueil .liste > li > a.tache .geste svg { display: none; }
 .carteAccueil .liste > li > a.tache:has(.icone[data-type="prioritaire"], .icone[data-type="loyers"], [data-en-retard="true"]) .geste { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
@@ -62,7 +62,7 @@
 /* Le fond rosé et sa pulsation restent à la page « À faire » ; ici le bord et le bouton suffisent. */
 .carteAccueil [data-signal-alerte="true"] { padding-inline: 14px; background-color: var(--carte); box-shadow: none; animation: none; }
 .carteAccueil .lots { row-gap: 4px; margin-block-start: 6px; }
-.carteAccueil .lots a { flex-wrap: nowrap; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: 8px; }
+.carteAccueil .lots a { flex-wrap: nowrap; align-items: center; justify-content: space-between; min-height: var(--cible-tactile); padding-inline: 8px; }
 .carteAccueil .lots a > span { min-width: 0; }
 .destinationLot { display: inline-flex; align-items: center; gap: 5px; font-size: var(--pas-corps); }
 .destinationLot svg { flex-shrink: 0; }
@@ -76,7 +76,7 @@
   50% { background-color: color-mix(in srgb, var(--destructive-soft) 78%, var(--destructive-soft-foreground)); }
 }
 .suite { border-top: 1px solid var(--filet); }
-.suite > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 0; cursor: pointer; list-style: none; color: var(--marque); font-size: var(--pas-mention); font-weight: 600; }
+.suite > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--cible-tactile); padding: 8px 0; cursor: pointer; list-style: none; color: var(--marque); font-size: var(--pas-mention); font-weight: 600; }
 .suite > summary::-webkit-details-marker { display: none; }
 .suite[open] > summary svg { transform: rotate(180deg); }
 .suiteEnPied[open] { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--filet); }

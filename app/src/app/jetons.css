@@ -49,6 +49,7 @@
   --chart-5: var(--or-texte);
   --radius: 0.75rem;
   --cible-tactile: 44px;
+  --marge-carte: 20px 22px 22px;
   --duree-rapide: 120ms;
   --duree: 180ms;
   --duree-lente: 240ms;
@@ -206,6 +207,21 @@
     --pas-bienvenue: 1.875rem;
     --taille-photo-bandeau: 420px;
     --voile-bandeau: linear-gradient(90deg, var(--palette-bandeau) 45%, color-mix(in srgb, var(--palette-bandeau) 82%, transparent) 70%, color-mix(in srgb, var(--palette-bandeau) 35%, transparent) 100%);
+  }
+}
+
+/* Poste de travail, à la souris : tout se resserre d'un cran (demande du propriétaire, 30/12/2026 : « l'impression d'avoir
+   fait un zoom »). Textes 15, 14 et 13 px comme sur la maquette, gestes de 38 px. Au doigt, 16 px et 44 px restent la règle.
+   La taille racine est un pourcentage : le réglage du navigateur reste respecté. */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  :root {
+    font-size: 93.75%;
+    --cible-tactile: 38px;
+    --hauteur-haut: 62px;
+    --pas-titre: 1.875rem;
+    --pas-bienvenue: 1.875rem;
+    --marge-carte: 15px 18px 16px;
+    --rythme-3: 0.875rem;
   }
 }
 

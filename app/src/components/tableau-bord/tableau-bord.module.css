@@ -1,5 +1,5 @@
 /* Tableau de bord du propriétaire, d'après la maquette validée le 30/12/2026. Jetons uniquement. */
-.carte { min-width: 0; padding: 20px 22px 22px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
+.carte { min-width: 0; padding: var(--marge-carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
 .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; min-height: 40px; }
 .entete h2 { display: flex; align-items: center; gap: 13px; margin: 0; font-size: var(--titre-2); line-height: 1.25; }
 .entete h2 > svg { flex-shrink: 0; }
@@ -31,13 +31,13 @@ a.chiffre:hover b { text-decoration: underline; text-underline-offset: 4px; text
 .etat[data-ton="bon"] { color: var(--success-soft-foreground); }
 .etat[data-ton="suite"] { color: var(--palette-bleu); }
 .gestes { display: flex; flex-shrink: 0; align-items: center; gap: 4px; }
-.bouton { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--filet-champ); border-radius: 11px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; cursor: pointer; }
+.bouton { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-height: var(--cible-tactile); padding: 0 14px; border: 1px solid var(--filet-champ); border-radius: 11px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; cursor: pointer; }
 .bouton:hover { border-color: var(--marque); background: var(--survol); }
-.lien { min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--palette-bleu); font-size: var(--pas-appui); font-weight: 600; cursor: pointer; }
+.lien { min-height: var(--cible-tactile); padding: 0 10px; background: none; border: 0; color: var(--palette-bleu); font-size: var(--pas-appui); font-weight: 600; cursor: pointer; }
 .lien:hover { text-decoration: underline; text-underline-offset: 3px; }
 .message { display: block; width: 100%; padding: 4px 0; }
 .message:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.lienPied { display: inline-flex; align-items: center; min-height: 44px; color: var(--encre); font-size: var(--pas-appui); text-decoration: underline; text-underline-offset: 4px; }
+.lienPied { display: inline-flex; align-items: center; min-height: var(--cible-tactile); color: var(--encre); font-size: var(--pas-appui); text-decoration: underline; text-underline-offset: 4px; }
 
 /* Loyers du mois : la part reçue. */
 .bilan { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: var(--pas-corps); }
@@ -48,7 +48,7 @@ a.chiffre:hover b { text-decoration: underline; text-underline-offset: 4px; text
 
 /* Ce qu'il vous reste. */
 .bascule { display: inline-flex; padding: 3px; border-radius: 13px; background: var(--palette-panneau); box-shadow: inset 0 0 0 1px var(--filet); }
-.bascule button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--encre); font-size: var(--pas-appui); font-weight: 600; cursor: pointer; }
+.bascule button { min-height: var(--cible-tactile); padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--encre); font-size: var(--pas-appui); font-weight: 600; cursor: pointer; }
 .bascule button[aria-pressed="true"] { background: var(--carte); box-shadow: var(--ombre-1); }
 .reste { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 28px; align-items: end; margin-top: 6px; }
 .grandChiffre { font-size: var(--pas-affiche); font-weight: 700; line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
@@ -88,7 +88,7 @@ a.chiffre:hover b { text-decoration: underline; text-underline-offset: 4px; text
 /* Prochaines échéances : une date par colonne, le trait en dit l'urgence. */
 .echeances { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 22px; margin: 4px 0 0; padding: 0; list-style: none; }
 .echeances li { border-top: 3px solid var(--palette-bleu); }
-.echeances a { display: block; padding-top: 10px; min-height: 44px; }
+.echeances a { display: block; padding-top: 10px; min-height: var(--cible-tactile); }
 .echeances time { color: var(--palette-bleu); font-size: var(--pas-corps); font-weight: 700; }
 .echeances b { display: block; margin-top: 2px; font-size: var(--pas-corps); font-weight: 600; }
 .echeances small { display: block; color: var(--texte-secondaire); font-size: var(--pas-appui); overflow-wrap: anywhere; }
@@ -97,7 +97,7 @@ a.chiffre:hover b { text-decoration: underline; text-underline-offset: 4px; text
 .echeances li[data-ton="urgent"] time { color: var(--destructive-soft-foreground); }
 
 .liens { display: flex; flex-wrap: wrap; gap: 4px 22px; }
-.liens a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--pas-corps); text-decoration: underline; text-underline-offset: 4px; }
+.liens a { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-corps); text-decoration: underline; text-underline-offset: 4px; }
 .attente { min-height: 180px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); }
 
 @media (max-width: 1099px) { .duo { grid-template-columns: minmax(0, 1fr); } .echeances { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

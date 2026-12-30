@@ -1325,3 +1325,36 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
   .theme-thira a:is(.loc-carte, [data-slot="card"], .tuile, .kpi, .carte-rubrique),
   .retour-espace a { transition: none; transform: none; }
 }
+
+/* --- Le menu tient toujours dans la hauteur de l'écran (30/12/2026) --------------------------------------------------
+   Les entrées partagent la place disponible, de 42 px jusqu'à 26 px ; le logo et le pied se tassent avec la fenêtre. Le
+   défilement ne revient que sur un écran trop bas pour des entrées lisibles. */
+@media (min-width: 641px) {
+  .theme-thira .coquille-late :is(.coquille-menu, .coquille-groupe, .coquille-groupe > div),
+  .theme-thira .loc-late :is(.loc-menu, .loc-menu > div) { display: flex; flex-direction: column; gap: 2px; }
+  .theme-thira .coquille-late :is(.coquille-groupe, .coquille-groupe > div), .theme-thira .loc-late .loc-menu > div { flex: 0 1 auto; min-height: 0; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) { padding-block: 6px; min-height: 0; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a { flex: 0 1 42px; min-height: 26px; }
+  /* L'accent de « À faire » dépasse une ligne de hauteur 1. */
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) .lib { line-height: 1.35; }
+  .theme-thira .coquille-late .coquille-groupe { margin-top: 6px; padding-top: 8px; }
+  .theme-thira .coquille-late :is(.coquille-marque, .coquille-pied) { flex: none; }
+}
+@media (min-width: 1024px) {
+  .theme-thira .coquille-late .coquille-marque { min-height: 0; padding: clamp(8px, 2dvh, 20px) 20px clamp(4px, 1dvh, 10px); }
+  .theme-thira .coquille-late .coquille-marque .marque-gerimmo { width: clamp(76px, 15dvh, 132px); }
+  .theme-thira .coquille-pied { padding: 0 14px clamp(8px, 1.6dvh, 16px); }
+  .theme-thira .coquille-late .coquille-essai { min-height: 28px; margin-bottom: 4px; }
+  .theme-thira .coquille-late .coquille-compte { min-height: clamp(42px, 6.4dvh, 54px); padding-block: 4px; }
+  .theme-thira .coquille-late .coquille-compte-initiales { width: 34px; height: 34px; }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .theme-thira .coquille-late .coquille-marque { min-height: 0; padding: 8px 4px; }
+  .theme-thira .coquille-late .coquille-menu a { flex-basis: 60px; min-height: 40px; padding: 3px 4px; gap: 3px; }
+}
+/* À la souris, la barre haute se resserre avec le reste. */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .theme-thira :is(.coquille-haut, .loc-haut) { padding-block: 10px; }
+  .theme-thira .coquille-haut .recherche-ouvrir { min-height: 40px; }
+  .raccourci-haut { width: 40px; height: 40px; }
+}

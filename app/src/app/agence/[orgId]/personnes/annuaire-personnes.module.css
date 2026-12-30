@@ -7,7 +7,7 @@
 .tableau tr[data-choisi] .avatar { background: var(--palette-bleu-fort); color: var(--palette-blanc); }
 .tableau td small { display: block; color: var(--texte-secondaire); font-size: var(--pas-appui); }
 .tableau th small[data-ton] { font-weight: 600; }
-.toutes { min-height: 44px; margin-top: 8px; color: var(--palette-bleu); font-size: var(--pas-corps); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.toutes { min-height: var(--cible-tactile); margin-top: 8px; color: var(--palette-bleu); font-size: var(--pas-corps); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .note { display: flex; gap: 8px; margin-top: 10px; color: var(--texte-secondaire); font-size: var(--pas-appui); line-height: 1.5; }
 .note svg { flex: none; margin-top: 3px; }
 .apercu { min-width: 0; transition: opacity var(--duree-rapide) ease; }
@@ -25,7 +25,7 @@
 .mois li[data-etat="attendu"] i { border-color: var(--destructive); background: var(--carte); }
 .phrase { margin-top: 8px; font-size: var(--pas-corps); }
 .pieces { margin: 0; padding: 0; list-style: none; }
-.pieces li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-top: 1px solid var(--filet); font-size: var(--pas-corps); }
+.pieces li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--cible-tactile); border-top: 1px solid var(--filet); font-size: var(--pas-corps); }
 .pieces span:last-child { flex: none; color: var(--texte-secondaire); }
 /* Sans la place d'une fiche à côté, le lien mène à la fiche entière : aucune ligne n'est « choisie ». */
 @media (max-width: 1099px) {

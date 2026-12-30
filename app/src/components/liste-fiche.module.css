@@ -1,19 +1,19 @@
 /* Une liste à gauche, la fiche de la ligne choisie à droite : Biens et locations, Personnes, Finances du propriétaire
    (maquette validée le 30/12/2026). Jetons uniquement. */
 .page { display: grid; gap: 18px; }
-.carte { min-width: 0; padding: 20px 22px 22px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); scroll-margin-top: 90px; }
+.carte { min-width: 0; padding: var(--marge-carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); scroll-margin-top: 90px; }
 .carte:focus { outline: none; }
 .carte:focus-visible { outline: 3px solid var(--prestige-champagne-texte); outline-offset: 3px; }
 .page [data-ton="urgent"] { color: var(--destructive-soft-foreground); }
 .page [data-ton="attente"] { color: var(--warning-soft-foreground); }
 .page [data-ton="bon"] { color: var(--success-soft-foreground); }
 .vide { padding: 14px 0; color: var(--texte-secondaire); font-size: var(--pas-corps); }
-.vide :is(a, button) { min-height: 44px; color: var(--palette-bleu); text-decoration: underline; text-underline-offset: 3px; }
+.vide :is(a, button) { min-height: var(--cible-tactile); color: var(--palette-bleu); text-decoration: underline; text-underline-offset: 3px; }
 
 .recherche { display: flex; align-items: center; gap: 8px; max-width: 520px; padding-inline: 14px 4px; border: 1px solid var(--filet-champ); border-radius: var(--rayon-champ); background: var(--carte); }
 .recherche:focus-within { border-color: var(--palette-bleu); box-shadow: 0 0 0 1px var(--palette-bleu); }
 .recherche > svg { flex: none; color: var(--texte-secondaire); }
-.recherche input { flex: 1; min-width: 0; min-height: 46px; padding: 0; border: 0; outline: 0; background: none; font-size: var(--pas-corps); }
+.recherche input { flex: 1; min-width: 0; min-height: var(--cible-tactile); padding: 0; border: 0; outline: 0; background: none; font-size: var(--pas-corps); }
 .recherche input::-webkit-search-cancel-button { appearance: none; }
 .recherche button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; }
 .trouves { flex: none; padding-inline-end: 10px; color: var(--texte-secondaire); font-size: var(--pas-appui); }
@@ -23,9 +23,9 @@
 .entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 48px; margin-bottom: 8px; }
 .entete h2, .enteteFiche h2 { margin: 0; font-size: var(--titre-2); line-height: 1.25; overflow-wrap: anywhere; }
 .entete h2 a:hover, .enteteFiche h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.lien { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--pas-appui); text-decoration: underline; text-underline-offset: 4px; }
+.lien { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-appui); text-decoration: underline; text-underline-offset: 4px; }
 .filtres { display: inline-flex; padding: 3px; border-radius: 13px; background: var(--palette-panneau); box-shadow: inset 0 0 0 1px var(--filet); }
-.filtres button { min-height: 44px; padding: 0 13px; border-radius: 10px; font-size: var(--pas-appui); font-weight: 600; white-space: nowrap; }
+.filtres button { min-height: var(--cible-tactile); padding: 0 13px; border-radius: 10px; font-size: var(--pas-appui); font-weight: 600; white-space: nowrap; }
 .filtres button[aria-pressed="true"] { background: var(--carte); box-shadow: var(--ombre-1); }
 
 .tableau { width: 100%; border-collapse: collapse; font-size: var(--pas-corps); font-variant-numeric: tabular-nums; }
@@ -53,7 +53,7 @@
 .reperes dt { color: var(--texte-secondaire); }
 .reperes dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .gestes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.gestes :is(a, button) { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--filet-champ); border-radius: 11px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; text-align: center; cursor: pointer; }
+.gestes :is(a, button) { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; min-height: var(--cible-tactile); padding: 0 14px; border: 1px solid var(--filet-champ); border-radius: 11px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; text-align: center; cursor: pointer; }
 .gestes > :is(a, button):hover { border-color: var(--marque); background: var(--survol); }
 .gestes [data-principal] { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
 .gestes [data-principal]:hover { background: color-mix(in srgb, var(--marque) 88%, var(--palette-blanc)); }

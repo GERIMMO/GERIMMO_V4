@@ -2,7 +2,6 @@
 /* Répondre à une demande de devis — jetons du Design System « Maison » : aucune couleur, aucun rayon, aucune ombre en dur.
    L'en-tête est celui des autres écrans de l'espace (retour, marque du client, titre) : plus d'en-tête propre à la page. */
 .page > a:first-child { justify-self: start; }
-.page :global(.entete-page) { padding-bottom: 0; }
 .client { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .surtitre { color: var(--prestige-champagne-texte); font-size: var(--pas-mention); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
 .demande { min-width: 0; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); overflow: hidden; }

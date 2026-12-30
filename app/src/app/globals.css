@@ -1919,7 +1919,6 @@ a:focus-visible > .carte-espace {
    Un titre de section dans le même esprit que ceux de la console, puis ses
    entrées toujours visibles — plus d'accordéon. */
 .coquille-groupe { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--trait-doux); }
-.coquille-separateur-entete { flex: none; height: 1px; margin: 0 14px; background: color-mix(in srgb, var(--encre) 22%, transparent); }
 .coquille-groupe[data-sans-filet] { display: contents; }
 .coquille-groupe[data-sans-filet] > p { display: none; }
 .coquille-groupe[data-sans-filet] > div { display: contents; }

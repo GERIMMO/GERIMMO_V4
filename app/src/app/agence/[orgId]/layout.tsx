@@ -4,6 +4,7 @@ import { lireEnvoisProposes } from "@/lib/envois-suspendus";
 import { lireToutesLesPages } from "@/lib/lecture-complete";
 import { SelecteurPatrimoine } from "@/components/selecteur-patrimoine";
 import Link from "next/link";
+import { Bell, MessageCircle } from "lucide-react";
 import { verifierAccesEspace } from "@/lib/espace";
 import { identiteDuCompte, initialesDe } from "@/lib/identite-compte";
 import { chargerSyntheseAlertes } from "@/lib/alertes";
@@ -239,6 +240,13 @@ export default async function LayoutAgence({
         { href: "/espaces", libelle: "Mes espaces" },
       ];
 
+  // Le propriétaire, c'est une personne (27/09) : ses initiales, pas celle de son « Parc ».
+  const initiales =
+    (traverseeLectureSeule ? "SA" : estProprietaire ? initialesDe(await identiteDuCompte(supabase, orgId, user)) : null) ??
+    (organisation.name?.[0] ?? "◇").toUpperCase();
+  const aFaire = portefeuilleIllisible ? 0 : actionsDuJour.total;
+  const messagesALire = messagesNonLus ?? 0;
+
   return (
     <FournisseurRacineEspace racine={racine}>
     <div className={`coquille theme-thira ${estProprietaire ? "espace-proprietaire" : "experience-unifiee"}`} style={estProprietaire ? undefined : styleMarque(organisation)}>
@@ -252,6 +260,7 @@ export default async function LayoutAgence({
           organisations={estProprietaire ? [] : organisations}
           essai={essai}
           marque={estProprietaire ? undefined : { nom: organisation.nom_portail || organisation.name, logoUrl: organisation.logo_url }}
+          compte={traverseeLectureSeule ? null : { initiales, href: `${base}/profil` }}
         />
       </aside>
       <div className="coquille-corps">
@@ -262,7 +271,6 @@ export default async function LayoutAgence({
             <MarqueOrganisation marque={estProprietaire ? undefined : organisation} tuile />
           </span>
           <RechercheEspace orgId={orgId} racine={racine} />
-          <span className="ambiance-repere" aria-hidden="true" />
           {!traverseeLectureSeule && !estProprietaire && <SyntheseAlertes
             alertes={actionsDuJour.alertes ? alertes.filter(a => actionsDuJour.alertes?.has(a.id)) : alertes}
             demandes={actionsDuJour.incomplet !== null ? { total: actionsDuJour.total, incomplet: actionsDuJour.incomplet, href: `${base}/alertes` } : undefined}
@@ -275,13 +283,20 @@ export default async function LayoutAgence({
             <IconeTrait nom="quest" className="size-4 shrink-0" />
             <span className="hidden lg:inline">Aide et retours</span>
           </LienAssistance>}
+          {/* Maquette du 30/12/2026 : messages et choses à faire, à portée de main sur chaque page. Les compteurs sont ceux
+              du menu ; un téléphone les lit dans sa barre basse. */}
+          <Link href={`${base}/messages`} className="raccourci-haut max-[640px]:hidden!">
+            <MessageCircle aria-hidden="true" />
+            <span className="sr-only">Messages{messagesALire > 0 ? ` : ${messagesALire} à lire` : ""}</span>
+            {messagesALire > 0 && <span className="raccourci-haut-compteur" aria-hidden="true">{messagesALire > 99 ? "99+" : messagesALire}</span>}
+          </Link>
+          {estProprietaire && <Link href={`${base}/alertes`} className="raccourci-haut max-[640px]:hidden!">
+            <Bell aria-hidden="true" />
+            <span className="sr-only">À faire{aFaire > 0 ? ` : ${aFaire} action${aFaire > 1 ? "s" : ""}` : ""}</span>
+            {aFaire > 0 && <span className="raccourci-haut-point" aria-hidden="true" />}
+          </Link>}
           <MenuCompte
-            // Le propriétaire, c'est une personne (27/09) : ses initiales, pas
-            // celle de son « Parc ».
-            initiales={
-              (traverseeLectureSeule ? "SA" : estProprietaire ? initialesDe(await identiteDuCompte(supabase, orgId, user)) : null) ??
-              (organisation.name?.[0] ?? "◇").toUpperCase()
-            }
+            initiales={initiales}
             titre={traverseeLectureSeule ? "Superadmin · consultation" : estProprietaire ? "Espace propriétaire" : organisation.name}
             sousTitre={
               traverseeLectureSeule ? undefined : estProprietaire ? undefined : role === "admin_agence" ? "Admin d’agence" : "Agent"

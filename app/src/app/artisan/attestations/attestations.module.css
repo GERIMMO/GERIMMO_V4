@@ -1,6 +1,5 @@
 /* Mes attestations — jetons du Design System « Maison » : aucune couleur, aucun rayon, aucune ombre en dur. */
 .page { display: grid; gap: 22px; min-width: 0; }
-.page :global(.entete-page) { padding-bottom: 0; }
 .principal, .secondaire { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--cible-tactile); padding: 10px 16px; border: 1px solid var(--filet-champ); border-radius: var(--rayon-bouton); background: var(--carte); color: var(--encre); font-size: var(--pas-mention); font-weight: 600; transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease, transform var(--duree-rapide) ease; }
 .principal { background: var(--marque); border-color: var(--marque); color: var(--sur-marque); }
 .principal:hover { background: var(--marque-sombre); border-color: var(--marque-sombre); }

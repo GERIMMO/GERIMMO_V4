@@ -5,15 +5,14 @@
 .workspace, .onboarding { min-height: 100svh; }
 .body { min-width: 0; }
 .sidebar { display: none; }
-.topbar { position: sticky; top: 0; z-index: 35; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px; border-bottom: 1px solid var(--filet); background: var(--ivoire); }
+.topbar { position: sticky; top: 0; z-index: 35; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px; background: var(--ivoire); }
 .topbarActions { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .help { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-width: var(--cible-tactile); min-height: var(--cible-tactile); border-radius: var(--rayon-bouton); color: var(--texte-secondaire); font-size: var(--pas-appui); transition: background-color var(--duree-rapide) ease, color var(--duree-rapide) ease; }
 .help:hover { background: var(--survol); color: var(--encre); }
 .help > span, .spaceLabel { display: none; }
 .mobileBrand { flex-shrink: 0; }
 :global(.theme-thira) .mobileBrand :global(.marque-gerimmo) { width: 64px; }
-.content { width: 100%; max-width: 1240px; margin-inline: auto; padding: 24px 20px 110px; }
-.content :global(.entete-page) { padding-bottom: 20px; margin-bottom: 0; align-items: center; }
+.content { width: 100%; max-width: var(--largeur-page); margin-inline: auto; padding: 20px 20px 110px; }
 /* `minmax(0, 1fr)` et pas la piste automatique : une piste `auto` prend la largeur de
    contenu minimale de sa carte, et le nom d'organisation (`truncate` = sur une ligne)
    la poussait à 432 px dans un écran de 390 — l'agenda et les demandes de devis
@@ -70,33 +69,32 @@
   .overview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1000px) {
-  .workspace { display: grid; grid-template-columns: 246px minmax(0, 1fr); }
+  .workspace { display: grid; grid-template-columns: var(--largeur-late) minmax(0, 1fr); }
   /* À l'écran, le fond du menu (bleu nuit, vignette de saison au pied) est posé par ambiances.css sur
      `.ambiance-menu-artisan`. Ce qui suit est le repli hors écran : la photo du quartier sous un voile bleu nuit
      (un voile posé sur une photo, écrit en jetons). tests/illustrations-referencees.test.ts exige que l'image reste
      référencée dans src/. */
   .sidebar { display: flex; flex-direction: column; position: sticky; top: 0; height: 100svh; overflow-y: auto; color: color-mix(in srgb, var(--sur-marque) 90%, transparent); background: linear-gradient(180deg, var(--nuit-menu) 0%, color-mix(in srgb, var(--nuit-menu) 98%, transparent) 22%, color-mix(in srgb, var(--nuit-menu) 82%, transparent) 48%, color-mix(in srgb, var(--nuit-menu) 82%, transparent) 82%, color-mix(in srgb, var(--nuit-menu) 95%, transparent) 100%), url('/illustrations/quartier-gerimmo-2026.jpg') 68% center / cover var(--nuit-menu); }
   .brand { display: flex; flex-direction: column; align-items: center; padding: 19px 24px 18px; margin-inline: 18px; border-bottom: 1px solid color-mix(in srgb, var(--sur-marque) 15%, transparent); }
-  :global(.theme-thira) .brand :global(.marque-gerimmo) { width: 158px; }
+  :global(.theme-thira) .brand :global(.marque-gerimmo) { width: 142px; }
   .brand > span:last-child { margin-top: 13px; color: var(--champagne-vif); font-size: var(--pas-mention); text-transform: uppercase; letter-spacing: .16em; }
-  .desktopNav { padding: 18px 12px; display: grid; gap: 22px; }
+  .desktopNav { padding: 16px 14px; display: grid; gap: 18px; }
   .desktopNav p { padding: 0 12px 8px; color: color-mix(in srgb, var(--sur-marque) 70%, transparent); font-size: var(--pas-mention); letter-spacing: .13em; text-transform: uppercase; font-weight: 600; }
   .desktopNav ul { display: grid; gap: 4px; }
-  .desktopNav a { display: flex; align-items: center; gap: 10px; min-height: var(--cible-tactile); padding: 10px 12px; border-radius: 8px; color: color-mix(in srgb, var(--sur-marque) 88%, transparent); font-size: var(--pas-mention); }
+  .desktopNav a { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 16px; border-radius: var(--rayon-bouton); color: var(--sur-nuit-doux); font-size: var(--pas-corps); font-weight: 500; }
   .desktopNav a > svg { flex-shrink: 0; opacity: .85; }
   .desktopNav a:hover { background: var(--nuit-menu-survol); }
   /* L'entrée active : fond et liseré champagne, comme dans les trois autres menus. */
-  .desktopNav a[aria-current="page"] { color: var(--sur-marque); background: var(--nuit-menu-actif); box-shadow: inset 3px 0 var(--champagne-vif); font-weight: 600; }
-  .navBadge { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--or-filet); color: var(--encre); font-size: var(--pas-mention); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+  .desktopNav a[aria-current="page"] { color: var(--sur-marque); background: var(--nuit-menu-actif); box-shadow: inset 4px 0 0 var(--champagne-vif); font-weight: 600; }
+  .navBadge { margin-left: auto; min-width: 28px; padding: 1px 8px; border-radius: 999px; background: var(--champagne-vif); color: var(--encre); font-size: var(--pas-mention); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
   .navPoint { margin-left: auto; flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--champagne-vif); }
-  .sidebarFoot { margin-top: auto; padding: 16px 24px 22px; display: grid; gap: 18px; border-top: 1px solid color-mix(in srgb, var(--sur-marque) 13%, transparent); }
-  .sidebarFoot a { display: flex; align-items: center; gap: 10px; min-height: var(--cible-tactile); color: color-mix(in srgb, var(--sur-marque) 88%, transparent); font-size: var(--pas-mention); }
-  .sidebarFoot > span { color: color-mix(in srgb, var(--sur-marque) 70%, transparent); font-size: var(--pas-mention); }
+  .sidebarFoot { margin-top: auto; padding: 8px 16px 20px; display: grid; gap: 12px; }
+  .sidebarFoot > :is(a, button):not(:global(.coquille-compte)) { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 14px; border-radius: var(--rayon-bouton); color: var(--sur-nuit-doux); font-size: var(--pas-corps); font-weight: 500; }
   .mobileNav, .mobileBrand { display: none; }
-  .topbar { min-height: 72px; padding: 10px 32px; }
+  .topbar { min-height: var(--hauteur-haut); padding: 13px var(--gouttiere); }
   .spaceLabel { display: flex; align-items: center; gap: 9px; color: var(--texte-secondaire); font-size: var(--pas-appui); }
   .topbarActions { gap: 20px; }
-  .content { padding: 28px 32px 48px; }
+  .content { padding: 20px var(--marge-page) 64px; }
   :global(.theme-thira) :is(.shell, .porte) :global(.artisan-carte) { padding: 22px; }
   /* Au bureau, les cibles reviennent à la mesure commune : 44 px, filet d'un pixel, corps des boutons au texte commun (14 px). */
   :global(.theme-thira) :is(.shell, .porte) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { min-height: var(--cible-tactile); }
@@ -111,8 +109,6 @@
 @media (max-width: 699px) {
   .content { padding: 20px 16px 108px; }
   .topbar { padding-inline: 16px; }
-  /* L'en-tête est blanc à toutes les largeurs, comme dans les autres espaces : le repère de saison y reprend l'encre. */
-  .shell .topbar :global(.ambiance-repere) { background: var(--ambiance-encre); }
   .metric { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 12px; align-items: start; }
   .metric .icon { width: 28px; height: 28px; border-radius: 8px; }
   .metric strong { font-size: var(--pas-section); }

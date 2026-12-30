@@ -1,60 +1,71 @@
 /* Valeurs communes aux espaces et à la vitrine. */
 :root {
-  --palette-nuit: #14304f;
-  --palette-encre: #16243a;
-  --palette-ardoise: #293a51;
-  --palette-texte-doux: #4b5870;
+  --palette-nuit: #0b1b3b;
+  --palette-encre: #0b1b3b;
+  --palette-ardoise: #1c2d50;
+  --palette-texte-doux: #4c5873;
   --palette-blanc: #ffffff;
-  --palette-papier: #f7f5f0;
-  --palette-filet: #e2ddd3;
-  --palette-filet-champ: #9a9387;
-  --palette-or: #b7975a;
-  --palette-or-texte: #826838;
-  --palette-or-vif: #d5b777;
-  --palette-creme-dore: #fbf0dc;
-  --palette-sauge: #365848;
-  --palette-sauge-clair: #e9f2eb;
-  --palette-terre: #763626;
-  --palette-terre-claire: #f7ddd1;
-  --palette-alerte: #a12a2a;
-  --palette-alerte-claire: #fdeaea;
-  --palette-attente: #7a4a08;
-  --palette-positif: #0b5c40;
-  --palette-turquoise: #0b6b62;
-  --palette-bleu-clair: #cad4e1;
+  --palette-papier: #f6f6f9;
+  --palette-filet: #e6e7ee;
+  --palette-filet-champ: #858ea4;
+  --palette-or: #c9942c;
+  --palette-or-texte: #7a5510;
+  --palette-or-vif: #e0b457;
+  --palette-creme-dore: #fbf0da;
+  --palette-sauge: #1f6b45;
+  --palette-sauge-clair: #e3f2ea;
+  --palette-terre: #85560a;
+  --palette-terre-claire: #fbf0da;
+  --palette-alerte: #a3261c;
+  --palette-alerte-claire: #fbe9e7;
+  --palette-attente: #85560a;
+  --palette-positif: #1f6b45;
+  --palette-turquoise: #1e48a8;
+  --palette-bleu-clair: #d3dff6;
+  --palette-bleu: #1e48a8;
+  --palette-bleu-fond: #e6edfb;
+  --palette-bleu-fort: #1b3a78;
+  --palette-menu-actif: #2a3b60;
+  --palette-menu-filet: #3a4a6d;
+  --palette-menu-texte: #e3e8f2;
+  --palette-panneau: #f1f3f9;
+  --palette-selection: #eef2fb;
+  --palette-bandeau: #fbf9f8;
+  --palette-barre-attente: #d19a2e;
+  --palette-barre-suite: #3b6fdb;
 
-  --survol-critique: color-mix(in srgb, var(--palette-terre-claire) 45%, var(--palette-alerte-claire));
+  --survol-critique: var(--palette-alerte-claire);
   --font-libelles: var(--font-interface);
-  --success: color-mix(in srgb, var(--palette-sauge-clair) 5%, var(--palette-turquoise));
+  --success: var(--palette-positif);
   --success-soft: var(--palette-sauge-clair);
   --success-soft-foreground: var(--palette-positif);
-  --warning: color-mix(in srgb, var(--palette-or-vif) 35%, var(--palette-attente));
-  --warning-soft: color-mix(in srgb, var(--palette-blanc) 5%, var(--palette-creme-dore));
+  --warning: var(--palette-attente);
+  --warning-soft: var(--palette-creme-dore);
   --warning-soft-foreground: var(--palette-attente);
-  --destructive: color-mix(in srgb, var(--palette-terre-claire) 15%, var(--palette-alerte));
+  --destructive: var(--palette-alerte);
   --destructive-soft: var(--palette-alerte-claire);
   --destructive-soft-foreground: var(--palette-alerte);
   --chart-4: var(--terre);
   --chart-5: var(--or-texte);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --cible-tactile: 44px;
   --duree-rapide: 120ms;
   --duree: 180ms;
   --duree-lente: 240ms;
   --courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
   --pas-affiche: 2.5rem;
-  --pas-titre: 1.75rem;
+  --pas-titre: 2.125rem;
   --pas-section: 1.25rem;
-  --pas-sous-titre: 1rem;
-  --pas-corps: 0.9375rem;
-  --pas-appui: 0.875rem;
+  --pas-sous-titre: 1.0625rem;
+  --pas-corps: 1rem;
+  --pas-appui: 0.9375rem;
   --rythme-1: 0.25rem;
   --rythme-2: 0.5rem;
   --rythme-6: 4.5rem;
   --ombre-flottante: 0 12px 40px color-mix(in srgb, var(--encre) 14%, transparent);
-  --turquoise: color-mix(in srgb, var(--palette-blanc) 15%, var(--palette-turquoise));
-  --turquoise-doux: color-mix(in srgb, var(--palette-sauge-clair) 95%, var(--palette-turquoise));
-  --turquoise-texte: var(--palette-turquoise);
+  --turquoise: var(--palette-bleu-fort);
+  --turquoise-doux: var(--palette-bleu-fond);
+  --turquoise-texte: var(--palette-bleu);
   --rythme-3: 1.125rem;
   --rythme-4: 1.75rem;
   --rythme-5: 3rem;
@@ -78,14 +89,14 @@
   --corps: var(--palette-encre);
   --texte-secondaire: var(--palette-texte-doux);
   --libelle: var(--palette-texte-doux);
-  --survol: color-mix(in srgb, var(--palette-papier) 85%, var(--palette-filet));
+  --survol: color-mix(in srgb, var(--palette-blanc) 35%, var(--palette-papier));
   --creme: var(--palette-papier);
   --ivoire: var(--palette-blanc);
   --carte: var(--palette-blanc);
   --filet: var(--palette-filet);
-  --filet-leger: color-mix(in srgb, var(--palette-papier) 60%, var(--palette-filet));
+  --filet-leger: color-mix(in srgb, var(--palette-papier) 40%, var(--palette-filet));
   --ardoise: color-mix(in srgb, var(--palette-papier) 60%, var(--palette-filet));
-  --bleu: var(--palette-ardoise);
+  --bleu: var(--palette-bleu);
   --background: var(--creme);
   --foreground: var(--corps);
   --card: var(--carte);
@@ -102,9 +113,9 @@
   --accent-foreground: var(--encre);
   --border: var(--filet);
   --input: var(--filet);
-  --ring: var(--prestige-champagne);
-  --chart-1: var(--or);
-  --chart-2: var(--encre);
+  --ring: var(--palette-barre-attente);
+  --chart-1: var(--palette-bleu-fort);
+  --chart-2: var(--palette-or-vif);
   --chart-3: var(--sauge);
   --sidebar: var(--creme);
   --sidebar-foreground: var(--corps);
@@ -122,16 +133,20 @@
   --texte-2: var(--texte-secondaire);
   --texte-3: var(--libelle);
   --ombre-portee: var(--ombre-1);
-  --largeur-late: 275px;
+  --largeur-late: 248px;
   --largeur-etape: 175px;
-  --hauteur-haut: 76px;
+  --hauteur-haut: 74px;
+  --largeur-page: 1480px;
+  --marge-page: clamp(16px, 2vw, 28px);
+  --gouttiere: max(var(--marge-page), calc((100vw - var(--largeur-late) - var(--largeur-page)) / 2 + var(--marge-page)));
+  --pas-compteur: 0.75rem;
   --ambiance-accent: var(--champagne-vif);
   --ambiance-encre: color-mix(in srgb, var(--palette-ardoise) 15%, var(--palette-or-texte));
   --ambiance-fond: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or-vif));
   --ambiance-filet: color-mix(in srgb, var(--ambiance-accent) 42%, color-mix(in srgb, var(--palette-papier) 60%, var(--palette-bleu-clair)));
   --ambiance-motif: none;
-  --font-display: var(--font-affiche), var(--font-affiche-etendue), Georgia, "Times New Roman", serif;
-  --graisse-titre: 430;
+  --font-display: var(--font-interface), system-ui, sans-serif;
+  --graisse-titre: 700;
   --titre-1: var(--pas-titre);
   --titre-2: var(--pas-section);
   --titre-3: var(--pas-sous-titre);
@@ -146,18 +161,20 @@
   --action-danger: var(--destructive);
   --action-danger-texte: var(--ivoire);
   --action-danger-survol: color-mix(in srgb, var(--action-danger) 90%, var(--encre));
-  --pas-mention: 0.75rem;
-  --sur-nuit-doux: var(--palette-bleu-clair);
-  --nuit-menu-survol: color-mix(in srgb, var(--palette-nuit) 95%, var(--palette-blanc));
-  --nuit-menu-actif: color-mix(in srgb, var(--palette-nuit) 90%, var(--palette-blanc));
-  --vignette-menu-hauteur: 230px;
-  --vignette-menu: linear-gradient(180deg, var(--nuit-menu) 0%, color-mix(in srgb, var(--nuit-menu) 92%, transparent) 38%, color-mix(in srgb, var(--nuit-menu) 80%, transparent) 100%);
-  --rayon-champ: 10px;
-  --rayon-bouton: 10px;
-  --rayon-carte: 14px;
+  --pas-mention: 0.875rem;
+  --sur-nuit-doux: var(--palette-menu-texte);
+  --nuit-menu-survol: var(--palette-ardoise);
+  --nuit-menu-actif: var(--palette-menu-actif);
+  --vignette-menu: linear-gradient(0deg, transparent 0, transparent 60px, var(--nuit-menu) 158px);
+  --rayon-champ: 13px;
+  --rayon-bouton: 12px;
+  --rayon-carte: 18px;
   --rayon-fenetre: 18px;
+  --photo-bandeau: url("/illustrations/espaces/facade.jpg");
+  --voile-bandeau: linear-gradient(90deg, var(--palette-bandeau) 28%, color-mix(in srgb, var(--palette-bandeau) 90%, transparent) 48%, color-mix(in srgb, var(--palette-bandeau) 15%, transparent) 78%);
+  --photo-menu: url("/illustrations/espaces/menu.jpg");
   --filet-champ: var(--palette-filet-champ);
-  --ombre-1: 0 1px 2px color-mix(in srgb, var(--palette-encre) 4%, transparent), 0 3px 12px color-mix(in srgb, var(--palette-encre) 4%, transparent);
+  --ombre-1: 0 2px 8px color-mix(in srgb, var(--palette-encre) 7%, transparent);
   --ombre-2: 0 2px 6px color-mix(in srgb, var(--palette-encre) 6%, transparent), 0 12px 28px color-mix(in srgb, var(--palette-encre) 9%, transparent);
   --ombre-3: 0 24px 70px color-mix(in srgb, var(--palette-nuit) 22%, transparent);
   --font-titres: var(--font-interface);
@@ -166,9 +183,6 @@
   --sauge-fond: var(--palette-sauge-clair);
   --terre: var(--palette-terre);
   --terre-fond: var(--palette-terre-claire);
-  --fond-proprietaire: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or));
-  --fond-locataire: color-mix(in srgb, var(--palette-blanc) 35%, var(--palette-sauge-clair));
-  --fond-artisan: color-mix(in srgb, var(--palette-papier) 80%, var(--palette-alerte-claire));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -177,6 +191,14 @@
     --duree-rapide: 0s;
     --duree: 0s;
     --duree-lente: 0s;
+  }
+}
+
+/* Téléphone : un titre long tient sur deux lignes, et la façade s'efface derrière lui. */
+@media (max-width: 640px) {
+  :root {
+    --pas-titre: 1.75rem;
+    --voile-bandeau: linear-gradient(90deg, var(--palette-bandeau) 45%, color-mix(in srgb, var(--palette-bandeau) 82%, transparent) 70%, color-mix(in srgb, var(--palette-bandeau) 35%, transparent) 100%);
   }
 }
 

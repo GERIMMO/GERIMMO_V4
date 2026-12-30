@@ -1,7 +1,6 @@
 /* Ma facturation — jetons du Design System « Maison » : aucune couleur, aucun rayon, aucune ombre en dur.
    Présentation seulement : aucun montant n'est calculé ni arrondi ici. */
 .page { display: grid; gap: 24px; min-width: 0; }
-.page :global(.entete-page) { padding-bottom: 0; }
 .lienAgenda, .boutonSecondaire, .boutonPrincipal { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: var(--cible-tactile); padding: 10px 16px; border: 1px solid var(--filet-champ); border-radius: var(--rayon-bouton); font-size: var(--pas-mention); font-weight: 600; background: var(--carte); color: var(--encre); text-align: center; transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease, transform var(--duree-rapide) ease; }
 .lienAgenda:hover, .boutonSecondaire:hover { border-color: var(--marque); background: var(--survol); }
 .boutonPrincipal { background: var(--marque); border-color: var(--marque); color: var(--sur-marque); }

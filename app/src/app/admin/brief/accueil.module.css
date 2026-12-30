@@ -2,12 +2,12 @@
    en-tête commun, cartes blanches à filet, jetons du Design System « Maison ».
    Aucune couleur en dur, aucun fond en dégradé, aucun texte sous 12 px. */
 
-/* En-tête : le même que `.entete-page` (titre à var(--titre-1), filet dessous). */
-.hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--filet); }
+/* En-tête : celui de toutes les pages (`.entete-page`, bandeau compris). */
+.hero { composes: entete-page from global; }
 .heroIntro { min-width: 0; }
 .subtitle { margin-top: 10px; font-size: var(--pas-appui); line-height: 1.6; color: var(--texte-secondaire); }
 .heroRight { display: grid; justify-items: end; gap: 10px; flex-shrink: 0; }
-.date { display: flex; align-items: center; gap: 8px; font-size: var(--pas-mention); color: var(--texte-secondaire); }
+.date { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 22px; background: color-mix(in srgb, var(--carte) 92%, transparent); font-size: var(--pas-mention); color: var(--encre); }
 .heroActions { display: flex; gap: 8px; }
 .heroActions a { display: inline-flex; align-items: center; gap: 8px; }
 
@@ -120,7 +120,6 @@
 @media(max-width:1200px) and (min-width:901px) { .workspace { grid-template-columns: minmax(0,1fr) 250px; gap: 20px 16px; } .metric { padding: 13px; } .metric > svg { display: none; } .metric > span:nth-child(2) { gap: 9px; } .teamRow { gap: 9px; padding: 14px; } .rowArrow { display: none; } }
 @media(max-width:1050px) { .heroRight { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; width: 100%; } }
 @media(max-width:700px) {
- .hero { margin-bottom: 20px; }
  .overview { gap: 0; margin-bottom: 20px; }
  .metric { padding: 13px 10px; }
  .metric > span:nth-child(2) { display: block; }

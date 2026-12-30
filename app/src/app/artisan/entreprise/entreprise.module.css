@@ -1,6 +1,5 @@
 /* Mon entreprise — jetons du Design System « Maison » : aucune couleur, aucun rayon, aucune ombre en dur. */
 .page { display: grid; gap: 20px; min-width: 0; }
-.page :global(.entete-page) { padding-bottom: 0; }
 /* La fiche : une carte comme les autres (plus de dégradé ni de bord gauche coloré). */
 .identite { display: flex; align-items: center; gap: 20px; padding: 24px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
 .logo { display: grid; place-items: center; flex: 0 0 76px; height: 76px; padding: 12px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); color: var(--texte-secondaire); }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { MarqueOrganisation } from "@/components/marque-organisation";
+import { PastilleCompte } from "@/components/pastille-compte";
 import { Tiroir } from "@/components/ui/tiroir";
 import { IconeTrait } from "@/components/icone-trait";
 import { LienAssistance } from "@/components/bouton-assistance";
@@ -71,6 +72,7 @@ export function BarreLaterale({
   organisations = [],
   essai,
   marque,
+  compte,
 }: {
   orgId: string;
   /** La racine des adresses de cet espace (décision D27) : « /espace » pour le propriétaire direct, « /agence » sinon. */
@@ -95,6 +97,8 @@ export function BarreLaterale({
     lancement?: string | null;
   } | null;
   marque?: { nom?: string | null; logoUrl?: string | null };
+  /** La pastille « Mon compte » au pied du menu ; sans elle (consultation par la supervision), le pied ne porte que l'essai. */
+  compte?: { initiales: string; href: string } | null;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -129,7 +133,6 @@ export function BarreLaterale({
         </div>
       )}
 
-      {navigation.separateurEnTete && <div className="coquille-separateur-entete" aria-hidden="true" />}
       <nav className="coquille-menu" aria-label={espace}>
         {navigation.principales.map((e) => (
           <Entree key={e.href} e={e} active={e === active} />
@@ -153,9 +156,9 @@ export function BarreLaterale({
         )}
       </nav>
 
-      {essai && (
+      {(essai || compte) && (
         <div className="coquille-pied">
-          <Link
+          {essai && <Link
             href={essai.href}
             className={`coquille-essai${essai.jours < 0 && essai.ecritureFermee ? " termine" : ""}`}
             data-lancement={essai.lancement && !essai.ecritureFermee ? "" : undefined}
@@ -179,8 +182,8 @@ export function BarreLaterale({
                 <b>{`${essai.jours} jour${essai.jours > 1 ? "s" : ""} restant${essai.jours > 1 ? "s" : ""}`}</b>
               </span>
             )}
-            <span aria-hidden>›</span>
-          </Link>
+          </Link>}
+          {compte && <PastilleCompte {...compte} />}
         </div>
       )}
     </>

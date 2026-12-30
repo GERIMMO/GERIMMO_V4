@@ -3,8 +3,8 @@
    Aucune couleur en dur, aucun texte sous 12 px, texte courant à 14 px. */
 .page { --accent: var(--marque); --tint: var(--filet-leger); }
 
-/* En-tête : le même que `.entete-page` (titre à var(--titre-1), filet dessous). */
-.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--filet); }
+/* En-tête : celui de toutes les pages (`.entete-page`, bandeau compris). */
+.header { composes: entete-page from global; }
 .eyebrow { font-size: var(--pas-mention); font-weight: 600; letter-spacing: .08em; color: var(--prestige-champagne-texte); margin-bottom: 8px; }
 .subtitle { font-size: var(--pas-appui); line-height: 1.6; color: var(--texte-secondaire); margin-top: 10px; max-width: 72ch; }
 .header > a { display: inline-flex; align-items: center; gap: 8px; }

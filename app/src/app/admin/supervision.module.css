@@ -25,10 +25,8 @@
 :global(.theme-thira) .shell :global(.admin-onglet[aria-current="page"]) { background: var(--filet-leger); color: var(--encre); font-weight: 600; box-shadow: inset 0 -2px var(--prestige-champagne); }
 
 /* --- Gabarit d'un écran : une seule largeur, un seul en-tête --------------------------------------------------------- */
-:global(.theme-thira) .shell :global(.portail-ecrans) > main { width: 100%; max-width: 1320px; margin-inline: auto; padding: 28px 32px 50px; font-size: var(--pas-appui); }
-:global(.theme-thira) .shell :global(.entete-page) { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--filet); }
-:global(.theme-thira) .shell :global(.entete-page h1) { line-height: 1.2; }
-:global(.theme-thira) .shell :global(.entete-page p) { max-width: 72ch; font-size: var(--pas-appui); line-height: 1.6; }
+:global(.theme-thira) .shell :global(.portail-ecrans) > main { width: 100%; max-width: var(--largeur-page); margin-inline: auto; padding: 20px var(--marge-page) 50px; font-size: var(--pas-appui); }
+:global(.theme-thira) .shell :global(.entete-page p) { max-width: 72ch; }
 /* Lien de retour : « ← Libellé de la page d'arrivée », au-dessus du titre. */
 :global(.theme-thira) .shell :global(.lien-retour) { display: inline-flex; align-items: center; min-height: var(--cible-tactile); margin-bottom: 4px; color: var(--texte-secondaire); font-size: var(--pas-appui); text-decoration: none; }
 :global(.theme-thira) .shell :global(.lien-retour:hover) { color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
@@ -77,7 +75,7 @@
 :global(.theme-thira) .shell :global(.tableau td) { font-size: var(--pas-appui); vertical-align: top; }
 
 @media (min-width: 901px) {
-  :global(.theme-thira) .shell { grid-template-columns: 278px minmax(0, 1fr); }
+  :global(.theme-thira) .shell { grid-template-columns: var(--largeur-late) minmax(0, 1fr); }
   :global(.theme-thira) .shell :global(.admin-marque) { flex-direction: column; margin-inline: 18px; padding: 15px 10px; }
   :global(.theme-thira) .shell :global(.admin-marque .marque-gerimmo) { width: 112px; }
   .signature { margin-top: 8px; }
@@ -86,8 +84,8 @@
   :global(.theme-thira) .shell :global(.admin-nav-lien) { border: 1px solid transparent; color: color-mix(in srgb, var(--sur-encre) 88%, transparent); font-size: var(--pas-appui); }
   :global(.theme-thira) .shell :global(.admin-nav-lien:hover) { background: var(--nuit-menu-survol); color: var(--sur-encre); }
   /* L'entrée active porte le liseré champagne, comme dans les trois autres espaces. */
-  :global(.theme-thira) .shell :global(.admin-nav-lien[aria-current="page"]) { color: var(--sur-encre); background: var(--nuit-menu-actif); font-weight: 600; box-shadow: inset 3px 0 var(--champagne-vif); }
-  :global(.theme-thira) .shell :global(.admin-bandeau-interieur) { min-height: 72px; padding-inline: 32px; gap: 24px; }
+  :global(.theme-thira) .shell :global(.admin-nav-lien[aria-current="page"]) { color: var(--sur-encre); background: var(--nuit-menu-actif); font-weight: 600; box-shadow: inset 4px 0 0 var(--champagne-vif); }
+  :global(.theme-thira) .shell :global(.admin-bandeau-interieur) { min-height: var(--hauteur-haut); padding-inline: var(--gouttiere); gap: 24px; }
 }
 @media (max-width: 900px) {
   :global(.theme-thira) .shell :global(.admin-contexte) { display: none; }
@@ -96,7 +94,6 @@
   :global(.theme-thira) .shell :global(.admin-onglet) { min-height: var(--cible-tactile); }
   :global(.theme-thira) .shell :global(.admin-bandeau-interieur) { padding-inline: 12px; }
   :global(.theme-thira) .shell :global(.portail-ecrans) > main { padding: 22px 18px 36px; }
-  :global(.theme-thira) .shell :global(.entete-page) { margin-bottom: 20px; }
   :global(.theme-thira) .shell :global(.loc-carte), :global(.theme-thira) .shell :global(.admin-acces-carte) { padding: 18px; }
   :global(.theme-thira) .shell :global(.btn-secondaire), :global(.theme-thira) .shell :global(.btn-or), :global(.theme-thira) .shell :global(.filtre) { min-height: var(--cible-tactile); }
 }

@@ -68,9 +68,9 @@ export function iconeRubrique(rubrique: RubriqueEcran): LucideIcon {
 export function TitreEcran({ rubrique, children, id, tabIndex }: {
   rubrique: RubriqueEcran; children: ReactNode; id?: string; tabIndex?: number;
 }) {
-  const { icone: Icone, ton } = RUBRIQUES[rubrique];
-  return <div className="titre-ecran" data-ton={ton}>
-    <span className="titre-ecran-icone"><Icone size={24} strokeWidth={1.7} aria-hidden="true" /></span>
+  // Maquette validée le 30/12/2026 : le titre se lit seul dans le bandeau de page. L'icône de la rubrique reste celle du
+  // menu (iconeRubrique) ; le ton est gardé pour les cartes qui suivent.
+  return <div className="titre-ecran" data-ton={RUBRIQUES[rubrique].ton}>
     <h1 id={id} tabIndex={tabIndex}>{children}</h1>
   </div>;
 }

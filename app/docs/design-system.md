@@ -3,9 +3,9 @@
 Version du 30 décembre 2026. Ces règles s’appliquent aux espaces propriétaire, agence, locataire,
 artisan et supervision, ainsi qu’aux pages publiques.
 
-Le mix retenu conserve le bleu nuit et l’or de ThiraHome. Le vert sauge marque les loyers et les états positifs.
-Le terracotta aide à repérer les éléments à vérifier. Les statuts restent libellés, et le fond de chaque espace
-porte une teinte légère.
+La référence visuelle est la maquette validée par le propriétaire le 30 décembre 2026 : bleu nuit et or, pages gris très
+clair, cartes blanches, une seule police (Figtree), bandeau de page avec la façade à droite. Le fond est le même dans les
+quatre espaces. Le vert, l’ambre et le rouge disent un état, le bleu une information ; les statuts restent libellés.
 
 ## Fichiers
 
@@ -26,19 +26,20 @@ contrôle les feuilles de style et les classes JSX de l’interface.
 
 | Jeton | Valeur | Emploi |
 |---|---|---|
-| `--marque` / `--prestige-nuit` | `#14304f` | Action principale, menus, titres forts. |
-| `--marque-sombre` | `#293a51` | Survol de l'action principale. |
-| `--prestige-champagne` | `#b7975a` | Accent décoratif pour les liserés, pastilles et icônes. |
-| `--prestige-champagne-texte` | `#826838` | Surtitres, anneau de focus (5:1 sur blanc). |
-| `--champagne-vif` | `#d5b777` | Liseré et repère posés **sur le bleu nuit**. |
-| `--creme` | `#f7f5f0` | Fond de page (papier chaud). |
+| `--marque` / `--prestige-nuit` | `#0b1b3b` | Action principale, menus, titres forts. |
+| `--marque-sombre` | `#1c2d50` | Survol de l'action principale. |
+| `--prestige-champagne` | `#c9942c` | Accent décoratif pour les liserés, pastilles et icônes. |
+| `--prestige-champagne-texte` | `#7a5510` | Surtitres, anneau de focus (plus de 6:1 sur blanc). |
+| `--champagne-vif` | `#e0b457` | Liseré et repère posés **sur le bleu nuit**. |
+| `--creme` | `#f6f6f9` | Fond de page. |
 | `--carte` / `--ivoire` | `#ffffff` | Fond des cartes et des champs. |
-| `--filet` | `#e2ddd3` | Contour des cartes, séparateurs. |
+| `--filet` | `#e6e7ee` | Contour des cartes, séparateurs. |
 | `--filet-leger` | Voir `jetons.css` | En-tête de tableau, fond discret. |
-| `--filet-champ` | `#9a9387` | Contour des champs (3:1 sur blanc, WCAG 1.4.11). |
+| `--filet-champ` | `#858ea4` | Contour des champs, de la recherche et des boutons secondaires (3:1 sur blanc, WCAG 1.4.11). Plus foncé que sur la maquette (`#c3c8d6`), qui n’atteignait pas 3:1. |
 | `--survol` | Voir `jetons.css` | Fond d'un rang survolé. |
-| `--encre` / `--corps` | `#16243a` | Texte. |
-| `--texte-secondaire` | `#4b5870` | Texte d'appoint (7:1 sur le papier). |
+| `--encre` / `--corps` | `#0b1b3b` | Texte. |
+| `--texte-secondaire` | `#4c5873` | Texte d'appoint (plus de 6:1 sur le fond de page). |
+| `--palette-bleu`, `--palette-bleu-fond` | `#1e48a8`, `#e6edfb` | Information, chiffre mis en avant. |
 | `--sauge`, `--sauge-fond` | Voir `jetons.css` | Indicateurs de loyer et états positifs. |
 | `--terre`, `--terre-fond` | Voir `jetons.css` | Éléments à vérifier et interventions. |
 | `--success`, `--warning`, `--destructive` et leurs `-soft` | Voir `jetons.css` | États métier. |
@@ -50,18 +51,20 @@ Une agence en marque blanche pose ses propres `--bouton-principal`, `--sur-bouto
 
 | Jeton | Valeur | Emploi |
 |---|---|---|
-| `--font-display` | Fraunces (embarquée), repli Georgia | Titres `h1`, `h2`, titres de fenêtre. |
+| `--font-display` | Figtree | Titres `h1`, `h2`, titres de fenêtre. |
 | `--font-interface` | Figtree | Tout le reste. |
 | `--font-titres` | Alias de Figtree | Chiffres des tableaux de bord (alignés). |
-| `--graisse-titre` | `430` | Graisse des titres. |
-| `--titre-1` | `28px` | Titre d’écran. |
+| `--graisse-titre` | `700` | Graisse des titres. |
+| `--titre-1` | `34px` (`28px` au téléphone) | Titre d’écran. |
 | `--titre-2` | `20px` | Titre de section et de fenêtre. |
-| `--titre-3` | `16px` | Titre de carte (Figtree, 600). |
+| `--titre-3` | `17px` | Titre de carte (Figtree, 600). |
 
-L’échelle comporte sept tailles de 12 à 40 px, avec un texte courant à 15 ou 16 px.
+L’échelle comporte huit tailles de 12 à 40 px, avec un texte courant à 15 ou 16 px et des mentions à 14 px. Le 12 px
+(`--pas-compteur`) est réservé aux compteurs et aux libellés sous une icône (barre basse, rail de tablette).
 Caladea reste la police des documents imprimés.
 
-Fraunces est embarquée parce que Georgia n'existe ni sur Android ni sur Linux : les titres y changeaient de dessin.
+Fraunces n’est plus la police des titres depuis le 30 décembre 2026. Elle reste déclarée par le layout racine jusqu’à la
+reprise des pages publiques, dernière étape du chantier.
 
 **Règle de chargement des polices : une police déclarée est une police préchargée.** Ne jamais écrire `preload: false`
 dans un appel à `localFont`. Dans WebKit (Safari), une police déclarée mais pas encore chargée fait croire au moteur que
@@ -77,8 +80,8 @@ Dans un module CSS, utiliser `font: var(--graisse-titre) var(--titre-2)/1.25 var
 
 | Jeton | Valeur | Emploi |
 |---|---|---|
-| `--rayon-champ`, `--rayon-bouton` | `10px` | Champs, boutons. |
-| `--rayon-carte` | `14px` | Cartes, panneaux, listes. |
+| `--rayon-champ`, `--rayon-bouton` | `13px`, `12px` | Champs, boutons. |
+| `--rayon-carte` | `18px` | Cartes, panneaux, listes. |
 | `--rayon-fenetre` | `18px` | Fenêtres, tiroirs. |
 | `--ombre-1` | très légère | Carte au repos. |
 | `--ombre-2` | portée | Carte survolée, menu flottant. |
@@ -104,7 +107,7 @@ Dans un module CSS, utiliser `font: var(--graisse-titre) var(--titre-2)/1.25 var
 | Carte | `<Card>` ou `.loc-carte` | Fond en dégradé, bord gauche coloré décoratif. |
 | Carte d'état | `data-tone="warning"`, `"destructive"` ou `"success"` sur la carte (bord gauche de 3 px) | Un bord coloré qui ne dit aucun état métier. |
 | Titre de carte | `<h2 class="titre-carte">` (Figtree 600, `--titre-3`) | Un `h3` juste sous le `h1` (saut de niveau), un `h2` de carte en police d'affichage. |
-| Titre d'écran | `TitreEcran` (icône + `h1`) dans `.entete-page` | Un `h1` nu, une taille propre à la page. |
+| Titre d'écran | `TitreEcran` dans `.entete-page` : le bandeau (façade à droite) vient avec la classe | Un `h1` nu, une taille propre à la page, une photo propre à la page. |
 | Lien de retour | `.lien-retour` : « ← Libellé de la page d'arrivée », au-dessus du titre | « ‹ », `router.back()` sans repli, un libellé qui ne correspond pas à la destination. |
 | Statut | `.puce` + `.puce-loue` / `-prep` / `-rouge` / `-grise`, ou `<Statut>` | Une couleur d'état sans libellé. |
 | Liste | `.colonne-liste` + `.rang` | Un tableau à plus de 4 colonnes sur téléphone. |
@@ -120,8 +123,14 @@ Dans un module CSS, utiliser `font: var(--graisse-titre) var(--titre-2)/1.25 var
 
 ## 5. Navigation
 
-- Les quatre espaces ont la même structure : menu bleu nuit à gauche, en-tête blanc, contenu sur papier. Sur
-  téléphone : barre basse de quatre entrées et bouton « Menu ».
+- Les quatre espaces ont la même structure : menu bleu nuit à gauche (248 px, entrées de 46 px en 16 px, maison au
+  crépuscule au pied), en-tête blanc, bandeau de page, contenu. Sur téléphone : barre basse de quatre entrées et bouton
+  « Menu ».
+- Au pied du menu, la pastille « Mon compte » (`PastilleCompte`) mène aux réglages du compte ou de l’entreprise. Dans
+  l’en-tête du propriétaire et de l’agence, un raccourci mène aux messages ; chez le propriétaire, la cloche mène à
+  « À faire ». Leurs compteurs sont ceux du menu.
+- Les photos de saison restent aux pages publiques, à la connexion et à l’accueil ; les menus et les bandeaux des espaces
+  gardent la même image toute l’année.
 - L'entrée active porte un **liseré champagne**.
 - Une page servie hors d'un espace (conditions, confidentialité, aide, compte, quittance, outils, journal) affiche
   le bandeau **« Revenir à mon espace… »** dès que l'on vient d'un espace (`ContinuiteEspace`, layout racine). Les

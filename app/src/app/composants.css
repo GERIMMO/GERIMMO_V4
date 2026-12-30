@@ -200,7 +200,7 @@ body.theme-thira,
     inset: -300px calc(-1 * var(--gouttiere)) 0;
     background:
       var(--voile-bandeau),
-      var(--photo-bandeau) right bottom -46px / auto 236px no-repeat,
+      var(--photo-bandeau) right bottom calc(var(--taille-photo-bandeau) * -.2) / auto var(--taille-photo-bandeau) no-repeat,
       var(--palette-bandeau);
     pointer-events: none;
   }
@@ -642,7 +642,7 @@ body.theme-thira [role="dialog"] > div:last-child :is(a, button) { min-height: 4
 .titre-ecran h1 { margin: 0; overflow-wrap: anywhere; }
 .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) :is(p, .sous-titre) { max-width: 62ch; margin-top: 2px; font-size: var(--pas-sous-titre); line-height: 1.5; color: var(--encre); }
 /* À droite du titre, la photo : une mention y prend un fond clair pour rester lisible. */
-.theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) > :is(.mono-discret, .eyebrow, .puce, .badge-statut, p):not(:first-child) { padding: 8px 14px; border-radius: 22px; background: color-mix(in srgb, var(--carte) 92%, transparent); color: var(--encre); }
+.theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) > :is(:is(.mono-discret, .eyebrow, .puce, .badge-statut, p):not(:first-child), div:not(:first-child) > .mono-discret) { padding: 8px 14px; border-radius: 22px; background: color-mix(in srgb, var(--carte) 92%, transparent); color: var(--encre); }
 .theme-thira .barre-filtres { padding: 14px 16px; background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); }
 .theme-thira .barre-filtres label { text-transform: none; letter-spacing: 0; font-size: var(--pas-mention); }
 .theme-thira .barre-filtres select { max-width: 100%; }

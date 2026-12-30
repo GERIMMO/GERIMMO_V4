@@ -113,7 +113,7 @@
   --accent-foreground: var(--encre);
   --border: var(--filet);
   --input: var(--filet);
-  --ring: var(--palette-barre-attente);
+  --ring: var(--palette-or-texte);
   --chart-1: var(--palette-bleu-fort);
   --chart-2: var(--palette-or-vif);
   --chart-3: var(--sauge);
@@ -172,6 +172,7 @@
   --rayon-fenetre: 18px;
   --photo-bandeau: url("/illustrations/espaces/facade.jpg");
   --voile-bandeau: linear-gradient(90deg, var(--palette-bandeau) 28%, color-mix(in srgb, var(--palette-bandeau) 90%, transparent) 48%, color-mix(in srgb, var(--palette-bandeau) 15%, transparent) 78%);
+  --taille-photo-bandeau: 290px;
   --photo-menu: url("/illustrations/espaces/menu.jpg");
   --filet-champ: var(--palette-filet-champ);
   --ombre-1: 0 2px 8px color-mix(in srgb, var(--palette-encre) 7%, transparent);
@@ -198,6 +199,7 @@
 @media (max-width: 640px) {
   :root {
     --pas-titre: 1.75rem;
+    --taille-photo-bandeau: 420px;
     --voile-bandeau: linear-gradient(90deg, var(--palette-bandeau) 45%, color-mix(in srgb, var(--palette-bandeau) 82%, transparent) 70%, color-mix(in srgb, var(--palette-bandeau) 35%, transparent) 100%);
   }
 }

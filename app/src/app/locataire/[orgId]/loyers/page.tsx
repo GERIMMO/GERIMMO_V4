@@ -348,6 +348,25 @@ export default async function PagePaiementsLocataire(
           </section>
           <SuiviEcheanciersCharges org={orgId} proprietaire={false} base={`/locataire/${orgId}`} niveauTitre={2} />
           <VotreColocation colocation={colocation} erreur={Boolean(eColocation) && ((bauxRows ?? []) as BailLocataire[]).some(b => b.type === "colocation")} aujourdHui={jour} qui={qui} />
+      {bail && (
+        <section className="loc-carte" aria-labelledby="charges-paiements">
+          <div className="flex flex-wrap items-center justify-between gap-x-1">
+            <div>
+              <h2 id="charges-paiements" className="titre-carte text-base font-medium">Vos charges</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {forfait
+                  ? `Forfait de ${eur(bail.charges ?? 0)} par mois, sans régularisation annuelle.`
+                  : `Provision de ${eur(bail.charges ?? 0)} par mois.`}
+              </p>
+            </div>
+            {!forfait && (
+              <InfoContextuelle libelle="Comprendre la provision de charges">
+                Votre {qui} la compare aux charges réelles une fois par an. Vous retrouverez le décompte dans Mes documents.
+              </InfoContextuelle>
+            )}
+          </div>
+        </section>
+      )}
         </div>
 
         <div className="loc-carte scroll-mt-24" id="historique-loyers" tabIndex={-1}>
@@ -377,7 +396,7 @@ export default async function PagePaiementsLocataire(
             // minuscules, retombé seul sur une deuxième ligne — on le prenait
             // pour une légende. Un mois sans document garde le même gabarit,
             // sans survol ni chevron. -mx-4 : texte aligné sur le titre.
-            <ul className="divide-y divide-border">
+            <ul className="historique-mois divide-y divide-border">
               {[...lignesDocumentees].reverse().map((l, rang) => {
                 const parts = partsDuTerme(l.quittance_id);
                 const contenu = (
@@ -480,26 +499,6 @@ export default async function PagePaiementsLocataire(
           })()}
         </div>
       </div>
-
-      {bail && (
-        <section className="loc-carte" aria-labelledby="charges-paiements">
-          <div className="flex flex-wrap items-center justify-between gap-x-1">
-            <div>
-              <h2 id="charges-paiements" className="titre-carte text-base font-medium">Vos charges</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {forfait
-                  ? `Forfait de ${eur(bail.charges ?? 0)} par mois, sans régularisation annuelle.`
-                  : `Provision de ${eur(bail.charges ?? 0)} par mois.`}
-              </p>
-            </div>
-            {!forfait && (
-              <InfoContextuelle libelle="Comprendre la provision de charges">
-                Votre {qui} la compare aux charges réelles une fois par an. Vous retrouverez le décompte dans Mes documents.
-              </InfoContextuelle>
-            )}
-          </div>
-        </section>
-      )}
 
       {/* Relances reçues (module 3.12) — sans les notes internes de l'agence */}
       {relances.length > 0 && (

@@ -319,8 +319,11 @@
   .incidents-page[data-proprietaire] .incidents-etapes .rang.actif { border-color: var(--marque); box-shadow: inset 0 0 0 1px var(--marque); }
 }
 @media (min-width: 641px) and (hover: hover) and (pointer: fine) {
-  .incidents-page[data-proprietaire] .incidents-filtres { width: fit-content; gap: 2px; margin-bottom: 12px; padding: 3px; border-radius: var(--rayon-bouton); background: var(--filet-leger); }
-  .incidents-page[data-proprietaire] .incidents-filtre-libelle { flex-wrap: nowrap; white-space: nowrap; }
-  .incidents-page[data-proprietaire] .incidents-filtre { flex: none; min-height: 28px; padding: 3px 12px; border: 0; background: transparent; }
-  .incidents-page[data-proprietaire] .incidents-filtre[aria-current="page"] { background: var(--carte); box-shadow: var(--ombre-1); }
+  .theme-thira .incidents-page .incidents-filtre-icone { width: 18px; height: 18px; background: none; }
+  .theme-thira .incidents-page .incidents-filtre-icone > svg { width: 15px; height: 15px; }
+  .theme-thira .incidents-page .incidents-filtre strong { font-family: inherit; font-size: var(--pas-mention); }
+  .theme-thira .incidents-page .incidents-filtres { display: flex; width: fit-content; gap: 2px; margin-bottom: 12px; padding: 3px; border-radius: var(--rayon-bouton); background: var(--filet-leger); }
+  .theme-thira .incidents-page .incidents-filtre-libelle { flex-wrap: nowrap; white-space: nowrap; }
+  .theme-thira .incidents-page .incidents-filtre { display: inline-flex; border-radius: calc(var(--rayon-bouton) - 2px); flex: none; min-height: 28px; padding: 3px 12px; border: 0; background: transparent; }
+  .theme-thira .incidents-page .incidents-filtre[aria-current="page"] { background: var(--carte); box-shadow: var(--ombre-1); }
 }

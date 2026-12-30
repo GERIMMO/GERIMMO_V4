@@ -17,3 +17,11 @@
 /* Reprise du lot 60 (R3) : la largeur minimale ne valait que jusqu'à 420 px ; de 421 à 470 px environ, la police repassait à
    14 px et « Coordonnées », « Disponibilités » débordaient de nouveau. Elle vaut désormais à toute largeur (règle du bouton,
    plus haut) : là où les onglets tiennent, rien ne change. */
+
+/* À la souris : des onglets groupés, l'actif en blanc (design-system, « Deux densités »). */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .onglets { width: fit-content; max-width: 100%; gap: 2px; margin-bottom: 14px; padding: 3px; border: 0; border-radius: var(--rayon-bouton); background: var(--filet-leger); box-shadow: none; }
+  .onglets button { flex: none; min-height: var(--cible-tactile); padding: 4px 16px; }
+  .onglets button[aria-selected="true"] { background: var(--carte); color: var(--encre); box-shadow: var(--ombre-1); }
+  .panneau { gap: 14px; }
+}

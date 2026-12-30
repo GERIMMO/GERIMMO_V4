@@ -113,3 +113,17 @@
 .preparation[open] > summary { margin-bottom: 16px; }
 @media (max-width: 1200px) { .ligneSimple { grid-template-columns: minmax(160px, 1fr) minmax(260px, 1fr); } .actionFacture { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .resume { padding: 20px; } .resume strong { font-size: var(--pas-titre); } .ligneSimple { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; } .chiffres dd { font-size: var(--pas-appui); } .precision { font-size: var(--pas-mention); } }
+
+/* Poste de travail, à la souris (30/12/2026). */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .indicateur { padding: 11px 16px; }
+  .titreSection { padding: 11px 16px; }
+  .vide { padding: 18px; }
+  .rienACompleter, .aucuneFacture { padding: 11px 16px; }
+  .guide { padding: 15px 18px; }
+  .facture, .aCompleter { gap: 10px; padding: 12px 16px; }
+  .total { padding: 11px 16px; }
+  .resume { padding: 14px 18px; }
+  .ligneSimple { padding: 10px 16px; }
+  .preparation { padding: 11px 16px; }
+}

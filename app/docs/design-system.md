@@ -182,6 +182,8 @@ liste le reprend au lieu de le redessiner.
 - À la souris (`(min-width: 641px) and (hover: hover) and (pointer: fine)`) : texte courant 14 px, appui 13 px, mentions 12 px,
   gestes de 32 px. Le réglage tient dans `jetons.css` (taille de la racine, `--cible-tactile`, marges). Un composant n'ajoute
   un bloc à la souris que pour ses propres espacements.
-- Un choix court (type, période, vue) prend la forme d'onglets groupés sur fond gris, l'onglet actif en blanc.
+- Un choix court (type, période, vue) prend la forme d'onglets groupés sur fond gris, l'onglet actif en blanc. À la souris,
+  un onglet mesure 26 à 32 px dans un rail d'environ 34 px (au-dessus des 24 px de WCAG 2.2, critère 2.5.8).
+- Une animation automatique s'arrête avant cinq secondes (WCAG 2.2.2) : deux pulsations de 2,4 s au plus.
 - Une page à deux temps utilise `.deux-colonnes` (contenu, puis ce qui l'accompagne) ; les accueils du locataire et de
   l'artisan utilisent `.loc-accueil`.

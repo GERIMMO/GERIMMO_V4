@@ -184,7 +184,7 @@ function Formulaire({
         {titre:"Paiement", detail:"Vos coordonnées pour recevoir les loyers."},
         {titre:"Préférences", detail:"Choisissez les e-mails à envoyer automatiquement."},
       ]} conclusion={<div className="flex min-w-0 flex-wrap items-center justify-end gap-3">{retourEnregistrement}<BoutonEnvoi enCours={enCours} disabled={enregistre} enCoursTexte="Enregistrement…">{enregistre ? "Profil enregistré" : "Enregistrer mon profil"}</BoutonEnvoi></div>} contenus={[
-      <div key="identite" className="space-y-4">
+      <div key="identite" className={estProprietaire ? "space-y-4" : "champs-deux-colonnes space-y-4"}>
       <LegendeChamps />
       <div className="space-y-2">
         <Label htmlFor="pr-nom">{estProprietaire ? "Nom de votre espace *" : "Nom de l’agence *"}</Label>
@@ -310,7 +310,7 @@ function Formulaire({
         </>
       )}
       </div>,
-      <div key="paiement" className="space-y-4">
+      <div key="paiement" className={estProprietaire ? "space-y-4" : "champs-deux-colonnes space-y-4"}>
       <div className="space-y-2">
         <Label htmlFor="pr-iban">IBAN (modalités de paiement des documents)</Label>
         <Input

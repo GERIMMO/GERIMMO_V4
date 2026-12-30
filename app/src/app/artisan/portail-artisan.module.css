@@ -144,3 +144,18 @@
   .content :global(.artisan-mission), .content :global(.artisan-demande) { padding: 13px 16px; }
   .content :global(.loc-accueil .artisan-liste) { grid-template-columns: minmax(0, 1fr); }
 }
+
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+  .brand { padding: 14px 18px 12px; }
+  :global(.theme-thira) .brand :global(.marque-gerimmo) { width: clamp(76px, 13dvh, 108px); }
+  .brand > span:last-child { margin-top: 8px; }
+  .desktopNav { padding: 12px 10px; gap: 12px; }
+  .desktopNav p { padding: 0 11px 4px; }
+  .desktopNav ul { gap: 2px; }
+  .desktopNav a { min-height: 34px; gap: 11px; padding: 0 11px; border-radius: 8px; line-height: 1.25; }
+  .desktopNav a > svg { width: 17px; height: 17px; }
+  .desktopNav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--champagne-vif); }
+  .navBadge { min-width: 20px; padding: 0 6px; }
+  .sidebarFoot { padding: 6px 10px 14px; gap: 6px; }
+  .sidebarFoot > :is(a, button):not(:global(.coquille-compte)) { min-height: 34px; gap: 11px; padding: 0 11px; }
+}

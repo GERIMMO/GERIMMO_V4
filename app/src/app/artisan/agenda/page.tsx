@@ -230,6 +230,9 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
         </Carte>
       )}
 
+      {/* Sur un poste (30/12/2026) : les jours à gauche, ce qui attend une date et les chantiers externes à droite. */}
+      <div className={aOrganiser ? undefined : "loc-accueil"}>
+      <div className="min-w-0">
       {!aOrganiser && (joursAVenir.length > 0 ? (
         joursAVenir.map(cle => (
           <section key={cle} id={`jour-${cle}`} className="scroll-mt-28">
@@ -274,6 +277,27 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
       ))}
 
       {aOrganiser && !agenda.erreur && nombreSansDate === 0 && <Vide>Aucune intervention à organiser.</Vide>}
+      {!aOrganiser && joursPasses.length > 0 && (
+        <section>
+          <TitreSection>Historique des rendez-vous</TitreSection>
+          <div className="space-y-6">
+            {joursPasses.map(([cle, lignes]) => (
+              <div key={cle} id={`historique-${cle}`} className="scroll-mt-28">
+                <p className="mb-3 text-[length:var(--pas-corps)] font-medium text-[var(--texte-secondaire)]">
+                  {jourLong(lignes[0].debut_prevu)}
+                </p>
+                <div className="artisan-liste">
+                  {lignes.map((l) => (
+                    <CarteMission key={l.intervention_id} ligne={l} badgeRdv={badge(l)} nouveauxMessages={aLire.get(l.intervention_id)} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      </div>
+      <div className={aOrganiser ? undefined : "loc-accueil-cote"}>
       {nombreSansDate > 0 && (
         <section>
           <TitreSection>Sans rendez-vous ({nombreSansDate})</TitreSection>
@@ -299,27 +323,8 @@ export default async function PageAgendaArtisan({ searchParams }: PageProps<"/ar
 
       {/* Les chantiers des clients externes viennent après les missions : l'agenda s'ouvre sur la semaine qui vient. */}
       {!aOrganiser && activitePrivee.data && <ChantiersDansAgenda lecture={activitePrivee} />}
-
-      {!aOrganiser && joursPasses.length > 0 && (
-        <section>
-          <TitreSection>Historique des rendez-vous</TitreSection>
-          <div className="space-y-6">
-            {joursPasses.map(([cle, lignes]) => (
-              <div key={cle} id={`historique-${cle}`} className="scroll-mt-28">
-                <p className="mb-3 text-[length:var(--pas-corps)] font-medium text-[var(--texte-secondaire)]">
-                  {jourLong(lignes[0].debut_prevu)}
-                </p>
-                <div className="artisan-liste">
-                  {lignes.map((l) => (
-                    <CarteMission key={l.intervention_id} ligne={l} badgeRdv={badge(l)} nouveauxMessages={aLire.get(l.intervention_id)} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
+      </div>
+      </div>
     </div>
   );
 }

@@ -147,7 +147,6 @@ function ActionsLigne({ orgId, ligne: l, ventilationAffichee = false }: { orgId:
                 : `Encaisser ${eur(reste)}`}
             </BoutonEnvoi>
           </form>
-          <span className="text-xs text-muted-foreground">Ce bouton enregistre un virement. Pour la CAF ou la MSA, indiquez le mois concerné dans les loyers du bail.</span>
           {termeServiDAbord && (
             <span className="montant text-xs text-muted-foreground">
               {eur(detteAnterieure)} de dette antérieure
@@ -257,6 +256,10 @@ export function QuittancementMois({
         </CardAction>
       </CardHeader>
       <CardContent className="space-y-3">
+        {/* Dit une fois pour toute la liste (30/12/2026) : répété sous chaque impayé, il doublait la hauteur du tableau. */}
+        {lignes.some((l) => !sansGeste(l) && l.statut !== "paye") && (
+          <p className="text-xs text-muted-foreground">Le bouton de chaque ligne enregistre un virement. Pour la CAF ou la MSA, indiquez le mois concerné dans les loyers du bail.</p>
+        )}
         {!envoiGroupe && nonEnvoyes.length > 0 && <p className="text-xs text-muted-foreground">L’envoi groupé est disponible dans la vue de tout le patrimoine, sans filtre.</p>}
         {(etatEnvoi.succes || etatEnvoi.erreur) && (
           <p role={etatEnvoi.erreur ? "alert" : "status"} className={`text-sm ${etatEnvoi.erreur ? "text-destructive" : "text-success-soft-foreground"}`}>

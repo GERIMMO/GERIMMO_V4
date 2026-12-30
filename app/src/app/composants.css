@@ -1404,7 +1404,7 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
 /* Un contenu principal et ce qui l'accompagne, côte à côte sur un poste, l'un sous l'autre ailleurs (30/12/2026). */
 .deux-colonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .deux-colonnes > * { margin-block: 0; }
-@media (min-width: 1100px) { .deux-colonnes { grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); } }
+@media (min-width: 1100px) { .deux-colonnes:has(> :nth-child(2) > *, > :nth-child(2):is(section, aside, details)) { grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); } }
 
 /* Accueils du locataire et de l'artisan (maquette du 30/12/2026) : le travail à gauche, les repères à droite. */
 .loc-accueil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -1421,3 +1421,55 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
   .theme-thira .dossier-nav > :is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"], .agenda-onglet-actif) { background: var(--carte); color: var(--encre); font-weight: 650; box-shadow: var(--ombre-1); }
 }
 .theme-thira .loc-corps .entete-page p::first-letter { text-transform: uppercase; }
+
+/* Espace locataire à la souris (30/12/2026) : un mois par ligne, montant à côté. */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .historique-mois > li > :is(div, a) { padding-block: 6px; }
+  .historique-mois > li > :is(div, a) > span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .historique-mois > li > :is(div, a) > span:first-child > b { min-width: 9.5rem; }
+  .theme-thira .loc-corps .ligne-info { padding-block: 8px; }
+  .theme-thira :is(.loc-corps, .artisan-corps) .loc-tag { padding-block: 2px; }
+}
+
+/* L'avis sur les envois reste lisible au-dessus du bandeau de page (30/12/2026 : la façade le recouvrait sur Personnes,
+   Administration et Profil). */
+.theme-thira .coquille-corps > p[role="status"] { position: relative; z-index: 1; }
+/* Espace agence à la souris (30/12/2026) : une ligne par lot et par action, pour lire un grand parc sans défiler. */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .theme-thira .rang-lot { padding-block: 8px; }
+  .theme-thira .rang-lot .avancement-lot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-top: 6px; padding-top: 0; border-top: 0; }
+  .theme-thira .rang-lot .avancement-lot > span:first-child { grid-column: 2; margin: 0; }
+  .theme-thira .rang-lot .avancement-lot > span:first-child > span { display: none; }
+  .theme-thira .rang-lot .avancement-lot > [role="progressbar"] { grid-column: 1; grid-row: 1; }
+  .theme-thira .rang-lot .avancement-lot > span:last-child { grid-column: 1 / -1; margin-top: 3px; }
+  .theme-thira .rang-alerte { padding-block: 7px; }
+  .theme-thira .groupe-plan .rang-alerte > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .theme-thira .groupe-plan .rang-alerte > div:first-child > * { margin-top: 0; }
+  .theme-thira .groupe-plan .rang-alerte .etiquette-alerte { min-width: 7rem; text-align: center; }
+  .theme-thira .tableau :is(td, th) { padding-block: 7px; }
+}
+
+/* Un long formulaire sur un poste : deux champs par ligne, les phrases et les groupes sur toute la largeur. */
+@media (min-width: 1000px) {
+  .champs-deux-colonnes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; align-items: start; }
+  .champs-deux-colonnes > * { margin-block: 0; }
+  .champs-deux-colonnes > :not(.space-y-2, .grid) { grid-column: 1 / -1; }
+}
+
+.theme-thira .coquille-auth h1 + .auth-message { margin-top: 16px; }
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  /* Le logo public garde sa hauteur : l'en-tête du site n'est pas aussi bas que celui des espaces. */
+  .theme-thira .site-public, .theme-thira.site-public, .site-public { --hauteur-haut: 70px; }
+  /* Onglet retenu en blanc, y compris quand il est un lien (la règle générale le peignait en bleu nuit). */
+  .theme-thira .dossier-nav a:is([aria-current="page"], .agenda-onglet-actif) { background: var(--carte); color: var(--encre); border-color: transparent; }
+}
+
+/* Mon bailleur : le contact, puis la conversation, puis l'aide ; sur un poste, la conversation occupe la colonne large. */
+.contact-colonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.theme-thira .contact-colonnes > * > * { margin-block: 0; }
+@media (min-width: 1100px) {
+  .contact-colonnes { grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); grid-template-rows: auto 1fr; }
+  .contact-colonnes > :nth-child(1) { grid-area: 1 / 2; }
+  .contact-colonnes > :nth-child(2) { grid-area: 1 / 1 / span 2; }
+  .contact-colonnes > :nth-child(3) { grid-area: 2 / 2; }
+}

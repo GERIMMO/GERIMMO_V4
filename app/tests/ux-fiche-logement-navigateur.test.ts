@@ -23,7 +23,7 @@ describe.skipIf(!chrome)("Fiche logement : cinq onglets sans perte de fonctions"
    expect(await page.getByRole("tabpanel").count()).toBe(1);
    expect(await page.locator('[role="tabpanel"]').count()).toBe(5);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
-   const rect=await page.getByRole("tab",{name:nom,exact:true}).boundingBox();expect(rect!.height).toBeGreaterThanOrEqual(44);expect(rect!.x+rect!.width).toBeLessThanOrEqual(width);
+   const rect=await page.getByRole("tab",{name:nom,exact:true}).boundingBox();/* 44 px au téléphone ; onglets groupés de 28 px à la souris (densité validée le 30/12/2026). */expect(rect!.height).toBeGreaterThanOrEqual(width===390?44:28);expect(rect!.x+rect!.width).toBeLessThanOrEqual(width);
   }
  });
  it("les ancres ouvrent le bon onglet et les saisies survivent au changement",async()=>{

@@ -99,3 +99,22 @@
   .alerteAttestation span { display: grid; }
 }
 @media (prefers-reduced-motion: reduce) { .raccourci, .boutonDevis, .metiers label { transition: none; } .raccourci:hover, .boutonDevis:active { transform: none; } }
+
+/* Poste de travail, à la souris (30/12/2026). */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .page { gap: 14px; }
+  .identite { gap: 16px; padding: 14px 18px; }
+  .logo { flex-basis: 56px; height: 56px; padding: 8px; }
+  .statuts { margin-top: 6px; }
+  .alerteAttestation { padding: 5px 14px; }
+  .page .bloc:global(.artisan-carte) { padding: 16px 18px; }
+  .titreBloc { padding-bottom: 10px; margin-bottom: 12px; }
+  .titreBloc .icone, .raccourci .icone { flex-basis: 32px; height: 32px; border-radius: 9px; }
+  .coordonnees { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 24px; }
+  .coordonnees dt { margin-bottom: 1px; }
+  .raccourci { padding: 11px 14px; }
+  .raccourci small { margin-top: 1px; }
+  .metiers { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  .metiers label { min-height: 34px; padding: 5px 10px; }
+  .metiers input { width: 16px; height: 16px; }
+}

@@ -63,7 +63,10 @@ export default async function PageContactLocataire(
         <PanneLecture quoi="votre fil de messages" interlocuteur={interlocuteurDeLIdentite(identiteContact)} />
       )}
 
-      <div className="space-y-4">
+      {/* Sur un poste (30/12/2026) : la conversation à gauche, les coordonnées et l'aide à droite. Le contact humain reste
+          lu en premier : au téléphone et au clavier, l'ordre est celui du code. */}
+      <div className="contact-colonnes">
+        <div className="min-w-0">
         {(g || identiteContact.nom) && (
             <div className="loc-carte">
               <h2 className="titre-carte text-base font-medium">{identiteContact.nom ?? "Identité à confirmer"}</h2>
@@ -106,6 +109,8 @@ export default async function PageContactLocataire(
               )}
             </div>
         )}
+        </div>
+        <div className="min-w-0">
         <FilMessages
           orgId={orgId}
           messages={messages}
@@ -114,9 +119,12 @@ export default async function PageContactLocataire(
           lectureEnEchec={aEchoue(eFil)}
           interlocuteur={interlocuteurDeLIdentite(identiteContact)}
         />
-      </div>
+        </div>
+        <div className="min-w-0">
       <AssistantPrive key={`${orgId}:${user.id}`} orgId={orgId} compteId={user.id} lectureSeule={lectureSeule}
         aides={[{ href: `/locataire/${orgId}/faq`, libelle: "Aide et questions fréquentes" }, { href: `/locataire/${orgId}/regles`, libelle: "Les règles à connaître" }]} />
+        </div>
+      </div>
     </div>
   );
 }

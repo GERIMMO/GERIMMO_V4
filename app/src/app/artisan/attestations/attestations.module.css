@@ -74,3 +74,20 @@
   .depot :global([data-actions-piece]) button { width: 100%; min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .principal, .secondaire { transition: none; } .principal:active, .secondaire:active { transform: none; } }
+
+/* Poste de travail, à la souris : une pièce par ligne, son état à côté de son nom (30/12/2026). */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .page { gap: 14px; }
+  .indicateurs > div { padding: 11px 16px; }
+  .icone { flex-basis: 32px; height: 32px; border-radius: 9px; }
+  .indicateurs span > span { margin-top: 1px; }
+  .enteteDossier { padding: 12px 16px; }
+  .document { align-items: center; gap: 12px; padding: 10px 16px; }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; }
+  .detail > :is(h3, p) { grid-column: 1; margin-top: 0; }
+  .detail > .statut { grid-column: 2; grid-row: 1 / span 2; justify-content: flex-end; max-width: 260px; margin-top: 0; }
+  .prochaineAction { padding: 14px 16px; }
+  .prochaineAction h2 { margin: 4px 0 6px; }
+  .prochaineAction p, .reperes > p, .note { line-height: 1.55; }
+  .page .depot:global(.artisan-carte) { padding: 16px 18px; }
+}

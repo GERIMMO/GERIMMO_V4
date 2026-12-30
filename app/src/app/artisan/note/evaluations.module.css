@@ -70,3 +70,28 @@
   .retour, .recours > div:last-child > a { min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .retour { transition: none; } .retour:active { transform: none; } }
+
+/* Poste de travail, à la souris (30/12/2026). */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .page { gap: 14px; }
+  .note { padding: 16px; }
+  .etoile { width: 38px; height: 38px; margin-bottom: 8px; border-radius: 11px; }
+  .note h2 { margin: 4px 0 8px; }
+  .note > p { margin-top: 6px; }
+  .publication { padding: 16px 20px; }
+  .publication > p { margin-top: 6px; line-height: 1.55; }
+  .progression { margin-top: 12px; }
+  .progression > span { padding: 5px 11px; }
+  .publication .confidentialite { margin-top: 12px; padding-top: 10px; }
+  .titreSection { margin: 0 0 8px; }
+  .indicateur { grid-template-columns: auto minmax(0, 1fr); column-gap: 11px; row-gap: 1px; padding: 12px 14px; }
+  .indicateur > .icone { grid-row: 1 / span 4; width: 32px; height: 32px; margin: 0; }
+  .indicateur > :not(.icone) { grid-column: 2; }
+  .indicateur p { line-height: 1.5; }
+  .noteMesure { margin-top: 8px; line-height: 1.55; }
+  .calcul, .recours { padding: 15px 18px; }
+  .titreCarte { margin-bottom: 8px; }
+  .calcul > p, .recours > p, .recours li { line-height: 1.6; }
+  .sources { gap: 8px; margin: 12px 0; }
+  .sources > div > span { width: 36px; height: 34px; border-radius: 9px; }
+}

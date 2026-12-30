@@ -68,7 +68,7 @@
 .destinationLot svg { flex-shrink: 0; }
 .detailGroupe { margin: 4px 8px 8px 46px; color: var(--texte-secondaire); font-size: var(--pas-corps); line-height: 1.45; }
 @media (prefers-reduced-motion: no-preference) {
-  .carte:not(.carteAccueil) [data-signal-alerte="true"] { animation: pulsation-alerte 2.6s ease-in-out infinite; }
+  .carte:not(.carteAccueil) [data-signal-alerte="true"] { animation: pulsation-alerte 2.4s ease-in-out 2; }
   .carte .groupe[open] > summary[data-signal-alerte="true"] { animation: none; }
 }
 @keyframes pulsation-alerte {

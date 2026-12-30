@@ -204,6 +204,9 @@ export default async function PageLogementLocataire(
         <PanneLecture quoi="le détail de votre logement" interlocuteur={qui} />
       )}
 
+      {/* Sur un poste (30/12/2026) : le logement et le bail à gauche, l'état des lieux et le départ à droite. */}
+      <div className="deux-colonnes">
+      <div className="min-w-0 space-y-4">
       <div className="loc-carte">
         {/* Le logement s'ouvre EN FENÊTRE, comme chez son gestionnaire : même
             composant, même forme, portée différente — son bail, ses documents,
@@ -406,6 +409,8 @@ export default async function PageLogementLocataire(
         );
       })()}
 
+      </div>
+      <div className="min-w-0 space-y-4">
       {etatsDesLieux}
 
       {occupationEnCours && (bail.etat === "actif" || bail.etat === "preavis") && <CarteConge
@@ -421,6 +426,8 @@ export default async function PageLogementLocataire(
         }
         interlocuteur={qui}
       />}
+      </div>
+      </div>
     </div>
     </FenetreLotProvider>
   );

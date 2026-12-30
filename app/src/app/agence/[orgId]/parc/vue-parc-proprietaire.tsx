@@ -10,6 +10,7 @@ import { eurCourt } from "@/lib/montant-court";
 import { correspond } from "@/lib/roles-personnes";
 import { lotOccupe } from "@/lib/resume-bien-proprietaire";
 import type { occupationLot } from "@/lib/occupation-lot";
+import commun from "@/components/liste-fiche.module.css";
 import styles from "./parc-proprietaire.module.css";
 
 // Biens et locations du propriétaire, d'après la maquette validée le 30/12/2026 : les immeubles en cartes, les lots de
@@ -58,17 +59,17 @@ export function VueParcProprietaire({ base, choix = "", biens, immeuble, moisNom
   const [tout, montrerTout] = useState(false);
   const trouves = biens.filter(b => correspond(recherche, b.nom, b.adresse, ...(b.detenteurs ?? []), ...b.lots.flatMap(l => [l.nom, ...l.locataires])));
   const coupes = tout || recherche ? trouves : trouves.filter((b, i) => i < CARTES_VISIBLES || b.id === immeuble?.id);
-  return <div className={styles.parc}>
-    {biens.length > 4 && <div className={styles.recherche}>
+  return <div className={commun.page}>
+    {biens.length > 4 && <div className={commun.recherche}>
       <Search size={18} aria-hidden="true" />
       <label className="sr-only" htmlFor={`${uid}-recherche`}>Rechercher un bien, un lot ou un locataire</label>
       <input id={`${uid}-recherche`} type="search" value={recherche} onChange={e => chercher(e.target.value)} placeholder="Bien, adresse, locataire…" aria-controls={`${uid}-biens`} />
       {recherche && <button type="button" aria-label="Effacer la recherche" onClick={() => chercher("")}><X size={17} aria-hidden="true" /></button>}
-      <span role="status" className={recherche ? styles.trouves : "sr-only"}>{recherche ? `${trouves.length} bien${trouves.length > 1 ? "s" : ""} sur ${biens.length}` : ""}</span>
+      <span role="status" className={recherche ? commun.trouves : "sr-only"}>{recherche ? `${trouves.length} bien${trouves.length > 1 ? "s" : ""} sur ${biens.length}` : ""}</span>
     </div>}
     <nav id={`${uid}-biens`} aria-label="Vos biens">
       {coupes.length > 0 ? <ul className={styles.immeubles}>{coupes.map(b => <li key={b.id}><CarteImmeuble href={`${base}/parc?${choix}sel=bien:${b.id}`} bien={b} choisi={b.id === immeuble?.id} /></li>)}</ul>
-        : <p className={styles.vide}>Aucun bien ne correspond. <button type="button" onClick={() => chercher("")}>Afficher tous les biens</button></p>}
+        : <p className={commun.vide}>Aucun bien ne correspond. <button type="button" onClick={() => chercher("")}>Afficher tous les biens</button></p>}
       {coupes.length < trouves.length && <button type="button" className={styles.tousLesBiens} onClick={() => montrerTout(true)}>Voir les {trouves.length - coupes.length} autres biens</button>}
     </nav>
     {immeuble && <LotsDeLImmeuble key={immeuble.id} base={base} immeuble={immeuble} moisNomme={moisNomme} />}
@@ -113,20 +114,20 @@ function LotsDeLImmeuble({ base, immeuble, moisNomme }: { base: string; immeuble
     });
   };
   return <>
-    <div className={styles.duo}>
-      <section className={styles.carte} aria-labelledby={`${uid}-titre`}>
-        <header className={styles.entete}>
+    <div className={commun.duo}>
+      <section className={commun.carte} aria-labelledby={`${uid}-titre`}>
+        <header className={commun.entete}>
           <h2 id={`${uid}-titre`}><Link href={immeuble.href}>{immeuble.nom}</Link></h2>
-          {lots.length > 1 && <div className={styles.filtres} role="group" aria-label="Filtrer les lots">{FILTRES.map(([cle, nom]) =>
+          {lots.length > 1 && <div className={commun.filtres} role="group" aria-label="Filtrer les lots">{FILTRES.map(([cle, nom]) =>
             <button key={cle} type="button" aria-pressed={filtre === cle} onClick={() => filtrer(cle)}>{nom}, {lots.filter(l => garder(cle, l.etat)).length}</button>)}</div>}
         </header>
-        {lots.length === 0 ? <p className={styles.vide}>Ce bien n’a pas encore de lot. <Link href={immeuble.href}>Ouvrir sa fiche</Link></p>
-          : visibles.length === 0 ? <p className={styles.vide}>{filtre === "libres" ? "Aucun lot libre dans cet immeuble." : "Aucun lot loué dans cet immeuble."}</p>
-          : <table className={styles.lots}>
+        {lots.length === 0 ? <p className={commun.vide}>Ce bien n’a pas encore de lot. <Link href={immeuble.href}>Ouvrir sa fiche</Link></p>
+          : visibles.length === 0 ? <p className={commun.vide}>{filtre === "libres" ? "Aucun lot libre dans cet immeuble." : "Aucun lot loué dans cet immeuble."}</p>
+          : <table className={`${commun.tableau} ${styles.lots}`}>
             <caption className="sr-only">Lots : {immeuble.nom}. Choisir un lot affiche son détail.</caption>
             <thead><tr><th scope="col">Lot</th><th scope="col">Locataire</th><th scope="col">Loyer</th><th scope="col">Fin de bail</th><th scope="col">État</th></tr></thead>
             <tbody>{visibles.map(l => <tr key={l.id} data-choisi={l.id === choisi || undefined}>
-              <th scope="row"><button type="button" data-lot={l.id} aria-pressed={l.id === choisi} aria-controls="fiche-bien" onClick={() => ouvrir(l.id)}>{l.nom}</button>{l.type && <small>{l.type}</small>}<small className={styles.quiTelephone}>{nomsLocataires(l)}</small></th>
+              <th scope="row"><button type="button" data-lot={l.id} aria-pressed={l.id === choisi} aria-controls="fiche-bien" onClick={() => ouvrir(l.id)}>{l.nom}</button>{l.type && <small>{l.type}</small>}<small className={commun.quiTelephone}>{nomsLocataires(l)}</small></th>
               <td>{nomsLocataires(l)}</td>
               <td>{l.loyer === null ? "Non lu" : l.loyer > 0 ? eurCourt(l.loyer) : ""}</td>
               <td>{l.fin}</td>
@@ -134,19 +135,19 @@ function LotsDeLImmeuble({ base, immeuble, moisNomme }: { base: string; immeuble
             </tr>)}</tbody>
           </table>}
       </section>
-      {lot && <section ref={fiche} tabIndex={-1} id="fiche-bien" className={styles.carte} aria-labelledby={`${uid}-lot`}>
+      {lot && <section ref={fiche} tabIndex={-1} id="fiche-bien" className={commun.carte} aria-labelledby={`${uid}-lot`}>
         <FicheLot base={base} lot={lot} immeuble={immeuble} moisNomme={moisNomme} idTitre={`${uid}-lot`} />
       </section>}
     </div>
-    {immeuble.regles.length > 0 && <section className={styles.carte} aria-labelledby={`${uid}-regles`}>
-      <header className={styles.entete}><h2 id={`${uid}-regles`}>L’immeuble en règle</h2><Link href={immeuble.href} className={styles.lien}>Ouvrir la fiche de l’immeuble</Link></header>
+    {immeuble.regles.length > 0 && <section className={commun.carte} aria-labelledby={`${uid}-regles`}>
+      <header className={commun.entete}><h2 id={`${uid}-regles`}>L’immeuble en règle</h2><Link href={immeuble.href} className={commun.lien}>Ouvrir la fiche de l’immeuble</Link></header>
       <ul className={styles.regles}>{immeuble.regles.map(r => <li key={r.nom} data-ton={r.ton}><b>{r.nom}</b><strong>{r.etat}</strong><span>{r.detail}</span></li>)}</ul>
     </section>}
   </>;
 }
 
 function nomsLocataires(lot: LotDuParc) {
-  if (lot.baux.length === 0) return <span className={styles.aucun}>Aucun</span>;
+  if (lot.baux.length === 0) return <span className={commun.aucun}>Aucun</span>;
   if (lot.baux.length === 1) return lot.baux[0].locataire;
   return `${lot.baux.length} locataires`;
 }
@@ -155,7 +156,7 @@ function FicheLot({ base, lot, immeuble, moisNomme, idTitre }: { base: string; l
   const seul = lot.baux.length === 1 ? lot.baux[0] : null;
   const chambres = lot.occupation?.chambresPreparees ?? 0;
   return <>
-    <header className={styles.enteteLot}>
+    <header className={commun.enteteFiche}>
       <h2 id={idTitre}><Link href={lot.href}>{lot.nom}</Link></h2>
       <p>{[lot.nom === immeuble.nom ? null : immeuble.nom, lot.type || null].filter(Boolean).join(", ")}</p>
     </header>
@@ -164,7 +165,7 @@ function FicheLot({ base, lot, immeuble, moisNomme, idTitre }: { base: string; l
       <div><b>{bail.locataire}</b><small>{seul || !bail.fin ? (bail.depuis ? `Locataire depuis le ${bail.depuis}` : "Bail en cours") : `Jusqu’au ${bail.fin}`}</small></div>
       {bail.personneId && <Link href={`${base}/messages?personne=${bail.personneId}`} aria-label={`Écrire à ${bail.locataire}`}>Écrire</Link>}
     </div>)}
-    {seul && <dl className={styles.reperes}>
+    {seul && <dl className={commun.reperes}>
       <div><dt>Loyer, charges comprises</dt><dd>{seul.loyer === null ? "Non lu" : eurCourt(seul.loyer)}</dd></div>
       <div><dt>Loyer {moisNomme}</dt><dd data-ton={seul.loyerDuMois.ton}>{seul.loyerDuMois.texte}</dd></div>
       <div><dt>Dépôt de garantie</dt><dd>{seul.depot === null ? "Non renseigné" : eurCourt(seul.depot)}</dd></div>
@@ -172,7 +173,7 @@ function FicheLot({ base, lot, immeuble, moisNomme, idTitre }: { base: string; l
       <div><dt>Fin de bail</dt><dd>{seul.fin ?? "Non calculée"}</dd></div>
       <div><dt>Révision du loyer</dt><dd data-ton={seul.revision?.ton}>{seul.revision?.texte ?? "Non lue"}</dd></div>
     </dl>}
-    {lot.baux.length > 1 && <dl className={styles.reperes}>
+    {lot.baux.length > 1 && <dl className={commun.reperes}>
       <div><dt>Loyers, charges comprises</dt><dd>{lot.loyer === null ? "Non lus" : eur(lot.loyer)}</dd></div>
       {lot.baux.map(b => <div key={b.id}><dt>{b.locataire}, loyer {moisNomme}</dt><dd data-ton={b.loyerDuMois.ton}>{b.loyerDuMois.texte}</dd></div>)}
       {chambres > 0 && <div><dt>Chambres louées</dt><dd>{lot.occupation!.chambresLouees} sur {chambres}</dd></div>}
@@ -185,7 +186,7 @@ function FicheLot({ base, lot, immeuble, moisNomme, idTitre }: { base: string; l
       </li>)}</ul></>}
     </>}
     {lot.bailEnPreparation && <p className={styles.preparation}><Link href={lot.bailEnPreparation.href}>{lot.bailEnPreparation.nombre > 1 ? `${lot.bailEnPreparation.nombre} baux en préparation` : "Reprendre le bail en préparation"}<ArrowRight size={16} aria-hidden="true" /></Link></p>}
-    <div className={styles.gestes}>
+    <div className={commun.gestes}>
       {seul && <Link href={`${base}/baux/${seul.id}`}>Voir le bail</Link>}
       {seul && <Link href={`${base}/baux/${seul.id}#loyers`}>Quittances</Link>}
       {seul?.personneId && <Link href={`${base}/personnes/${seul.personneId}`}>Fiche locataire</Link>}

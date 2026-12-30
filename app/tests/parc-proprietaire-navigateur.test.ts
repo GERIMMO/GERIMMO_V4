@@ -9,7 +9,7 @@ const chrome = [process.env.GERIMMO_CHROME, process.env.PLAYWRIGHT_CHROMIUM, chr
 describe.skipIf(!chrome)("Biens et locations : l'immeuble, ses lots et le lot choisi sur une seule page", () => {
   let navigateur: Browser, contexte: BrowserContext, page: Page, script: string;
   let erreurs: string[];
-  const css = readFileSync(resolve(racine, "src/app/agence/[orgId]/parc/parc-proprietaire.module.css"), "utf8");
+  const css = ["src/components/liste-fiche.module.css", "src/app/agence/[orgId]/parc/parc-proprietaire.module.css"].map(f => readFileSync(resolve(racine, f), "utf8")).join("\n");
   beforeAll(async () => {
     const paquet = await rolldown({ input: resolve(racine, "tests/fixtures/navigateur/banc-parc-proprietaire.tsx"), platform: "browser",
       plugins: [{ name: "liens-sans-serveur", resolveId(id) {

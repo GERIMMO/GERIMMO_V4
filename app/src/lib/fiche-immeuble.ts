@@ -30,6 +30,7 @@ export function typeDuLot(lot: { pieces: number | null; surface_m2: number | nul
 
 /** Une fin de bail se signale dans les deux mois qui la précèdent ; au-delà, la date suffit. */
 const JOURS_FIN_PROCHE = 60;
+export const finProche = (fin: string | null, jour: string) => Boolean(fin && fin >= jour && (Date.parse(fin) - Date.parse(jour)) / 86400000 <= JOURS_FIN_PROCHE);
 
 /** Ce qu'un propriétaire doit lire du lot en un mot. `retards` à `null` : les loyers dus n'ont pas pu être lus. */
 export function etatDuLot({ etat, baux, retards, jour }: {
@@ -38,7 +39,7 @@ export function etatDuLot({ etat, baux, retards, jour }: {
   if (baux.length === 0) return etat === "disponible" ? { texte: "Libre", ton: "attente" } : { texte: ETATS_LOT[etat] ?? etat, ton: "neutre" };
   if (retards && baux.some(b => (retards.get(b.id) ?? 0) > 0)) return { texte: "Loyer attendu", ton: "urgent" };
   if (etat === "preavis" || baux.some(b => b.etat === "preavis")) return { texte: "Départ prévu", ton: "attente" };
-  if (baux.some(b => b.fin && b.fin >= jour && (Date.parse(b.fin) - Date.parse(jour)) / 86400000 <= JOURS_FIN_PROCHE)) return { texte: "Fin de bail", ton: "attente" };
+  if (baux.some(b => finProche(b.fin, jour))) return { texte: "Fin de bail", ton: "attente" };
   return retards ? { texte: "À jour", ton: "bon" } : { texte: "Loyers non lus", ton: "attente" };
 }
 
@@ -82,19 +83,12 @@ export function etatRevision(bail: BailDImmeuble, datesEffet: readonly string[],
   return { texte: suivante ? `Le ${jourLu(suivante)}` : "Rien à faire", ton: "neutre" };
 }
 
-/** Le terme et la révision de chaque bail en cours de l'immeuble. `null` : les révisions n'ont pas pu être lues. */
-export async function lireReperesDesBaux(db: SupabaseClient, orgId: string, baux: readonly (BailDImmeuble & { classeDpe: string | null })[], jour: string): Promise<Map<string, ReperesBail>> {
-  const reperes = new Map<string, ReperesBail>();
-  if (baux.length === 0) return reperes;
-  const connus = new Set(baux.map(b => b.id));
-  const revisions = await lireToutesLesPages<{ id: string; bail_id: string; date_effet: string }>((debut, fin) => db.from("revisions_loyer")
-    .select("id,bail_id,date_effet", { count: "exact" }).eq("organization_id", orgId).order("id").range(debut, fin), r => r.id)
-    .catch(() => ({ lignes: null, echec: { message: "Révisions illisibles" } }));
-  const effets = revisions.echec ? null : Map.groupBy((revisions.lignes ?? []).filter(r => connus.has(r.bail_id)), r => r.bail_id);
+/** Le terme de chaque bail en cours : la date de fin inscrite, sinon le terme rendu par la base. `null` : non calculable ou illisible. */
+export async function lireTermesDesBaux(db: SupabaseClient, baux: readonly Pick<BailDImmeuble, "id" | "date_debut" | "date_fin">[], jour: string): Promise<Map<string, string | null>> {
+  const termes = new Map<string, string | null>();
   for (let i = 0; i < baux.length; i += APPELS_SIMULTANES) {
     await Promise.all(baux.slice(i, i + APPELS_SIMULTANES).map(async bail => {
       let fin = bail.date_fin?.slice(0, 10) ?? null;
-      // Un bail en cours sans date de fin inscrite : son terme se lit en base, comme dans l'agenda et la fiche du bail.
       if (!fin && bail.date_debut) {
         try {
           const { data, error } = await db.rpc("terme_bail", { p_bail: bail.id, p_date: jour });
@@ -104,10 +98,25 @@ export async function lireReperesDesBaux(db: SupabaseClient, orgId: string, baux
           console.error(`[parc] terme du bail ${bail.id} illisible : ${e instanceof Error ? e.message : "erreur inconnue"}`);
         }
       }
-      reperes.set(bail.id, { fin, revision: effets ? etatRevision(bail, (effets.get(bail.id) ?? []).map(r => r.date_effet), bail.classeDpe, jour) : null });
+      termes.set(bail.id, fin);
     }));
   }
-  return reperes;
+  return termes;
+}
+
+/** Le terme et la révision de chaque bail en cours de l'immeuble. Révision à `null` : les révisions n'ont pas pu être lues. */
+export async function lireReperesDesBaux(db: SupabaseClient, orgId: string, baux: readonly (BailDImmeuble & { classeDpe: string | null })[], jour: string): Promise<Map<string, ReperesBail>> {
+  if (baux.length === 0) return new Map();
+  const connus = new Set(baux.map(b => b.id));
+  const [termes, revisions] = await Promise.all([
+    lireTermesDesBaux(db, baux, jour),
+    lireToutesLesPages<{ id: string; bail_id: string; date_effet: string }>((debut, fin) => db.from("revisions_loyer")
+      .select("id,bail_id,date_effet", { count: "exact" }).eq("organization_id", orgId).order("id").range(debut, fin), r => r.id)
+      .catch(() => ({ lignes: null, echec: { message: "Révisions illisibles" } })),
+  ]);
+  const effets = revisions.echec ? null : Map.groupBy((revisions.lignes ?? []).filter(r => connus.has(r.bail_id)), r => r.bail_id);
+  return new Map(baux.map(bail => [bail.id, { fin: termes.get(bail.id) ?? null,
+    revision: effets ? etatRevision(bail, (effets.get(bail.id) ?? []).map(r => r.date_effet), bail.classeDpe, jour) : null }]));
 }
 
 /** « Vide » se comprend mieux que « Nu », le mot de la loi, gardé sur le contrat. */

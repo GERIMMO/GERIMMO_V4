@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EchecLecture } from "../documents/echec-lecture";
 import { correspondFichePersonne, initiales, roleEnPreparation, type RolePersonne } from "@/lib/roles-personnes";
+import type { Ton } from "@/lib/fiche-immeuble";
 import { AnnuaireProprietaire } from "./annuaire-proprietaire";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 
@@ -19,6 +20,8 @@ export type PersonneListe = {
   bailEnPreparation?: boolean;
   // Messages du locataire pas encore lus par un gestionnaire (chantier D1)
   messagesNonLus?: number;
+  /** Chez le propriétaire : le logement loué, son loyer du mois et la fin du bail. Absent : pas locataire en ce moment. */
+  location?: { lot: string; bien: string | null; loyer: { texte: string; ton: Ton }; attendu: boolean; fin: string | null; finProche: boolean };
 };
 
 // Le champ FILTRE la liste déjà chargée : à l'échelle d'une agence (quelques
@@ -35,19 +38,22 @@ export function ListePersonnes({
   // Espace propriétaire direct : ni mandat ni détention à déduire, seulement
   // des baux (24/09).
   estBailleurDirect = false,
+  apercu, choisie = null, moisCourt = "",
 }: {
   orgId: string;
   personnes: PersonneListe[];
   listeIllisible?: boolean;
   rolesIllisibles?: boolean;
   estBailleurDirect?: boolean;
+  /** Chez le propriétaire : la fiche ouverte à droite du tableau (`?fiche=…`). */
+  apercu?: ReactNode; choisie?: string | null; moisCourt?: string;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
   const [recherche, setRecherche] = useState("");
   const idRecherche = useId();
   if (estBailleurDirect) {
-    return <AnnuaireProprietaire orgId={orgId} personnes={personnes} listeIllisible={listeIllisible} rolesIllisibles={rolesIllisibles} />;
+    return <AnnuaireProprietaire orgId={orgId} personnes={personnes} listeIllisible={listeIllisible} rolesIllisibles={rolesIllisibles} apercu={apercu} choisie={choisie} moisCourt={moisCourt} />;
   }
   // 24/09 : une fiche sans rôle n'avait AUCUNE puce — le rang ne disait ni ce
   // qu'était la personne ni ce qu'il lui manquait. Même libellé que la fiche.

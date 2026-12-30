@@ -11,15 +11,33 @@
     max-block-size: min(440px, 42dvh);
   }
 
-  .redaction {
-    position: sticky;
-    z-index: 1;
-    bottom: 0;
-    background: var(--carte);
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  .cadreMobile[data-fil-messages-mobile] {
+    display: flex;
+    flex-direction: column;
+    block-size: calc(100dvh - 72px - env(safe-area-inset-bottom, 0px));
+    min-block-size: 290px;
+    scroll-margin-block-start: 8px;
+    margin-block-end: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cadreMobile > .historique {
+    flex: 1 1 0;
+    min-block-size: 0;
+    max-block-size: none;
+  }
+
+  .aide {
+    max-block-size: min(12rem, 24dvh);
+    overflow: auto;
+  }
+
+  .cadreMobile > .redaction {
+    flex: 0 0 auto;
+    margin-block-start: auto;
   }
 
   .redaction textarea {
+    max-block-size: 22dvh;
     font-size: 16px;
   }
 }

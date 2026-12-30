@@ -43,7 +43,7 @@ export async function lireRegles(supabase: SupabaseClient, publicChoisi: PublicV
 const jour = (date: string) => new Date(date).toLocaleDateString("fr-FR");
 const phrases = new Intl.Segmenter("fr", { granularity: "sentence" });
 
-const SOUS_TITRE_REGLES: Record<PublicVeille, string> = {
+export const SOUS_TITRE_REGLES: Record<PublicVeille, string> = {
   locataire: "Retrouvez ce qui change pour votre location.",
   bailleur: "Retrouvez ce qui change pour vos locations.",
   agence: "Retrouvez ce qui change pour les locations que vous gérez.",
@@ -58,7 +58,7 @@ function apercuRegle(texte: string) {
 }
 
 /** Corrige l’ancienne fiche de lancement, qui confondait les deux échéances. */
-function corrigerCalendrierFacturation(regle: RegleAConnaitre): RegleAConnaitre {
+export function corrigerCalendrierFacturation(regle: RegleAConnaitre): RegleAConnaitre {
   if (!/^la facturation électronique est effective depuis le 1er septembre 2026[.!\s]*$/i.test(regle.titre.trim())) return regle;
   return {
     ...regle,

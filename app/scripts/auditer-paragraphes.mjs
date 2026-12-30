@@ -6,7 +6,7 @@ import ts from "typescript";
 // Les espaces /espace réutilisent les écrans /agence. Les formulaires TSX
 // partagés se trouvent aussi dans src/components. Le texte littéral des
 // contrats et documents légaux sur leurs pages de consultation est à part.
-const dossiers = ["src/app/agence", "src/app/artisan", "src/app/locataire", "src/app/outils", "src/app/tarifs", "src/components"];
+const dossiers = ["src/app/agence", "src/app/artisan", "src/app/locataire", "src/app/outils", "src/app/tarifs", "src/app/veille", "src/components"];
 const textesLegaux = new Set(["src/components/coquille-legale.tsx"]);
 
 /** @param {ts.Node} noeud @returns {string} */

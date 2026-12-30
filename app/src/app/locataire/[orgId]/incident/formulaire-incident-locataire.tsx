@@ -50,8 +50,8 @@ function EncartQuiPaiera({ slug, plat = false, interlocuteur }: { slug: string; 
           {/* Phase 3, lot 61 (E132) : « nous vous indiquons immédiatement… Aucune surprise à la sortie » contredisait
               la phrase du haut de page (« après examen par votre gestionnaire ») et promettait une issue que l'écran
               ne garantit pas : il ne donne qu'un repère. */}
-          Choisissez une catégorie pour voir qui paie habituellement la réparation et pourquoi.
-          Votre {interlocuteur} prend la décision après examen de votre demande.
+          Choisissez une catégorie pour voir qui paie habituellement la réparation.
+          Ce repère est indicatif : la décision revient à votre {interlocuteur}, après examen de votre demande.
         </p>
       </div>
     );

@@ -55,10 +55,12 @@ export default async function PageInvitationArtisan(props: PageProps<"/artisan/i
           <TitreSection>Cette invitation n’est pas accessible avec ce compte</TitreSection>
           <p className="break-words text-base text-[var(--corps)]">Vous êtes connecté avec {adresseDuCompte}.</p>
           {fiche ? (
-            <p className="break-words text-base text-[var(--corps)]">
-              Votre entreprise est déjà inscrite sur {MARQUE.nom}. Demandez une nouvelle invitation à {adresseDuCompte}
-              pour rattacher le compte existant à ce carnet.
-            </p>
+            <>
+              <p className="break-words text-base text-[var(--corps)]">Votre entreprise est déjà inscrite sur {MARQUE.nom} avec cette adresse.</p>
+              <p className="break-words text-base text-[var(--corps)]">
+                Pour la rattacher à ce carnet, demandez à la personne qui vous a invité de vous réinviter à l’adresse {adresseDuCompte}.
+              </p>
+            </>
           ) : (
             <>
               <p className="text-base text-[var(--corps)]">

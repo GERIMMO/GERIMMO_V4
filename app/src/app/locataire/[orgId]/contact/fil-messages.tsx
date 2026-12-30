@@ -52,7 +52,7 @@ export function FilMessages({
     {}
   );
   const champ = useRef<HTMLTextAreaElement>(null);
-  const historique = useFilMessages(messages.at(-1)?.id, etat.succes ? etat : null);
+  const { cadre, historique } = useFilMessages(messages.at(-1)?.id, etat.succes ? etat : null, orgId);
   const pret = useHydrate();
 
   const quand = (ts: string) =>
@@ -65,7 +65,7 @@ export function FilMessages({
     });
 
   return (
-    <div className="loc-carte">
+    <div ref={cadre} data-fil-messages-mobile className={`loc-carte ${styles.cadreMobile}`}>
       <h2 className="titre-carte text-base font-medium">{lectureSeule ? "Vos messages avec" : "Écrire à"} votre {interlocuteur}{nomContact ? ` (${nomContact})` : ""}</h2>
       {lectureEnEchec ? (
         <div className="mt-2">
@@ -107,34 +107,6 @@ export function FilMessages({
         </p>
       ) : (
       <>
-      {/* Un intitulé (27/09) : sans lui, les pastilles se lisaient comme des
-          messages déjà envoyés. */}
-      <p id="idees-message" className="mt-4 text-xs font-medium text-muted-foreground">
-        Idées de message — touchez-en une pour l’écrire à votre place
-      </p>
-      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-labelledby="idees-message">
-        {SUGGESTIONS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            disabled={!pret}
-            title={pret ? undefined : AIDE_BOUTON_EN_ATTENTE}
-            // La phrase entière, qui est celle insérée (24/09) : coupée à 42
-            // caractères, elle ne se lisait qu'au survol du title, donc
-            // jamais au doigt. La pastille passe à la ligne au besoin.
-            // Au doigt, 44 px de haut (20/11) : la pastille en faisait une trentaine.
-            className="filtre text-left pointer-coarse:min-h-11 hover:!bg-[var(--ardoise)]"
-            onClick={() => {
-              if (champ.current) {
-                champ.current.value = s;
-                champ.current.focus();
-              }
-            }}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
       <form data-saisie-confirmee action={action} className={`mt-3 ${styles.redaction}`}>
         <Label htmlFor="msg-texte">Votre message</Label>
         {/* Non contrôlé, re-monté à chaque nouveau message : le champ se vide
@@ -165,6 +137,32 @@ export function FilMessages({
             <span className="text-sm text-success-soft-foreground">{etat.succes}</span>
           )}
         </div>
+        <details className={`mt-2 ${styles.aide}`}>
+          <summary id="idees-message" className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground">Idées de message</summary>
+          <div className="mb-2 flex flex-wrap gap-2" role="group" aria-labelledby="idees-message">
+            {SUGGESTIONS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                disabled={!pret}
+                title={pret ? undefined : AIDE_BOUTON_EN_ATTENTE}
+                // La phrase entière, qui est celle insérée (24/09) : coupée à 42
+                // caractères, elle ne se lisait qu'au survol du title, donc
+                // jamais au doigt. La pastille passe à la ligne au besoin.
+                // Au doigt, 44 px de haut (20/11) : la pastille en faisait une trentaine.
+                className="filtre text-left pointer-coarse:min-h-11 hover:!bg-[var(--ardoise)]"
+                onClick={() => {
+                  if (champ.current) {
+                    champ.current.value = s;
+                    champ.current.focus();
+                  }
+                }}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </details>
         {/* Fil vide : la phrase d'accueil, en haut de carte, fait déjà
             cette promesse — ne pas la répéter sous le bouton (24/09). */}
         {messages.length > 0 && (

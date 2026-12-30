@@ -34,7 +34,7 @@ export function CarteMessages({
     {}
   );
   const idTexte = useId();
-  const historique = useFilMessages(messages.at(-1)?.id, etat.succes ? etat : null);
+  const { historique } = useFilMessages(messages.at(-1)?.id, etat.succes ? etat : null);
   const quand = (ts: string) =>
     new Date(ts).toLocaleDateString("fr-FR", {
       day: "numeric",

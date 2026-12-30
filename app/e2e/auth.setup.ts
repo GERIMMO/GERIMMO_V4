@@ -59,7 +59,11 @@ setup("sessions des personas", async ({ browser }) => {
   // toute la suite avec lui.
   setup.setTimeout(240_000);
   fs.mkdirSync(DOSSIER, { recursive: true });
-  for (const compte of COMPTES) {
+  // Le lot D prépare ses deux sessions supplémentaires sur le banc isolé.
+  const comptes = process.env.E2E_AUDIT_PROFILS === "1"
+    ? [{ nom: "admin-beta", email: "admin.beta@example.com" }, { nom: "proprietaire-sci", email: "audit-d-proprietaire-sci@example.invalid" }]
+    : COMPTES;
+  for (const compte of comptes) {
     const context = await browser.newContext();
     const page = await context.newPage();
     await page.goto("/connexion");

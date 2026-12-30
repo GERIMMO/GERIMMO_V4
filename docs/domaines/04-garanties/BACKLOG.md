@@ -10,7 +10,7 @@ Attendre **VALIDÉ** de Claude Code sur cette proposition avant le premier déve
 - [x] 02 · visale (1 j) — C2. Tester 29, 30 et 31 ans, les deux côtés du plafond, les données manquantes et une règle périmée sur un barème fictif daté.
 - [x] 03 · comparaison (½ j) — C3. Vérifier la prime brute, l’absence de valeur par défaut et les points à contrôler pour un étudiant et un salarié en CDD.
 - [x] 04 · preuves (1 j) — C4 et C6. Distinguer visa, contrat et acte. Tester dates, mentions attestées, rattachement, personne morale et exceptions étudiant ou apprenti.
-- [ ] 05 · cumul (½ j) — C5. Tester chaque paire interdite dans les deux sens, borne ouverte et périodes adjacentes.
+- [x] 05 · cumul (½ j) — C5. Tester chaque paire interdite dans les deux sens, borne ouverte et périodes adjacentes.
 - [ ] 06 · solidarite (1 j) — C7 et C8. Rejouer les dates de 01, la résiliation, le terme plus court et la fin spéciale. Préserver les dettes antérieures.
 - [ ] 07 · activation (½ j) — C9. Simuler l’horloge de Paris avant et à la prise d’effet. Une seule intention locale à la première transition, aucune à la répétition.
 - [ ] 08 · solde (1 j) — C10. Tester les révisions, deux échéances, le paiement partiel puis total et la couverture historique.

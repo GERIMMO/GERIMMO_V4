@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "test:e2e:webkit": "playwright test --config e2e/playwright.webkit.config.ts",
+    "audit:paragraphes": "node scripts/auditer-paragraphes.mjs",
     "audit:production": "node e2e/audit-production.mjs",
     "e2e:base": "bash e2e/local/preparer-base.sh",
     "e2e:emulateur": "node e2e/local/serveur-supabase-local.mjs",

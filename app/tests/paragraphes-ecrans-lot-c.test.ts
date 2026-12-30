@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import ts from "typescript";
+import { paragraphesTropLongs } from "../scripts/auditer-paragraphes.mjs";
 import { describe, expect, it } from "vitest";
 
 // Les paragraphes rédigés dans le code des écrans allégés comptent ici.
@@ -24,38 +24,6 @@ const ecrans = [
   "src/components/carte-taches-proprietaire.tsx",
   "src/components/regles-a-connaitre.tsx",
 ];
-
-function texteRedige(noeud: ts.Node): string {
-  if (ts.isJsxText(noeud) || ts.isStringLiteralLike(noeud)) return noeud.text;
-  if (ts.isJsxExpression(noeud) && noeud.expression) return texteRedige(noeud.expression);
-  if (ts.isJsxElement(noeud) || ts.isJsxFragment(noeud)) return noeud.children.map(texteRedige).join("");
-  return "";
-}
-
-function paragraphesTropLongs(fichier: string, source: string) {
-  const arbre = ts.createSourceFile(fichier, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const erreurs: string[] = [];
-  function lire(noeud: ts.Node, replie: boolean) {
-    if (ts.isJsxElement(noeud)) {
-      const nom = noeud.openingElement.tagName.getText(arbre);
-      if (nom === "details") {
-        replie ||= !noeud.openingElement.attributes.properties.some(a =>
-          ts.isJsxAttribute(a) && a.name.getText(arbre) === "open",
-        );
-      }
-      if (!replie && nom === "p") {
-        const texte = texteRedige(noeud).replace(/&(?:nbsp|apos|quot|amp);/g, " ").replace(/\s+/gu, " ").trim();
-        if (texte.length > 200) {
-          const ligne = arbre.getLineAndCharacterOfPosition(noeud.getStart(arbre)).line + 1;
-          erreurs.push(`${fichier}:${ligne} (${texte.length} caractères) ${texte.slice(0, 100)}…`);
-        }
-      }
-    }
-    noeud.forEachChild(enfant => lire(enfant, replie));
-  }
-  lire(arbre, false);
-  return erreurs;
-}
 
 describe("paragraphes des écrans allégés", () => {
   it.each(ecrans)("%s : les paragraphes affichés tiennent en 200 caractères", fichier => {

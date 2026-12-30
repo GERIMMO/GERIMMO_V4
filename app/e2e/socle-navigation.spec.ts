@@ -17,9 +17,28 @@ test("l’essai guidé reste introuvable hors recette", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Loyer et quittance|Incident et facture/ })).toHaveCount(0);
 });
 
+test("le lien de mise en location ne peut pas activer un aperçu ordinaire", async ({ page }) => {
+  await page.goto(adresseEssai + "?parcours=location");
+  await expect(page.getByRole("heading", { name: "Cette page est introuvable" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Voir l’annonce" })).toHaveCount(0);
+});
+
 // Le travail de compilation dispose du build. Le travail de développement
 // vérifie le refus ci-dessus sans démarrer de serveur à partir d'un ancien build.
 if (process.env.E2E_USE_BUILD === "1") {
+  test("le lien de recette ouvre seulement l’offre fictive et la reprise de diffusion", async ({ page }) => {
+    await ouvrirEssai(page);
+    await page.getByRole("link", { name: "Mises en location" }).click();
+    await page.getByRole("button", { name: "Voir l’annonce" }).click();
+    await expect(page.getByRole("main")).toContainText(/820\s*€ par mois/);
+    await expect(page.getByText("Site 2 · Réponse perdue")).toBeVisible();
+    await page.getByRole("button", { name: "Réessayer", exact: true }).click();
+    await expect(page.getByText("Publications sans doublon · 2")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Voir l’annonce" })).toBeVisible();
+    await expect(page.getByText("Publications sans doublon · 2")).toHaveCount(0);
+  });
+
   test("l’essai guidé ouvre les deux parcours sur la copie locale de recette", async ({ page }) => {
     await ouvrirEssai(page);
     await page.getByRole("button", { name: /Loyer et quittance/ }).click();

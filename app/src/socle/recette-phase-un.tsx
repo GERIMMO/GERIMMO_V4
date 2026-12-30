@@ -211,6 +211,9 @@ export function RecettePhaseUn({ exemples }: Props) {
         <span>{type === "loyer" ? "Du premier versement à la quittance." : "Du signalement à la reprise après une panne."}</span>
         <ArrowRight aria-hidden />
       </button>)}
+      <a href="?parcours=location" className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border bg-card p-5 font-semibold shadow-sm hover:border-primary focus-visible:ring-2 sm:col-span-2">
+        Mises en location <ArrowRight aria-hidden />
+      </a>
     </div> : <>
       {choix === "loyer" ? <Loyer exemples={exemples} /> : <Intervention exemples={exemples} />}
       <Button variant="outline" className="min-h-12" onClick={() => ouvrir(null)}><RotateCcw aria-hidden />Revenir aux deux essais</Button>

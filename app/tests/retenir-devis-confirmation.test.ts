@@ -35,6 +35,7 @@ describe("le bouton ouvre une fenêtre, la sélection ne part qu'à « Confirmer
     expect(bouton).toContain("{montant} TTC");
     expect(bouton).toContain("<dt>Qui paie</dt>");
     expect(bouton).toContain("Les autres devis de cet incident seront écartés.");
+    expect(bouton).toContain("Votre accord est daté et conservé dans l’historique de l’incident.");
     expect(bouton).toMatch(/onClick=\{\(\) => \{\s*setConfirme\(false\);\s*envoyer\.current\?\.click\(\);/);
   });
   it("le succès s'annonce dans un message qui survit au rafraîchissement", () => {
@@ -43,10 +44,8 @@ describe("le bouton ouvre une fenêtre, la sélection ne part qu'à « Confirmer
   it("le montant et l'imputation arrivent jusqu'au bouton, signature électronique comprise", () => {
     const volet = readFileSync("src/app/agence/[orgId]/incidents/volet-artisan.tsx", "utf8");
     expect(volet).toContain("<BoutonRetenirDevis orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/>");
-    expect(volet).toContain("imputation={imputation}\n          signatureOuverte={signatureOuverte}\n        />");
-    // Mission Thira, phase 2 : la signature électronique du devis n'est offerte que si le superviseur a ouvert le service.
-    expect(volet).toContain('const signatureOuverte = await servicePayantOuvert(supabase, "signature_electronique");');
-    expect(volet).toContain('{estProprietaire && signatureOuverte && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient');
+    expect(volet).toContain('supabase.rpc("signature_devis_ouverte")');
+    expect(volet).toContain('estProprietaire && (signatureOuverte || devisAvecCircuit?.has(d.id))');
     const signature = readFileSync("src/components/signature-devis-client.tsx", "utf8");
     expect(signature).toContain("montantTtcCents={montantTtcCents} imputation={imputation} estProprietaire={estProprietaire}");
   });

@@ -677,6 +677,8 @@ describe.skipIf(!DB_URL)("AUT-01 — rejeu et retour arrière", () => {
   it("rejouées (deux fois, dans l'ordre), les migrations ne changent rien : mêmes définitions, mêmes droits, même tâche", async () => {
     const avant = await empreinte();
     expect(avant.taches.filter((t) => t.jobname === "maintenance-artisans")).toHaveLength(1);
+    // D18 attend encore le corps de la sélection du devis sous sa signature publique.
+    await db.query(readFileSync("supabase/retours-arriere/20261229091955_accord_devis_prestataire_indisponible.retour.sql", "utf8"));
     for (let i = 0; i < 2; i++) {
       await db.query(MIGRATION);
       await db.query(lireMigrationArret());

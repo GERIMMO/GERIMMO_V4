@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { traiterInscriptionArtisan } from "@/app/actions/supervision-artisans";
 import { GET } from "@/app/admin/artisans/pieces/[pieceId]/fichier/route";
 
-const mocks = vi.hoisted(() => ({ client: vi.fn(), revalidate: vi.fn() }));
+const mocks = vi.hoisted(() => ({ client: vi.fn(), revalidate: vi.fn(), registre: vi.fn(), preuve: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.client }));
+vi.mock("@/lib/supabase/service", () => ({ clientDeService: () => ({ rpc: mocks.preuve }) }));
+vi.mock("@/domaines/08-artisans/registre-siret", () => ({ verifierSiretDansLeRegistre: mocks.registre }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
 
 function client({ sa = true, traceErreur = false, statut = "en_attente", siret = "verifie", pieceAbsente = false, decisionErreur = "" } = {}) {
@@ -17,7 +19,7 @@ function client({ sa = true, traceErreur = false, statut = "en_attente", siret =
   const from = vi.fn((table: string) => {
     const q = {
       select: vi.fn(() => q), eq: vi.fn(() => q), is: vi.fn(() => q),
-      maybeSingle: vi.fn(async () => ({ data: table === "artisans" ? { id: "artisan", statut_plateforme: statut, siret_etat: siret } : pieceAbsente ? null : { id: "piece", artisan_id: "artisan", type: "rc_pro", storage_path: "artisans/artisan/rc_pro.png" }, error: null })),
+      maybeSingle: vi.fn(async () => ({ data: table === "artisans" ? { id: "artisan", statut_plateforme: statut, siret_etat: siret, siret: "13002526500013", siret_registre_verifie_le: "2026-12-29T09:00:00Z" } : pieceAbsente ? null : { id: "piece", artisan_id: "artisan", type: "rc_pro", storage_path: "artisans/artisan/rc_pro.png" }, error: null })),
     };
     return q;
   });
@@ -32,7 +34,12 @@ function donnees(operation: string, champs: Record<string, string> = {}) {
   return fd;
 }
 const fichier = () => GET(new Request("http://localhost/fichier"), { params: Promise.resolve({ pieceId: "piece" }) });
-beforeEach(() => {vi.clearAllMocks();vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL","https://stockage.example.invalid");});
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://stockage.example.invalid");
+  mocks.registre.mockResolvedValue("actif");
+  mocks.preuve.mockResolvedValue({ error: null });
+});
 afterEach(()=>vi.unstubAllEnvs());
 
 describe("décisions de supervision artisan", () => {
@@ -81,6 +88,10 @@ describe("décisions de supervision artisan", () => {
   it("transmet les confirmations de SIRET et de relecture, et le réexamen", async () => {
     let c = client();
     expect(await traiterInscriptionArtisan("artisan", {}, donnees("verifier_siret", { verification_effectuee: "oui" }))).toHaveProperty("succes");
+    expect(mocks.registre).toHaveBeenCalledWith("13002526500013");
+    expect(mocks.preuve).toHaveBeenCalledWith("consigner_siret_registre_artisan", {
+      p_artisan: "artisan", p_siret: "13002526500013", p_statut: "en_attente",
+    });
     expect(c.rpc).toHaveBeenLastCalledWith("traiter_inscription_artisan_atomique", {
       p_artisan: "artisan", p_operation: "verifier_siret", p_motif: null,
       p_verification_effectuee: true, p_pieces_relues: false,
@@ -97,6 +108,18 @@ describe("décisions de supervision artisan", () => {
       p_artisan: "artisan", p_operation: "remise_en_attente", p_motif: null,
       p_verification_effectuee: false, p_pieces_relues: false,
     });
+  });
+  it("n’enregistre aucun constat après un échec du registre et recontrôle un dossier validé sans décision nouvelle", async () => {
+    let c = client();
+    mocks.registre.mockResolvedValueOnce("ferme");
+    expect(await traiterInscriptionArtisan("artisan", {}, donnees("verifier_siret", { verification_effectuee: "oui" })))
+      .toEqual({ erreur: "L’Annuaire des Entreprises indique que cet établissement est fermé." });
+    expect(mocks.preuve).not.toHaveBeenCalled();
+    expect(c.rpc).toHaveBeenCalledTimes(1);
+    c = client({ statut: "valide" });
+    expect(await traiterInscriptionArtisan("artisan", {}, donnees("reexaminer_siret"))).toHaveProperty("succes");
+    expect(mocks.preuve).not.toHaveBeenCalled();
+    expect(c.rpc).toHaveBeenCalledTimes(1);
   });
   it("affiche le refus sous verrou si le dossier change après la première lecture", async () => {
     const c = client({ decisionErreur: "Cette inscription a déjà changé d’état. Rechargez la page." });

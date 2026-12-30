@@ -56,8 +56,8 @@ export default async function PageInscriptionArtisan(props: PageProps<"/artisan/
         <TitreSection>Ce qui vient ensuite</TitreSection>
         <ol className="space-y-2 text-[0.9375rem] text-[var(--corps)]">
           <li>
-            <b className="font-medium">1.</b> Vous déposez vos attestations —
-            décennale et responsabilité civile professionnelle d’abord.
+            <b className="font-medium">1.</b> Déposez votre extrait Kbis, votre attestation
+            de vigilance URSSAF et vos assurances décennale et responsabilité civile professionnelle.
           </li>
           <li>
             <b className="font-medium">2.</b> {MARQUE.nom} vérifie votre SIRET et

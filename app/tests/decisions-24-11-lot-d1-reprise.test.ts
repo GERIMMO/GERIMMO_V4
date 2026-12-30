@@ -121,8 +121,10 @@ describe("B1, B2 — l'état de la voie électronique, calculé côté serveur p
   it("les réglages ne sont lus que côté serveur : aucun composant client n'importe le calcul", () => {
     const importateurs = execSync("grep -rl 'signature-ouverture' src --include=*.ts --include=*.tsx", { encoding: "utf8" }).trim().split("\n").sort();
     expect(importateurs).toEqual([
+      "src/app/actions/incidents.ts",
       "src/app/actions/signature-bail.ts",
       "src/app/agence/[orgId]/baux/[bailId]/edl/[edlId]/page.tsx",
+      "src/app/agence/[orgId]/incidents/volet-artisan.tsx",
       "src/app/agence/[orgId]/layout.tsx",
       "src/components/voies-signature.tsx", // un commentaire qui le cite, sans import (vérifié juste dessous)
       "src/lib/voie-signature.ts", // idem
@@ -296,9 +298,11 @@ describe("B1, B2, M1 — chaque écran qui propose la signature, dans les quatre
     expect(lire(`${BAIL}/page.tsx`)).toContain("<FormulaireBailSigne orgId={orgId} bailId={bailId} />");
     expect(lire(`${BAIL}/formulaires-bail.tsx`)).toContain('bouton="Déposer le bail signé"');
     expect(lire(`${BAIL}/edl/[edlId]/grille-edl.tsx`)).toContain("État des lieux signé par le bailleur (ou son mandataire) et le locataire");
-    // Le modèle suivi (devis d'artisan) : la signature électronique n'est offerte qu'au propriétaire, service ouvert.
-    // Mission Thira, phase 2 : et seulement si le superviseur a ouvert le service ; sinon, le bouton « Retenir » d'avant.
-    expect(lire("src/app/agence/[orgId]/incidents/volet-artisan.tsx")).toContain('{estProprietaire && signatureOuverte && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient');
+    const devis = lire("src/app/agence/[orgId]/incidents/volet-artisan.tsx");
+    // Le propriétaire peut suivre un circuit existant. Un nouvel envoi exige un prestataire disponible.
+    expect(devis).toContain('voieElectronique("devis_artisan", orgId, true) === "ouverte"');
+    expect(devis).toContain("{estProprietaire && (signatureOuverte || devisAvecCircuit?.has(d.id)) ? (");
+    attendreOrdre(devis, "<SignatureDevisClient", "<BoutonRetenirDevis");
   });
 });
 

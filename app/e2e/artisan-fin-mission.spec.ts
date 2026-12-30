@@ -76,7 +76,8 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
       if (mode === "sci") await capturer(page, info, "agenda-a-organiser");
     });
     incident=dossier.incidentId; mission=dossier.mission; sessionLocataire=dossier.sessionLocataire;
-    Object.assign(preuve,{mission,fixture:'Déclaration avec photo et choix du créneau en navigateur ; accord sur le devis dans le portail de gestion ; qualification, préparation du devis et décision depuis les portails.'});
+    Object.assign(preuve,{incident,mission,organisation:lot.organization_id,fiche:`/espace/${lot.organization_id}/incidents/${incident}`,
+      fixture:'Déclaration avec photo et choix du créneau en navigateur ; accord sur le devis dans le portail de gestion ; qualification, préparation du devis et décision depuis les portails.'});
   } else {
   await db.query("insert into incidents(id,organization_id,lot_id,numero,canal,categorie,description,etat,imputation,imputation_justification) values($1,$2,$3,$4,'agence','plomberie_canalisation','ESSAI fin de mission fictive','affecte','proprietaire','ESSAI : réparation fictive à la charge du propriétaire')",[incident,lot.organization_id,lot.lot_id,numero]);
   await db.query("insert into incident_interventions(id,organization_id,incident_id,artisan_id,nature_travaux,statut,acceptee_le) values($1,$2,$3,$4,'entretien_courant','acceptee',now())",[mission,lot.organization_id,incident,a.id]);
@@ -124,6 +125,17 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
     await page.reload();
   }
   await page.getByLabel('Ce que vous avez fait',{exact:true}).fill(bilan);
+  const confirmation = page.getByRole("group", { name: "L’intervention a eu lieu avant le créneau prévu ?" });
+  if (mode === "depot") {
+    await expect(confirmation).toHaveCount(0);
+  } else {
+    const oui = confirmation.getByRole("checkbox", { name: "Oui, je confirme" });
+    await expect(oui).not.toBeChecked();
+    await page.getByRole("button", { name: "Terminer l’intervention", exact: true }).click();
+    await expect(oui).toBeFocused();
+    await expect(page).toHaveURL(url => url.pathname.endsWith("/compte-rendu/bilan"));
+    await oui.check();
+  }
   await page.getByRole('button',{name:"Terminer l’intervention",exact:true}).click();
   await expect(page).toHaveURL(url => url.pathname === `/artisan/missions/${mission}` && url.searchParams.get('termine') === '1');
   await page.getByRole('link',{name:'Déposer ma facture',exact:true}).click();
@@ -192,7 +204,8 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
     await lecture.close();
   }
   const gerant=await gestion.newPage();await sansSyntheseAlertes(gerant);
-  await gerant.goto(`/${mode === "depot" ? "agence" : "espace"}/${lot.organization_id}/incidents/${incident}`);
+  const dossierIncident = `/${mode === "depot" ? "agence" : "espace"}/${lot.organization_id}/incidents?sel=${incident}`;
+  await gerant.goto(dossierIncident);
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Devis et facture',exact:true}).click();
   await expect(gerant.getByText("Prochaine action :", { exact: true })).toHaveCount(0);
   await expect(gerant.getByRole("region", { name: "Ce qu’il vous reste à faire" })).toHaveCount(mode === "depot" ? 0 : 1);
@@ -200,25 +213,27 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Suivi',exact:true}).click();
   await expect(gerant.getByText(`« ${bilan} »`,{exact:true})).toBeVisible();
   if (mode !== 'depot') await gerant.getByRole('link', {name:'Devis et facture',exact:true}).click();
-  const lien=gerant.getByRole('link',{name:'Consulter la facture avant de décider',exact:true});await expect(lien).toBeVisible();
-  const lecture=await gerant.request.get((await lien.getAttribute('href'))!);expect(lecture.status()).toBe(200);expect(await lecture.text()).toContain('URL.createObjectURL');
+  const urlDossier = gerant.url();
+  const consulter = gerant.getByRole('button', { name: 'Consulter la facture avant de décider', exact: true });
+  await consulter.click();
+  const lecteur = gerant.getByRole('dialog', { name: `Facture n° ${rangFacture} de ${annee} (série FA)`, exact: true });
+  const pageFacture = lecteur.getByRole('document', { name: /^Page 1 sur / });
+  await expect(pageFacture.locator('canvas')).toBeVisible();
+  if (mode === 'depot') {
+    await expect(pageFacture).toContainText('ESSAI FICTIF SANS ENGAGEMENT');
+  } else {
+    // PDF.js peut séparer chaque lettre et chaque chiffre du titre espacé.
+    await expect.poll(async () => (await pageFacture.textContent())?.replace(/\s/g, '')).toContain(`FACTUREDETRAVAUX${numero}`);
+  }
+  await expect(lecteur.getByRole('alert')).toHaveCount(0);
+  await expect(gerant).toHaveURL(urlDossier);
+  await lecteur.getByRole('button', { name: 'Fermer', exact: true }).click();
   expect(await debordementHorizontal(gerant)).toBe(0);
   await capturer(gerant, info, "reception-gestionnaire");
   if (mode !== 'depot') {
     await gerant.getByLabel('Résultat du contrôle de la facture').fill('Intervention réalisée, facture et justificatif vérifiés.');
     await gerant.getByRole('button',{name:'Valider cette facture'}).click();
     await expect.poll(async()=>(await db.query('select validee_le is not null and reglee_le is null ok from intervention_factures where intervention_id=$1',[mission])).rows[0].ok).toBe(true);
-    const avisLocataire = await browser.newContext({storageState:sessionLocataire, viewport:page.viewportSize()});
-    try {
-      const suivi = await avisLocataire.newPage();
-      await sansSyntheseAlertes(suivi);
-      await suivi.goto(`/locataire/${lot.organization_id}/demandes`);
-      const avis = suivi.locator("#demande-"+incident).getByRole("group",{name:"Votre avis sur l’intervention"});
-      await avis.locator("label").filter({hasText:/^5$/}).click();
-      await avis.getByLabel(/Un mot sur l.intervention/).fill("L’évier ne fuit plus depuis le remplacement du joint.");
-      await suivi.locator("#demande-"+incident).getByRole("button",{name:"Envoyer mon avis"}).click();
-      await expect(suivi.locator("#demande-"+incident)).toContainText(/votre avis.*enregistré/i);
-    } finally { await avisLocataire.close(); }
     await gerant.getByRole('link', {name:'Suivi',exact:true}).click();
     const cloture=gerant.locator('#cloture');
     await expect(cloture.locator('summary')).toBeVisible();
@@ -239,9 +254,17 @@ for (const mode of ['depot', 'creation', 'sci'] as const) test(`incident et inte
     const locataire=await browser.newContext({storageState:sessionLocataire,viewport:page.viewportSize()});
     try {
       const suivi=await locataire.newPage();
+      await sansSyntheseAlertes(suivi);
       await suivi.goto(`/locataire/${lot.organization_id}/demandes`);
-      await expect(suivi.locator('#demande-'+incident)).toContainText('Prochaine action : Dossier clos');
-      await expect(suivi.locator('#demande-'+incident).getByRole('button',{name:'Le problème persiste'})).toBeVisible();
+      const demande = suivi.locator('#demande-' + incident);
+      await expect(demande).toContainText('Prochaine action : Dossier clos');
+      await expect(demande.getByRole('button',{name:'Le problème persiste'})).toBeVisible();
+      const avis = demande.getByRole("group", {name: "Votre avis sur l’intervention"});
+      await avis.locator("label").filter({hasText:/^5$/}).click();
+      await avis.getByLabel(/Un mot sur l.intervention/).fill("L’évier ne fuit plus depuis le remplacement du joint.");
+      await demande.getByRole("button", {name: "Envoyer mon avis"}).click();
+      await expect(demande).toContainText(/votre avis.*enregistré/i);
+      if (mode === "sci") await capturer(suivi, info, "avis-locataire-apres-cloture");
     } finally { await locataire.close(); }
     Object.assign(preuve,{incidentClos:true,resolutionConfirmeeParLocataire:true,factureValideeSansReglement:true,locatairePeutSignalerUnePersistance:true});
   }

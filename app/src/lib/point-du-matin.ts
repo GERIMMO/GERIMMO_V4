@@ -7,6 +7,7 @@ import {EQUIPES,MISSIONS,missionsDeLEquipe,type Equipe,type Mission} from './mis
 import {resumerBilan,bilanDuPassage} from './sante-service';
 export {bilanDuPassage};
 import {ETATS_DEVELOPPEMENT} from './pilotage';
+import {piecesAdministrativesManquantes} from '@/domaines/08-artisans/inscription';
 
 export type PassageLu={id:string;mission:string;debut:string;fin:string|null;etat:string;compte:number;bilan:unknown};
 export type LigneJournal={evenement:string;details:unknown;created_at:string};
@@ -38,7 +39,7 @@ export type PointAssemble={equipe:Equipe;contenu:ContenuPoint;decisions:Decision
 export type Attentes={
  developpements:{id:string;titre:string;probleme:string|null;risque:string;statut:string;revision:string|null}[];
  publications:{id:string;titre:string;statut:string;corps:string|null;programmee_pour?:string|null;valide_le?:string|null}[];
- artisans:{artisan_id:string;raison_sociale:string;siret_etat:string;decennale_valide:boolean|null;rc_pro_deposee:boolean|null;nb_pieces:number|null}[];
+ artisans:{artisan_id:string;raison_sociale:string;siret_etat:string;registre_confirme:boolean;pieces_administratives_completes:boolean;decennale_valide:boolean|null;rc_pro_deposee:boolean|null;nb_pieces:number|null}[];
  retours:{id:string;titre:string;nature:string;gravite:string;etat:string}[];
  veille:{id:string;titre:string;source_nom:string;etude:{resume?:string;action?:string;publics?:string[]}|null}[];
 };
@@ -89,10 +90,11 @@ function decisionsDeLEquipe(equipe:Equipe,a:Attentes):DecisionAssemblee[]{
    lien:`/admin/publications/${p.id}`,source:'publication',source_id:p.id,validation:complet,refus:true});
  }
  if(EQUIPE_DES_SOURCES.artisan===equipe)for(const ar of a.artisans){
-  const siret=ar.siret_etat==='verifie';
-  d.push({cle:`artisan:${ar.artisan_id}`,titre:`Accréditer ${ar.raison_sociale}`,pourquoi:`Inscription à examiner : SIRET ${siret?'vérifié':'à vérifier'}, ${ar.nb_pieces??0} justificatif(s), décennale ${ar.decennale_valide?'valide':'non confirmée'}, RC pro ${ar.rc_pro_deposee?'déposée':'absente'}.`,
-   options:['Valider l’inscription','Refuser avec un motif communiqué à l’artisan'],recommandation:siret?'Valider après relecture des justificatifs.':'Vérifier d’abord le SIRET sur l’écran des artisans.',
-   lien:'/admin/artisans',source:'artisan',source_id:ar.artisan_id,validation:siret,refus:true,attestation:siret?'J’ai relu les justificatifs et contrôlé leur conformité pour cette inscription.':undefined});
+  const siret=ar.siret_etat==='verifie'&&ar.registre_confirme;
+  const dossierComplet=Boolean(siret&&ar.pieces_administratives_completes&&ar.decennale_valide&&ar.rc_pro_deposee);
+  d.push({cle:`artisan:${ar.artisan_id}`,titre:`Accréditer ${ar.raison_sociale}`,pourquoi:`Inscription à examiner : SIRET ${siret?'confirmé':'à vérifier'}, ${ar.nb_pieces??0} justificatif(s), décennale ${ar.decennale_valide?'valide':'non confirmée'}, RC pro ${ar.rc_pro_deposee?'déposée':'absente'}.`,
+   options:[dossierComplet?'Valider l’inscription':'Ouvrir le dossier','Refuser avec un motif communiqué à l’artisan'],recommandation:dossierComplet?'Valider après relecture des justificatifs.':'Contrôler le SIRET et les pièces sur l’écran des artisans.',
+   lien:'/admin/artisans',source:'artisan',source_id:ar.artisan_id,validation:dossierComplet,refus:true,attestation:dossierComplet?'J’ai relu les justificatifs et contrôlé leur conformité pour cette inscription.':undefined});
  }
  if(EQUIPE_DES_SOURCES.veille===equipe)for(const v of a.veille){
   const e=v.etude,complet=Boolean(e&&(e.resume?.trim().length??0)>=20&&(e.action?.trim().length??0)>=10&&e.publics?.length);
@@ -155,14 +157,15 @@ type Lecteur=Pick<SupabaseClient,'from'|'rpc'>;
  * d'administration sont gardées avant tout appel).
  */
 async function lireArtisansEnAttente(db:Lecteur,maintenant:Date):Promise<{data:Attentes['artisans']|null;error:unknown}>{
- const artisans=await db.from('artisans').select('id,raison_sociale,siret_etat,artisan_pieces(type,expire_le,retiree_le)').eq('statut_plateforme','en_attente').order('created_at',{ascending:true});
+ const artisans=await db.from('artisans').select('id,raison_sociale,siret_etat,siret_registre_verifie_le,artisan_pieces(type,expire_le,retiree_le)').eq('statut_plateforme','en_attente').order('created_at',{ascending:true});
  if(artisans.error||!Array.isArray(artisans.data))return {data:null,error:artisans.error??new Error('Les artisans en attente sont illisibles.')};
  const jour=jourDuPoint(maintenant);
  type Piece={type:string;expire_le:string|null;retiree_le:string|null};
- const lignes=artisans.data as unknown as {id:string;raison_sociale:string;siret_etat:string;artisan_pieces:Piece[]|null}[];
+ const lignes=artisans.data as unknown as {id:string;raison_sociale:string;siret_etat:string;siret_registre_verifie_le:string|null;artisan_pieces:Piece[]|null}[];
  return {error:null,data:lignes.map(a=>{
   const siennes=(a.artisan_pieces??[]).filter(l=>l.retiree_le==null);
   return {artisan_id:a.id,raison_sociale:a.raison_sociale,siret_etat:a.siret_etat,
+   registre_confirme:Boolean(a.siret_registre_verifie_le),pieces_administratives_completes:piecesAdministrativesManquantes(siennes,jour).length===0,
    decennale_valide:siennes.some(l=>l.type==='decennale'&&l.expire_le!=null&&l.expire_le>=jour),
    rc_pro_deposee:siennes.some(l=>l.type==='rc_pro'&&(l.expire_le==null||l.expire_le>=jour)),
    nb_pieces:siennes.length};

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Minus } from "lucide-react";
 import { MOIS, type LigneGrille } from "@/lib/loyers-annee";
 import { eurCourt } from "@/lib/montant-court";
@@ -24,6 +24,12 @@ export function GrilleLoyers({ base, annee, lignes, illisibles, quittances = nul
   quittances?: string | null;
 }) {
   const [tout, montrerTout] = useState(false);
+  // Arrivée depuis Documents (« Relire et envoyer les quittances ») : la carte du mois s'ouvre et vient à l'écran.
+  useEffect(() => {
+    if (window.location.hash !== "#quittances-du-mois") return;
+    ouvrirLoyersDuMois();
+    document.getElementById("loyers-du-mois")?.scrollIntoView();
+  }, []);
   const visibles = tout ? lignes : lignes.slice(0, LIGNES_VISIBLES);
   return <section aria-labelledby="titre-grille-loyers" className={styles.grille}>
     <header>

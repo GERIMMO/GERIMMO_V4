@@ -11,6 +11,18 @@
 .danger a { display: inline-grid; place-items: center; min-width: var(--cible-tactile); min-height: var(--cible-tactile); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) { .danger a { display: inline; } }
 .faq { padding: 22px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
+.reponses { display: grid; gap: 14px; min-width: 0; }
+.demarrage { padding: 15px 18px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
+.demarrage > p { margin-top: 3px; color: var(--texte-secondaire); font-size: var(--pas-mention); }
+.demarrage ol { margin-top: 10px; }
+.demarrage li { border-top: 1px solid var(--filet-leger); }
+.demarrage a { display: flex; align-items: center; gap: 11px; min-height: var(--cible-tactile); padding: 8px 2px; font-size: var(--pas-appui); }
+.demarrage a > span { display: grid; place-items: center; flex: 0 0 20px; height: 20px; border: 1px solid var(--filet-champ); border-radius: 50%; }
+.demarrage a[data-faite="true"] > span { border-color: var(--success); background: var(--success); color: var(--carte); }
+.demarrage strong { flex: 1; font-weight: 600; }
+.demarrage small { color: var(--warning-soft-foreground); font-size: var(--pas-mention); font-weight: 600; }
+.demarrage a[data-faite="true"] small { color: var(--success-soft-foreground); }
+.demarrage a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .enteteQuestions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-bottom: 19px; }
 .titreQuestions { display: flex; align-items: center; gap: 12px; }
 .icone { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border: 1px solid var(--or-filet); border-radius: var(--rayon-bouton); background: var(--or-clair); color: var(--prestige-champagne-texte); }
@@ -64,7 +76,7 @@
   .page { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px 16px; align-items: start; }
   .introduction { display: contents; }
   .introduction > * { grid-column: 1 / -1; }
-  .introduction > .faq { grid-column: 1; }
+  .introduction > .reponses { grid-column: 1; }
   .page > :last-child { grid-column: 2; margin: 0; }
   .questions { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .question, .question[open] { border: 0; border-top: 1px solid var(--filet-leger); border-radius: 0; }

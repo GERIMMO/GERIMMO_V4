@@ -396,5 +396,5 @@ function regleEnPartie(l: LigneQuittancement) {
 
 function VentilationTerme({ ligne }: { ligne: LigneQuittancement }) {
   const montants = estReprisAuDecompte(ligne) ? ventilerLoyersMensuels([ligne]) : ventilerLoyers([ligne]);
-  return montants ? <MontantsDuLoyer montants={montants} compact /> : <span>Montants à vérifier.</span>;
+  return montants ? <div className="min-w-64"><MontantsDuLoyer montants={montants} /></div> : <span>Montants à vérifier.</span>;
 }

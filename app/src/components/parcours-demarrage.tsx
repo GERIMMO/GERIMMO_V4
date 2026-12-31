@@ -25,7 +25,7 @@ import { baseEspace } from "@/lib/racine-espace";
  * la quittance qui en découle, sont la vraie fin du démarrage.
  */
 
-type Etape = {
+export type Etape = {
   etape: string;
   faite: boolean;
   detail: string | null;
@@ -44,14 +44,14 @@ const LIBELLES: Record<string, { titre: string; geste: string }> = {
 // Chez le propriétaire direct, « bien » et « lot » se disputaient l'écran
 // (25/09, D16) : pour qui possède un appartement, c'est la même chose. Un seul
 // mot à l'écran, le lot reste un concept de code.
-const LIBELLES_PROPRIETAIRE: Record<string, { titre: string; geste: string }> = {
+export const LIBELLES_PROPRIETAIRE: Record<string, { titre: string; geste: string }> = {
   ...LIBELLES,
   lot_pret: { titre: "Préparation du logement", geste: "Compléter le logement" },
 };
-const ORDRE_ETAPES = new Map(Object.keys(LIBELLES).map((etape, ordre) => [etape, ordre]));
+export const ORDRE_ETAPES = new Map(Object.keys(LIBELLES).map((etape, ordre) => [etape, ordre]));
 
 // `base` : « /espace/<id> » chez le propriétaire direct, « /agence/<id> » chez une agence (décision D27).
-function lien(base: string, e: Etape): string {
+export function lien(base: string, e: Etape): string {
   switch (e.etape) {
     case "identite":
       return `${base}/profil`;

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { QuittancesDuMois } from "./quittances-du-mois";
 import { ManquantsProprietaire } from "./manquants-proprietaire";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { titreDocumentProprietaire, presentationDocumentProprietaire } from "./presentation-proprietaire";
@@ -867,7 +868,10 @@ export default async function PageDocuments(
         </>
       )}
       </div>
-      {estProprietaire && !sel && <Suspense fallback={null}><ManquantsProprietaire supabase={supabase} orgId={orgId} userId={user.id} base={base} perimetre={choisi} /></Suspense>}
+      {estProprietaire && !sel && <aside className={styles.manquants} aria-label="À compléter">
+        <Suspense fallback={null}><ManquantsProprietaire supabase={supabase} orgId={orgId} userId={user.id} base={base} perimetre={choisi} /></Suspense>
+        <Suspense fallback={null}><QuittancesDuMois supabase={supabase} orgId={orgId} base={base} perimetre={choisi} /></Suspense>
+      </aside>}
       </div>
     </main>
   );

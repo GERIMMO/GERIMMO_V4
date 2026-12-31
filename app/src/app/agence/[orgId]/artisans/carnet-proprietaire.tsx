@@ -1,16 +1,15 @@
 import "../incidents/incidents.css";
 import Link from "next/link";
 import { TitreEcran } from "@/components/titre-ecran";
-import { Wrench, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { formaterDate } from "@/lib/ged";
 import { ANCRE_INVITER_ARTISAN, etatLigneCarnet, valableJusquAu, type LigneCarnetArtisan, type TonEtat } from "@/lib/invitations-artisan";
-import { COULEURS_INTERVENTION, METIERS_ARTISAN, STATUTS_INTERVENTION } from "./referentiel";
+import { FicheCarnet, type ArtisanAffiche, type MissionCarnet as Mission } from "./fiche-carnet";
+import { METIERS_ARTISAN } from "./referentiel";
 import { FormulaireInvitationArtisan, GestesDuCarnet, GestesInvitationEnAttente, ReinviterArtisan } from "./invitations-artisan";
 import { baseEspace } from "@/lib/racine-espace";
 import { MARQUE } from "@/lib/marque";
-
-type Mission = { id: string; artisan_id: string; incident_id: string; statut: string; confiee_le: string; terminee_le: string | null };
+import styles from "./carnet.module.css";
 
 const PUCES: Record<TonEtat, string> = {
   attente: "puce puce-prep",
@@ -24,9 +23,9 @@ const PUCES: Record<TonEtat, string> = {
  *  · « Mes artisans » : ceux qu'il a invités, et l'état de chacun (invitation envoyée, inscrit en attente de la
  *    validation de Gerimmo, validé). Il n'y voit la raison sociale et le téléphone d'un artisan qu'une fois
  *    l'invitation acceptée ; avant, seulement ce qu'il a lui-même saisi. Avec le formulaire « Inviter un artisan ».
- *  · l'historique des interventions confiées, comme avant.
+ *  · la fiche de l'artisan choisi, avec les interventions qui lui ont été confiées (maquette du 30/12/2026).
  */
-export async function CarnetProprietaire({ orgId }: { orgId: string }) {
+export async function CarnetProprietaire({ orgId, sel = null }: { orgId: string; sel?: string | null }) {
   // Décision D27 : le carnet n'existe que chez le propriétaire direct (/espace/<id>).
   const base = baseEspace(orgId, true);
   const supabase = await createClient();
@@ -54,10 +53,19 @@ export async function CarnetProprietaire({ orgId }: { orgId: string }) {
     if (error) erreurProfils = true;
     for (const profil of data ?? []) profils.set(profil.id, profil);
   }
+  // Un artisan qui a travaillé ici sans être au carnet garde sa fiche et son historique.
+  const horsCarnet = ids.filter(id => !carnet.some(l => l.artisan_id === id));
+  const affiches: ArtisanAffiche[] = [
+    ...carnet.flatMap(l => l.artisan_id ? [{ id: l.artisan_id, nom: l.raison_sociale ?? l.nom_memo ?? l.email ?? "Artisan", telephone: l.telephone, email: profils.get(l.artisan_id)?.email ?? l.email,
+      metiers: (l.metiers ?? []).map(m => METIERS_ARTISAN[m] ?? m), zone: l.codes_postaux ?? [], etat: etatLigneCarnet(l) }] : []),
+    ...horsCarnet.map(id => ({ id, nom: profils.get(id)?.raison_sociale ?? "Artisan, fiche indisponible", telephone: profils.get(id)?.telephone ?? null, email: profils.get(id)?.email ?? null, metiers: [], zone: null, etat: null })),
+  ];
+  const choisi = affiches.find(a => a.id === sel) ?? affiches[0] ?? null;
+  const lienFiche = (id: string) => `${base}/artisans?sel=${id}#fiche-artisan`;
   return <main data-parcours-intervention className="mx-auto w-full max-w-5xl flex-1 space-y-5 p-4 sm:p-7">
     <div className="entete-page"><div><TitreEcran rubrique="artisans">Carnet d’artisans</TitreEcran><p className="mt-2 text-sm text-muted-foreground">Les artisans que vous avez invités, et le suivi de leurs interventions.</p></div><div className="flex flex-wrap gap-2"><Link href={`#${ANCRE_INVITER_ARTISAN}`} className="btn-or">+ Inviter un artisan</Link><Link href={`${base}/reseau`} className="btn-secondaire">Consulter le réseau</Link></div></div>
 
-    <div className="deux-colonnes">
+    <div className={styles.colonnes}>
     <section aria-labelledby="mes-artisans" className="loc-carte space-y-4">
       <div>
         <h2 id="mes-artisans" className="font-heading text-xl">Mes artisans</h2>
@@ -67,16 +75,16 @@ export async function CarnetProprietaire({ orgId }: { orgId: string }) {
       <GestesDuCarnet orgId={orgId}>
       {erreurCarnet ? <p role="alert" className="err">La liste de vos artisans n’a pas pu être chargée. Rechargez la page.</p>
         : carnet.length === 0 ? <p className="text-sm text-muted-foreground">Aucun artisan enregistré. Invitez votre artisan ou consultez le réseau.</p>
-        : <ul className="divide-y divide-[var(--filet)]">{carnet.map((ligne) => {
+        : <ul className={`divide-y divide-[var(--filet)] ${styles.liste}`}>{carnet.map((ligne) => {
           const etat = etatLigneCarnet(ligne);
           const titre = ligne.raison_sociale ?? ligne.nom_memo ?? ligne.email ?? "Artisan";
           const detail = ligne.artisan_id
             ? [ligne.telephone, (ligne.metiers ?? []).map((m) => METIERS_ARTISAN[m] ?? m).join(", ")].filter(Boolean).join(" · ")
             : [ligne.email, ligne.metier_memo ? METIERS_ARTISAN[ligne.metier_memo] ?? ligne.metier_memo : null].filter(Boolean).join(" · ");
           // Au téléphone, l'état et les gestes passent sous le nom (en ligne, ils débordaient de la carte).
-          return <li key={ligne.artisan_id ?? ligne.invitation_id} className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+          return <li key={ligne.artisan_id ?? ligne.invitation_id} data-choisi={Boolean(choisi && ligne.artisan_id === choisi.id)} className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-start sm:justify-between sm:gap-3">
             <div className="min-w-0 flex-1">
-              <p className="break-words font-medium">{titre}</p>
+              {ligne.artisan_id ? <Link href={lienFiche(ligne.artisan_id)} aria-current={ligne.artisan_id === choisi?.id ? "true" : undefined} className={`${styles.nom} break-words`}>{titre}</Link> : <p className="break-words font-medium">{titre}</p>}
               {detail && <p className="mt-1 break-words text-xs text-muted-foreground">{detail}</p>}
               {ligne.artisan_id && <p className="mt-1 text-xs text-muted-foreground">{ligne.codes_postaux?.length ? `Zone d’intervention : ${ligne.codes_postaux.join(", ")}` : "Zone d’intervention non renseignée"}</p>}
               {ligne.etat_invitation === "en_attente" && ligne.expire_le && <p className="mt-1 text-xs text-muted-foreground">Valable jusqu’au {valableJusquAu(ligne.expire_le)} inclus</p>}
@@ -89,23 +97,20 @@ export async function CarnetProprietaire({ orgId }: { orgId: string }) {
           </li>;
         })}</ul>}
       </GestesDuCarnet>
+      {horsCarnet.length > 0 && <div><h3 className="font-heading text-lg">Ont aussi travaillé pour vous</h3>
+        <ul className={`divide-y divide-[var(--filet)] ${styles.liste}`}>{affiches.filter(a => horsCarnet.includes(a.id)).map(a => <li key={a.id} data-choisi={a.id === choisi?.id} className="py-2 text-sm">
+          <Link href={lienFiche(a.id)} aria-current={a.id === choisi?.id ? "true" : undefined} className={`${styles.nom} break-words`}>{a.nom}</Link></li>)}</ul></div>}
+      {erreur && <p role="alert" className="err">Votre historique n’a pas pu être chargé. Rechargez la page.</p>}
+      {erreurProfils && <p role="alert" className="err">Certaines coordonnées sont indisponibles. L’historique reste consultable.</p>}
     </section>
 
+    <div className={styles.cote}>
+    {choisi && !erreur && <FicheCarnet key={choisi.id} supabase={supabase} orgId={orgId} base={base} artisan={choisi} missions={groupes.get(choisi.id) ?? []} />}
     <section id={ANCRE_INVITER_ARTISAN} aria-labelledby="titre-inviter-artisan" className="loc-carte scroll-mt-20 space-y-3">
       <div className="flex items-start gap-3"><span className="rounded-xl bg-[var(--marque-clair)] p-3 text-[var(--marque-sombre)]"><UserPlus size={20} aria-hidden="true" /></span><div><h2 id="titre-inviter-artisan" className="font-heading text-xl">Inviter un artisan</h2><p className="mt-1 text-sm text-muted-foreground">Son e-mail suffit. Il complète son profil ; {MARQUE.nom} vérifie son inscription avant toute intervention.</p></div></div>
       <FormulaireInvitationArtisan orgId={orgId} />
     </section>
     </div>
-
-    <h2 className="font-heading text-xl">Historique des interventions</h2>
-    {erreur ? <p role="alert" className="err">Votre historique n’a pas pu être chargé. Rechargez la page.</p> : !missions.length ? <p className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">Les interventions confiées à vos artisans apparaîtront ici.</p> : <>
-      {erreurProfils && <p role="alert" className="err">Certaines coordonnées sont indisponibles. L’historique reste consultable.</p>}
-      {[...groupes].map(([id, historique]) => {
-        const profil = profils.get(id);
-        return <section key={id} className="loc-carte space-y-4"><div className="flex items-start gap-3"><span className="rounded-xl bg-[var(--marque-clair)] p-3 text-[var(--marque-sombre)]"><Wrench size={20} aria-hidden="true" /></span><div className="min-w-0"><h3 className="break-words font-heading text-lg">{profil?.raison_sociale ?? "Artisan — fiche indisponible"}</h3><p className="mt-1 break-words text-sm text-muted-foreground">{[profil?.telephone, profil?.email].filter(Boolean).join(" — ") || "Coordonnées indisponibles"}</p></div></div>
-          <details><summary className="min-h-11 cursor-pointer content-center py-2 text-sm font-medium">Historique · {historique.length} intervention{historique.length > 1 ? "s" : ""}</summary><ul className="divide-y divide-[var(--filet)]">{historique.map((mission) => <li key={mission.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><div><Link className="font-medium underline underline-offset-4" href={`${base}/incidents?sel=${mission.incident_id}`}>Consulter l’intervention</Link><p className="mt-1 text-xs text-muted-foreground">Confiée le {formaterDate(mission.confiee_le)}{mission.terminee_le && ` · Terminée le ${formaterDate(mission.terminee_le)}`}</p></div><span className={COULEURS_INTERVENTION[mission.statut] ?? "puce puce-grise"}>{STATUTS_INTERVENTION[mission.statut] ?? mission.statut}</span></li>)}</ul></details>
-        </section>;
-      })}
-    </>}
+    </div>
   </main>;
 }

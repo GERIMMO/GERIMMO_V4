@@ -4,7 +4,7 @@
 .page .entetePage { margin-bottom: 12px; }
 :global(.espace-proprietaire .coquille-corps) .page .entetePage > :global(.entete-page) { min-height: 44px; padding: 0; margin: 0; border: 0; gap: 12px; align-items: center; }
 .page .actionsPage { gap: 10px; }
-.page .actionsPage :global(.btn-or) { padding: 10px 14px; }
+.page .actionsPage :global(.btn-or) { padding-inline: 14px; }
 .filtres { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
 .recherche { position: relative; min-width: 180px; flex: 1; }
 .recherche > svg { position: absolute; top: 14px; left: 12px; color: var(--texte-secondaire); pointer-events: none; }
@@ -164,9 +164,13 @@
 .types a > span { color: var(--texte-secondaire); font-variant-numeric: tabular-nums; }
 .types a:hover { background: var(--survol); }
 .types a[aria-current="page"] { background: var(--carte); font-weight: 650; box-shadow: var(--ombre-1); }
-.manquants { min-width: 0; margin-top: 16px; }
+.manquants { display: grid; gap: 14px; min-width: 0; margin-top: 16px; }
+.quittances { padding: 15px 16px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
+.quittances p { margin-top: 5px; color: var(--texte-secondaire); font-size: var(--pas-appui); line-height: 1.5; }
+.quittances strong { color: var(--encre); font-weight: 600; }
+.quittances a { display: flex; justify-content: center; margin-top: 12px; }
 @media (min-width: 1100px) {
-  .colonnes:has(> .manquants) { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+  .colonnes:has(> .manquants > section) { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
   .manquants { margin-top: 0; }
 }
 @media (min-width: 641px) and (hover: hover) and (pointer: fine) {

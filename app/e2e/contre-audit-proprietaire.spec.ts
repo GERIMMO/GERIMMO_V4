@@ -73,6 +73,15 @@ for (const largeur of [390, 768, 1440]) {
   });
 }
 
+// Demande du propriétaire (30/12/2026) : « le menu doit tenir sur une seule page ».
+for (const [largeur, hauteur] of [[1440, 900], [1366, 650], [1280, 560], [900, 700]]) test(`le menu tient sans défiler à ${largeur} × ${hauteur}`, async ({ page }) => {
+  await page.setViewportSize({ width: largeur, height: hauteur });
+  await page.goto(base, { waitUntil: "networkidle" });
+  const menu = page.locator(".coquille-late .coquille-menu");
+  expect(await menu.evaluate(m => m.scrollHeight - m.clientHeight)).toBeLessThanOrEqual(0);
+  await expect(menu.getByRole("link").last()).toBeInViewport({ ratio: 1 });
+});
+
 test("tablette : chaque libellé du rail reste lisible sans césure", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 950 });
   await page.goto(base, { waitUntil: "networkidle" });
@@ -137,7 +146,7 @@ test("les automatismes ouvrent directement les préférences du profil", async (
   await page.getByRole("link", { name: "Régler les envois", exact: true }).click();
   await expect(page).toHaveURL(`${base}/profil#envois`);
   await expect(page.locator("#envois")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Préférences", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "E-mails à vos locataires", exact: true })).toBeVisible();
 });
 
 for (const largeur of [390, 1440]) test(`incident : décider puis consulter l’historique à ${largeur}px`, async ({ page }, info) => {

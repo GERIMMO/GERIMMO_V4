@@ -25,7 +25,7 @@ import { baseEspace } from "@/lib/racine-espace";
  * la quittance qui en découle, sont la vraie fin du démarrage.
  */
 
-type Etape = {
+export type Etape = {
   etape: string;
   faite: boolean;
   detail: string | null;
@@ -44,14 +44,14 @@ const LIBELLES: Record<string, { titre: string; geste: string }> = {
 // Chez le propriétaire direct, « bien » et « lot » se disputaient l'écran
 // (25/09, D16) : pour qui possède un appartement, c'est la même chose. Un seul
 // mot à l'écran, le lot reste un concept de code.
-const LIBELLES_PROPRIETAIRE: Record<string, { titre: string; geste: string }> = {
+export const LIBELLES_PROPRIETAIRE: Record<string, { titre: string; geste: string }> = {
   ...LIBELLES,
   lot_pret: { titre: "Préparation du logement", geste: "Compléter le logement" },
 };
-const ORDRE_ETAPES = new Map(Object.keys(LIBELLES).map((etape, ordre) => [etape, ordre]));
+export const ORDRE_ETAPES = new Map(Object.keys(LIBELLES).map((etape, ordre) => [etape, ordre]));
 
 // `base` : « /espace/<id> » chez le propriétaire direct, « /agence/<id> » chez une agence (décision D27).
-function lien(base: string, e: Etape): string {
+export function lien(base: string, e: Etape): string {
   switch (e.etape) {
     case "identite":
       return `${base}/profil`;
@@ -155,7 +155,7 @@ export async function ParcoursDemarrage({
             >
               <span
                 aria-hidden
-                className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] ${
+                className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-[length:var(--pas-mention)] ${
                   e.faite
                     ? "bg-[var(--marque)] text-[var(--sur-marque)]"
                     : courante
@@ -173,7 +173,7 @@ export async function ParcoursDemarrage({
                   <span className="sr-only">{e.faite ? "— fait" : "— à faire"}</span>
                 </span>
                 {e.detail && (
-                  <span className="mt-1 block text-[13px] text-muted-foreground">{e.detail}</span>
+                  <span className="mt-1 block text-[length:var(--pas-mention)] text-muted-foreground">{e.detail}</span>
                 )}
                 {/* CHAQUE étape non faite porte son geste (25/09, D05) : seule
                     la suivante avait un bouton, et « Un lot en état d'être
@@ -181,7 +181,7 @@ export async function ParcoursDemarrage({
                     devait deviner que ça se passe dans la fiche du lot. La
                     suivante garde le bouton plein ; les autres, un lien. */}
                 {!e.faite && !courante && (
-                  <Link href={lien(base, e)} className="lien-discret mt-1.5 inline-block text-[13px]">
+                  <Link href={lien(base, e)} className="lien-discret mt-1.5 inline-block text-[length:var(--pas-mention)]">
                     {libelle?.geste ?? "Continuer"}&nbsp;→
                   </Link>
                 )}
@@ -218,7 +218,7 @@ export async function ParcoursDemarrage({
       ) : (
         // « Vous n'aurez plus rien à lancer » était faux (27/09) : chaque
         // encaissement se déclare. On dit ce qui reste à faire, et seulement ça.
-        <p className="mt-3 text-[13px] text-muted-foreground">
+        <p className="mt-3 text-[length:var(--pas-mention)] text-muted-foreground">
           Une fois le bail actif, le loyer du mois est calculé seul le 1ᵉʳ
           . Il vous
           reste un geste&nbsp;: déclarer chaque encaissement — la quittance

@@ -63,7 +63,7 @@ export function ArchiveConditions({
                 {d.archivee ? (
                   <>
                     archivée le {formaterDateHeureParis(d.archivee.publiee_le)}, empreinte{" "}
-                    <code className="text-[12px]">{d.archivee.empreinte_sha256}</code>.
+                    <code className="text-[length:var(--pas-mention)]">{d.archivee.empreinte_sha256}</code>.
                   </>
                 ) : (
                   <b className="font-semibold">pas encore archivée.</b>

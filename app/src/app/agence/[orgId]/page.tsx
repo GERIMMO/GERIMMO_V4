@@ -30,6 +30,7 @@ import { PhotoDecor } from "@/components/photo-decor";
 import { PHOTOS_ACCUEIL } from "@/lib/photos-decor";
 import { ValeurVivante } from "@/components/valeur-vivante";
 import { compterIncidentsOuverts } from "@/lib/incidents-verifications";
+import { detenteurDemande, lirePerimetreDetenteur } from "@/lib/perimetre-detenteur";
 import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: `Tableau de bord — ${MARQUE.nom}` };
@@ -64,6 +65,8 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   // « Moreau Claire » était salué « Bonjour » tout court), les métadonnées
   // ensuite.
   const { prenom } = await identiteDuCompte(supabase, orgId, user);
+  // Le détenteur choisi (nom propre, SCI) ne concerne que cet accueil-là.
+  const perimetre = estProprietaire && !traverseeLectureSeule ? await lirePerimetreDetenteur(supabase, orgId, detenteurDemande((await props.searchParams).detenteur)) : undefined;
   // Le propriétaire direct a son propre accueil (maquette PC v1 du 05/09) :
   // patrimoine, à-faire, veille DPE, abonnement — pas les KPI d'agence.
   if (estProprietaire) {
@@ -75,6 +78,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
         prenom={prenom}
         userId={user.id}
         lectureSeule={traverseeLectureSeule}
+        perimetre={perimetre}
       />
     );
   }
@@ -373,7 +377,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
       <div className="entete-page accueil-bandeau items-end">
         <PhotoDecor sources={PHOTOS_ACCUEIL} sizes="(max-width: 640px) 100vw, 60vw" priority className="accueil-photo" />
         <div>
-          <p className="text-[12.5px] text-[var(--texte-3)]">
+          <p className="text-[length:var(--pas-mention)] text-[var(--texte-3)]">
             {portefeuille ? "Mon portefeuille · " : "Tableau de bord · "}
             {new Date().toLocaleDateString("fr-FR", {
               weekday: "long",
@@ -431,7 +435,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
           <span className="val">
             {erreurLots ? "—" : <ValeurVivante valeur={nbLoues}>{nbLoues}</ValeurVivante>}
             {!erreurLots && lotsActifs.length > 0 && (
-              <span className="text-[0.62em] font-medium text-[var(--texte-3)]"> / {lotsActifs.length}</span>
+              <span className="text-[length:var(--pas-mention)] font-medium text-[var(--texte-3)]"> / {lotsActifs.length}</span>
             )}
           </span>
           <span className="sous">
@@ -715,7 +719,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
           <span className="whitespace-nowrap">Statistiques du mois</span>
           {/* Sur téléphone, le sous-titre forme sa propre ligne, sans le « · »
               orphelin qui l'ouvrait (24/09) ; en ligne, le séparateur revient. */}
-          <span className="basis-full pl-[22px] text-[12.5px] font-normal text-[var(--texte-3)] sm:basis-auto sm:pl-0">
+          <span className="basis-full pl-[22px] text-[length:var(--pas-mention)] font-normal text-[var(--texte-3)] sm:basis-auto sm:pl-0">
             <span className="hidden sm:inline">· </span>répartition du parc, encaissements et dépenses sur 6 mois
           </span>
         </summary>

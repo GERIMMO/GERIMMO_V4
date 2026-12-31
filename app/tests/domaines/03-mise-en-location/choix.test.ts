@@ -102,8 +102,9 @@ test("comparaison, aller-retour, retrait, panne et confirmation explicite sur un
       const retenir = (numero: number) => page.getByRole("group", { name: "Dossier n° " + numero })
         .getByRole("button", { name: "Retenir ce candidat" });
       await retenir(62).waitFor();
-      const boutonsLisibles = () => page.locator("button").evaluateAll(boutons =>
-        boutons.length > 0 && boutons.every(b => b.getBoundingClientRect().height >= 44));
+      // 44 px sur téléphone ; 32 px à la souris sur un poste (densité validée par le propriétaire le 30/12/2026).
+      const boutonsLisibles = () => page.locator("button").evaluateAll((boutons, minimum) =>
+        boutons.length > 0 && boutons.every(b => b.getBoundingClientRect().height >= minimum), width === 390 ? 44 : 32);
       expect(await boutonsLisibles()).toBe(true);
       const texte = (await page.locator("main").innerText()).replace(/\s+/g, " ");
       expect(texte).toContain("2 460 € ÷ 820 € = 3 fois le loyer");

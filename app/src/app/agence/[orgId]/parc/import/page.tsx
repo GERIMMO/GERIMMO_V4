@@ -75,7 +75,7 @@ export default async function PageImportParc(
 
         <details className="mt-4">
           <summary className="cursor-pointer text-sm pointer-coarse:py-3">Les colonnes, une par une</summary>
-          <ul className="mt-2 space-y-1 text-[13px] text-muted-foreground">
+          <ul className="mt-2 space-y-1 text-[length:var(--pas-mention)] text-muted-foreground">
             {COLONNES.map(([cle, libelle, requise]) => (
               <li key={cle}>
                 <span className={requise ? "font-medium text-[var(--corps)]" : ""}>{libelle}</span>
@@ -83,7 +83,7 @@ export default async function PageImportParc(
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[13px] text-muted-foreground">
+          <p className="mt-2 text-[length:var(--pas-mention)] text-muted-foreground">
             Une ligne sans locataire crée le lot et sa détention, sans bail.
             Pour regrouper les lots d’un immeuble, utilisez le même nom et la même adresse complète.
             Deux immeubles homonymes à des adresses différentes restent distincts.

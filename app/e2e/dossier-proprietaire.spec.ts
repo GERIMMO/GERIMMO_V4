@@ -252,31 +252,43 @@ test('propriétaire : fiches et liste des personnes d’un bail de chambre en pr
     await page.goto(`/espace/${ORG}/personnes/${garantId}`);
     await expect(page.locator('#rattachements')).toContainText(`Garant de Inès Coloc${suffixe}`);
     await page.goto(`/espace/${ORG}/personnes`);
-    const ligne = (nom: string) => page.locator('li').filter({ hasText: nom }).first();
+    const ligne = (nom: string) => page.getByRole('row').filter({ hasText: nom }).first();
+    // Au-delà de onze fiches, la suite de la liste s'ouvre d'un clic, comme pour le propriétaire.
+    await expect(page.getByRole('row').nth(1)).toBeVisible();
+    const suite = page.getByRole('button', { name: /^Voir les \d+ fiches$/ });
+    if (await suite.isVisible()) await suite.click();
     await expect(ligne(`Coloc${suffixe}`)).toContainText('Locataire · Bail en préparation');
     await expect(ligne(`Garant${suffixe}`)).toContainText('Garant · Bail en préparation');
     await expect(ligne(`Coloc${suffixe}`)).not.toContainText('Sans bail en cours');
     // Un bail seulement en préparation n'est pas un bail en cours : les deux fiches restent dans ce filtre,
-    // pas sous « Locataires » ni « Garants » (relecture de l’audit #264, FL-09).
-    const filtre = (nom: string) => page.getByRole('group', { name: 'Filtrer par rôle' }).getByRole('button').filter({ hasText: nom });
-    await filtre('Sans bail en cours').click();
+    // pas sous « Locataires » (relecture de l’audit #264, FL-09).
+    const filtre = (nom: string) => page.getByRole('group', { name: 'Filtrer les fiches' }).getByRole('button').filter({ hasText: nom });
+    await filtre('Autres').click();
     await expect(ligne(`Coloc${suffixe}`)).toBeVisible();
     await expect(ligne(`Garant${suffixe}`)).toBeVisible();
     await filtre('Locataires').click();
-    await expect(page.locator('li').filter({ hasText: `Coloc${suffixe}` })).toHaveCount(0);
+    await expect(page.getByRole('row').filter({ hasText: `Coloc${suffixe}` })).toHaveCount(0);
     const recherche = page.getByRole('searchbox', { name: 'Filtrer les fiches' });
     await recherche.fill(suffixe);
-    await expect(filtre('Toutes les fiches')).toHaveText(/Toutes les fiches\s*2$/);
-    await expect(filtre('Locataires')).toHaveText(/Locataires\s*0$/);
-    await expect(filtre('Garants')).toHaveText(/Garants\s*0$/);
-    await expect(filtre('Baux en préparation')).toHaveText(/Baux en préparation\s*2$/);
-    await filtre('Baux en préparation').click();
+    await expect(filtre('Toutes')).toHaveText('Toutes, 2');
+    await expect(filtre('Locataires')).toHaveText('Locataires, 0');
+    await expect(filtre('Autres')).toHaveText('Autres, 2');
+    // Le rôle se cherche aussi : « bail en préparation » retrouve les deux fiches.
+    await recherche.fill(`${suffixe} bail en préparation`);
+    await filtre('Autres').click();
     await expect(ligne(`Coloc${suffixe}`)).toBeVisible();
     await expect(ligne(`Garant${suffixe}`)).toBeVisible();
     await recherche.fill(`Garant${suffixe}`);
-    await expect(filtre('Baux en préparation')).toHaveText(/Baux en préparation\s*1$/);
+    await expect(filtre('Autres')).toHaveText('Autres, 1');
     await expect(ligne(`Coloc${suffixe}`)).toHaveCount(0);
     await expect(ligne(`Garant${suffixe}`)).toBeVisible();
+    // La fiche à droite ne reste pas sur une personne que la liste ne montre plus (audit du 31/12/2026).
+    if ((page.viewportSize()?.width ?? 0) >= 960) {
+      await expect(page.getByText('Choisissez une personne dans la liste pour ouvrir sa fiche.')).toBeVisible();
+      await expect(page.locator('#apercu-personne-titre')).toHaveCount(0);
+      await page.getByRole('link', { name: new RegExp(`^Ouvrir .*Garant${suffixe}`) }).click();
+      await expect(page.locator('#apercu-personne-titre')).toContainText(`Garant${suffixe}`);
+    }
     expect(await debordementHorizontal(page)).toBe(0);
   } finally {
     await db.query('delete from public.bail_personnes where bail_id=$1 and organization_id=$2', [bailId, ORG]);

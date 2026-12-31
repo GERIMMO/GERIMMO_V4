@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ChevronDown, Inbox, Lightbulb, MessageCircle, Scale, Search, X } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, Inbox, Lightbulb, MessageCircle, Scale, Search, TriangleAlert, X } from "lucide-react";
 import { correspond } from "@/lib/roles-personnes";
 import { EnteteReglages } from "../profil/famille-reglages";
 import { LIBELLES_LIEN_AIDE, QUESTIONS, THEMES_AIDE as THEMES } from "./questions";
@@ -10,7 +10,7 @@ import styles from "./aide.module.css";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 import { MARQUE } from "@/lib/marque";
 
-export function AideProprietaire({ orgId, assistance }: { orgId: string; assistance: string }) {
+export function AideProprietaire({ orgId, assistance, demarrage }: { orgId: string; assistance: string; demarrage?: React.ReactNode }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
   const [recherche, setRecherche] = useState("");
@@ -29,6 +29,13 @@ export function AideProprietaire({ orgId, assistance }: { orgId: string; assista
           lien n'y menait dans son espace. Son menu reste inchangé (décision du 24/09) : le lien vit dans l'aide. */}
       <Link href={`${base}/regles`}><Scale size={17} aria-hidden="true" />Les règles à connaître</Link>
     </nav>
+    {/* Maquette validée le 30/12/2026, au bas de la page ; ici sous les raccourcis, pour être vu sans rien faire défiler. */}
+    <section className={styles.danger} aria-labelledby="danger-titre">
+      <TriangleAlert size={20} aria-hidden="true" />
+      <div><h2 id="danger-titre">Danger dans un logement</h2>
+        <p>Feu, gaz, personne blessée : appelez le <a href="tel:18">18</a> ou le <a href="tel:112">112</a> avant toute chose.</p></div>
+    </section>
+    <div className={styles.reponses}>
     <section className={styles.faq} aria-labelledby="questions-titre">
       <div className={styles.enteteQuestions}>
         <div className={styles.titreQuestions}><span className={styles.icone}><BookOpen size={21} aria-hidden="true" /></span><div><h2 id="questions-titre">Questions fréquentes</h2><p>Une réponse rapide pour avancer.</p></div></div>
@@ -50,6 +57,7 @@ export function AideProprietaire({ orgId, assistance }: { orgId: string; assista
         {questions.length === 0 && <div className={styles.vide}><Search size={28} aria-hidden="true" /><h3>Aucune réponse trouvée</h3><p>Essayez un autre mot-clé ou écrivez-nous pour être accompagné.</p><button type="button" onClick={reinitialiser}>Afficher toutes les questions</button></div>}
       </div>
     </section>
-
+    {demarrage}
+    </div>
   </div>;
 }

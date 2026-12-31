@@ -4,10 +4,9 @@ import { UserRoundPlus, ArrowLeft } from "lucide-react";
 import entete from "../parc/entete-parcours.module.css";
 import styles from "./creation-personne.module.css";
 import { TitreEcran } from "@/components/titre-ecran";
-import annuaire from "./annuaire-personnes.module.css";
 
 /** La liste et la saisie restent montées lors des allers-retours. */
-export function VuePersonnes({ titre, nombre, liste, creation, estProprietaire = false }: { titre: string; nombre: string; liste: ReactNode; creation: ReactNode; estProprietaire?: boolean }) {
+export function VuePersonnes({ titre, nombre, resume, filtre, liste, creation, estProprietaire = false }: { titre: string; nombre: string; resume?: string; filtre?: ReactNode; liste: ReactNode; creation: ReactNode; estProprietaire?: boolean }) {
   const [ouverte, setOuverte] = useState(false);
   useEffect(() => {
     const sync = () => setOuverte(location.hash === "#creer-fiche");
@@ -22,14 +21,15 @@ export function VuePersonnes({ titre, nombre, liste, creation, estProprietaire =
   }
   return <div className={styles.vue}>
     <section hidden={ouverte} aria-label="Liste des personnes">
-      <div className={`entete-page ${estProprietaire ? annuaire.entete : ""}`}>
+      <div className="entete-page">
         <div>
           <TitreEcran rubrique="personnes" id="annuaire-personnes-titre" tabIndex={-1}>{titre}</TitreEcran>
-          {estProprietaire && <p className={annuaire.introduction}>Coordonnées, justificatifs et baux : retrouvez toutes vos fiches au même endroit.</p>}
+          {estProprietaire && resume && <p>{resume}</p>}
+          {filtre}
         </div>
         <div className="flex items-center gap-4">
           {!estProprietaire && <span className="mono-discret">{nombre}</span>}
-          <a href="#creer-fiche" className="btn-or" onClick={e => {e.preventDefault(); afficher(true);}}><UserRoundPlus size={17} aria-hidden="true" />Créer une fiche</a>
+          <a href="#creer-fiche" className="btn-or" onClick={e => {e.preventDefault(); afficher(true);}}><UserRoundPlus size={17} aria-hidden="true" />{estProprietaire ? "Ajouter une personne" : "Créer une fiche"}</a>
         </div>
       </div>
       {liste}

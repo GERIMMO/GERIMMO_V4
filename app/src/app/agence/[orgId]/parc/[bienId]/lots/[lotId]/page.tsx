@@ -1,3 +1,4 @@
+import { LienDetenteur } from "@/components/detenteur-courant";
 import { ConsommationsBien } from "@/components/consommations-bien";
 import { SuiviLotProprietaire } from "@/components/fenetre-lot";
 import { OngletsFicheLogement } from "./onglets-fiche-logement";
@@ -911,7 +912,7 @@ export default async function PageLot(
   const suiviLot = (lectureHistorique.error || lectureHistorique.data?.length > 0) ? <div className={styles.outilsLot}><SuiviLotProprietaire orgId={orgId} lotId={lotId} rubrique="historique" affichage="direct" /></div> : null;
   return (
     <main data-proprietaire={estProprietaire} className={`${styles.fiche} dossier-location mx-auto w-full max-w-7xl space-y-[1.125rem] p-4 sm:p-7`}>
-      <Link href={`${base}/parc`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">← {estProprietaire ? "Biens et locations" : role === "agent" ? "Mon portefeuille" : "Parc de l’agence"}</Link>
+      <LienDetenteur href={`${base}/parc`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground">← {estProprietaire ? "Biens et locations" : role === "agent" ? "Mon portefeuille" : "Parc de l’agence"}</LienDetenteur>
       <header className={styles.entete}>
         <div className={styles.identite}><span className={styles.icone}><House size={28} aria-hidden="true" /></span><div className="min-w-0"><p className={styles.surtitre}>{estProprietaire ? <Link href={`${base}/parc/${bienId}`}>{bien.nom !== lot.nom ? bien.nom : "Gérer le bien"}</Link> : <>Fiche du lot{bien.nom !== lot.nom ? ` · ${bien.nom}` : ""}</>}</p><div className="flex flex-wrap items-center gap-3"><h1>{lot.nom}</h1><span className={COULEURS_ETAT_LOT[lot.etat] ?? "puce puce-grise"}>{ETATS_LOT[lot.etat] ?? lot.etat}</span></div><p className={styles.adresse}><MapPin size={15} aria-hidden="true" />{[bien.address_line1, bien.address_line2, [bien.postal_code, bien.city].filter(Boolean).join(" ")].filter(Boolean).join(" · ") || "Adresse à compléter"}</p></div></div>
         {!traverseeLectureSeule && <div className={`${styles.actions} ${estProprietaire ? styles.actionsEntete : ""}`}><LienModifierLot lotId={lotId} href={`${base}/parc/${bienId}/lots/${lotId}?modifier=1#caracteristiques`} />

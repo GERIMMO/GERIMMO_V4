@@ -54,7 +54,6 @@ export default async function PageMobileCaution(props: PageProps<"/signature/cau
     <CoquilleAuth
       promesse={promesse}
       sousPromesse="Vous confirmez vous-même le numéro de mobile qui recevra votre code de signature : aucun autre numéro n’est utilisé."
-      mention="Lien personnel, à usage unique"
       titre={lien?.etat === "valide" ? "Confirmer votre numéro de mobile" : lien?.etat === "utilise" ? "Votre numéro est déjà confirmé" : "Vérifier votre lien de signature"}
       largeur="420px"
     >

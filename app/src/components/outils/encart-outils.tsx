@@ -29,17 +29,17 @@ export function EncartOutils({
           Tous les outils <span aria-hidden>→</span>
         </Link>
       </div>
-      {chapo && <p className="mt-2 text-[14px] leading-relaxed text-[var(--texte-secondaire)]">{chapo}</p>}
+      {chapo && <p className="mt-2 text-[length:var(--pas-appui)] leading-relaxed text-[var(--texte-secondaire)]">{chapo}</p>}
       <ul className={`mt-4 grid gap-2.5 ${outils.length > 3 ? "sm:grid-cols-2" : ""}`}>
         {outils.map((o) => (
           <li key={o.chemin} className="min-w-0">
             <Link href={o.chemin} className="outil-lien-carte group !items-center !py-3">
               <TuileOutil chemin={o.chemin} taille="sm" />
               <span className="min-w-0">
-                <span className="block text-[14px] font-semibold leading-snug text-[var(--encre)]">
+                <span className="block text-[length:var(--pas-appui)] font-semibold leading-snug text-[var(--encre)]">
                   {o.court}
                 </span>
-                <span className="block text-[12.5px] leading-snug text-[var(--texte-secondaire)]">{o.accroche}</span>
+                <span className="block text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">{o.accroche}</span>
               </span>
             </Link>
           </li>

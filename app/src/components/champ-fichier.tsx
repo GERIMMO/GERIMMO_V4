@@ -144,7 +144,7 @@ export function ChampFichier({
         {mot}
       </label>
       {/* Un nom sans espace doit pouvoir se replier, y compris dans une grille. */}
-      <span className="min-w-0 flex-[1_1_10rem] wrap-anywhere text-[13px] text-muted-foreground" aria-live="polite">
+      <span className="min-w-0 flex-[1_1_10rem] wrap-anywhere text-[length:var(--pas-mention)] text-muted-foreground" aria-live="polite">
         {resume}
       </span>
       {transfert && <span role="status" aria-label="Transfert du fichier" className="w-full min-w-0 wrap-anywhere text-sm text-muted-foreground">{transfert}</span>}

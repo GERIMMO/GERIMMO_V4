@@ -80,7 +80,6 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
               </Link>
               <BoutonMenuSupervision />
               <RechercheSupervision masquerSousMobile />
-              <span className="ambiance-repere" aria-hidden="true" />
               <Link href="/admin/brief?vue=decisions" className="lien-bandeau ml-auto">
                 {/* Audit visuel de Codex du 15/12/2026 : sous 640 px, la pastille ne montrait qu'un nombre, sans dire ce
                     qu'il comptait. « À traiter » reste écrit dès 390 px (mesuré : l'en-tête y tient) ; seul un téléphone

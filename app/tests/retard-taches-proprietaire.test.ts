@@ -57,16 +57,20 @@ describe("trierTachesParRetard : les retards d'abord, du plus ancien au plus ré
   });
 });
 
-const css = readFileSync("src/app/globals.css", "utf8");
-const jeton = (nom: string) => css.match(new RegExp(`--${nom}:\\s*(#[0-9a-f]{6})`, "i"))?.[1] ?? "";
+const css = ["globals.css", "jetons.css"].map((nom) => readFileSync(`src/app/${nom}`, "utf8")).join("\n");
+/** La couleur d'un jeton, en suivant les renvois `var(--…)` jusqu'à la palette. */
+const jeton = (nom: string): string => {
+  const valeur = css.match(new RegExp(`--${nom}:\\s*(#[0-9a-f]{6}|var\\(--([\\w-]+)\\))`, "i"));
+  return valeur?.[2] ? jeton(valeur[2]) : valeur?.[1] ?? "";
+};
 
 describe("le rouge du texte se lit (au moins 4,5:1)", () => {
   it("le rouge foncé du texte passe sur le blanc et sur le fond rosé d'un rang critique", () => {
     const rougeTexte = jeton("destructive-soft-foreground");
     expect(contraste(rougeTexte, jeton("ivoire"))).toBeGreaterThanOrEqual(4.5);
     expect(contraste(rougeTexte, jeton("destructive-soft"))).toBeGreaterThanOrEqual(4.5);
-    // Le rouge vif, lui, ne passait pas sur le fond rosé : c'est pourquoi le texte n'en prend plus.
-    expect(contraste(jeton("destructive"), jeton("destructive-soft"))).toBeLessThan(4.5);
+    // Depuis la charte ThiraHome, le rouge vif passe lui aussi sur le fond rosé (il ne passait pas auparavant).
+    expect(contraste(jeton("destructive"), jeton("destructive-soft"))).toBeGreaterThanOrEqual(4.5);
   });
 
   it("la liste, la fenêtre et le surtitre « Critique » prennent le rouge foncé", () => {

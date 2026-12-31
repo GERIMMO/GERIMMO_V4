@@ -149,6 +149,35 @@ export type GroupeTaches = {
   taches: TacheAccueil[];
 };
 
+export type Urgence = "urgent" | "retard" | "suite";
+
+/** Où ranger une tâche dans « À faire » (maquette du 30/12/2026) : dépassée, à faire d'ici demain, ou à préparer. */
+export function urgenceTache(tache: Pick<TacheAccueil, "echeance">, aujourdHui: string): Urgence {
+  const jour = tache.echeance?.slice(0, 10);
+  if (!jour) return "suite";
+  if (jour < aujourdHui) return "retard";
+  const demain = new Date(Date.parse(`${aujourdHui}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+  return jour <= demain ? "urgent" : "suite";
+}
+
+/** Une date plus lointaine ne passe pas devant une obligation déjà manquante (DPE absent, attestation non classée). */
+const JOURS_DATE_PROCHE = 30;
+
+/**
+ * « La plus urgente en premier » : ce qui se perd aujourd'hui ou demain, puis les retards, puis les dates des trente
+ * prochains jours, puis le reste dans l'ordre reçu. Même ordre que les sections de « À faire ».
+ */
+export function trierParUrgence<T extends Pick<TacheAccueil, "echeance">>(taches: readonly T[], aujourdHui: string): T[] {
+  const proche = new Date(Date.parse(`${aujourdHui}T00:00:00Z`) + JOURS_DATE_PROCHE * 86400000).toISOString().slice(0, 10);
+  const rang = (t: T) => {
+    const urgence = urgenceTache(t, aujourdHui);
+    return urgence === "urgent" ? 0 : urgence === "retard" ? 1 : t.echeance && t.echeance.slice(0, 10) <= proche ? 2 : 3;
+  };
+  return taches.map(t => ({ t, r: rang(t) }))
+    .sort((a, b) => a.r - b.r || (a.r === 3 ? 0 : a.t.echeance!.slice(0, 10).localeCompare(b.t.echeance!.slice(0, 10))))
+    .map(({ t }) => t);
+}
+
 /** L'obligation sans le lieu : « DPE absent ou expiré — Lot 3 » → « DPE absent ou expiré » ; un titre sans lieu reste entier. */
 const obligation = (tache: TacheAccueil) => tache.lieu && tache.titre.endsWith(` — ${tache.lieu}`)
   ? tache.titre.slice(0, -tache.lieu.length - 3) : tache.titre;
@@ -172,8 +201,8 @@ const plusProche = (a: string | null, b: string | null) => a === null ? b : b ==
  * deux tâches (ordre de première apparition conservé) ; une obligation isolée garde sa ligne.
  * Sur « À faire », les relevés attendus et à venir se regroupent même dans un petit parc.
  */
-export function regrouperTachesAccueil(taches: TacheAccueil[], regrouperReleves = false): (TacheAccueil | GroupeTaches)[] {
-  const grandParc = taches.length > SEUIL_REGROUPEMENT_TACHES;
+export function regrouperTachesAccueil(taches: TacheAccueil[], regrouperReleves = false, seuil = SEUIL_REGROUPEMENT_TACHES): (TacheAccueil | GroupeTaches)[] {
+  const grandParc = taches.length > seuil;
   if (!grandParc && !regrouperReleves) return taches;
   const cleReleves = "releves-compteurs";
   const cleGroupe = (tache: TacheAccueil) => {

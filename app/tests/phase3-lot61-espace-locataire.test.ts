@@ -807,7 +807,7 @@ describe("Audit visuel du 15/12/2026 : un même état, un même mot, d'un écran
     const source = sansCommentaires(readFileSync("src/app/locataire/[orgId]/incident/formulaire-incident-locataire.tsx", "utf8"));
     const champ = /<textarea\s+id="description"[\s\S]*?\/>/.exec(source)?.[0] ?? "";
     expect(champ).toContain("ref={champDescription}");
-    // La pastille rouge suit `:required:invalid` (harmonie.css) : le champ n'est plus `required`.
+    // La pastille rouge suit `:required:invalid` (composants.css) : le champ n'est plus `required`.
     expect(champ).not.toMatch(/\brequired\b/);
     expect(source).toContain('photos.length === 0 && !saisie.description.trim() ? "Ajoutez au moins une photo, ou décrivez le problème en une phrase." : ""');
     expect(readFileSync("src/app/actions/incidents.ts", "utf8")).toContain("Ajoutez au moins une photo, ou décrivez le problème en une phrase.");

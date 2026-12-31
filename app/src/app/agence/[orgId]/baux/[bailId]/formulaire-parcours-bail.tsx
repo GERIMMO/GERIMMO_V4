@@ -1,4 +1,5 @@
 "use client";
+import { messageDuChamp } from "@/lib/message-champ";
 import { AvertissementClauses } from "./avertissement-clauses";
 import { avertissementsCoherenceLoyer } from "@/lib/coherence-loyer";
 import { AvertissementsLoyer } from "@/components/avertissements-loyer";
@@ -276,7 +277,7 @@ export function FormulaireParcoursBail({orgId,bailId,defauts,bailPrecedent,sorti
    finally { envoiRef.current=false;destinationEnvoi.current=null;parcours?.signalerEnregistrement?.(false); }
  }} className={`bail-formulaire-etape ${styles.formulaire}`} onChange={()=>setModifie(true)} aria-busy={enCours} onInvalidCapture={event=>{
    const champ=event.target as HTMLInputElement;
-   if(champ.name) setErreursNatives(v=>({...v,[champ.name]:champ.validationMessage}));
+   if(champ.name) setErreursNatives(v=>({...v,[champ.name]:messageDuChamp(champ)}));
    const bloc=champ.closest<HTMLDetailsElement>("details[data-groupe]");
    if(bloc){bloc.open=true;setOuverts(v=>({...v,[bloc.dataset.groupe!]:true}));}
  }}>

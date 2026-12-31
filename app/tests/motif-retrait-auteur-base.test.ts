@@ -56,10 +56,13 @@ describe("motif du retrait réservé à l'auteur — manifeste et écriture de l
   it("l'application ne lit jamais la colonne du motif : elle passe par la fonction réservée à l'auteur", () => {
     const volet = lireFichier("src/app/agence/[orgId]/incidents/volet-artisan.tsx");
     expect(volet).toContain('.select("id, intervention_id, source, note_globale, retiree_le")');
-    // Aucune lecture de table ne demande la colonne dans ce fichier, le seul de l'application qui lit `artisan_evaluations`.
+    // Aucune lecture de table ne demande la colonne dans les fichiers qui lisent `artisan_evaluations`.
     expect(volet).not.toMatch(/\.select\([^)]*retrait_motif/);
     const lecteurs = execSync("grep -rlw artisan_evaluations src --include=*.ts --include=*.tsx", { encoding: "utf8" }).trim().split("\n").sort();
-    expect(lecteurs).toEqual(["src/app/agence/[orgId]/incidents/volet-artisan.tsx", "src/lib/evaluation-retiree.ts"]);
+    expect(lecteurs).toEqual(["src/app/agence/[orgId]/artisans/fiche-carnet.tsx", "src/app/agence/[orgId]/incidents/volet-artisan.tsx", "src/lib/evaluation-retiree.ts"]);
+    // La fiche du carnet (31/12/2026) ne fait que la moyenne des notes en cours : ni motif, ni note retirée.
+    expect(lireFichier("src/app/agence/[orgId]/artisans/fiche-carnet.tsx")).toContain('.select("note_globale")');
+    expect(lireFichier("src/app/agence/[orgId]/artisans/fiche-carnet.tsx")).not.toContain("retrait_motif");
     expect(lireFichier("src/lib/evaluation-retiree.ts")).toContain('db.rpc("retraits_de_mes_notes", { p_org: orgId })');
   });
 });

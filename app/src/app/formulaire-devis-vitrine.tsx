@@ -87,7 +87,7 @@ export function FormulaireDevisVitrine() {
         {/* Intégration des textes du 24/10 (finition conservation, M5) : la demande vit 24 mois (contact:devis) ; le
             suivi commercial d'un professionnel né de sa demande, trois ans après son dernier contact (contact:prospect).
             « uniquement à vous répondre » n'était donc plus exact pour un professionnel. */}
-        <p className="mt-3 text-[13px] leading-relaxed text-[var(--texte-secondaire)]">
+        <p className="mt-3 text-[length:var(--pas-mention)] leading-relaxed text-[var(--texte-secondaire)]">
           Ces informations servent à vous répondre au sujet de votre message —
           jamais cédées ni revendues. Le délai court à partir du dernier traitement de votre demande,
           ou de votre dernier contact pour le suivi commercial des professionnels.

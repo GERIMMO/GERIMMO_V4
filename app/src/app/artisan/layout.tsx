@@ -2,6 +2,7 @@ import { LienContenu } from "@/components/lien-contenu";
 import Link from "next/link";
 import { CircleHelp, Wrench } from "lucide-react";
 import { MenuCompte } from "@/components/menu-compte";
+import { PastilleCompte } from "@/components/pastille-compte";
 import { LienAssistance } from "@/components/bouton-assistance";
 import styles from "./portail-artisan.module.css";
 import { MarqueGerimmo } from "@/components/marque-gerimmo";
@@ -172,11 +173,11 @@ export default async function LayoutArtisan({
             <NavArtisan {...navigation} presentation="bureau" clientsExternes />
             <div className={styles.sidebarFoot}>
               <LienAssistance><CircleHelp size={19} aria-hidden /> Aide</LienAssistance>
-              <span>Votre activité, en confiance.</span>
+              <PastilleCompte initiales={initiales} href="/artisan/entreprise" />
             </div>
           </aside>
         )}
-        <div className={styles.body}>
+        <div className={`corps-artisan ${styles.body}`}>
           <header data-espace-entete className={`${styles.topbar} ambiance-haut-artisan`}>
             {/* De 700 à 999 px l'en-tête est blanc : tuile (D28 A, DES-B-10). Sous 700 px il est déjà bleu nuit,
                 la feuille de style du portail efface alors la tuile. */}
@@ -185,7 +186,6 @@ export default async function LayoutArtisan({
             </Link>
             <span className={styles.spaceLabel}><Wrench size={18} aria-hidden /> Espace artisan</span>
             <div className={styles.topbarActions}>
-              <span className="ambiance-repere" aria-hidden="true" />
               <span data-aide-mobile><LienAssistance className={styles.help} title="Aide">
                 <CircleHelp size={19} aria-hidden /><span>Aide</span>
               </LienAssistance></span>

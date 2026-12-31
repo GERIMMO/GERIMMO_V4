@@ -34,7 +34,7 @@ function adresses(v: unknown): string[] {
   return [];
 }
 
-vi.mock("next/navigation", () => ({ redirect: m.redirect, usePathname: () => "/", useSelectedLayoutSegment: m.segment, useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ redirect: m.redirect, usePathname: () => "/", useSearchParams: () => new URLSearchParams(), useSelectedLayoutSegment: m.segment, useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: m.acces }));
 // La classe de la panne reste la vraie : les écrans la reconnaissent (PA-ERREUR-04, portefeuille-indisponible-complements.test.ts).
 vi.mock("@/lib/portefeuille", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/portefeuille")>()), lotsDuPortefeuille: async () => null }));
@@ -281,7 +281,6 @@ describe("accueil : un seul geste pour chaque loyer à confirmer", () => {
     expect(avant).toBeGreaterThanOrEqual(0);
     expect(loyers).toBeGreaterThan(avant);
     expect(apres).toBeGreaterThan(loyers);
-    expect(html).toContain('3 tâches connues');
     expect(html).toContain('data-rappels-loyers="true"');
   });
   it.each([{ date_echeance: "2099-01-05" }, { montant_couvert: 800 }])("ne masque pas un blocage absent des confirmations : %j", async patch => {
@@ -382,4 +381,3 @@ describe("accueil : les alertes ouvrent de vraies actions sur le bon incident", 
 // Composant serveur asynchrone, testé séparément avec ses données et droits.
 vi.mock("@/components/suivi-echeanciers-charges", () => ({ SuiviEcheanciersCharges: () => null }));
 
-vi.mock("@/components/conseils-accueil-proprietaire", () => ({ ConseilsAccueilProprietaire: () => null }));

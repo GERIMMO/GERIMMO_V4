@@ -65,7 +65,7 @@ import { chargerEcheancesAgenda } from "@/lib/echeances-agenda-lecture";
 import { csvSuiviLoyers, documentSuiviLoyers } from "@/lib/export-suivi-loyers";
 import { estReprisAuDecompte, resteReprisAuDecompte, resumerLoyersParcMois, ventilerLoyers, ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
 import { chargerQuittancementDuMois, marquerPlansApurement } from "@/lib/quittancement-du-mois";
-import { VueParcProprietaire } from "@/app/agence/[orgId]/parc/vue-parc-proprietaire";
+import { loyerDuMois } from "@/lib/fiche-immeuble";
 
 const ORG = "11111111-1111-4111-8111-111111111111";
 const LOT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -117,12 +117,10 @@ describe("Les totaux : un terme de bail clôturé reste compté dans son mois", 
     expect(texteDe(html)).toContain("À encaisser 300,00 € Repris au décompte de départ 640,00 €");
     expect(html).toContain(`href="/agence/${ORG}/loyers#decomptes-du-mois"`);
   });
-  it("le parc sépare la part à encaisser des décomptes et permet d’ouvrir le détail du mois", () => {
-    const loyers = ventilerLoyersMensuels([repris(), ligne(AUTRE, "appel-libre", "Martin Paul", 500, 200, "partiel")])!;
-    const loyersMois = { ...loyers, encaisse: loyers.recu };
-    const html = renderToStaticMarkup(createElement(VueParcProprietaire, { biens: [], retires: [], mois: "2026-11", base: `/espace/${ORG}`, loyersMois }));
-    expect(texteDe(html)).toContain("À encaisser 300,00 € Repris au décompte de départ 640,00 €");
-    expect(html).toContain(`href="/espace/${ORG}/loyers?annee=2026&amp;mois=11&amp;detail=1#detail-total-loyers"`);
+  it("dans Biens et locations, un terme repris au décompte n'est pas un loyer attendu du mois", () => {
+    const lignes = [repris(), ligne(AUTRE, "appel-libre", "Martin Paul", 500, 200, "partiel")];
+    expect(loyerDuMois(AUTRE, lignes, new Map([[AUTRE, 30000]]))).toEqual({ texte: "Reste 300\u00A0€", ton: "urgent" });
+    expect(loyerDuMois(CLOS, lignes, new Map())).toEqual({ texte: "Aucun loyer attendu", ton: "neutre" });
   });
   it("deux baux du même logement le même mois s'additionnent ; le terme repris au décompte reste dans l'attendu et le reste dû", () => {
     const novembre = [repris(), ligne(SUIVANT, "appel-suivant", "Entrant Dominique", 192, 192, "paye")];

@@ -42,15 +42,15 @@ export default async function PageRenovation({ params, searchParams }: {
   const c = (cents: number) => eur(cents / 100);
   const date = (iso: string) => formaterDateFr(iso);
 
-  const titre = <>
+  const titre = <header>
     <Link href={`${base}/loyers`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
-    <TitreEcran rubrique="finances">Rénovation et aides</TitreEcran>
+    <div className="entete-page"><TitreEcran rubrique="finances">Rénovation et aides</TitreEcran></div>
     <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
       À partir du diagnostic de performance énergétique (DPE) de chaque logement : ce qui change pour le louer, et les aides
       publiques à étudier avant des travaux. {MARQUE.nom} vous informe à partir des textes officiels lus le {date(SOURCES.decence.lu)} ;
       il ne dépose aucun dossier et ne promet aucun montant.
     </p>
-  </>;
+  </header>;
 
   if ("erreur" in parc) return <main className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">{parc.erreur}</p></main>;
 
@@ -65,14 +65,26 @@ export default async function PageRenovation({ params, searchParams }: {
   const exclusions = logement ? logement.maPrimeRenov.criteres.filter(k => k.reponse === "non" && !k.libelle.startsWith("Classe E, F ou G")).map(k => k.detail ? `${k.libelle.toLowerCase()} (${k.detail.replace(/\.$/, "")})` : k.libelle.toLowerCase()) : [];
   const lecture = simuler(saisie, exclusions);
 
+  const sansDpe = parc.logements.filter(l => !l.dpe && l.baux.length === 0 && l.autresBaux === 0);
+
   return <main className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-7">
     {titre}
 
     <section aria-labelledby="titre-logements" className="space-y-3">
       <h2 id="titre-logements" className="text-lg font-semibold">Vos logements</h2>
       {parc.logements.length === 0 && <p className="loc-carte text-sm">Aucun logement n’est encore enregistré dans cet espace.</p>}
+      {/* Les logements sans DPE demandent tous le même geste : une seule carte, la consigne dite une fois (30/12/2026). */}
+      {sansDpe.length > 1 && <div className="loc-carte space-y-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-medium">{sansDpe.length} logements sans DPE enregistré</h3>
+        </div>
+        <p className="text-sm">Enregistrez le DPE de chaque logement pour connaître ses échéances et les aides à étudier.</p>
+        <ul className="grid gap-x-6 sm:grid-cols-2">
+          {sansDpe.map(l => <li key={l.lotId}><Link className="lien-discret inline-flex min-h-11 items-center text-sm" href={`${base}/parc/${l.bienId}/lots/${l.lotId}`}>{l.nom} →</Link></li>)}
+        </ul>
+      </div>}
       <ul className="space-y-3">
-        {parc.logements.map(l => <li key={l.lotId} className="loc-carte space-y-2">
+        {(sansDpe.length > 1 ? parc.logements.filter(l => !sansDpe.includes(l)) : parc.logements).map(l => <li key={l.lotId} className="loc-carte space-y-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-medium">{l.nom}</h3>
             <span className="text-sm">{l.dpe?.classe ? <>Classe <strong>{l.dpe.classe}</strong></> : l.dpe ? "DPE sans classe enregistrée" : "DPE non enregistré"}</span>

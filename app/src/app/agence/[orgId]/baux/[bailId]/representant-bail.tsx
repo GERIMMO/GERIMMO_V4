@@ -1,10 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
+import { PenLine } from "lucide-react";
 import { completerPrenomRepresentantBail, designerRepresentantBail } from "@/app/actions/personnes-bail";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { LONGUEUR_MAX } from "@/lib/limites-saisie";
+
+const CHAMP = "grid content-start gap-1.5 text-sm font-medium";
+const LISTE = "min-h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm font-normal";
 
 type Choix = { id: string; libelle: string };
 
@@ -32,31 +36,35 @@ export function RepresentantBail({ org, bail, societe, personnes, personnesSansP
 }) {
   const [etat, action, pending] = useActionState(designerRepresentantBail.bind(null, org, bail, societe.id), {});
   const representantEnregistre = personnes.find(p => p.id === actuel?.personne_id);
-  return <section className="space-y-3 py-4">
-    <form data-saisie-confirmee action={action} className="space-y-3">
-      <h3>Qui signe pour {societe.libelle} ?</h3>
-      <p>Désignez le représentant légal ou une personne habilitée à signer ce bail pour la société. Joignez le justificatif de son pouvoir sur la fiche de la société.</p>
-      {representantEnregistre && <p>Représentant enregistré pour ce bail : {representantEnregistre.libelle}</p>}
-      <label>Représentant habilité * <select name="personne" defaultValue={actuel?.personne_id ?? ""} required>
+  return <section className="bail-personnes-section bail-personnes-garants" aria-labelledby={`signataire-${societe.id}`}>
+    <div className="bail-personnes-entete"><span className="bail-personnes-icone"><PenLine size={19} aria-hidden="true" /></span><div>
+      <h3 id={`signataire-${societe.id}`}>Qui signe pour {societe.libelle} ?</h3>
+      <p>Le représentant légal ou une personne habilitée, avec le justificatif de son pouvoir.</p>
+    </div></div>
+    <form data-saisie-confirmee action={action} className="grid gap-4">
+      {representantEnregistre && <p className="text-sm">Représentant enregistré pour ce bail : {representantEnregistre.libelle}</p>}
+      <div className="grid gap-4 sm:grid-cols-2">
+      <label className={CHAMP}>Représentant habilité *<select className={LISTE} name="personne" defaultValue={actuel?.personne_id ?? ""} required>
         <option value="">Choisir une personne</option>
         {personnes.map(p => <option key={p.id} value={p.id}>{p.libelle}</option>)}
       </select></label>
-      <label>Justificatif du pouvoir * <select name="justificatif" defaultValue={actuel?.justificatif_id ?? ""} required>
+      <label className={CHAMP}>Justificatif du pouvoir *<select className={LISTE} name="justificatif" defaultValue={actuel?.justificatif_id ?? ""} required>
         <option value="">Choisir un PDF</option>
         {pieces.map(p => <option key={p.id} value={p.id}>{p.libelle}</option>)}
       </select></label>
-      <p><a className="underline" href={fiche}>Ajouter un justificatif sur la fiche de la société</a></p>
-      <label>Fin du pouvoir, si prévue <input type="date" name="fin" defaultValue={actuel?.fin_validite ?? ""} /></label>
-      <label className="block"><input type="checkbox" required name="verifie" /> J’ai vérifié que cette personne peut signer ce bail pour la société. *</label>
-      <BoutonEnvoi disabled={pending || !pieces.length || !personnes.length}>Confirmer le représentant</BoutonEnvoi>
-      {actuel && <BoutonEnvoi name="operation" value="retirer" formNoValidate disabled={pending} variant="outline" className="btn-retirer">Retirer le pouvoir</BoutonEnvoi>}
-      {etat.erreur && <p role="alert">{etat.erreur}</p>}
-      {etat.succes && <p role="status">{etat.succes}</p>}
+      <label className={CHAMP}>Fin du pouvoir, si prévue<Input type="date" name="fin" defaultValue={actuel?.fin_validite ?? ""} /></label>
+      </div>
+      <p className="text-sm">{!pieces.length && "Aucun justificatif en PDF sur la fiche de la société. "}<a className="underline underline-offset-2" href={fiche}>Ajouter un justificatif sur la fiche de la société</a></p>
+      <label className="flex min-h-[var(--cible-tactile)] items-center gap-2.5 text-sm"><input type="checkbox" required name="verifie" className="size-5 shrink-0" /> J’ai vérifié que cette personne peut signer ce bail pour la société. *</label>
+      <div className="flex flex-wrap gap-2"><BoutonEnvoi disabled={pending || !pieces.length || !personnes.length}>Confirmer le représentant</BoutonEnvoi>
+      {actuel && <BoutonEnvoi name="operation" value="retirer" formNoValidate disabled={pending} variant="outline" className="btn-retirer">Retirer le pouvoir</BoutonEnvoi>}</div>
+      {etat.erreur && <p role="alert" className="text-sm text-destructive">{etat.erreur}</p>}
+      {etat.succes && <p role="status" className="text-sm text-success-soft-foreground">{etat.succes}</p>}
     </form>
-    {personnesSansPrenom.length > 0 && <div className="space-y-2">
+    {personnesSansPrenom.length > 0 && <div className="space-y-2 text-sm">
       <p>Pour choisir une personne ci-dessous comme représentante, ajoutez d’abord son prénom. Vous pourrez ensuite confirmer son pouvoir avec le justificatif.</p>
       {personnesSansPrenom.map(personne => <PrenomManquant key={personne.id} org={org} bail={bail} personne={personne} />)}
     </div>}
-    {!personnes.length && !personnesSansPrenom.length && <p>Ajoutez une personne dans l’annuaire pour pouvoir la choisir comme représentante.</p>}
+    {!personnes.length && !personnesSansPrenom.length && <p className="text-sm">Ajoutez une personne dans l’annuaire pour pouvoir la choisir comme représentante.</p>}
   </section>;
 }

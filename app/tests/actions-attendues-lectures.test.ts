@@ -424,6 +424,8 @@ describe("Actions attendues : rappel de la révision annuelle du loyer (P1-13)",
         detail: "Révision prévue le 26/11/2025, pas encore demandée : passé le 25/11/2026, elle n’est plus possible pour cette année-là",
         href: "/espace/org/baux/bail#revision-loyer",
         critique: false,
+        // « À faire » range par cette date : sans elle, la révision du dernier jour passait dans « À préparer ».
+        echeance: "2026-11-25",
       }]);
       const tropTot = client(avecBail({ date_debut: "2023-11-27" }));
       expect(cles(await lireActionsAttendues(tropTot.db, "org"))).toEqual([]);

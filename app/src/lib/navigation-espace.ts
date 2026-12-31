@@ -22,6 +22,7 @@
 // Les BADGES ne disent que ce qui attend un geste, et ne sont rouges que si
 // quelque chose est critique : une pastille rouge permanente n'alerte plus.
 
+import type { ReactNode } from "react";
 import { baseEspace, versRouteAgence } from "@/lib/racine-espace";
 
 export type RoleEspace = "admin_agence" | "agent" | "proprietaire_direct";
@@ -37,6 +38,8 @@ export type EntreeNav = {
   court?: string;
   /** Nombre d'éléments qui attendent un geste ; 0 = pas de pastille. */
   badge?: number;
+  /** Une pastille qui arrive après le menu, avec son texte pour les lecteurs d'écran ; elle remplace `badge`. */
+  pastille?: ReactNode;
   /** Ce que la pastille compte, au singulier puis au pluriel, pour le nom accessible (« élément à traiter » sinon). */
   badgeSens?: readonly [string, string];
   /** La pastille passe au rouge : au moins un élément est critique. */
@@ -58,6 +61,8 @@ export type BadgesEspace = {
   alertes?: number;
   alertesCritiques?: number;
   messages?: number;
+  /** Chez le propriétaire : le nombre de « À faire », lu sans retarder le menu. */
+  aFaire?: ReactNode;
 };
 
 export function navigationEspace({
@@ -116,7 +121,7 @@ export function navigationEspace({
     const finances: EntreeNav = { ...loyers, libelle: "Finances", court: "Finances", alias: [`${base}/comptabilite`, `${base}/renovation`] };
     // Les statistiques s’ouvrent depuis le tableau de bord et allument son entrée.
     const accueilProprietaire: EntreeNav = { ...tableauDeBord, alias: [...(tableauDeBord.alias ?? []), `${base}/statistiques`] };
-    const aFaire: EntreeNav = { href: alertes.href, libelle: "À faire", icone: alertes.icone };
+    const aFaire: EntreeNav = { href: alertes.href, libelle: "À faire", icone: alertes.icone, ...(badges.aFaire ? { pastille: badges.aFaire } : {}) };
     return {
       separateurEnTete: true,
       // Tour du 24/09 : le livre (l'écran d'argent du bailleur, vers lequel

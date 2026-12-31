@@ -158,12 +158,6 @@ export default async function PageMission(
       )}
 
       {demandesRdv.erreur && <Erreur>Les demandes de changement de rendez-vous n’ont pas pu être chargées. Rechargez la page avant de modifier les dates.</Erreur>}
-      {termine && mission.statut === "terminee" && mission.compte_rendu_depose && (
-        <Succes>
-          Compte rendu enregistré. L’intervention est terminée : vous pouvez
-          déposer votre facture.
-        </Succes>
-      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <MarqueAgence nom={mission.agence_nom} taille="grande" />
@@ -194,7 +188,7 @@ export default async function PageMission(
           déjà « rendez-vous à fixer », 40 px plus haut (24/09). */}
       <EnteteSousPage titre={titreIncident(mission.categorie)}>
         {mission.debut_prevu && (
-          <p className="mt-1 text-[1.0625rem] font-medium text-[var(--corps)]">
+          <p className="mt-1 text-[length:var(--pas-corps)] font-medium text-[var(--corps)]">
             {creneauTexte(mission.debut_prevu, mission.fin_prevue)}
           </p>
         )}
@@ -204,6 +198,12 @@ export default async function PageMission(
           </p>
         )}
       </EnteteSousPage>
+      {termine && mission.statut === "terminee" && mission.compte_rendu_depose && (
+        <Succes>
+          Compte rendu enregistré. L’intervention est terminée : vous pouvez
+          déposer votre facture.
+        </Succes>
+      )}
       <BandeauProchaineAction action={prochaineActionIncident(
         mission.statut === "terminee" ? "termine" : "affecte",
         {
@@ -431,13 +431,14 @@ export default async function PageMission(
       )}
 
       {/* Où aller — en gros, et cliquable : sur un chantier, on ouvre l'itinéraire. */}
+      <div className="mission-reperes">
       <Carte>
         <TitreSection>Où</TitreSection>
         <p className="text-base break-words text-[var(--corps)]">
           {adresse || "Adresse communiquée par votre interlocuteur"}
         </p>
         {(mission.lot_nom || etage || mission.piece) && (
-          <p className="mt-1 text-[0.9375rem] text-[var(--texte-secondaire)]">
+          <p className="mt-1 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
             {[mission.lot_nom, etage, mission.piece].filter(Boolean).join(" · ")}
           </p>
         )}
@@ -456,7 +457,7 @@ export default async function PageMission(
             className={
               surLeDepart
                 ? `${CLASSE_BOUTON_SECONDAIRE} mt-3`
-                : "mt-2 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
+                : "mt-2 inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-medium text-[var(--encre)] underline underline-offset-4"
             }
           >
             Ouvrir l’itinéraire
@@ -511,6 +512,8 @@ export default async function PageMission(
           </p>
         </Carte>
       )}
+
+      </div>
 
       {mission.statut === "terminee" && (
         <Carte>
@@ -579,7 +582,7 @@ export default async function PageMission(
           ) : (
             <Link
               href="/artisan/facturation"
-              className="mt-3 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
+              className="mt-3 inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-medium text-[var(--encre)] underline underline-offset-4"
             >
               Voir ma facturation
             </Link>

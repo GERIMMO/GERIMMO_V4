@@ -2,8 +2,8 @@
  * Audit des écrans du 05/12/2026, P-20 (point 5 du plan) : sur le même compte, l'accueil du propriétaire annonçait
  * « 23 tâches dans vos logements » et « À faire » « 26 à traiter ». L'accueil comptait la ligne des loyers pour 1
  * quelle que soit le nombre d'échéances, et quatre tâches que « À faire » ne listait pas (location à préparer, avis de
- * taxe foncière) ; « À faire » comptait chaque échéance et chaque demande. Un seul calcul maintenant
- * (lib/compte-taches-proprietaire.ts) : les deux écrans disent le même nombre, et « À faire » liste tout ce qu'il compte.
+ * taxe foncière) ; « À faire » comptait chaque échéance et chaque demande. Les deux écrans partagent le calcul
+ * de lib/compte-taches-proprietaire.ts. Le total est affiché sur « À faire », qui liste tout ce qu'il compte.
  */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -12,7 +12,7 @@ import type { ActionDuJour } from "@/lib/actions-du-jour";
 import type { RappelLoyer } from "@/lib/rappels-loyers";
 import { preparerVerificationsProprietaire } from "@/lib/verifications-proprietaire";
 import { construireTachesAccueil, poidsDesActions, type TacheAccueil } from "@/lib/taches-accueil-proprietaire";
-import { compterTachesProprietaire, detaillerCompteTaches } from "@/lib/compte-taches-proprietaire";
+import { compterTachesProprietaire, detaillerCompteTaches, lireTotalAFaire } from "@/lib/compte-taches-proprietaire";
 import { CarteTachesProprietaire } from "@/components/carte-taches-proprietaire";
 
 const m = vi.hoisted(() => ({ pilotage: vi.fn(), verifications: vi.fn(), consommations: vi.fn(), acces: vi.fn() }));
@@ -23,7 +23,6 @@ vi.mock("@/lib/incidents-verifications", () => ({ chargerIncidentsVerifications:
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: m.acces }));
 vi.mock("@/lib/portefeuille", async importer => ({ ...await importer<typeof import("@/lib/portefeuille")>(), lotsDuPortefeuille: async () => null }));
 vi.mock("@/components/suivi-echeanciers-charges", () => ({ SuiviEcheanciersCharges: () => null }));
-vi.mock("@/components/conseils-accueil-proprietaire", () => ({ ConseilsAccueilProprietaire: () => null }));
 vi.mock("@/components/accueil-bienvenue", () => ({ AccueilBienvenue: () => null }));
 vi.mock("@/components/parcours-demarrage", () => ({ ParcoursDemarrage: () => null }));
 vi.mock("@/components/actions-rapides-incident", () => ({ ActionsRapidesIncident: () => null }));
@@ -31,6 +30,8 @@ vi.mock("@/components/rappels-loyers", () => ({ RappelsLoyers: () => null }));
 vi.mock("@/app/agence/[orgId]/alertes/formulaire-alerte", () => ({ FormulaireAlerte: () => null }));
 vi.mock("@/app/agence/[orgId]/alertes/liste-alertes", () => ({ ListeAlertes: () => createElement("div", { "data-alertes": true }) }));
 import { AccueilProprietaire } from "@/app/agence/[orgId]/accueil-proprietaire";
+import { CompteAFaire } from "@/components/compte-a-faire";
+import type { PerimetreChoisi } from "@/lib/perimetre-detenteur";
 import PageAlertes from "@/app/agence/[orgId]/alertes/page";
 
 const org = "11111111-2222-4333-8444-555555555555";
@@ -124,7 +125,7 @@ describe("le poids des lignes de l’accueil", () => {
   });
 });
 
-describe("un seul chiffre pour l’accueil et « À faire »", () => {
+describe("un calcul partagé par l’accueil et « À faire »", () => {
   it("dit chaque partie dans l’ordre de la page et tait les zéros", () => {
     expect(detaillerCompteTaches({ total: 30, loyers: 8, locations: 12, rapports: 0, alertes: 6, autres: 4 }))
       .toBe("8 échéances de loyer · 12 sur les locations · 4 autres tâches · 6 alertes");
@@ -134,14 +135,14 @@ describe("un seul chiffre pour l’accueil et « À faire »", () => {
     expect(compte).toEqual({ total: 6, loyers: 3, locations: 1, rapports: 0, alertes: 1, autres: 1 });
   });
 
-  it("le même compte donne le même nombre sur les deux écrans (cas du banc : loyers sur plusieurs mois, incident, location, taxe foncière)", async () => {
+  it("le tableau présente les demandes et « À faire » affiche le total détaillé", async () => {
     const actions = [bail("dpe-1"), bail("dpe-2"), bail("edl-3", true), alerte("1", "i1", true), alerte("2", "i1"), alerte("3", null)];
     const loyers = [loyer({ appel_id: "septembre", periode: "2026-09-01", date_echeance: "2026-09-05" }), loyer({}),
       loyer({ appel_id: "autre", bail_id: "bail-2" })];
     m.verifications.mockResolvedValue(lecture(actions, loyers));
     // 3 échéances + 6 actions + 2 autres tâches (le studio sans bail, l'avis de taxe foncière).
     const tableau = await accueil();
-    expect(tableau).toContain("11 tâches dans vos logements");
+    expect(tableau).not.toContain("tâches dans vos logements");
     expect(tableau).toContain("Confirmer les loyers reçus");
     const page = await aFaire();
     expect(page).toContain("11 à traiter");
@@ -156,7 +157,6 @@ describe("un seul chiffre pour l’accueil et « À faire »", () => {
     m.consommations.mockResolvedValue({ taches: [], indisponible: false });
     m.pilotage.mockResolvedValue({ ...(await m.pilotage()), patrimoine: { biens: 1, lots: [lotLibre], contrats: 1, lotsOccupes: 1, lotsSansBail: [], lotsEnPreparation: [], chambresSansBail: 0 } });
     const tableau = await accueil();
-    expect(tableau).toContain("1 tâche dans vos logements");
     expect(tableau).toContain("Suivre les loyers impayés");
     expect(tableau).toContain("1 échéance due, suivi en cours");
     expect(await aFaire()).toContain("1 à traiter");
@@ -177,17 +177,54 @@ describe("lot A de l’audit visuel (15/12/2026) : « À faire » dit le chiffre
     expect(detaillerCompteTaches({ total: 3, loyers: 3, locations: 0, rapports: 0, alertes: 0, autres: 0 })).toBe("");
   });
 
-  it("sans loyer ni location avant elle, la carte s’appelle « Tâches à traiter » et ne recompte pas", async () => {
+  it("les tâches se rangent par urgence, sans recompter le total (maquette du 30/12/2026)", async () => {
     // Cas du banc : la location du studio à préparer et l’avis de taxe foncière, rien d’autre.
     m.verifications.mockResolvedValue(lecture([], []));
     const page = await aFaire();
     expect(page).toContain("2 à traiter");
-    expect(page).toContain("Tâches à traiter");
+    expect(page).toContain("À préparer");
     expect(page).not.toContain("Autres tâches");
     expect(page).not.toContain("2 autres tâches.");
     expect(page).not.toContain("tâches dans vos logements");
     expect(page).toContain("Saisir l’avis de taxe foncière 2026");
-    // L’accueil garde son compteur : c’est le seul chiffre de sa carte.
-    expect(await accueil()).toContain("2 tâches dans vos logements");
+    expect(await accueil()).not.toContain("tâches dans vos logements");
+  });
+});
+
+describe("le nombre à côté de « À faire » dans le menu (maquette du 30/12/2026)", () => {
+  const lire = () => lireTotalAFaire(client() as never, org, { userId: "compte", base, aujourdHui: "2026-10-27" });
+  const pastille = async () => renderToStaticMarkup(createElement("span", null, await CompteAFaire({ supabase: client() as never, orgId: org, userId: "compte", base, aujourdHui: "2026-10-27" })));
+
+  it("est le total affiché en haut de la page", async () => {
+    m.verifications.mockResolvedValue(lecture([bail("dpe-1"), alerte("1", "i1", true), alerte("2", "i1")], [loyer({}), loyer({ appel_id: "autre", bail_id: "bail-2" })]));
+    const total = await lire();
+    expect(total).toBe(7);
+    expect(await aFaire()).toContain(`${total} à traiter`);
+    expect(await pastille()).toContain("7 à traiter");
+  });
+
+  it("se tait quand il n’y a rien, ou qu’une lecture manque : jamais un chiffre partiel", async () => {
+    m.verifications.mockResolvedValue({ ...lecture([bail("dpe-1")], []), erreurs: { baux: true, alertes: false, rapports: false } });
+    expect(await lire()).toBeNull();
+    expect(await pastille()).toBe("<span></span>");
+    m.verifications.mockRejectedValue(new Error("panne"));
+    expect(await pastille()).toBe("<span></span>");
+  });
+});
+
+describe("le tableau de bord d’un seul détenteur", () => {
+  it("lit chaque source avec son périmètre, et ses liens gardent le choix", async () => {
+    const id = "aaaaaaaa-0000-4000-8000-000000000001";
+    const choisi: PerimetreChoisi = { id, nom: "SCI TEST", lots: new Set(["lot-libre"]), biens: new Set(["bien"]), baux: new Set(), personnes: new Set([id]), incidents: new Set() };
+    m.verifications.mockResolvedValue(lecture([], [loyer({})]));
+    const html = renderToStaticMarkup(await AccueilProprietaire({ supabase: client() as never, orgId: org, userId: "compte",
+      organisation: { name: "SCI", status: "active", essai_fin: null }, perimetre: { detenteurs: [{ id, nom: "SCI TEST" }, { id: "autre", nom: "Claire" }], choisi, illisible: false } }));
+    expect(m.pilotage).toHaveBeenCalledWith(expect.anything(), org, expect.any(String), choisi);
+    expect(m.verifications).toHaveBeenCalledWith(expect.anything(), org, expect.objectContaining({ perimetre: choisi }));
+    expect(html).toContain("pour SCI TEST");
+    expect(html).toContain(`${base}/parc?detenteur=${id}`);
+    expect(html).toContain(`${base}/loyers?entite=${id}`);
+    // Un patrimoine inconnu de l'année en cours : des montants indisponibles, jamais ceux de tout le parc.
+    expect(html).toContain("Montants indisponibles");
   });
 });

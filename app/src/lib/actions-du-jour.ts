@@ -81,7 +81,7 @@ export type ActionDuJour =
 export type ActionSurBail = Extract<ActionDuJour, { source: "bail" }>;
 
 export type PlanDuJour = {
-  /** Les blocages que la fiche de chaque bail affiche — sans échéance. */
+  /** Les blocages que la fiche de chaque bail affiche ; seule la révision du loyer porte une date limite. */
   surLesBaux: ActionSurBail[];
   /** Alertes et rapports dont l'échéance est passée, les plus urgents d'abord. */
   enRetard: ActionDuJour[];
@@ -184,7 +184,7 @@ export function regrouperActionsDuJour({
     criticite: a.critique ? "critique" : "normale",
     titre: a.titre,
     detail: a.detail,
-    echeance: null,
+    echeance: a.echeance ?? null,
     href: a.href,
   }));
 

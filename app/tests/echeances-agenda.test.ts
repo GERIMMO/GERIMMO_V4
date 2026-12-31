@@ -15,7 +15,11 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { compteEcheances, construireEcheances, echeancesParJour } from "@/lib/echeances-agenda";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { RepereEcheances } from "@/app/agence/[orgId]/agenda/agenda-proprietaire";
+import { compteEcheances, construireEcheances, echeancesParJour, type EcheanceAgenda } from "@/lib/echeances-agenda";
+import { releverTexteBrut } from "../e2e/local/texte-brut";
 import { chargerEcheancesAgenda, dansLePortefeuille, echeancesDuTerme } from "@/lib/echeances-agenda-lecture";
 import { chargerRappelsAgenda } from "@/lib/rappels-agenda";
 import { dateLimiteCongeBailleur } from "@/lib/delai-conge-bailleur";
@@ -525,7 +529,9 @@ describe("échéances : le calendrier du propriétaire", () => {
     const html = await rendre({ liste, erreur: false });
     // Décision Q34 du 24/11/2026 : l'en-tête nomme aussi les dates limites de révision du loyer.
     // Audit du 10/12 (ADM-03) : et les termes des baux, avec la date limite du congé.
-    expect(html).toContain("Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer.");
+    // Maquette du 30/12/2026 : l'en-tête tient en une ligne ; la liste des échéances suivies est sous la journée.
+    expect(html).toContain("Vos rendez-vous et vos échéances, au même endroit.");
+    expect(html).toContain("le terme du bail et les dates limites sont calculés comme sur la fiche du bail");
     expect(html).toMatch(/<p data-compte-mois="true">0 rendez-vous ce mois-ci · 3 échéances<\/p>/);
     expect(html).toContain('aria-label="dimanche 22 novembre 2026, aujourd’hui, 0 rendez-vous, 2 échéances"');
     expect(html).toContain('aria-label="lundi 30 novembre 2026, 0 rendez-vous, 1 échéance"');
@@ -540,7 +546,7 @@ describe("échéances : le calendrier du propriétaire", () => {
     expect(panneau).toContain("Camille Fictif · Appartement T2");
     expect(panneau).not.toContain("Date de fin inscrite au bail");
     expect(html).toContain("Aucun rendez-vous d’intervention ce jour.");
-    expect(html).toContain("Échéance</span>");
+    expect(html).toContain("Date limite</span>");
     expect(html).toContain("Les échéances viennent de vos baux");
     expect(html).not.toContain("data-echeances-illisibles");
   });
@@ -594,5 +600,17 @@ describe("échéances : le calendrier du propriétaire", () => {
     // La lecture ne fait qu'interroger : aucune écriture, aucune action serveur.
     const lecture = readFileSync("src/lib/echeances-agenda-lecture.ts", "utf8");
     expect(lecture).not.toMatch(/\.(insert|update|delete|upsert)\(|use server/);
+  });
+});
+
+describe("case du calendrier : le nom d'une échéance ne se lit pas comme un montant", () => {
+  const natures = ["loyer", "edl", "conge", "fin_bail", "limite_revision", "terme_bail", "limite_conge_bailleur", "rappel"] as const;
+  it.each(natures.flatMap((nature) => [1, 2].map((n) => [nature, n] as const)))("%s × %i, suivi du numéro du jour d'après", (nature, n) => {
+    const echeances = Array.from({ length: n }, (_, i) => ({ cle: `${nature}-${i}`, jour: JOUR, nature }) as unknown as EcheanceAgenda);
+    const html = renderToStaticMarkup(createElement(RepereEcheances, { nombre: n, echeances }));
+    // À partir de 820 px la case montre les noms ; `nombreSeul` les remplace en dessous.
+    const nom = /data-ton="[^"]+">([^<]+)</.exec(html)?.[1];
+    expect(nom).toBeTruthy();
+    expect(releverTexteBrut(`15\n${nom}\n16`)).toEqual([]);
   });
 });

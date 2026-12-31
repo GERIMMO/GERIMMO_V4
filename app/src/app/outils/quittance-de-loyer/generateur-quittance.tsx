@@ -176,7 +176,7 @@ export function GenerateurQuittance() {
               (champ texte de Firefox ou de Safari sur ordinateur, ex. « 09/2026 ») n'est pas un mois absent : le message
               donne alors le format attendu. */}
           {!bornes && (
-            <p id="q-mois-suivant-aide" className="mt-1.5 text-[12.5px] leading-snug text-[var(--texte-secondaire)]">
+            <p id="q-mois-suivant-aide" className="mt-1.5 text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">
               {periode.trim() ? "Saisissez le mois au format AAAA-MM." : "Saisissez d’abord le mois."}
             </p>
           )}
@@ -207,7 +207,7 @@ export function GenerateurQuittance() {
           aide="La somme effectivement reçue pour ce terme."
         />
         {total != null && total > 0 && lireNombre(recu) !== total && (
-          <button type="button" onClick={() => setRecu(formaterNombre(total))} className="lien-discret min-h-11 text-[13.5px]">
+          <button type="button" onClick={() => setRecu(formaterNombre(total))} className="lien-discret min-h-11 text-[length:var(--pas-appui)]">
             Reprendre le total du terme ({formaterEuros(total)})
           </button>
         )}
@@ -259,7 +259,7 @@ export function GenerateurQuittance() {
               }
             >
               {manquesTerme.length > 0 ? (
-                <p data-testid="q-manque" className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-4 py-5 text-[14px] text-[var(--texte-secondaire)]">
+                <p data-testid="q-manque" className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-4 py-5 text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">
                   Renseignez {enumerer(manquesTerme)} pour préparer le document.
                 </p>
               ) : (
@@ -304,7 +304,7 @@ export function GenerateurQuittance() {
         <p data-testid="q-type" className="outil-verdict text-[var(--encre)]">
           {r.titre}
         </p>
-        <p className="mt-1 text-[13.5px] text-[var(--texte-secondaire)]">
+        <p className="mt-1 text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">
           {periode ? libellePeriode(periode) : "Période à choisir"} · du {du} au {au}
         </p>
       </div>
@@ -350,7 +350,7 @@ export function GenerateurQuittance() {
           </InfoContextuelle>}
         </div>
         {raisonImpression && (
-          <p id="q-impression-manque" data-testid="q-impression-manque" className="mt-2 text-[13px] leading-snug text-[var(--texte-secondaire)]">
+          <p id="q-impression-manque" data-testid="q-impression-manque" className="mt-2 text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">
             {raisonImpression}
           </p>
         )}
@@ -372,7 +372,7 @@ export function GenerateurQuittance() {
           legende={
             <>
               <p className="eyebrow">Aperçu du document</p>
-              {!pretAImprimer && <p className="text-[12.5px] text-[var(--texte-secondaire)]">Format A4, à compléter avant impression</p>}
+              {!pretAImprimer && <p className="text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">Format A4, à compléter avant impression</p>}
             </>
           }
         >
@@ -380,7 +380,7 @@ export function GenerateurQuittance() {
             <header className="space-y-1 border-b border-[color-mix(in_srgb,var(--encre)_18%,transparent)] pb-4">
               <p className="papier-mention">Article 21 de la loi n° 89-462 du 6 juillet 1989</p>
               <h2 className="papier-titre">{r.titre}</h2>
-              <p className="text-[14px] text-[var(--texte-secondaire)]">
+              <p className="text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">
                 Période du {du} au {au}
                 {periode && ` (${libellePeriode(periode)})`}
               </p>
@@ -457,7 +457,7 @@ export function GenerateurQuittance() {
               Règlement reçu le {formaterDateIso(datePaiement) || <ACompleter quoi="date" />} par{" "}
               {mode ?? <ACompleter quoi="mode de paiement" />}.
             </p>
-            <div className="space-y-2 border-t border-[color-mix(in_srgb,var(--encre)_12%,transparent)] pt-4 text-[13px] leading-relaxed text-[var(--texte-secondaire)]">
+            <div className="space-y-2 border-t border-[color-mix(in_srgb,var(--encre)_12%,transparent)] pt-4 text-[length:var(--pas-mention)] leading-relaxed text-[var(--texte-secondaire)]">
               {(r.estQuittance ? MENTIONS_QUITTANCE : MENTIONS_RECU_PARTIEL).map((m) => (
                 <p key={m}>{m}</p>
               ))}
@@ -466,7 +466,7 @@ export function GenerateurQuittance() {
               <p>Fait le {formaterDateIso(datePaiement) || <ACompleter quoi="date" />}.</p>
               <p className="min-w-[200px] font-bold">
                 {nomBailleur}
-                <span className="mt-10 block border-t border-[color-mix(in_srgb,var(--encre)_25%,transparent)] pt-1 text-[12.5px] font-normal text-[var(--texte-secondaire)]">
+                <span className="mt-10 block border-t border-[color-mix(in_srgb,var(--encre)_25%,transparent)] pt-1 text-[length:var(--pas-mention)] font-normal text-[var(--texte-secondaire)]">
                   Signature
                 </span>
               </p>

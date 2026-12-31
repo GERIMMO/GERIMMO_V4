@@ -1,126 +1,114 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
-import { ArrowRight, Info, Mail, MessageCircle, Phone, Search, ShieldCheck, UserRound, UsersRound, X } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { correspondFichePersonne, initiales, nomComplet, roleEnPreparation, sansRoleEnCours } from "@/lib/roles-personnes";
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition, type MouseEvent, type ReactNode } from "react";
+import { Info, Search, X } from "lucide-react";
+import commun from "@/components/liste-fiche.module.css";
+import { correspond, correspondFichePersonne, initiales, nomComplet } from "@/lib/roles-personnes";
+import { avecDetenteur } from "@/lib/lien-detenteur";
 import { EchecLecture } from "../documents/echec-lecture";
 import type { PersonneListe } from "./liste-personnes";
 import styles from "./annuaire-personnes.module.css";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 
+// Personnes du propriétaire, d'après la maquette validée le 30/12/2026 : le tableau à gauche (logement, loyer du mois, terme
+// du bail), la fiche en bref à droite. « Locataires » et « Autres » se partagent toutes les fiches : aucune ne
+// tombe entre deux filtres (audit #264, FL-09).
+const estLocataire = (p: PersonneListe) => p.roles.some(r => r.libelle === "Locataire");
 const FILTRES = [
-  { id: "toutes", libelle: "Toutes les fiches", ton: "neutre" },
-  { id: "Locataire", libelle: "Locataires", ton: "locataire" },
-  { id: "Garant", libelle: "Garants", ton: "garant" },
-  { id: "Propriétaire", libelle: "Propriétaires", ton: "proprietaire" },
-  { id: "preparation", libelle: "Baux en préparation", ton: "neutre" },
-  { id: "sans-bail", libelle: "Sans bail en cours", ton: "neutre" },
+  { id: "toutes", libelle: "Toutes", garder: () => true },
+  { id: "locataires", libelle: "Locataires", garder: estLocataire },
+  { id: "attendu", libelle: "Loyer attendu", garder: (p: PersonneListe) => Boolean(p.location?.attendu) },
+  { id: "fin", libelle: "Bail qui finit", garder: (p: PersonneListe) => Boolean(p.location?.finProche) },
+  { id: "autres", libelle: "Autres", garder: (p: PersonneListe) => !estLocataire(p) },
 ] as const;
 type Filtre = (typeof FILTRES)[number]["id"];
+const LIGNES_VISIBLES = 11;
 
-function dansFiltre(personne: PersonneListe, filtre: Filtre) {
-  if (filtre === "toutes") return true;
-  if (filtre === "sans-bail") return sansRoleEnCours(personne.roles);
-  if (filtre === "preparation") return personne.bailEnPreparation ?? personne.roles.some(roleEnPreparation);
-  return personne.roles.some((role) => role.libelle === filtre);
-}
-
-function tonRole(libelle: string) {
-  // Un bail encore en préparation reste neutre, comme sa puce sur la fiche (audit #264, FL-09).
-  return libelle.toLowerCase().endsWith("bail en préparation") ? "neutre" : libelle === "Locataire" ? "locataire" : libelle === "Garant" ? "garant" : "proprietaire";
-}
-
-export function AnnuaireProprietaire({ orgId, personnes, listeIllisible, rolesIllisibles = false }: {
+export function AnnuaireProprietaire({ orgId, personnes, listeIllisible, rolesIllisibles = false, apercu, choisie = null, moisCourt = "", detenteur = null }: {
   orgId: string; personnes: PersonneListe[]; listeIllisible: boolean; rolesIllisibles?: boolean;
+  apercu?: ReactNode; choisie?: string | null; moisCourt?: string;
+  /** Le détenteur choisi, gardé quand une fiche s'ouvre à côté de la liste. */
+  detenteur?: { id: string; nom: string } | null;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
+  const routeur = useRouter();
+  const [enCours, commencer] = useTransition();
+  const [demandee, demander] = useState<string | null>(null);
   const [recherche, setRecherche] = useState("");
   const [filtre, setFiltre] = useState<Filtre>("toutes");
-  const idRecherche = useId();
-  const idListe = useId();
+  const [tout, montrerTout] = useState(false);
+  const uid = useId();
+  const active = enCours ? demandee : choisie;
   const filtreCourant = rolesIllisibles ? "toutes" : filtre;
-  const correspondantes = personnes.filter((personne) => correspondFichePersonne(recherche, personne, "Sans bail en cours"));
-  const visibles = correspondantes.filter((personne) => dansFiltre(personne, filtreCourant));
+  const correspondantes = personnes.filter(p => correspondFichePersonne(recherche, p, "Sans bail en cours")
+    || correspond(recherche, p.nom, p.prenom, p.location?.lot, p.location?.bien));
+  const visibles = correspondantes.filter(FILTRES.find(f => f.id === filtreCourant)!.garder);
+  const lignes = tout ? visibles : visibles.filter((p, i) => i < LIGNES_VISIBLES || p.id === choisie);
+  // Une fiche hors de la liste affichée se referme : « Écrire » ne doit jamais viser quelqu'un que la liste ne montre pas.
+  const ficheHorsListe = choisie !== null && !enCours && !visibles.some(p => p.id === choisie);
   function reinitialiser() { setRecherche(""); setFiltre("toutes"); }
+  /** À côté du tableau (grand écran), la ligne ouvre la fiche en bref ; ailleurs, le lien mène à la fiche entière. */
+  function ouvrir(evenement: MouseEvent, id: string) {
+    if (evenement.metaKey || evenement.ctrlKey || evenement.shiftKey || !window.matchMedia("(min-width: 960px)").matches) return;
+    evenement.preventDefault();
+    demander(id);
+    commencer(() => routeur.push(avecDetenteur(`${base}/personnes?fiche=${id}`, detenteur), { scroll: false }));
+  }
 
-  return <div className={styles.annuaire}>
-    <div className={styles.outils}>
-      <div className={styles.recherche}>
-        <Search size={19} aria-hidden="true" />
-        <Label htmlFor={idRecherche} className="sr-only">Filtrer les fiches</Label>
-        <Input id={idRecherche} type="search" value={recherche} disabled={listeIllisible}
-          onChange={(event) => setRecherche(event.target.value)} aria-controls={idListe}
-          placeholder="Nom, e-mail, téléphone…" />
-        {recherche && <button type="button" onClick={() => setRecherche("")} aria-label="Effacer la recherche"><X size={17} /></button>}
-      </div>
-      <p className={styles.repere}><UsersRound size={16} aria-hidden="true" />
-        {listeIllisible ? "Fiches indisponibles" : `${personnes.length} fiche${personnes.length > 1 ? "s" : ""} enregistrée${personnes.length > 1 ? "s" : ""}`}
-      </p>
-      <div className={styles.filtres} role="group" aria-label="Filtrer par rôle">
-        {FILTRES.map((item) => <button key={item.id} type="button" data-ton={item.ton}
-          aria-pressed={filtreCourant === item.id} aria-controls={idListe}
-          disabled={listeIllisible || (rolesIllisibles && item.id !== "toutes")}
-          onClick={() => setFiltre(item.id)}>
-          {item.id !== "toutes" && <span className={styles.point} aria-hidden="true" />}
-          {item.libelle}<span className={styles.compteur}>{listeIllisible || (rolesIllisibles && item.id !== "toutes")
-            ? "—" : correspondantes.filter((p) => dansFiltre(p, item.id)).length}</span>
-        </button>)}
-      </div>
-    </div>
-
-    <div className={styles.enteteListe}>
-      <h2>{FILTRES.find((item) => item.id === filtreCourant)?.libelle}</h2>
-      <span role="status">{listeIllisible ? "" : `${visibles.length} fiche${visibles.length !== 1 ? "s" : ""}${filtreCourant !== "toutes" ? ` sur ${correspondantes.length}` : ""}`}</span>
-    </div>
-    <div id={idListe}>
-      {listeIllisible ? <EchecLecture quoi={["vos fiches"]} /> : visibles.length === 0 ? (
-        <div className="vide-guide">
-          <p className="titre">{personnes.length === 0 ? "Votre première fiche commence ici" : "Aucune fiche dans cette sélection"}</p>
-          <p className="explication">{personnes.length === 0
-            ? "Créez une fiche pour un locataire ou un garant. Vous pourrez la retrouver lors de la préparation de vos baux."
-            : "Essayez un autre nom ou affichez toutes vos fiches."}</p>
-          <span className="geste">{personnes.length === 0 ? <a href="#creer-fiche" className="btn-or">Créer une fiche</a>
-            : <button type="button" onClick={reinitialiser} className="btn-secondaire">Afficher toutes les fiches</button>}</span>
-        </div>
-      ) : <ul className={styles.liste}>
-        {visibles.map((personne) => {
-          const nom = nomComplet(personne);
-          const ton = personne.roles.length ? tonRole(personne.roles[0].libelle) : "neutre";
-          const nonLus = personne.messagesNonLus ?? 0;
-          return <li key={personne.id}>
-            <Link href={`${base}/personnes/${personne.id}`} className={styles.fiche} data-ton={ton} title={`Ouvrir la fiche de ${nom}`}>
-              <span className={styles.identite}>
-                <span className={styles.avatar} aria-hidden="true">{initiales(personne.nom, personne.prenom)}</span>
-                <span className={styles.nomEtRoles}>
-                  <strong>{nom}</strong>
-                  <span className={styles.roles}>
-                    {/* Audit visuel du 15/12/2026 : une couleur par rôle, celle de `rolesDePersonne`, comme sur la fiche
-                        de la personne et dans la liste de l'agence. */}
-                    {personne.roles.length ? personne.roles.map((role) => <span key={role.libelle} className={`puce ${role.puce}`}>
-                      {role.libelle === "Garant" ? <ShieldCheck size={12} aria-hidden="true" /> : <UserRound size={12} aria-hidden="true" />}{role.libelle}
-                    </span>) : <span className="puce puce-grise">Sans bail en cours</span>}
-                    {personne.bailEnPreparation && !personne.roles.some(roleEnPreparation) &&
-                      <span className="puce puce-grise">Bail en préparation</span>}
-                  </span>
-                </span>
-              </span>
-              <span className={styles.coordonnees}>
-                <span data-manquant={!personne.email}><Mail size={15} aria-hidden="true" /><span>{personne.email || "E-mail non renseigné"}</span></span>
-                <span data-manquant={!personne.telephone}><Phone size={15} aria-hidden="true" /><span>{personne.telephone || "Téléphone non renseigné"}</span></span>
-              </span>
-              <span className={styles.acces}>
-                {nonLus > 0 && <span className={styles.nonLus}><MessageCircle size={13} aria-hidden="true" />{nonLus} non lu{nonLus > 1 ? "s" : ""}</span>}
-                <span className={styles.ouvrir}><span className={styles.libelleOuvrir}>Voir la fiche</span><ArrowRight size={16} aria-hidden="true" /></span>
-              </span>
-            </Link>
-          </li>;
-        })}
-      </ul>}
-    </div>
-    {!listeIllisible && personnes.length > 0 && <p className={styles.note}><Info size={15} aria-hidden="true" />Les rôles « Locataire » et « Garant » correspondent aux baux en cours. Une même fiche peut aussi être liée à un bail en préparation.</p>}
+  if (listeIllisible) return <EchecLecture quoi={["vos fiches"]} />;
+  if (personnes.length === 0 && detenteur) return <p className={commun.vide}>Aucune fiche pour {detenteur.nom}.</p>;
+  if (personnes.length === 0) return <div className="vide-guide">
+    <p className="titre">Votre première fiche commence ici</p>
+    <p className="explication">Créez une fiche pour un locataire ou un garant. Vous pourrez la retrouver lors de la préparation de vos baux.</p>
+    <span className="geste"><a href="#creer-fiche" className="btn-or">Ajouter une personne</a></span>
   </div>;
+  return <div className={commun.page}><div className={commun.duo}>
+    <section className={commun.carte} aria-label="Vos fiches">
+      <div className={commun.entete}>
+        <div className={commun.filtres} role="group" aria-label="Filtrer les fiches">
+          {FILTRES.map(f => <button key={f.id} type="button" aria-pressed={filtreCourant === f.id} aria-controls={`${uid}-liste`}
+            disabled={rolesIllisibles && f.id !== "toutes"} onClick={() => setFiltre(f.id)}>
+            {f.libelle}, {rolesIllisibles && f.id !== "toutes" ? "?" : correspondantes.filter(f.garder).length}</button>)}
+        </div>
+        <div className={`${commun.recherche} ${styles.recherche}`}>
+          <Search size={18} aria-hidden="true" />
+          <label htmlFor={`${uid}-recherche`} className="sr-only">Filtrer les fiches par nom, logement, e-mail, téléphone ou rôle</label>
+          <input id={`${uid}-recherche`} type="search" value={recherche} onChange={e => setRecherche(e.target.value)} aria-controls={`${uid}-liste`} placeholder="Nom ou immeuble" />
+          {recherche && <button type="button" onClick={() => setRecherche("")} aria-label="Effacer la recherche"><X size={17} aria-hidden="true" /></button>}
+        </div>
+      </div>
+      <p role="status" className="sr-only">{visibles.length} fiche{visibles.length > 1 ? "s" : ""}</p>
+      <div id={`${uid}-liste`}>
+        {visibles.length === 0 ? <p className={commun.vide}>Aucune fiche dans cette sélection. <button type="button" onClick={reinitialiser}>Afficher toutes les fiches</button></p>
+          : <table className={`${commun.tableau} ${styles.tableau}`} aria-busy={enCours}>
+            <caption className="sr-only">Vos fiches : logement, loyer du mois et terme du bail</caption>
+            <thead><tr><th scope="col">Personne</th><th scope="col">Logement</th><th scope="col">Loyer{moisCourt && ` ${moisCourt}`}</th><th scope="col">Terme du bail</th></tr></thead>
+            <tbody>{lignes.map(p => {
+              const nom = nomComplet(p), nonLus = p.messagesNonLus ?? 0;
+              const role = p.location ? null : p.roles.map(r => r.libelle).join(", ") || "Sans bail en cours";
+              return <tr key={p.id} data-choisi={p.id === active || undefined}>
+                <th scope="row"><span className={styles.personne}>
+                  <span className={styles.avatar} aria-hidden="true">{initiales(p.nom, p.prenom)}</span>
+                  <span><Link href={`${base}/personnes/${p.id}`} onClick={e => ouvrir(e, p.id)} aria-current={p.id === active ? "true" : undefined}>{nom}</Link>
+                    {nonLus > 0 && <small data-ton="attente">{nonLus} message{nonLus > 1 ? "s" : ""} non lu{nonLus > 1 ? "s" : ""}</small>}
+                    <small className={commun.quiTelephone}>{p.location ? [p.location.lot, p.location.bien].filter(Boolean).join(", ") : role}</small></span>
+                </span></th>
+                <td>{p.location ? <>{p.location.lot}{p.location.bien && <small>{p.location.bien}</small>}</> : <span className={commun.aucun}>{role}</span>}</td>
+                <td data-ton={p.location?.loyer.ton}>{p.location?.loyer.texte}</td>
+                <td data-ton={p.location?.finProche ? "attente" : undefined}>{p.location?.fin}</td>
+              </tr>;
+            })}</tbody>
+          </table>}
+      </div>
+      {lignes.length < visibles.length && <button type="button" className={styles.toutes} onClick={() => montrerTout(true)}>Voir les {visibles.length} fiches</button>}
+      <p className={styles.note}><Info size={16} aria-hidden="true" />« Locataires » compte les baux en cours. Un bail en préparation, un garant ou un propriétaire se trouve dans « Autres ».</p>
+    </section>
+    <div className={styles.apercu} data-attente={enCours || undefined}>{!ficheHorsListe ? apercu : visibles.length > 0 && <section className={commun.carte} aria-label="Aucune fiche ouverte">
+      <p className={commun.vide}>Choisissez une personne dans la liste pour ouvrir sa fiche.</p>
+      <div className={commun.gestes}><Link href={`${base}/personnes/${visibles[0].id}`} onClick={e => ouvrir(e, visibles[0].id)}>Ouvrir {nomComplet(visibles[0])}</Link></div>
+    </section>}</div>
+  </div></div>;
 }

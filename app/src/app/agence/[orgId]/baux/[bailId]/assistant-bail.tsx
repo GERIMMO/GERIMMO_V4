@@ -11,7 +11,7 @@ import { ArrowLeft, ArrowRight, House, FileText, UsersRound, Wallet, FolderOpen,
 import { verifierDossierBail } from "./verifier-dossier";
 import { ETAPES_BAIL, indexEtapeBail } from "@/lib/champs-etape-bail";
 const icones = [FileText, UsersRound, House, Wallet, FolderOpen, ScrollText, ClipboardCheck];
-/** `annonce` : ce que le PDF et l’activation demanderont, en tête de la première étape (audit du 01/12/2026). */
+/** `annonce` : ce que le PDF et l’activation demanderont, sous la saisie de la première étape (audit du 01/12/2026, place revue le 31/12/2026). */
 export function AssistantBail({ orgId, bailId, contenus, formulaire, controleInitial, annonce = null }: {formulaire:ReactNode; orgId:string; bailId:string; contenus:ReactNode[]; controleInitial:{erreur?:string; manquants:string[]}; annonce?:ReactNode}) {
   const etapes = ETAPES_BAIL;
   const positionChamp = (champ: string) => {
@@ -149,7 +149,6 @@ export function AssistantBail({ orgId, bailId, contenus, formulaire, controleIni
         </div>
       </header>
       <div className={styles.corps}>
-      {etape === 0 && annonce}
       {etape < etapes.length-1 && etape !== 4 && !controle.erreur && !manquantsEtape.length && <p className={styles.validee} role="status"><CircleCheck size={17} aria-hidden="true"/>Informations requises enregistrées.</p>}
       <EtapeComplementsBail.Provider value={{etape:etapes[etape].id, revision, signalerEnregistrement, ouvrir:(id)=>{const i=etapes.findIndex(e=>e.id===id);if(i>=0)changer(i);}, allerA, signalerNonEnregistrees:setNonEnregistrees, definirGarde}}>
         {formulaire}
@@ -158,6 +157,9 @@ export function AssistantBail({ orgId, bailId, contenus, formulaire, controleIni
       </div>
       {/* React réutilise le bouton en passant à une étape de saisie : annuler son action native avant qu’il ne devienne submit. */}
       <div className={`assistant-pied ${styles.pied}`}>{etape>0?<button type="button" disabled={enregistrement} className="btn-secondaire" onClick={()=>demanderEtape(etape-1)}><ArrowLeft size={16} aria-hidden="true"/>Précédent</button>:<span/>}{etape<etapes.length-1&&([0,3,4,5].includes(etape)?<BoutonEnvoi form="form-parcours-bail" name="continuer" value="1" className="btn-or" enCours={enregistrement} enCoursTexte="Enregistrement…">Enregistrer et continuer<ArrowRight size={16} aria-hidden="true"/></BoutonEnvoi>:<button type="button" className="btn-or" onClick={event=>{event.preventDefault();demanderEtape(etape+1);}}>Suivant<ArrowRight size={16} aria-hidden="true"/></button>)}</div>
-    </div></div>
+    </div>
+    {/* Sous la saisie (31/12/2026) : en tête, cette liste d'un écran entier cachait les trois champs et le bouton de l'étape. */}
+    {etape === 0 && annonce}
+    </div>
   </div></RubriquesDirectes.Provider></CompletudeBail.Provider></SuiviEnregistrement.Provider>;
 }

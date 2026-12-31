@@ -94,7 +94,7 @@ export function LegendeDonut({ segments }: { segments: SegmentDonut[] }) {
       {segments
         .filter((s) => s.valeur > 0)
         .map((s) => (
-          <div key={s.libelle} className="flex items-center gap-2 text-[13px]">
+          <div key={s.libelle} className="flex items-center gap-2 text-[length:var(--pas-mention)]">
             <span
               aria-hidden
               className="size-2.5 shrink-0"

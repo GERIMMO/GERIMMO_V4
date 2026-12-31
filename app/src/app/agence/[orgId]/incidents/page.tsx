@@ -27,6 +27,8 @@ import { etiquetteNouveauxMessages, lireEchangesNonLus, nonLusPar } from "@/lib/
 import { lireToutEnReponse } from "@/lib/lecture-complete";
 import { lireDevisADecider } from "@/lib/incidents-verifications";
 import { MARQUE } from "@/lib/marque";
+import { FiltreDetenteur } from "@/components/filtre-detenteur";
+import { avecDetenteur, detenteurDemande, filtreIncidents, incidentDansPerimetre, lirePerimetreDetenteur } from "@/lib/perimetre-detenteur";
 import { dateParis } from "@/lib/heure-paris-calcul";
 
 export const metadata = { title: `Incidents — ${MARQUE.nom}` };
@@ -73,11 +75,23 @@ const VUES: { cle: string; libelle: string }[] = [
   { cle: "tous", libelle: "Tous" },
 ];
 
+/**
+ * Le tableau du propriétaire (maquette du 30/12/2026) : chaque dossier sous l'étape où il en est. La dernière colonne
+ * reçoit aussi un état inconnu, pour qu'aucun dossier ne disparaisse.
+ */
+const ETAPES_TABLEAU: { nom: string; etats?: string[] }[] = [
+  { nom: "À traiter", etats: ["declare", "rouvert"] },
+  { nom: "À organiser", etats: ["qualifie", "affecte"] },
+  { nom: "Intervention", etats: ["en_cours"] },
+  { nom: "Terminé" },
+];
+
 export default async function PageIncidents(props: PageProps<"/agence/[orgId]/incidents">) {
   const { orgId } = await props.params;
-  const { vue: vueBrute, sel: selBrut } = (await props.searchParams) as {
+  const { vue: vueBrute, sel: selBrut, detenteur } = (await props.searchParams) as {
     vue?: string;
     sel?: string;
+    detenteur?: string | string[];
   };
 
   const sel = typeof selBrut === "string" && selBrut ? selBrut : null;
@@ -105,6 +119,9 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
       </main>
     );
   }
+  // Le détenteur choisi (nom propre, SCI) : les dossiers de ses lots, et ceux des parties communes de ses immeubles.
+  const perimetre = estProprietaire ? await lirePerimetreDetenteur(supabase, orgId, detenteurDemande(detenteur)) : null;
+  const choisi = perimetre?.choisi ?? null;
   const colonnes =
     "id, lot_id, bien_id, titre, description, numero, categorie, urgence, etat, created_at, responsable_account_id, lot:lots(nom,bien:biens!lots_bien_id_fkey(address_line1)), bien:biens!incidents_bien_meme_org_fk(nom,address_line1), declarant:persons(nom, prenom)";
   // Audit du 02/12/2026 (PA-VOLUME-06) : « sans plafond » côté écran ne l'était pas côté API — PostgREST rend au plus
@@ -114,6 +131,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
     let q = supabase.from("incidents").select(colonnes, { count: "exact" })
       .eq("organization_id", orgId).neq("etat", "clos");
     if (portefeuille) q = q.in("lot_id", [...portefeuille]);
+    if (choisi) q = q.or(filtreIncidents(choisi));
     return q.order("created_at", { ascending: false }).order("id").range(debut, fin);
   };
   let closQuery = supabase.from("incidents").select(colonnes, { count: "exact" })
@@ -124,6 +142,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   if (portefeuille) {
     closQuery = closQuery.in("lot_id", [...portefeuille]);
   }
+  if (choisi) closQuery = closQuery.or(filtreIncidents(choisi));
   const [
     { data: vivantsBruts, error: erreurVivants },
     { data: closBruts, error: erreurClos, count: totalClosBrut },
@@ -158,14 +177,14 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   const lignesLues = [
     ...((vivantsBruts ?? []) as unknown as Rang[]),
     ...((closBruts ?? []) as unknown as Rang[]),
-  ].filter(i => !portefeuille || portefeuille.has(i.lot_id));
+  ].filter(i => (!portefeuille || portefeuille.has(i.lot_id)) && incidentDansPerimetre(i, choisi));
   const incidentsParId = new Map(lignesLues.map(incident => [incident.id, incident]));
   const incidents = [...incidentsParId.values()];
   // Un changement de statut entre les lectures peut faire apparaître le même dossier dans les deux résultats.
   const lectureModifiee = lignesLues.length !== incidents.length;
   const membres = (donneesMembres ?? []) as MembreGerant[];
   // La fonction filtre déjà le portefeuille. Les dossiers clos hors de la liste récente restent à noter.
-  const aEvaluer = aEvaluerBrut ?? [];
+  const aEvaluer = (aEvaluerBrut ?? []).filter(i => !choisi || choisi.incidents.has(i.incident_id));
   const emails = new Map(membres.map((m) => [m.account_id, m.email.split("@")[0]]));
 
   const enCours = incidents.filter((i) => i.etat !== "clos");
@@ -219,6 +238,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
     const params = new URLSearchParams();
     if (vueCible !== vueDefaut) params.set("vue", vueCible);
     if (selCible) params.set("sel", selCible);
+    if (choisi) params.set("detenteur", choisi.id);
     const q = params.toString();
     return `${base}/incidents${q ? `?${q}` : ""}`;
   };
@@ -239,6 +259,60 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   const dossierSelectionne = sel ? incidentsParId.get(sel) : undefined;
   const titreDossier = dossierSelectionne ? `${dossierLisible(dossierSelectionne.numero)} · ${intitule(dossierSelectionne)}` : null;
   const debutDuJour = Date.parse(`${aujourdhui}T00:00:00Z`);
+  const urgents = incidents.filter((i) => i.etat !== "clos" && i.urgence === "urgente").length;
+  const rangIncident = (i: Rang) => {
+              const lot = premier(i.lot);
+              const actif = i.id === ouvert;
+              const ouverture = new Date(i.created_at);
+              const joursOuvert = i.etat !== "clos" && Number.isFinite(ouverture.getTime())
+                ? (debutDuJour - Date.parse(`${dateParis(ouverture)}T00:00:00Z`)) / 86_400_000
+                : 0;
+              // Ouvert d'office (sans `sel`) : le dossier n'est affiché que sur
+              // bureau — sous 1100 px, le rang ne se marque pas comme ouvert.
+              const actifBureauSeul = actif && !sel;
+              return (
+                <Link
+                  key={i.id}
+                  href={lien(vue, i.id)}
+                  className={`rang${actif ? " actif" : ""}${
+                    actifBureauSeul
+                      ? " max-[1100px]:border-l-transparent max-[1100px]:bg-transparent"
+                      : ""
+                  }`}
+                  aria-current={actif ? "true" : undefined}
+                >
+                  <span className="incident-rang-reperes">
+                    <span>{dossierLisible(i.numero)}</span>
+                    <time dateTime={i.created_at}>{formaterDate(i.created_at)}</time>
+                  </span>
+                  <b className="incident-rang-titre">{intitule(i)}</b>
+                  {/* Lot A (15/12/2026) : la catégorie passe en sous-titre, devant le lot, quand l'intitulé n'est pas elle. */}
+                  <span className="incident-rang-lot">{estProprietaire ? (i.lot_id?lot?.nom??titreIncident(i.categorie):"Parties communes") : [intitule(i) !== titreIncident(i.categorie) && titreIncident(i.categorie), lot?.nom ?? "Parties communes"].filter(Boolean).join(" · ")}</span>
+                  <span className="incident-rang-etats">
+                    {i.urgence === "urgente" && <span className="puce puce-rouge">Urgent</span>}
+                    {joursOuvert >= JOURS_AVANT_SIGNAL_ANCIENNETE && (
+                      <span className="puce puce-ambre">Ouvert depuis {joursOuvert} jours</span>
+                    )}
+                    {i.etat !== "clos" && idsAvecDevisADecider.has(i.id) && (
+                      <span className={`puce ${estProprietaire ? "puce-ambre" : "puce-rouge"}`}>Devis à décider</span>
+                    )}
+                    {messagesALire.has(i.id) && (
+                      <span className="puce puce-ambre" data-nouveaux-messages>{etiquetteNouveauxMessages(messagesALire.get(i.id) ?? 1)}</span>
+                    )}
+                    <span className={`incident-statut ${COULEURS_ETAT_INCIDENT[i.etat] ?? "puce puce-grise"}`}>
+                      {estProprietaire ? libelleEtatIncidentProprietaire(i.etat) : ETATS_INCIDENT[i.etat] ?? "État à vérifier"}
+                    </span>
+                    <IndicateurLien />
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </span>
+                  {!estProprietaire && <span className="incident-rang-suivi">
+                    {i.responsable_account_id
+                      ? `Suivi par ${emails.get(i.responsable_account_id) ?? "un gestionnaire"}`
+                      : "À attribuer à un gestionnaire"}
+                  </span>}
+                </Link>
+              );
+  };
 
   return (
     <main className="incidents-page mx-auto w-full max-w-7xl flex-1 p-4 sm:p-7" data-parcours-intervention={estProprietaire || undefined} data-proprietaire={estProprietaire || undefined} data-selection={sel ? "active" : undefined}>
@@ -258,6 +332,8 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
               </>
             ) : "Incidents"}
           </TitreEcran>
+          {estProprietaire && comptes["en-cours"] !== null && <p>{comptes["en-cours"] === 0 ? "Aucun incident en cours." : `${comptes["en-cours"]} en cours${urgents > 0 ? `, dont ${urgents} urgent${urgents > 1 ? "s" : ""}` : ""}.`}</p>}
+          {perimetre && <div className={sel ? "max-[1100px]:hidden" : undefined}><FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(vue === vueDefaut ? `${base}/incidents` : `${base}/incidents?vue=${vue}`, id ? { id } : null)} /></div>}
           {!estProprietaire && <p>Du signalement à la résolution, gardez le fil de chaque intervention.</p>}
         </div>
         <div className={`incidents-entete-actions${sel ? " max-[1100px]:hidden" : ""}`}>
@@ -331,7 +407,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
               <div className="vide-guide" data-ton="or">
                 {incidents.length === 0 ? (
                   <>
-                    <p className="titre">Aucun incident déclaré</p>
+                    <p className="titre">{choisi ? `Aucun incident pour ${choisi.nom}` : "Aucun incident déclaré"}</p>
                     {/* « À traiter », le mot du filtre et de la mention — pas
                         « à qualifier », un troisième nom pour le même état. */}
                     <p className="explication">
@@ -370,59 +446,13 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
               </div>
             </div>
           ) : (
-            visibles.map((i) => {
-              const lot = premier(i.lot);
-              const actif = i.id === ouvert;
-              const ouverture = new Date(i.created_at);
-              const joursOuvert = i.etat !== "clos" && Number.isFinite(ouverture.getTime())
-                ? (debutDuJour - Date.parse(`${dateParis(ouverture)}T00:00:00Z`)) / 86_400_000
-                : 0;
-              // Ouvert d'office (sans `sel`) : le dossier n'est affiché que sur
-              // bureau — sous 1100 px, le rang ne se marque pas comme ouvert.
-              const actifBureauSeul = actif && !sel;
-              return (
-                <Link
-                  key={i.id}
-                  href={lien(vue, i.id)}
-                  className={`rang${actif ? " actif" : ""}${
-                    actifBureauSeul
-                      ? " max-[1100px]:border-l-transparent max-[1100px]:bg-transparent"
-                      : ""
-                  }`}
-                  aria-current={actif ? "true" : undefined}
-                >
-                  <span className="incident-rang-reperes">
-                    <span>{dossierLisible(i.numero)}</span>
-                    <time dateTime={i.created_at}>{formaterDate(i.created_at)}</time>
-                  </span>
-                  <b className="incident-rang-titre">{intitule(i)}</b>
-                  {/* Lot A (15/12/2026) : la catégorie passe en sous-titre, devant le lot, quand l'intitulé n'est pas elle. */}
-                  <span className="incident-rang-lot">{estProprietaire ? (i.lot_id?lot?.nom??titreIncident(i.categorie):"Parties communes") : [intitule(i) !== titreIncident(i.categorie) && titreIncident(i.categorie), lot?.nom ?? "Parties communes"].filter(Boolean).join(" · ")}</span>
-                  <span className="incident-rang-etats">
-                    {i.urgence === "urgente" && <span className="puce puce-rouge">Urgent</span>}
-                    {joursOuvert >= JOURS_AVANT_SIGNAL_ANCIENNETE && (
-                      <span className="puce puce-ambre">Ouvert depuis {joursOuvert} jours</span>
-                    )}
-                    {i.etat !== "clos" && idsAvecDevisADecider.has(i.id) && (
-                      <span className={`puce ${estProprietaire ? "puce-ambre" : "puce-rouge"}`}>Devis à décider</span>
-                    )}
-                    {messagesALire.has(i.id) && (
-                      <span className="puce puce-ambre" data-nouveaux-messages>{etiquetteNouveauxMessages(messagesALire.get(i.id) ?? 1)}</span>
-                    )}
-                    <span className={`incident-statut ${COULEURS_ETAT_INCIDENT[i.etat] ?? "puce puce-grise"}`}>
-                      {estProprietaire ? libelleEtatIncidentProprietaire(i.etat) : ETATS_INCIDENT[i.etat] ?? "État à vérifier"}
-                    </span>
-                    <IndicateurLien />
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </span>
-                  {!estProprietaire && <span className="incident-rang-suivi">
-                    {i.responsable_account_id
-                      ? `Suivi par ${emails.get(i.responsable_account_id) ?? "un gestionnaire"}`
-                      : "À attribuer à un gestionnaire"}
-                  </span>}
-                </Link>
-              );
-            })
+            estProprietaire ? <div className="incidents-etapes">{ETAPES_TABLEAU.map(({ nom, etats }) => {
+              const dossiers = visibles.filter((i) => etats ? etats.includes(i.etat) : !ETAPES_TABLEAU.some((e) => e.etats?.includes(i.etat)));
+              return <section key={nom} data-vide={dossiers.length === 0 || undefined}>
+                <h2>{nom}<span>{dossiers.length}</span></h2>
+                {dossiers.map(rangIncident)}
+              </section>;
+            })}</div> : visibles.map(rangIncident)
           )}
           {/* La colonne dit ce qu'elle ne montre pas : l'onglet annonce le vrai
               total, la fenêtre lue s'arrête au plafond. */}

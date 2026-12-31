@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import "./prestige.css";
-import "./harmonie.css";
-import "./proprietaire.css";
-import "./experience-unifiee.css";
-import "./ambiances.css";
-// Design System « Maison » (20/11/2026) : dernière feuille chargée, elle porte les jetons et les règles communes.
-import "./systeme.css";
+import "./jetons.css";
+import "./composants.css";
 import { AmbianceSite } from "@/components/ambiance-site";
 import { ProtectionSaisie } from "@/components/protection-saisie";
 import { RepliHorsLigne } from "@/components/repli-hors-ligne";
@@ -20,20 +15,7 @@ import { CHARTE_GERIMMO } from "@/lib/charte-gerimmo";
 import { adresseCanonique } from "@/lib/site";
 import { MARQUE } from "@/lib/marque";
 
-// Polices locales : Figtree pour l’interface, Manrope pour les chiffres et
-// libellés, Fraunces pour les titres (Design System « Maison », 20/11/2026).
-// Georgia, police du système, n’existe ni sur Android ni sur Linux : les titres
-// y changeaient de dessin. Fraunces est embarquée, donc identique partout ;
-// Georgia reste la police de repli. Aucun téléchargement externe à la construction.
-const titres = localFont({
-  variable: "--font-titres",
-  src: [
-    { path: "./polices/manrope-latin-wght-normal.woff2", weight: "200 800", style: "normal" },
-    { path: "./polices/manrope-latin-ext-wght-normal.woff2", weight: "200 800", style: "normal" },
-  ],
-  display: "swap",
-});
-
+// Figtree pour l’interface et les chiffres, Fraunces pour les titres.
 const interface_ = localFont({
   variable: "--font-interface",
   src: [
@@ -88,9 +70,9 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${titres.variable} ${interface_.variable} ${affiche.variable} ${afficheEtendue.variable} h-full antialiased`}
+      className={`${interface_.variable} ${affiche.variable} ${afficheEtendue.variable} h-full antialiased`}
     >
-      <body className="gerimmo-prestige min-h-full flex flex-col"><ContinuiteEspace />{children}<AmbianceSite /><ProtectionSaisie /><RepliHorsLigne /><BoutonAssistance /><MesureAudience vercel={mesureVercelActive(process.env)} /></body>
+      <body className="theme-thira min-h-full flex flex-col"><ContinuiteEspace />{children}<AmbianceSite /><ProtectionSaisie /><RepliHorsLigne /><BoutonAssistance /><MesureAudience vercel={mesureVercelActive(process.env)} /></body>
     </html>
   );
 }

@@ -3,6 +3,7 @@
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { NavigationParcours, type EtapeParcours } from "./navigation-parcours";
 import { SuiviEnregistrement } from "@/lib/contexte-enregistrement";
+import { messageDuChamp } from "@/lib/message-champ";
 import styles from "./presentation-parcours.module.css";
 
 /** Les panneaux restent montés : changer d’étape ne réinitialise aucun champ.
@@ -107,7 +108,7 @@ export function EtapesSaisie({ titre, etapes, contenus, conclusion, activer = tr
     const cible = event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
     const premier = (cible.form ?? root.current)?.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input:invalid, select:invalid, textarea:invalid");
     const panneau = premier?.closest<HTMLElement>("[data-panneau]");
-    if (premier) setErreur(premier.validationMessage);
+    if (premier) setErreur(messageDuChamp(premier));
     if (panneau) { setEtape(Number(panneau.dataset.panneau)); requestAnimationFrame(() => { premier?.focus(); }); }
   }}>
     <NavigationParcours titre={titre} label={`Étapes : ${titre}`} etapes={etapes} etape={etape} changer={changer} />
@@ -117,7 +118,7 @@ export function EtapesSaisie({ titre, etapes, contenus, conclusion, activer = tr
       <p className="mb-5 mt-1 text-sm text-muted-foreground">{etapes[etape].detail}</p>
       {erreur && <p role="alert" className="mb-4 text-sm text-destructive">{erreur}</p>}
       {contenus.map((contenu, i) => <div key={i} data-panneau={i} hidden={i !== etape} className="space-y-4">{contenu}</div>)}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--filet)] pt-4">
+      <div className={`${styles.piedEtapes} mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--filet)] pt-4`}>
         {etape > 0 ? <button type="button" className="btn-secondaire" onClick={() => changer(etape - 1)}>Précédent</button> : <span />}
         {etape < etapes.length - 1 ? <button type="button" className="btn-or" disabled={enCours} onClick={suivant}>{enCours ? "Enregistrement…" : "Suivant →"}</button> : conclusion}
       </div>

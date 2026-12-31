@@ -23,18 +23,18 @@
   box-shadow: var(--ombre-1);
 }
 .navigationEntete { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px 8px; }
-.surtitre { color: var(--prestige-champagne-texte); font-size: 12px; font-weight: 650; letter-spacing: .13em; text-transform: uppercase; }
-.position { color: var(--texte-secondaire); font-size: 12px; }
+.surtitre { color: var(--prestige-champagne-texte); font-size: var(--pas-mention); font-weight: 650; letter-spacing: .13em; text-transform: uppercase; }
+.position { color: var(--texte-secondaire); font-size: var(--pas-mention); }
 .position strong { color: var(--encre); }
 .etapes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0; margin: 0; list-style: none; }
 .etapes li { min-width: 0; position: relative; }
 .etapes li:not(:last-child)::after { content: ""; position: absolute; top: 20px; left: calc(50% + 22px); right: calc(-50% + 22px); height: 1px; background: var(--filet); pointer-events: none; }
 .etape { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 88px; padding: 4px 4px 8px; border-bottom: 2px solid transparent; border-radius: calc(var(--rayon-bouton) - 2px) calc(var(--rayon-bouton) - 2px) 0 0; color: var(--texte-secondaire); text-align: center; transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease; }
 .etape:hover { background: var(--survol); }
-.numero { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--filet); border-radius: 50%; color: var(--texte-secondaire); background: var(--carte); font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; margin-bottom: 5px; }
-.nomEtape { font-size: 12px; line-height: 1.35; font-weight: 600; min-height: 26px; display: flex; align-items: center; justify-content: center; }
-.statut { margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--texte-secondaire); }
-.etape[data-statut="complet"] .numero { background: var(--success-soft); color: var(--success-soft-foreground); border-color: color-mix(in srgb, var(--success) 35%, #fff); }
+.numero { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--filet); border-radius: 50%; color: var(--texte-secondaire); background: var(--carte); font-size: var(--pas-mention); font-weight: 650; font-variant-numeric: tabular-nums; margin-bottom: 5px; }
+.nomEtape { font-size: var(--pas-mention); line-height: 1.35; font-weight: 600; min-height: 26px; display: flex; align-items: center; justify-content: center; }
+.statut { margin-top: 2px; font-size: var(--pas-mention); line-height: 1.4; color: var(--texte-secondaire); }
+.etape[data-statut="complet"] .numero { background: var(--success-soft); color: var(--success-soft-foreground); border-color: color-mix(in srgb, var(--success) 35%, var(--palette-blanc)); }
 .etape[data-statut="complet"] .statut { color: var(--success-soft-foreground); }
 .etape[aria-current="step"] { color: var(--encre); border-bottom-color: var(--prestige-champagne); }
 .etape[aria-current="step"] .numero { background: var(--marque); color: var(--sur-marque); border-color: var(--marque); box-shadow: 0 0 0 4px var(--filet-leger); }
@@ -44,25 +44,45 @@
 /* Corps d'un parcours de saisie (EtapesSaisie) : une carte du Design System. Son fond renvoyait à un jeton qui
    n'existe pas : il était transparent partout où l'écran ne le corrigeait pas. */
 .corpsEtapes { background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
+@media (max-width: 640px) and (min-height: 500px) {
+  :global(html:has(.coquille-basse)):has(.pied:global(.assistant-pied), .piedEtapes) {
+    scroll-padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  }
+  .pied:global(.assistant-pied), .piedEtapes {
+    position: sticky;
+    z-index: 4;
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    background: var(--creme);
+    box-shadow: var(--ombre-1);
+    border-radius: var(--rayon-bouton);
+  }
+  .piedEtapes { padding: 10px 12px; }
+  :global(html:has(.coquille-basse):has(.texte-lisible)) :is(.pied:global(.assistant-pied), .piedEtapes) {
+    bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+  :global(html:has(.coquille-basse):has(.texte-lisible)):has(.pied:global(.assistant-pied), .piedEtapes) {
+    scroll-padding-bottom: calc(192px + env(safe-area-inset-bottom, 0px));
+  }
+}
 .presentation .cadre:global(.assistant-carte) { min-width: 0; padding: 0; overflow: clip; border-radius: var(--rayon-carte); }
 .entete { display: flex; align-items: center; gap: 16px; padding: 26px 28px 22px; border-bottom: 1px solid var(--filet-leger); background: var(--carte); }
 .icone { display: grid; place-items: center; flex: 0 0 46px; height: 46px; border: 1px solid var(--or-filet); border-radius: var(--rayon-carte); background: var(--or-clair); color: var(--prestige-champagne-texte); }
 /* Le titre d'une étape est un titre de section : la taille commune (var(--titre-2)), sans taille propre. */
 .presentation .entete h2 { font-size: var(--titre-2); margin: 4px 0 6px; scroll-margin-top: calc(var(--hauteur-haut, 76px) + 20px); }
 .presentation .entete h2:focus { outline: none; }
-.entete p { font-size: 13px; line-height: 1.6; color: var(--texte-secondaire); }
+.entete p { font-size: var(--pas-mention); line-height: 1.6; color: var(--texte-secondaire); }
 .corps { padding: 24px 28px 0; }
-.validee { display: flex; align-items: center; gap: 9px; margin-bottom: 22px; color: var(--success-soft-foreground); font-size: 12px; }
+.validee { display: flex; align-items: center; gap: 9px; margin-bottom: 22px; color: var(--success-soft-foreground); font-size: var(--pas-mention); }
 .validee svg { flex-shrink: 0; }
 /* L'action principale du pied garde le dessin commun de `.btn-or` (bleu nuit, ou couleur de la charte de l'agence). */
 .presentation .pied:global(.assistant-pied) { margin: 24px 0 0; padding: 18px 28px; background: var(--creme); border-color: var(--filet-leger); }
-.aide { color: var(--texte-secondaire); font-size: 12px; line-height: 1.7; margin: 0 0 16px; }
-@media (min-width: 1400px) { .nomEtape { font-size: 13px; } }
+.aide { color: var(--texte-secondaire); font-size: var(--pas-mention); line-height: 1.7; margin: 0 0 16px; }
+@media (min-width: 1400px) { .nomEtape { font-size: var(--pas-mention); } }
 @media (max-width: 760px) {
   .navigation { padding: 10px 10px 8px; }
   .navigationEntete { padding: 0 6px 6px; }
   .etape { min-height: 44px; padding: 5px 0 7px; }
-  .numero { width: 30px; height: 30px; margin: 0; font-size: 12px; }
+  .numero { width: 30px; height: 30px; margin: 0; font-size: var(--pas-mention); }
   .etapes li:not(:last-child)::after { top: 20px; left: calc(50% + 18px); right: calc(-50% + 18px); }
   .nomEtape, .statut { display: none; }
   .navigationMobile { position: relative; display: block; margin-top: 6px; }
@@ -72,12 +92,12 @@
   .icone { flex-basis: 40px; height: 40px; border-radius: var(--rayon-bouton); }
   .corps { padding: 20px 18px 0; }
   .presentation .pied:global(.assistant-pied) { padding: 16px 18px; }
-  .pied button { font-size: 12px; }
+  .pied button { font-size: var(--pas-mention); }
 }
 @media (prefers-reduced-motion: reduce) { .etape { transition: none; } }
 
-.verification { color:var(--texte-secondaire); font-size:12px; margin:-8px 0 16px; }
-.verificationErreur { color:var(--destructive); font-size:13px; margin:-8px 0 16px; }
+.verification { color:var(--texte-secondaire); font-size:var(--pas-mention); margin:-8px 0 16px; }
+.verificationErreur { color:var(--destructive); font-size:var(--pas-mention); margin:-8px 0 16px; }
 
 
 /* Création du lot : même gabarit, formulaire initial et repères en direct. */
@@ -86,26 +106,26 @@
 .parcoursLot { scroll-margin-top:calc(var(--hauteur-haut,76px) + 20px); }
 .parcoursLot .entete { flex-wrap:wrap; padding:18px 24px; gap:12px; }
 .parcoursLot .entete h2 { margin:3px 0; }
-.resumeLot { margin-left:auto; max-width:360px; color:var(--texte-secondaire); font-size:12px; line-height:1.7; text-align:right; }
+.resumeLot { margin-left:auto; max-width:360px; color:var(--texte-secondaire); font-size:var(--pas-mention); line-height:1.7; text-align:right; }
 .resumeLot strong { color:var(--encre); font-weight:600; }
-.resumeLot p { font-size:12px; margin:0; }
+.resumeLot p { font-size:var(--pas-mention); margin:0; }
 .parcoursLot .corps { padding:22px 24px 0; }
-.parcoursLot :global([hidden]) { display:none !important; }
+.parcoursLot :global([hidden]) { display:none; }
 .creation :global([data-bien-groupes]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; align-items:start; }
 .creation :global([data-bien-groupes]) > div { min-width:0; margin-top:0; }
 .creation :global([data-bien-section]) { display:grid; gap:18px; }
 .creation :global([data-bien-section]) > * { margin-top:0; }
 .creation :global(.saisie-repere) { padding-bottom:12px; }
 .creation :global(.saisie-repere > span) { display:none; }
-.creation :global(.saisie-repere h2) { font-family:var(--font-interface),sans-serif; font-size:15px; }
-.creation :global(.saisie-repere p) { font-size:12px; }
+.creation :global(.saisie-repere h2) { font-family:var(--font-interface),sans-serif; font-size:var(--pas-corps); }
+.creation :global(.saisie-repere p) { font-size:var(--pas-mention); }
 .creation :global(input:required:invalid) { box-shadow:none; }
-.creation :global(.text-sm.text-muted-foreground) { font-size:12px; line-height:1.6; }
+.creation :global(.text-sm.text-muted-foreground) { font-size:var(--pas-mention); line-height:1.6; }
 .creation :global([data-lots-section]) { border:0; padding-top:0; }
 .creation :global(.assistant-pied) { margin:24px -24px 0; padding:16px 24px; background:var(--creme); border-color:var(--filet-leger); }
 .creation :global(.assistant-pied > button:last-child) { background:var(--bouton-principal, var(--marque)); border-color:var(--bouton-principal, var(--marque)); color:var(--sur-bouton-principal, var(--sur-marque)); }
 .creation :global(.assistant-pied > button:last-child):hover { background:var(--bouton-principal-survol, var(--marque-sombre)); }
-.creationNote { display:flex; align-items:flex-start; gap:8px; padding:12px 14px; border:1px solid var(--or-filet); background:var(--or-clair); border-radius:var(--rayon-bouton); color:var(--texte-secondaire); font-size:12px; line-height:1.6; }
+.creationNote { display:flex; align-items:flex-start; gap:8px; padding:12px 14px; border:1px solid var(--or-filet); background:var(--or-clair); border-radius:var(--rayon-bouton); color:var(--texte-secondaire); font-size:var(--pas-mention); line-height:1.6; }
 .creationNote svg { flex-shrink:0; color:var(--prestige-champagne-texte); margin-top:2px; }
 .lotLigne { display:grid; grid-template-columns:minmax(0,1fr) 140px 120px auto; gap:12px; align-items:end; padding:14px; border:1px solid var(--filet); border-radius:var(--rayon-champ); background:var(--creme); }
 .lotLigne input { width:100%; }

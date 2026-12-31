@@ -65,13 +65,15 @@ describe("phrases visibles des parcours propriétaire, locataire et artisan", ()
   it("DES-A-02 : la page de confirmation d'adresse ne s'adresse plus « aux agences »", () => {
     const source = lire("src/app/auth/confirmer/page.tsx");
     expect(source).not.toMatch(/pour les agences/);
-    expect(source).toContain("pour les propriétaires bailleurs, leurs locataires et les artisans.");
+    expect(source).toMatch(/pour les propriétaires bailleurs, leurs locataires et les artisans\./i);
   });
 
   it("DES-A-02 : même phrase de promesse que sur /connexion", () => {
-    const phrase = "Baux, quittances, régularisations et interventions — pour les propriétaires bailleurs, leurs locataires et les artisans.";
-    expect(lire("src/app/auth/confirmer/page.tsx")).toContain(phrase);
-    expect(lire("src/app/connexion/page.tsx")).toContain(phrase);
+    // Texte de la maquette validée le 30/12/2026.
+    for (const phrase of ["Vos loyers, vos locataires et vos travaux au même endroit.", "Pour les propriétaires bailleurs, leurs locataires et les artisans."]) {
+      expect(lire("src/app/auth/confirmer/page.tsx")).toContain(phrase);
+      expect(lire("src/app/connexion/page.tsx")).toContain(phrase);
+    }
   });
 
   it("audit « concurrent hostile » du 01/12/2026 : la connexion ne promet plus de rapports de gestion, réservés à l'offre agences non ouverte", () => {

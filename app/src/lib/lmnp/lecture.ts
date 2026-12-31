@@ -52,9 +52,9 @@ export async function lireDetenteurs(supabase: SupabaseClient, orgId: string): P
   const { data, error } = await supabase.from("detentions").select("person_id").eq("organization_id", orgId).limit(1000);
   if (error || !data || data.length >= 1000) return null;
   const ids = [...new Set(data.map(d => d.person_id as string))];
-  const personnes = await lireParIdentifiants(ids, paquet => supabase.from("persons").select("id, nom, qualite").eq("organization_id", orgId).in("id", paquet));
+  const personnes = await lireParIdentifiants(ids, paquet => supabase.from("persons").select("id, nom, prenom, qualite").eq("organization_id", orgId).in("id", paquet));
   if (personnes.error || personnes.tronquee) return null;
-  return (personnes.data ?? []).map(p => ({ id: p.id as string, nom: p.nom as string, qualite: (p.qualite as string | null) ?? null }))
+  return (personnes.data ?? []).map(p => ({ id: p.id as string, nom: [p.prenom, p.nom].filter(Boolean).join(" "), qualite: (p.qualite as string | null) ?? null }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
 }
 

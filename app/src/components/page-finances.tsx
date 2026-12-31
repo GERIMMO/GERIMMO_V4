@@ -2,7 +2,7 @@ import { InfoContextuelle } from "@/components/info-contextuelle";
 import { ventilerParTitulaire } from "@/lib/entites-patrimoine";
 import { deElide } from "@/lib/elision";
 import Link from "next/link";
-import { Banknote, ArrowLeftRight, ChevronDown, FileCheck2 } from "lucide-react";
+import { Banknote, ArrowLeftRight, FileCheck2, Plus } from "lucide-react";
 import { TitreEcran } from "@/components/titre-ecran";
 import { verifierAccesEspace } from "@/lib/espace";
 import { aujourdhuiParis, eur, formaterDate, moisEnFrancais } from "@/lib/ged";
@@ -14,7 +14,11 @@ import { RecapitulatifFiscal } from "@/components/recapitulatif-fiscal";
 import { lireLivreFinances, resumerLivre, type EcritureFinances } from "@/lib/finances";
 import { NavigationFinances, FiltresFinances, OutilsComptables } from "@/components/navigation-finances";
 import { baseEspace } from "@/lib/racine-espace";
-import { lireSelectionLoyers, lireSuiviMensuelLoyers } from "@/lib/suivi-mensuel-loyers";
+import { lireLoyersAnnee, lireNomsDesLocataires, lireSelectionLoyers, lireSuiviMensuelLoyers } from "@/lib/suivi-mensuel-loyers";
+import { construireGrille } from "@/lib/loyers-annee";
+import { ChiffresFinances } from "@/components/finances/chiffres";
+import { GrilleLoyers } from "@/components/finances/grille-loyers";
+import styles from "@/components/finances/finances.module.css";
 import { MontantsDuLoyer } from "@/components/montants-loyer";
 import { LienDecompteDepart } from "@/components/lien-decompte-depart";
 import { marquerDecomptesDepart } from "@/lib/decomptes-depart";
@@ -29,8 +33,9 @@ export async function PageFinances({ orgId, recherche }: {
   const actuel = aujourdhuiParis();
   const selection = lireSelectionLoyers(recherche, actuel);
   const { annee, anneeCourante, numeroMois, mois, bien, entiteId } = selection;
-  const [{ patrimoine, entite, biens, lots, perimetre, erreurPerimetre, lignes, incertaines, totaux }, livre, lectureImpayes] = await Promise.all([
+  const [{ patrimoine, entite, biens, lots, perimetre, erreurPerimetre, lignes, incertaines, totaux }, livre, lectureImpayes, loyersAnnee, noms] = await Promise.all([
     lireSuiviMensuelLoyers(supabase, orgId, selection), lireLivreFinances(supabase, orgId), lireImpayesProprietaire(supabase, orgId, actuel),
+    lireLoyersAnnee(supabase, orgId, annee, actuel), lireNomsDesLocataires(supabase, orgId),
   ]);
   const base = baseEspace(orgId, true);
   const parametres = (a = annee, m = numeroMois) => new URLSearchParams({ annee: String(a), mois: String(m), ...(bien ? { bien } : {}), ...(entiteId ? { entite: entiteId } : {}) });
@@ -59,56 +64,68 @@ export async function PageFinances({ orgId, recherche }: {
   const bouton = buttonVariants({ variant: "outline", size: "sm" });
   const dossierAnnuel = `${base}/comptabilite/fiscal/dossier-2044${recherche.annee === undefined ? "" : `?annee=${annee}`}`;
   const lotsDuBien = bien ? new Set((lots ?? []).filter(l => l.bien_id === bien).map(l => l.id)) : null;
-  // Audit visuel de Codex du 15/12/2026 : avec des loyers en retard, « Ajouter une dépense » restait le bouton principal ;
-  // la tâche du jour se repérait moins vite que la dépense. Tant qu'un loyer de la sélection est en retard, l'en-tête
-  // mène d'abord à son encaissement (la rubrique « Loyers & paiements » du bail, ou la liste des impayés s'ils sont
-  // plusieurs) ; la dépense et le dossier annuel restent à côté, en second.
+  // Maquette validée le 30/12/2026 : « Ajouter une dépense » est le geste principal de l'en-tête. Les loyers en retard se
+  // lisent juste dessous, dans « Encore dû par vos locataires », qui mène à la liste des impayés (audit de Codex du 15/12).
   const enRetard = lectureImpayes.erreur || erreurPerimetre ? []
     : impayesDeLaSelection(lectureImpayes.impayes, { lots: lotsDuBien, entite: entite ?? null }).impayes;
+  const nomDuBien = new Map((biens ?? []).map(b => [b.id, b.nom]));
+  const grille = construireGrille(loyersAnnee, annee, { lots: perimetre, entiteId, periodes: patrimoine.periodes, impayes: enRetard, noms,
+    bienDuLot: new Map((lots ?? []).flatMap(l => { const nom = nomDuBien.get(l.bien_id); return nom ? [[l.id, nom] as const] : []; })) });
+  const duMois = resume.lignes.filter(e => e.date_imputation.startsWith(mois));
+  const somme = (sens: string) => duMois.filter(e => e.sens === sens).reduce((n, e) => n + Math.round(Number(e.montant) * 100), 0) / 100;
+  const nomMois = moisEnFrancais(mois).replace(/ \d{4}$/, "");
+  const espaceVide = !livre.error && totaux && !biens?.length && !lots?.length && !livre.lignes.length && !lignes.length;
+  const annees = [...new Set([annee, ...Array.from({ length: 12 }, (_, i) => anneeCourante + 1 - i)])].sort((a, b) => b - a);
+  const filtres = <FiltresFinances key={`${annee}:${bien}:${numeroMois}:${entiteId}`} action={`${base}/loyers`}>
+    {entiteId && <input type="hidden" name="entite" value={entiteId} />}<input type="hidden" name="mois" value={numeroMois} />
+    <select aria-label="Bien" name="bien" defaultValue={bien}><option value="">Tous les biens</option>{(biens ?? []).map(b => <option key={b.id} value={b.id}>{b.nom}</option>)}</select>
+    <select aria-label="Année" name="annee" defaultValue={annee}>{annees.map(a => <option key={a} value={a}>{a}</option>)}</select>
+    <noscript><button type="submit">Afficher</button></noscript>
+  </FiltresFinances>;
+  const versPatrimoine = (id: string) => `${base}/loyers?${new URLSearchParams({ annee: String(annee), mois: String(numeroMois), ...(id ? { entite: id } : {}) })}`;
   return <main className="texte-lisible mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">
     <div className="entete-page gap-3">
-      <TitreEcran rubrique="finances">Finances</TitreEcran>
+      <div>
+        <TitreEcran rubrique="finances">Finances</TitreEcran>
+        <p>{moisEnFrancais(mois).replace(/^./, c => c.toUpperCase())}</p>
+        {(patrimoine.entites.length > 1 || entiteId) && <nav className={styles.selection} aria-label="Choisir un patrimoine">
+          <Link href={versPatrimoine("")} className="patrimoine-pastille" aria-current={entiteId ? undefined : "true"}>Tout le patrimoine</Link>
+          {patrimoine.entites.map(e => <Link key={e.id} href={versPatrimoine(e.id)} className="patrimoine-pastille" aria-current={e.id === entiteId ? "true" : undefined}>{e.nom}</Link>)}
+          {entiteId && !entite && <span className="patrimoine-pastille" aria-current="true">Sélection indisponible pour {annee}</span>}
+        </nav>}
+      </div>
       <div className="flex flex-wrap gap-2">
-        {enRetard.length > 0 && <Link className={`${buttonVariants()} min-h-11`} href={enRetard.length === 1 ? `${base}/baux/${enRetard[0].bail_id}#loyers` : "#impayes"}>
-          {enRetard.length === 1 ? "Encaisser le loyer en retard" : `Voir les ${enRetard.length} loyers en retard`}
-        </Link>}
         {!traverseeLectureSeule && <Link className={`${bouton} min-h-11`} href={dossierAnnuel}>Mon dossier annuel</Link>}
-        <Link className={`${enRetard.length > 0 ? bouton : buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}>Ajouter une dépense</Link>
+        <Link className={`${buttonVariants()} min-h-11`} href={`${base}/comptabilite?vue=saisie`}><Plus size={18} aria-hidden="true" />Ajouter une dépense</Link>
       </div>
     </div>
-    <FiltresFinances key={`${annee}:${bien}:${numeroMois}:${entiteId}`} action={`${base}/loyers`}>
-      <label className="col-span-2 min-w-0 text-sm sm:flex-1">
-        Patrimoine
-        <span className="relative mt-1 flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 focus-within:ring-2 focus-within:ring-ring">
-          <span aria-hidden="true" className="min-w-0 flex-1 break-words">{entite ? libellePatrimoine(entite) : entiteId ? `Sélection indisponible pour ${annee}` : "Tout mon patrimoine"}</span>
-          <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
-          <select name="entite" defaultValue={entiteId} className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
-            <option value="">Tout mon patrimoine</option>
-            {entiteId && !entite && <option value={entiteId} disabled>Sélection indisponible pour {annee}</option>}
-            {patrimoine.entites.map(e => <option key={e.id} value={e.id}>{libellePatrimoine(e)}</option>)}
-          </select>
-        </span>
-      </label>
-      <label className="min-w-0 text-sm sm:flex-1">Bien<select aria-label="Bien" name="bien" defaultValue={bien} className="mt-1 block min-h-11 w-full max-w-full rounded-lg border border-border bg-background px-3"><option value="">Tous les biens</option>{(biens??[]).map(b=><option key={b.id} value={b.id}>{b.nom}</option>)}</select></label>
-      <label className="text-sm">Année<input aria-label="Année" name="annee" type="number" min="1970" max={anneeCourante + 1} defaultValue={annee} className="mt-1 block min-h-11 w-24 rounded-lg border border-border bg-background px-3" /></label>
-      <input type="hidden" name="mois" value={numeroMois} /><button className={`${bouton} min-h-11`} type="submit">Afficher</button>
-    </FiltresFinances>
+    {!erreurPerimetre && !espaceVide && <ChiffresFinances key={`${mois}:${bien}:${entiteId}`} nomMois={nomMois} annee={annee}
+      mois={livre.error ? null : { recettes: somme("recette"), depenses: somme("depense") }} total={livre.error ? null : { recettes: resume.recettes, depenses: resume.depenses }}
+      du={lectureImpayes.erreur ? null : { montant: enRetard.reduce((n, i) => n + Math.round(i.reste * 100), 0) / 100, baux: enRetard.length }} />}
     {entite && <p className="text-sm text-muted-foreground">Loyers attribuables à {entite.nom} à leur échéance. Le bilan présente seulement les opérations attribuables à ce patrimoine à leur date d’enregistrement.</p>}
     {perimetre && !livre.error && livre.lignes.some(e => e.date_imputation.startsWith(annee+"-") && e.categorie==="Taxe foncière" && !e.lot_id && !e.bien_id) && <p role="status" className="text-sm">Une taxe foncière du patrimoine reste à rattacher à un bien. Vérifiez le journal complet avant d’utiliser ce total.</p>}
-    {/* P-13 (audit des écrans du 05/12) : « qui me doit quoi, depuis quand », avant les montants du mois. */}
-    {/* Un patrimoine choisi : chaque échéance revient au détenteur du lot à sa date (contre-vérification de Codex). */}
-    {!erreurPerimetre && <ImpayesFinances lecture={lectureImpayes} base={base} aujourdHui={actuel} entite={entite ?? null}
-      lots={lotsDuBien} />}
-    {erreurPerimetre ? <p className="err" role="alert">{entiteId && !entite && !patrimoine.erreur ? "Ce patrimoine n’est pas disponible pour cette année. Choisissez une autre année ou « Tout mon patrimoine »." : "Impossible de lire le bien sélectionné. Rechargez la page ou choisissez un autre bien."}</p> : <>
-    <NavigationFinances
-      vide={!erreurPerimetre && !livre.error && totaux && !biens?.length && !lots?.length && !livre.lignes.length && !lignes.length ? <section className="carte-rubrique p-6 sm:p-8" aria-labelledby="titre-finances-neuves">
+    {erreurPerimetre ? <>{filtres}<p className="err" role="alert">{entiteId && !entite && !patrimoine.erreur ? "Ce patrimoine n’est pas disponible pour cette année. Choisissez une autre année ou « Tout mon patrimoine »." : "Impossible de lire le bien sélectionné. Rechargez la page ou choisissez un autre bien."}</p></> : <>
+    <NavigationFinances outils={espaceVide ? null : filtres}
+      vide={espaceVide ? <section className="carte-rubrique p-6 sm:p-8" aria-labelledby="titre-finances-neuves">
         <h2 id="titre-finances-neuves" className="font-heading text-2xl">Vos finances commencent avec votre premier bien</h2>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">Vos loyers apparaîtront ici dès votre première location. Vous pourrez suivre vos dépenses et retrouver le bilan de chaque année.</p>
         <Link href={`${base}/parc/nouveau`} className={`${buttonVariants()} mt-5 min-h-11`}>Ajouter un bien</Link>
       </section> : undefined}
-      loyers={
+      loyers={<div className="space-y-4">
+    <div className="carte-rubrique p-4 sm:p-5"><GrilleLoyers base={base} annee={annee} lignes={grille} illisibles={loyersAnnee.flatMap((l, i) => l ? [] : [i])}
+      quittances={!traverseeLectureSeule && mois === actuel.slice(0, 7) && lignes.length > 0 ? `Envoyer les quittances ${deElide(nomMois)}` : null} /></div>
+    {/* P-13 (audit des écrans du 05/12) : « qui me doit quoi, depuis quand ». Un patrimoine choisi : chaque échéance revient
+        au détenteur du lot à sa date (contre-vérification de Codex). Replié (30/12) : la grille dit déjà qui doit combien ;
+        un lien vers #impayes l'ouvre. */}
+    {/* Audit palier 1, P2-05 : partir du relevé exporté par la banque plutôt que confirmer les loyers un par un. Hors des
+        cartes repliées (30/12) : le geste resterait caché. */}
+    <p><Link className={`${bouton} min-h-11`} href={`${base}/loyers/pointage`} data-lien-pointage>Pointer mes loyers avec un relevé de banque</Link></p>
+    <details className={styles.repli} open={lectureImpayes.erreur || undefined}><summary>Détail des impayés<span>{lectureImpayes.erreur ? "lecture impossible" : enRetard.length ? `${enRetard.length} locataire${enRetard.length > 1 ? "s" : ""}` : "aucun retard"}</span></summary><div>
+      <ImpayesFinances lecture={lectureImpayes} base={base} aujourdHui={actuel} entite={entite ?? null} lots={lotsDuBien} />
+    </div></details>
+    <details className={styles.repli} open={recherche.detail === "1" || recherche.mois !== undefined || Boolean(entiteId || bien) || lignes.length === 0 || !totaux || undefined}><summary>Loyers et charges {deElide(moisEnFrancais(mois))}<span>quittances, exports</span></summary><div>
     <section id="loyers" aria-labelledby="titre-loyers" data-ton="bleu" className="carte-rubrique p-4 sm:p-5 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-loyers" className="titre-rubrique text-lg font-semibold"><Banknote size={22} aria-hidden="true" />Loyers et charges</h2><span className="text-sm text-muted-foreground">Échéances {deElide(moisEnFrancais(mois))}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-loyers" className="titre-rubrique text-lg font-semibold"><Banknote size={22} aria-hidden="true" />Loyers et charges du mois</h2><span className="text-sm text-muted-foreground">Échéances {deElide(moisEnFrancais(mois))}</span></div>
       {!totaux ? <p role="alert" className="err">Impossible de lire les loyers de cette période.</p> : <>
         <MontantsDuLoyer montants={totaux} hrefDecompte={`${base}/loyers?${parametres()}&detail=1#detail-total-loyers`} />
         <div className="flex flex-wrap items-center gap-x-1">
@@ -142,13 +159,12 @@ export async function PageFinances({ orgId, recherche }: {
           <p className="text-sm">Vérifiez la détention de ces lots pour la période, c’est-à-dire qui en était propriétaire à cette date. Ces sommes sont exclues du total de {entite?.nom}.</p>
           <ul>{incertaines.map(l => <li key={l.appel_id}>{l.lot_nom} · {eur(Number(l.montant_du))} demandé</li>)}</ul>
         </div>}
-        {lignes.length ? <details className="rounded-lg border border-border p-3"><summary className="min-h-11 cursor-pointer content-center text-sm font-medium">Voir {lignes.length === 1 ? "le loyer" : `les ${lignes.length} loyers`} {deElide(moisEnFrancais(mois))}</summary>{mois === actuel.slice(0, 7) ? <Card size="sm" className="mt-3"><QuittancementMois orgId={orgId} mois={mois} moisLabel={moisEnFrancais(mois)} lignes={lignesDocumentees} proprietaire envoiGroupe={!bien && !entiteId} /></Card> : <ul className="mt-3 divide-y divide-border">{lignes.map(l => <li key={l.appel_id}><Link className="flex flex-wrap justify-between gap-2 py-3 text-sm" href={`${base}/baux/${l.bail_id}#loyers`}><span>{l.locataire ?? "Locataire non renseigné"} · {l.lot_nom}</span><span>Voir cette échéance →</span></Link></li>)}</ul>}</details> : <p className="text-sm text-muted-foreground">Aucun loyer demandé sur cette période.{premierBail?.data?.length === 1 && <> <Link className="underline" href={`${base}/baux/${premierBail.data[0].id}#loyers`}>Vérifier l’échéancier du bail</Link></>}</p>}
+        {lignes.length ? <details className="rounded-lg border border-border p-3"><summary className="min-h-11 cursor-pointer content-center text-sm font-medium">Voir {lignes.length === 1 ? "le loyer" : `les ${lignes.length} loyers`} {deElide(moisEnFrancais(mois))}</summary>{mois === actuel.slice(0, 7) ? <Card size="sm" id="loyers-du-mois" className="mt-3 scroll-mt-24"><QuittancementMois orgId={orgId} mois={mois} moisLabel={moisEnFrancais(mois)} lignes={lignesDocumentees} proprietaire envoiGroupe={!bien && !entiteId} /></Card> : <ul className="mt-3 divide-y divide-border">{lignes.map(l => <li key={l.appel_id}><Link className="flex flex-wrap justify-between gap-2 py-3 text-sm" href={`${base}/baux/${l.bail_id}#loyers`}><span>{l.locataire ?? "Locataire non renseigné"} · {l.lot_nom}</span><span>Voir cette échéance →</span></Link></li>)}</ul>}</details> : <p className="text-sm text-muted-foreground">Aucun loyer demandé sur cette période.{premierBail?.data?.length === 1 && <> <Link className="underline" href={`${base}/baux/${premierBail.data[0].id}#loyers`}>Vérifier l’échéancier du bail</Link></>}</p>}
       </>}
-      {/* Audit palier 1, P2-05 : partir du relevé exporté par la banque plutôt que confirmer les loyers un par un. */}
-      <p><Link className={`${bouton} min-h-11`} href={`${base}/loyers/pointage`} data-lien-pointage>Pointer mes loyers avec un relevé de banque</Link></p>
-      <details><summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium">Historique des loyers <span aria-hidden>⌄</span></summary><nav aria-label="Mois des loyers" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{Array.from({length:12},(_,i) => <Link key={i} href={href(annee,i+1,"#loyers")} aria-current={i+1 === numeroMois ? "date" : undefined} className={`rounded-lg px-3 py-2 text-sm ${i+1 === numeroMois ? "bg-primary text-primary-foreground" : "bg-muted hover:underline"}`}>{moisEnFrancais(`${annee}-${String(i+1).padStart(2,"0")}`)}</Link>)}</nav></details>
+      <details><summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium">Historique des loyers <span aria-hidden>⌄</span></summary><nav aria-label="Mois des loyers" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{Array.from({length:12},(_,i) => <Link key={i} href={href(annee,i+1,"#loyers")} aria-current={i+1 === numeroMois ? "date" : undefined} className={`flex min-h-11 items-center rounded-lg px-3 text-sm ${i+1 === numeroMois ? "bg-primary text-primary-foreground" : "bg-muted hover:underline"}`}>{moisEnFrancais(`${annee}-${String(i+1).padStart(2,"0")}`)}</Link>)}</nav></details>
     </section>
-}
+    </div></details>
+</div>}
       depenses={
     <section id="depenses" aria-labelledby="titre-depenses" data-ton="vert" className="carte-rubrique space-y-4 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="titre-depenses" className="titre-rubrique text-lg font-semibold"><ArrowLeftRight size={22} aria-hidden="true" />Dépenses</h2><span className="text-sm text-muted-foreground">Année {annee}</span></div>
@@ -212,10 +228,6 @@ export async function PageFinances({ orgId, recherche }: {
     </OutilsComptables>
     </>}
   </main>;
-}
-
-function libellePatrimoine({ nom, qualite }: { nom: string; qualite?: string | null }) {
-  return nom + (qualite?.includes("SCI") ? " · SCI" : "");
 }
 
 function Chiffres({ valeurs }: { valeurs: [string, number][] }) {

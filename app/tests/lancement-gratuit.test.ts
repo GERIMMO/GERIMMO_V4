@@ -97,7 +97,7 @@ describe("le texte du lancement", () => {
   it("est sur la page d'inscription, à la place de la durée d'essai", () => {
     const page = readFileSync("src/app/inscription/page.tsx", "utf8");
     expect(page).toContain("<EncadreLancement />");
-    expect(page).toContain("mention={MENTION_LANCEMENT}");
+    expect(page).toContain("${MENTION_LANCEMENT}");
     expect(page).not.toMatch(/dureeEssai|badgeEssai|€/);
     // L'encadré vient avant le formulaire : on le lit avant de s'inscrire.
     expect(page.indexOf("<EncadreLancement />")).toBeLessThan(page.indexOf("<FormulaireInscription"));

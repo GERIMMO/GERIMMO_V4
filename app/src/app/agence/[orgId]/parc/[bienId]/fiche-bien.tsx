@@ -1,3 +1,4 @@
+import { LienDetenteur } from "@/components/detenteur-courant";
 import { DepliantBien } from "./depliant-bien";
 import styles from "./fiche-bien.module.css";
 import { lireLiensConsommations } from "@/lib/lecture-consommations";
@@ -308,7 +309,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
   return (
     <FenetreLotProvider orgId={orgId} estProprietaire={estProprietaire}>
       <Conteneur className={`${estProprietaire?styles.fiche:""} ${integree ? "bien-visuel space-y-4" : "mx-auto w-full max-w-5xl bien-visuel space-y-[1.125rem] p-4 sm:p-7"}`}>
-      {!integree && <Link href={`${base}/parc`} className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-primary">← {libelleParc}</Link>}
+      {!integree && <LienDetenteur href={`${base}/parc`} className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-primary">← {libelleParc}</LienDetenteur>}
       <header className="bien-visuel-entete">
         <div className="bien-visuel-identite">
           <span className="bien-visuel-embleme"><IconeTrait nom={estImmeuble ? "parc" : "maison"} /></span>
@@ -391,7 +392,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
               const typeLot = colocation ? "Colocation" : lot.meuble ? "Logement meublé" : "Logement non meublé";
               const propres = blocages.filter((b) => !blocagesCommuns.includes(b));
               return (
-                <li key={lot.id} className={`space-y-2 py-3 ${lot.etat === "archive" ? "opacity-60" : ""}`}>
+                <li key={lot.id} className={`${styles.rangLot} space-y-2 py-3 ${lot.etat === "archive" ? "opacity-60" : ""}`}>
                   {/* Depuis la fiche du bien, ouvrir directement le dossier complet. */}
                   <Link
                     href={`${base}/parc/${bienId}/lots/${lot.id}`}
@@ -428,7 +429,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
                   {locationsCourantes.data.filter(b=>b.lot_id===lot.id).map(b=>{const personne=Array.isArray(b.locataire)?b.locataire[0]:b.locataire;const edl=b.etats_des_lieux?.find(e=>e.type==="entree");return <div key={b.id} className={styles.locationResume}><div><strong>{personne?nomComplet(personne):"Locataire à renseigner"}</strong><span>{TYPES_BAIL[b.type]??b.type}{b.loyer_hc!=null&&b.charges!=null?` · ${eur(Number(b.loyer_hc)+Number(b.charges))} / mois, charges comprises`:" · Loyer à compléter"}</span></div><div className={styles.accesLocation}><Link href={`${base}/baux/${b.id}`}>Bail →</Link>{edl&&<Link href={`${base}/baux/${b.id}/edl/${edl.id}`}>État des lieux →</Link>}</div></div>})}
                   {propres.length > 0 && (
                     <details className="group">
-                      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center text-[13px] text-muted-foreground hover:text-foreground">
+                      <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center text-[length:var(--pas-mention)] text-muted-foreground hover:text-foreground">
                         <span className="group-open:hidden">
                           Voir ce qui bloque ce lot ({propres.length})
                         </span>

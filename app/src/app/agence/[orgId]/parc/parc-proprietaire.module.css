@@ -1,0 +1,74 @@
+/* Biens et locations du propriétaire, d'après la maquette validée le 30/12/2026. Jetons uniquement. */
+/* Les immeubles. */
+.immeubles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.immeubles > li { min-width: 0; max-width: 460px; }
+.immeuble { display: grid; align-content: start; height: 100%; padding: var(--marge-carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); color: var(--encre); transition: border-color var(--duree-rapide) ease; }
+.immeuble:hover { border-color: var(--filet-champ); }
+.immeuble[aria-current] { border-color: var(--palette-bleu); box-shadow: inset 0 0 0 1px var(--palette-bleu), var(--ombre-1); }
+.immeuble strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--pas-sous-titre); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.immeuble small { color: var(--texte-secondaire); font-size: var(--pas-appui); line-height: 1.45; overflow-wrap: anywhere; }
+.occupation { display: flex; align-items: center; gap: 10px; min-height: 24px; margin-top: 10px; font-size: var(--pas-corps); }
+.occupation > i { flex: 1; height: 8px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--champagne-vif) 45%, var(--palette-blanc)); }
+.occupation > i > i { display: block; height: 100%; background: var(--palette-bleu-fort); }
+.occupation b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.revenu { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; margin-top: 3px; color: var(--texte-secondaire); font-size: var(--pas-appui); }
+.revenu [data-ton] { font-weight: 600; }
+.tousLesBiens { min-height: var(--cible-tactile); margin-top: 8px; color: var(--palette-bleu); font-size: var(--pas-corps); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+.locataire { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--palette-panneau); }
+.locataire > span { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--palette-bleu-fort); color: var(--palette-blanc); font-weight: 600; }
+.locataire > div { flex: 1; min-width: 0; }
+.locataire b { display: block; font-size: var(--pas-corps); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.locataire small { display: block; color: var(--texte-secondaire); font-size: var(--pas-appui); line-height: 1.4; }
+.locataire > a { display: inline-flex; flex: none; align-items: center; justify-content: center; min-height: var(--cible-tactile); padding: 0 14px; border: 1px solid var(--filet-champ); border-radius: 11px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; text-align: center; }
+.locataire > a:hover { border-color: var(--marque); background: var(--survol); }
+.libre { margin-top: 14px; padding: 13px 16px; border-radius: 14px; background: var(--palette-panneau); font-size: var(--pas-corps); line-height: 1.5; }
+.libre[data-ton="attente"] { background: var(--warning-soft); color: var(--encre); }
+.libre b { display: block; }
+.avant { margin: 16px 0 6px; font-size: var(--pas-corps); font-weight: 700; }
+.controles { margin: 0; padding: 0; list-style: none; }
+.controles li { display: flex; align-items: center; gap: 12px; min-height: var(--cible-tactile); border-top: 1px solid var(--filet); font-size: var(--pas-corps); }
+.controles li > span { flex: 1; min-width: 0; }
+.controles i { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border: 2px solid var(--palette-barre-attente); border-radius: 50%; }
+.controles li[data-fait="true"] i { border-color: var(--success); background: var(--success); color: var(--palette-blanc); }
+.controles b { font-size: var(--pas-appui); font-weight: 600; }
+.controles a { display: inline-flex; align-items: center; min-height: var(--cible-tactile); color: var(--warning-soft-foreground); font-size: var(--pas-appui); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.preparation a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); margin-top: 8px; color: var(--palette-bleu); font-size: var(--pas-corps); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+/* L'immeuble en règle : le trait dit l'état, le mot aussi. */
+.regles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px 26px; margin: 0; padding: 0; list-style: none; }
+.regles li { display: grid; align-content: start; min-width: 0; padding-top: 10px; border-top: 3px solid var(--success); font-size: var(--pas-corps); line-height: 1.4; }
+.regles li[data-ton="attente"] { border-color: var(--palette-barre-attente); }
+.regles li > strong { font-weight: 600; }
+.regles li > b { color: var(--encre); font-weight: 700; }
+.regles li > span { color: var(--texte-secondaire); overflow-wrap: anywhere; }
+
+.pied { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 24px; margin-top: 18px; font-size: var(--pas-corps); }
+.pied :is(a, summary) { display: inline-flex; align-items: center; min-height: var(--cible-tactile); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.pied ul { margin: 0; padding: 0; list-style: none; }
+
+@media (max-width: 640px) {
+  .immeubles { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  /* Au téléphone : le lot et son locataire à gauche, l'état à droite ; le reste se lit dans la fiche. */
+  .lots :is(td, th):is(:nth-child(2), :nth-child(3), :nth-child(4)) { display: none; }
+  .locataire { flex-wrap: wrap; }
+}
+@media (max-width: 240px) { .occupation { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .immeuble { transition: none; } }
+
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .immeubles { gap: 10px; }
+  .occupation { min-height: 20px; margin-top: 5px; }
+  .occupation > i { height: 6px; }
+  .revenu { margin-top: 1px; }
+  .locataire { gap: 10px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; }
+  .locataire > span { width: 32px; height: 32px; }
+  .locataire > a { padding-inline: 11px; border-color: var(--filet); border-radius: 8px; }
+  .controles li { min-height: 34px; }
+  .controles i { width: 18px; height: 18px; }
+  .libre { margin-top: 8px; padding: 9px 12px; border-radius: 10px; }
+  .avant { margin-top: 10px; }
+  .regles { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px 20px; }
+  .regles li { padding-top: 6px; border-top-width: 2px; }
+  .pied { margin-top: 8px; }
+}

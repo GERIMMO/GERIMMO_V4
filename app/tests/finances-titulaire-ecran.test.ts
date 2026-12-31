@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { baseSimulee, type BaseSimulee } from "./fixtures/base-simulee";
 import type { EcritureFinances } from "@/lib/finances";
 import { PageFinances } from "@/components/page-finances";
+import { construireGrille } from "@/lib/loyers-annee";
 
 const banc = vi.hoisted(() => ({ db: null as BaseSimulee | null, quittancement: [] as { lignes: Record<string, unknown>[] }[], impayes: [] as import("@/lib/impayes-proprietaire").Impaye[] }));
 vi.mock("@/lib/espace", () => ({
@@ -197,35 +198,34 @@ it("garde dans le total d’ensemble le loyer du bail actif d’un lot archivé"
   expect(texteLoyers).toContain("Attendu 640,00 € Reçu 0,00 € À encaisser 640,00 €");
 });
 
-// Audit visuel de Codex du 15/12/2026 : avec un loyer en retard, l'en-tête mène d'abord à l'encaissement ; « Ajouter une
-// dépense » reste accessible, en second (contour), comme le dossier annuel.
-it("met l'encaissement du loyer en retard en tête, la dépense en second", async () => {
-  const entete = async () => {
+// Maquette validée le 30/12/2026, à la place de l'en-tête du 15/12 : « Ajouter une dépense » reste le geste principal, et
+// ce que doivent les locataires se lit juste dessous, en rouge, avec un lien vers la liste des impayés.
+it("dit en tête ce que doivent les locataires et y mène, sans jamais l'inventer", async () => {
+  const lire = async () => {
     const html = renderToStaticMarkup(await PageFinances({ orgId: "parc", recherche: { annee: "2026" } }));
-    return html.split("<form")[0];
+    return html.split('aria-label="Vos finances en bref')[1].split("</section>")[0];
   };
-  const principal = (html: string, texte: string) => {
-    const lien = html.split("<a ").find(a => a.includes(texte));
-    expect(lien, texte).toBeDefined();
-    return lien!.split(">")[0].includes("bg-primary");
-  };
-  const sansRetard = await entete();
-  expect(sansRetard).not.toContain("loyer en retard");
-  expect(principal(sansRetard, "Ajouter une dépense")).toBe(true);
-
+  expect(await lire()).toMatch(/Encore dû par vos locataires<\/dt><dd>Rien</);
   const impaye = (bail: string, lot: string) => ({ bail_id: bail, lot_id: lot, locataire: "Locataire " + bail, lot_nom: "Lot " + lot,
     reste: 640, depuis: "2026-11-05", termes: 1, bailTermine: false, decompte: null,
     parts: [{ titulaire: "perso", reste: 640, depuis: "2026-11-05", termes: 1 }] });
   banc.impayes = [impaye("b1", "C")];
-  const unRetard = await entete();
-  expect(unRetard).toContain('href="/espace/parc/baux/b1#loyers"');
-  expect(unRetard).toContain("Encaisser le loyer en retard");
-  expect(principal(unRetard, "Encaisser le loyer en retard")).toBe(true);
-  expect(principal(unRetard, "Ajouter une dépense")).toBe(false);
-  expect(unRetard.indexOf("Encaisser le loyer en retard")).toBeLessThan(unRetard.indexOf("Ajouter une dépense"));
-
+  const un = await lire();
+  expect(un).toContain('<a href="#impayes">640\u00A0€<span class="sr-only">, voir le locataire en retard');
   banc.impayes = [impaye("b1", "C"), impaye("b2", "B")];
-  const deuxRetards = await entete();
-  expect(deuxRetards).toContain('href="#impayes"');
-  expect(deuxRetards).toContain("Voir les 2 loyers en retard");
+  expect(await lire()).toMatch(/1\s280\s€<span class="sr-only">, voir les 2 locataires en retard/);
+});
+
+it("la grille de l'année : une ligne par bail, le plus en retard d'abord, sans mois attribué à tort à un patrimoine", () => {
+  const ligne = (bail: string, lot: string, couvert: number, statut: string) => ({ bail_id: bail, lot_id: lot, lot_nom: `Lot ${lot}`, locataire: `Nom ${bail}`, montant_du: 640, montant_couvert: couvert, statut }) as never;
+  const parMois = [[ligne("b1", "A", 640, "paye"), ligne("b2", "B", 640, "paye")], null, [ligne("b1", "A", 0, "impaye"), ligne("b2", "B", 0, "attendu")]];
+  const commun = { lots: null, entiteId: "", periodes: [], impayes: [{ bail_id: "b1", reste: 640 }], bienDuLot: new Map([["A", "Immeuble"], ["B", "Lot B"]]) };
+  const grille = construireGrille(parMois, 2026, commun);
+  expect(grille.map(l => [l.locataire, l.lieu, l.du, ...l.cases.slice(0, 3).map(c => c.etat)])).toEqual([
+    ["Nom b1", "Lot A, Immeuble", 640, "recu", "vide", "attendu"], ["Nom b2", "Lot B", 0, "recu", "vide", "avenir"],
+  ]);
+  // Le lot A change de mains en mars : le mois n'est montré ni à l'ancien, ni au nouveau détenteur.
+  const periodes = [{ lot_id: "A", titulaire: "perso", quote_part: 100, date_debut: "2020-01-01", date_fin: "2026-03-10" }, { lot_id: "A", titulaire: "sci", quote_part: 100, date_debut: "2026-03-11", date_fin: null }];
+  expect(construireGrille(parMois, 2026, { ...commun, entiteId: "perso", periodes }).map(l => l.cases.slice(0, 3).map(c => c.etat))).toEqual([["recu", "vide", "vide"]]);
+  expect(construireGrille(parMois, 2026, { ...commun, entiteId: "sci", periodes })).toEqual([]);
 });

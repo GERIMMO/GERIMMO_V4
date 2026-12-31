@@ -610,7 +610,7 @@ export function FormulaireBien({
             defaultChecked={etat.valeurs ? etat.valeurs.copropriete === "on" : brouillonInitial ? brouillonInitial.champs.copropriete === "on" : bien?.copropriete}
             className="size-4"
           />
-          <Label htmlFor="bien-copro">En copropriété</Label>
+          <Label htmlFor="bien-copro" className="min-h-11">En copropriété</Label>
         </div>
         {/* Audit gestion du 29/09 : trois réponses, dont « non vérifiée » —
             une case décochée valait « hors zone tendue » pour un bien que
@@ -812,7 +812,7 @@ export function FormulaireBien({
       {etat.succes && (
         <p role="status" className="text-sm text-success-soft-foreground">{etat.succes}</p>
       )}
-      <div className="assistant-pied">
+      <div className={guideActif ? `assistant-pied ${styles.pied}` : "assistant-pied"}>
       {guideActif ? etapeCreation === 1 ? <Button type="button" variant="outline" onClick={() => changerEtape(0)}><ArrowLeft size={16} aria-hidden="true"/>Précédent</Button> : <span/> : null}
       {guideActif && etapeCreation === 0 ? <Button type="button" onClick={() => changerEtape(1)}>Suivant<ArrowRight size={16} aria-hidden="true"/></Button> : <BoutonEnvoi enCoursTexte="Enregistrement…">
         {bien ? libelleEnregistrer : guideActif ? multiLots && lots.length > 1 ? `Créer les ${lots.length} lots` : "Créer le lot et continuer" : multiLots ? `Créer le bien et ses ${lots.length} lots` : "Créer le bien et son lot unique"}

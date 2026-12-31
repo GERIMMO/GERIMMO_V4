@@ -160,7 +160,7 @@ export default async function PageAdminOrganisation(
         <div className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden
-            className="pastille-marque flex size-11 shrink-0 items-center justify-center rounded-full text-[15px]"
+            className="pastille-marque flex size-11 shrink-0 items-center justify-center rounded-full text-[length:var(--pas-corps)]"
           >
             {initiales(organisation.name)}
           </span>
@@ -226,7 +226,7 @@ export default async function PageAdminOrganisation(
       <ConsoleSection titre="Identité de l’organisation" description="Coordonnées et informations principales." icone="personnes">
         <div className="entete-carte">
 
-          <Link href={`${base}/profil`} className="lien-discret text-[12.5px]">
+          <Link href={`${base}/profil`} className="lien-discret text-[length:var(--pas-mention)]">
             Ouvrir son profil →
           </Link>
         </div>

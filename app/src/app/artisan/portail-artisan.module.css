@@ -5,15 +5,14 @@
 .workspace, .onboarding { min-height: 100svh; }
 .body { min-width: 0; }
 .sidebar { display: none; }
-.topbar { position: sticky; top: 0; z-index: 35; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px; border-bottom: 1px solid var(--filet); background: var(--ivoire); }
+.topbar { position: sticky; top: 0; z-index: 35; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px; background: var(--ivoire); }
 .topbarActions { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.help { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-width: var(--cible-tactile); min-height: var(--cible-tactile); border-radius: var(--rayon-bouton); color: var(--texte-secondaire); font-size: 14px; transition: background-color var(--duree-rapide) ease, color var(--duree-rapide) ease; }
+.help { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-width: var(--cible-tactile); min-height: var(--cible-tactile); border-radius: var(--rayon-bouton); color: var(--texte-secondaire); font-size: var(--pas-appui); transition: background-color var(--duree-rapide) ease, color var(--duree-rapide) ease; }
 .help:hover { background: var(--survol); color: var(--encre); }
 .help > span, .spaceLabel { display: none; }
 .mobileBrand { flex-shrink: 0; }
-:global(.gerimmo-prestige) .mobileBrand :global(.marque-gerimmo) { width: 64px; }
-.content { width: 100%; max-width: 1240px; margin-inline: auto; padding: 24px 20px 110px; }
-.content :global(.entete-page) { padding-bottom: 20px; margin-bottom: 0; align-items: center; }
+:global(.theme-thira) .mobileBrand :global(.marque-gerimmo) { width: 64px; }
+.content { width: 100%; max-width: var(--largeur-page); margin-inline: auto; padding: 20px 20px 110px; }
 /* `minmax(0, 1fr)` et pas la piste automatique : une piste `auto` prend la largeur de
    contenu minimale de sa carte, et le nom d'organisation (`truncate` = sur une ligne)
    la poussait à 432 px dans un écran de 390 — l'agenda et les demandes de devis
@@ -25,38 +24,38 @@
    est le lien : elle se soulève au survol, comme les cartes-liens des autres espaces. */
 .content :global(.artisan-mission), .content :global(.artisan-demande) { border: 1px solid var(--filet); border-radius: var(--rayon-carte); padding: 20px; background: var(--carte); box-shadow: var(--ombre-1); transition: transform var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe), border-color var(--duree-rapide) ease; }
 .content :global(.artisan-mission):hover, .content :global(.artisan-demande):hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--marque) 28%, var(--filet)); box-shadow: var(--ombre-2); }
-.pending, .refused { padding: 12px 24px; font-size: 14px; border-bottom: 1px solid; }
+.pending, .refused { padding: 12px 24px; font-size: var(--pas-appui); border-bottom: 1px solid; }
 .pending { background: var(--warning-soft); color: var(--warning-soft-foreground); border-color: var(--warning); }
 .refused { background: var(--destructive-soft); color: var(--destructive-soft-foreground); border-color: var(--destructive); }
 
 /* Titre d'écran : la même échelle que dans les autres espaces, à toutes les largeurs (jeton --titre-1). */
-:global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-corps) h1 { font-size: var(--titre-1); line-height: 1.2; }
+:global(.theme-thira) :is(.shell, .porte) :global(.artisan-corps) h1 { font-size: var(--titre-1); line-height: 1.2; }
 /* Libellés de champ : 15 px sur le terrain (lecture en plein soleil) ; au bureau, la mesure commune (12 px). */
-@media (max-width: 999px) { :global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-corps) label { font-size: 15px; } }
+@media (max-width: 999px) { :global(.theme-thira) :is(.shell, .porte) :global(.artisan-corps) label { font-size: var(--pas-corps); } }
 /* Cartes : le rayon du Design System (harmonie.css les ramenait à 12 px dans cet espace seulement). */
-:global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-carte) { border-radius: var(--rayon-carte); }
+:global(.theme-thira) :is(.shell, .porte) :global(.artisan-carte) { border-radius: var(--rayon-carte); }
 /* Titre de carte sur téléphone : la mesure des autres espaces (18 px), et non 22 px. */
-@media (max-width: 640px) { :global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-carte) h2 { font-size: 18px; } }
+@media (max-width: 640px) { :global(.theme-thira) :is(.shell, .porte) :global(.artisan-carte) h2 { font-size: var(--pas-sous-titre); } }
 /* Porte d'entrée sans session (inscription, invitation) : même papier, même largeur de lecture. */
 .porte { background: var(--creme); }
-.surtitre { margin-bottom: 6px; color: var(--prestige-champagne-texte); font-size: 12px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
+.surtitre { margin-bottom: 6px; color: var(--prestige-champagne-texte); font-size: var(--pas-mention); font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
 /* État vide (`.vide-guide`) : le dessin commun ; le corps reste à 15 px (lecture en plein soleil) et le motif de
    la marque garde sa place à droite. */
-:global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-vide) { border-radius: var(--rayon-carte); padding-right: 104px; }
-:global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-vide) :global(.titre) { font-size: var(--titre-3); }
-:global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-vide) :global(.explication) { font-size: 15px; color: var(--texte-secondaire); }
-:global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-vide) :global(.geste) { display: flex; margin-top: 14px; }
+:global(.theme-thira) :is(.shell, .porte) :global(.artisan-vide) { border-radius: var(--rayon-carte); padding-right: 104px; }
+:global(.theme-thira) :is(.shell, .porte) :global(.artisan-vide) :global(.titre) { font-size: var(--titre-3); }
+:global(.theme-thira) :is(.shell, .porte) :global(.artisan-vide) :global(.explication) { font-size: var(--pas-corps); color: var(--texte-secondaire); }
+:global(.theme-thira) :is(.shell, .porte) :global(.artisan-vide) :global(.geste) { display: flex; margin-top: 14px; }
 @media (max-width: 640px) {
-  :global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-vide) { padding-right: 72px; }
-  :global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-vide) :global(.geste) { margin-right: -54px; }
+  :global(.theme-thira) :is(.shell, .porte) :global(.artisan-vide) { padding-right: 72px; }
+  :global(.theme-thira) :is(.shell, .porte) :global(.artisan-vide) :global(.geste) { margin-right: -54px; }
 }
 
 /* Les quatre chiffres du jour. */
 .overview { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .metric { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; gap: 12px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); padding: 16px; background: var(--carte); box-shadow: var(--ombre-1); transition: transform var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe), border-color var(--duree-rapide) ease; }
 .metric:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--marque) 28%, var(--filet)); box-shadow: var(--ombre-2); }
-.metric strong { display: block; font-family: var(--font-titres), system-ui, sans-serif; font-size: 26px; line-height: 1.2; font-weight: 600; color: var(--encre); font-variant-numeric: lining-nums tabular-nums; }
-.metric small { display: block; color: var(--texte-secondaire); font-size: 13px; margin-top: 4px; }
+.metric strong { display: block; font-family: var(--font-titres), system-ui, sans-serif; font-size: var(--pas-titre); line-height: 1.2; font-weight: 600; color: var(--encre); font-variant-numeric: lining-nums tabular-nums; }
+.metric small { display: block; color: var(--texte-secondaire); font-size: var(--pas-mention); margin-top: 4px; }
 /* Un chiffre qui attend un geste : repère champagne (l'accent de la marque), pas une couleur d'alerte. */
 .metric[data-a-faire="true"] { border-color: var(--prestige-champagne); background: var(--or-clair); }
 .icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 12px; background: var(--ton-bleu-fond); color: var(--ton-bleu-encre); }
@@ -70,53 +69,50 @@
   .overview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1000px) {
-  .workspace { display: grid; grid-template-columns: 246px minmax(0, 1fr); }
+  .workspace { display: grid; grid-template-columns: var(--largeur-late) minmax(0, 1fr); }
   /* À l'écran, le fond du menu (bleu nuit, vignette de saison au pied) est posé par ambiances.css sur
      `.ambiance-menu-artisan`. Ce qui suit est le repli hors écran : la photo du quartier sous un voile bleu nuit
      (un voile posé sur une photo, écrit en jetons). tests/illustrations-referencees.test.ts exige que l'image reste
      référencée dans src/. */
   .sidebar { display: flex; flex-direction: column; position: sticky; top: 0; height: 100svh; overflow-y: auto; color: color-mix(in srgb, var(--sur-marque) 90%, transparent); background: linear-gradient(180deg, var(--nuit-menu) 0%, color-mix(in srgb, var(--nuit-menu) 98%, transparent) 22%, color-mix(in srgb, var(--nuit-menu) 82%, transparent) 48%, color-mix(in srgb, var(--nuit-menu) 82%, transparent) 82%, color-mix(in srgb, var(--nuit-menu) 95%, transparent) 100%), url('/illustrations/quartier-gerimmo-2026.jpg') 68% center / cover var(--nuit-menu); }
   .brand { display: flex; flex-direction: column; align-items: center; padding: 19px 24px 18px; margin-inline: 18px; border-bottom: 1px solid color-mix(in srgb, var(--sur-marque) 15%, transparent); }
-  :global(.gerimmo-prestige) .brand :global(.marque-gerimmo) { width: 158px; }
-  .brand > span:last-child { margin-top: 13px; color: var(--champagne-vif); font-size: 12px; text-transform: uppercase; letter-spacing: .16em; }
-  .desktopNav { padding: 18px 12px; display: grid; gap: 22px; }
-  .desktopNav p { padding: 0 12px 8px; color: color-mix(in srgb, var(--sur-marque) 70%, transparent); font-size: 12px; letter-spacing: .13em; text-transform: uppercase; font-weight: 600; }
+  :global(.theme-thira) .brand :global(.marque-gerimmo) { width: 142px; }
+  .brand > span:last-child { margin-top: 13px; color: var(--champagne-vif); font-size: var(--pas-mention); text-transform: uppercase; letter-spacing: .16em; }
+  .desktopNav { padding: 16px 14px; display: grid; gap: 18px; }
+  .desktopNav p { padding: 0 12px 8px; color: color-mix(in srgb, var(--sur-marque) 70%, transparent); font-size: var(--pas-mention); letter-spacing: .13em; text-transform: uppercase; font-weight: 600; }
   .desktopNav ul { display: grid; gap: 4px; }
-  .desktopNav a { display: flex; align-items: center; gap: 10px; min-height: var(--cible-tactile); padding: 10px 12px; border-radius: 8px; color: color-mix(in srgb, var(--sur-marque) 88%, transparent); font-size: 13px; }
+  .desktopNav a { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 16px; border-radius: var(--rayon-bouton); color: var(--sur-nuit-doux); font-size: var(--pas-corps); font-weight: 500; }
   .desktopNav a > svg { flex-shrink: 0; opacity: .85; }
   .desktopNav a:hover { background: var(--nuit-menu-survol); }
   /* L'entrée active : fond et liseré champagne, comme dans les trois autres menus. */
-  .desktopNav a[aria-current="page"] { color: var(--sur-marque); background: var(--nuit-menu-actif); box-shadow: inset 3px 0 var(--champagne-vif); font-weight: 600; }
-  .navBadge { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--or-filet); color: var(--encre); font-size: 11px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+  .desktopNav a[aria-current="page"] { color: var(--sur-marque); background: var(--nuit-menu-actif); box-shadow: inset 4px 0 0 var(--champagne-vif); font-weight: 600; }
+  .navBadge { margin-left: auto; min-width: 28px; padding: 1px 8px; border-radius: 999px; background: var(--champagne-vif); color: var(--encre); font-size: var(--pas-mention); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
   .navPoint { margin-left: auto; flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--champagne-vif); }
-  .sidebarFoot { margin-top: auto; padding: 16px 24px 22px; display: grid; gap: 18px; border-top: 1px solid color-mix(in srgb, var(--sur-marque) 13%, transparent); }
-  .sidebarFoot a { display: flex; align-items: center; gap: 10px; min-height: var(--cible-tactile); color: color-mix(in srgb, var(--sur-marque) 88%, transparent); font-size: 13px; }
-  .sidebarFoot > span { color: color-mix(in srgb, var(--sur-marque) 70%, transparent); font-size: 12px; }
+  .sidebarFoot { margin-top: auto; padding: 8px 16px 20px; display: grid; gap: 12px; }
+  .sidebarFoot > :is(a, button):not(:global(.coquille-compte)) { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 14px; border-radius: var(--rayon-bouton); color: var(--sur-nuit-doux); font-size: var(--pas-corps); font-weight: 500; }
   .mobileNav, .mobileBrand { display: none; }
-  .topbar { min-height: 72px; padding: 10px 32px; }
-  .spaceLabel { display: flex; align-items: center; gap: 9px; color: var(--texte-secondaire); font-size: 14px; }
+  .topbar { min-height: var(--hauteur-haut); padding: 13px var(--gouttiere); }
+  .spaceLabel { display: flex; align-items: center; gap: 9px; color: var(--texte-secondaire); font-size: var(--pas-appui); }
   .topbarActions { gap: 20px; }
-  .content { padding: 28px 32px 48px; }
-  :global(.gerimmo-prestige) :is(.shell, .porte) :global(.artisan-carte) { padding: 22px; }
+  .content { padding: 20px var(--marge-page) 64px; }
+  :global(.theme-thira) :is(.shell, .porte) :global(.artisan-carte) { padding: 22px; }
   /* Au bureau, les cibles reviennent à la mesure commune : 44 px, filet d'un pixel, corps des boutons au texte commun (14 px). */
-  :global(.gerimmo-prestige) :is(.shell, .porte) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { min-height: var(--cible-tactile); }
+  :global(.theme-thira) :is(.shell, .porte) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { min-height: var(--cible-tactile); }
   /* La zone de texte est dans la même liste que les champs : seule, sa règle perdait contre harmonie.css et gardait 2 px. */
-  :global(.gerimmo-prestige) :is(.shell, .porte) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) { border-width: 1px; }
-  :global(.gerimmo-prestige) :is(.shell, .porte) :is(button, a):global(.min-h-14),
-  :global(.gerimmo-prestige) :is(.shell, .porte) :is(button, a):global(.min-h-12) { min-height: var(--cible-tactile); border-width: 1px; font-size: var(--texte-bouton); }
+  :global(.theme-thira) :is(.shell, .porte) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) { border-width: 1px; }
+  :global(.theme-thira) :is(.shell, .porte) :is(button, a):global(.min-h-14),
+  :global(.theme-thira) :is(.shell, .porte) :is(button, a):global(.min-h-12) { min-height: var(--cible-tactile); border-width: 1px; font-size: var(--texte-bouton); }
   /* Un bouton pleine largeur garde une mesure de bouton sur grand écran, comme dans les autres espaces. */
-  :global(.gerimmo-prestige) :is(.shell, .porte) :is(button, a):global(.min-h-14):global(.w-full),
-  :global(.gerimmo-prestige) :is(.shell, .porte) :is(button, a):global(.min-h-12):global(.w-full) { max-width: 26rem; }
+  :global(.theme-thira) :is(.shell, .porte) :is(button, a):global(.min-h-14):global(.w-full),
+  :global(.theme-thira) :is(.shell, .porte) :is(button, a):global(.min-h-12):global(.w-full) { max-width: 26rem; }
 }
 @media (max-width: 699px) {
   .content { padding: 20px 16px 108px; }
   .topbar { padding-inline: 16px; }
-  /* L'en-tête est blanc à toutes les largeurs, comme dans les autres espaces : le repère de saison y reprend l'encre. */
-  .shell .topbar :global(.ambiance-repere) { background: var(--ambiance-encre); }
   .metric { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 12px; align-items: start; }
   .metric .icon { width: 28px; height: 28px; border-radius: 8px; }
-  .metric strong { font-size: 22px; }
-  .metric small { font-size: 12px; line-height: 1.4; }
+  .metric strong { font-size: var(--pas-section); }
+  .metric small { font-size: var(--pas-mention); line-height: 1.4; }
 }
 @media (prefers-reduced-motion: reduce) {
   .metric, .help, .content :global(.artisan-mission), .content :global(.artisan-demande) { transition: none; }
@@ -132,10 +128,34 @@
 @media (max-width: 699px) {
   .content :global(.artisan-semaine) { gap: 4px; }
   .content :global(.artisan-semaine) > li > :is(a, div) { padding-inline: 0; }
-  .content :global(.artisan-semaine) span:last-child { font-size: 12px; white-space: nowrap; }
+  .content :global(.artisan-semaine) span:last-child { font-size: var(--pas-mention); white-space: nowrap; }
 }
 
 /* Le rappel de présence dans le réseau, replié sous la file du jour. */
-.networkNote { border: 1px solid var(--filet); border-radius: var(--rayon-carte); padding: 8px 16px; background: var(--carte); box-shadow: var(--ombre-1); color: var(--texte-secondaire); font-size: 14px; }
+.networkNote { border: 1px solid var(--filet); border-radius: var(--rayon-carte); padding: 8px 16px; background: var(--carte); box-shadow: var(--ombre-1); color: var(--texte-secondaire); font-size: var(--pas-appui); }
 .networkNote summary { display: list-item; min-height: var(--cible-tactile); padding-block: 12px; cursor: pointer; color: var(--encre); font-weight: 600; }
 .networkNote p { margin-block: 8px; line-height: 1.6; }
+
+/* Poste de travail, à la souris : la même densité que les autres espaces (30/12/2026). */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .topbar { min-height: var(--hauteur-haut); padding-block: 4px; }
+  .content { padding-bottom: 40px; }
+  .content :global(.artisan-liste) { gap: 10px; }
+  .content :global(.artisan-mission), .content :global(.artisan-demande) { padding: 13px 16px; }
+  .content :global(.loc-accueil .artisan-liste) { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 1000px) and (hover: hover) and (pointer: fine) {
+  .brand { padding: 14px 18px 12px; }
+  :global(.theme-thira) .brand :global(.marque-gerimmo) { width: clamp(76px, 13dvh, 108px); }
+  .brand > span:last-child { margin-top: 8px; }
+  .desktopNav { padding: 12px 10px; gap: 12px; }
+  .desktopNav p { padding: 0 11px 4px; }
+  .desktopNav ul { gap: 2px; }
+  .desktopNav a { min-height: 34px; gap: 11px; padding: 0 11px; border-radius: 8px; line-height: 1.25; }
+  .desktopNav a > svg { width: 17px; height: 17px; }
+  .desktopNav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--champagne-vif); }
+  .navBadge { min-width: 20px; padding: 0 6px; }
+  .sidebarFoot { padding: 6px 10px 14px; gap: 6px; }
+  .sidebarFoot > :is(a, button):not(:global(.coquille-compte)) { min-height: 34px; gap: 11px; padding: 0 11px; }
+}

@@ -427,11 +427,9 @@ export default async function PageComptabilite(props: {
         )}
       </div>
 
-      <nav aria-label="Comptabilité" className="flex flex-wrap gap-2 border-b border-border pb-3">
+      <nav aria-label="Comptabilité" className="dossier-nav">
         {vues.map((v) => (
-          <Link key={v.id} href={hrefVue(v.id)} aria-current={vue === v.id ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-[var(--rayon-bouton)] px-4 py-2 text-sm font-semibold transition-colors ${vue === v.id
-              ? "bg-primary text-primary-foreground" : "border border-[var(--filet)] bg-card text-foreground hover:bg-[var(--survol)]"}`}>
+          <Link key={v.id} href={hrefVue(v.id)} aria-current={vue === v.id ? "page" : undefined} className="inline-flex min-h-11 items-center">
             {v.libelle}
           </Link>
         ))}

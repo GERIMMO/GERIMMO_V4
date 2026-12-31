@@ -238,14 +238,14 @@ export function ListeAlertes({
           {niveauUtile && <span className="etiquette-alerte">
             {CRITICITES[a.criticite] ?? a.criticite}
           </span>}
-          <div className={`${niveauUtile ? "mt-1.5 " : ""}text-[14.5px] font-semibold`}>{titreAlerteLisible(a.titre)}</div>
+          <div className={`${niveauUtile ? "mt-1.5 " : ""}text-[length:var(--pas-appui)] font-semibold`}>{titreAlerteLisible(a.titre)}</div>
           {/* Le contexte que l'alerte transporte (recette 21/08 : treize
               « État des lieux à réaliser » identiques, illisibles).
               Deux lignes plutôt qu'une coupe nette : sur un téléphone,
               `truncate` réduisait « Doublon possible : un incident du même
               type… » à « Doublon possible : un i… », qui n'apprend rien. */}
           {libelle && (
-            <div className="line-clamp-2 text-[13px] text-muted-foreground">
+            <div className="line-clamp-2 text-[length:var(--pas-mention)] text-muted-foreground">
               {libelle}
             </div>
           )}

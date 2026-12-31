@@ -44,18 +44,18 @@ export default async function PageLmnp({ params, searchParams }: {
   const conventionLue = personne ? await lireConventionJours(supabase, orgId, personne.id) : null;
   const resultat = personne && conventionLue ? await calculerLmnp(supabase, orgId, personne, annee, conventionLue.convention, { lireRecettesDeReference: true }) : null;
 
-  const titre = <>
+  const titre = <header>
     <Link href={`${base}/loyers#pour-mon-comptable`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
-    <div className="flex flex-wrap items-center gap-x-1">
+    <div className="entete-page"><div className="flex flex-wrap items-center gap-x-1">
       <TitreEcran rubrique="finances">Meublé au réel (LMNP)</TitreEcran>
       <InfoContextuelle libelle="Que couvre cette estimation ?">
         {MARQUE.nom} calcule, d’après vos choix, l’amortissement de vos biens, meubles et travaux et le résultat estimé de l’année.
       </InfoContextuelle>
-    </div>
+    </div></div>
     <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
       Estimation à vérifier avec votre comptable. Vous déposez vous-même votre déclaration 2031 sur impots.gouv.fr.
     </p>
-  </>;
+  </header>;
 
   if (!detenteurs) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">Impossible de lire les propriétaires de cet espace. Rechargez la page.</p></main>;
   if (!personne) return <main className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-7">{titre}<p>Aucun logement n’est encore rattaché à un propriétaire dans cet espace.</p></main>;

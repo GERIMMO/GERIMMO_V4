@@ -72,7 +72,7 @@ export function FormulaireCompteArtisan({ invitationId }: { invitationId?: strin
           defaultValue={etat.valeurs?.email ?? prerempli}
           className={CLASSE_CHAMP}
         />
-        <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           {invitationId
             ? "Utilisez l’adresse qui a reçu l’invitation : c’est avec elle que vous pourrez l’accepter."
             : "Si un gestionnaire a déjà créé votre fiche, utilisez l’adresse qu’il a enregistrée pour vous : c’est lui qui vous la rattache."}
@@ -90,7 +90,7 @@ export function FormulaireCompteArtisan({ invitationId }: { invitationId?: strin
 
       <Envoyer />
 
-      <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+      <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
         Déjà un compte ?{" "}
         <Link
           href={`/connexion?suite=${encodeURIComponent(suite)}`}

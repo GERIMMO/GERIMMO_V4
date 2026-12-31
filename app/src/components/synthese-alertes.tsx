@@ -234,7 +234,7 @@ export function SyntheseAlertes({
                                 </span>
                               )}
                               <span
-                                className={`${etiquetteUtile ? "mt-1.5 " : ""}block text-[14.5px] font-semibold leading-snug`}
+                                className={`${etiquetteUtile ? "mt-1.5 " : ""}block text-[length:var(--pas-appui)] font-semibold leading-snug`}
                               >
                                 {titreAlerteLisible(a.titre)}
                               </span>
@@ -243,7 +243,7 @@ export function SyntheseAlertes({
                                 // locataire : le répéter dessous n'ajoute rien
                                 // et coûte deux lignes sur un téléphone.
                                 !a.titre.includes(a.details.libelle) && (
-                                  <span className="line-clamp-2 block text-[13px] text-muted-foreground">
+                                  <span className="line-clamp-2 block text-[length:var(--pas-mention)] text-muted-foreground">
                                     {/* Texte écrit par la base, parfois avant Thira (audit du 10/12, ESP-07). */}
                                     {nomActuel(a.details.libelle)}
                                   </span>

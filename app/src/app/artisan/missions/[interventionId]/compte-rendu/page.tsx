@@ -131,7 +131,7 @@ export default async function PageComptePhoto(
 
           <Carte>
             <TitreSection>Avant et pendant (facultatif)</TitreSection>
-            <p className="mb-3 text-[0.9375rem] text-[var(--texte-secondaire)]">
+            <p className="mb-3 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
               Utile quand l’état d’origine explique le prix, ou quand on découvre
               autre chose en ouvrant. Le locataire consulte ces photos avant de vous
               noter.

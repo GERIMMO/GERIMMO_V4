@@ -57,7 +57,7 @@ export function ChoixEspace({
           aria-expanded={ouvert}
           className="flex w-full items-center gap-3 text-left"
         >
-          <span className="pastille-marque flex size-9.5 shrink-0 items-center justify-center rounded-full text-[13px]">
+          <span className="pastille-marque flex size-9.5 shrink-0 items-center justify-center rounded-full text-[length:var(--pas-mention)]">
             PR
           </span>
           <span className="min-w-0 flex-1">
@@ -136,7 +136,7 @@ export function ChoixEspace({
 
       {/* 2. Je suis artisan — l'entreprise s'inscrit depuis ce même compte. */}
       <Link href="/artisan/inscription" className="carte-espace">
-        <span className="pastille-marque flex size-9.5 shrink-0 items-center justify-center rounded-full text-[13px]">
+        <span className="pastille-marque flex size-9.5 shrink-0 items-center justify-center rounded-full text-[length:var(--pas-mention)]">
           AR
         </span>
         <span className="min-w-0 flex-1">
@@ -151,7 +151,7 @@ export function ChoixEspace({
       {/* 3. Locataire : rien à faire ici, c'est le bailleur (ou son gestionnaire)
           qui invite. Pas de bouton, donc pas de fausse promesse. */}
       <div className="carte-espace indisponible cursor-default">
-        <span className="pastille-marque flex size-9.5 shrink-0 items-center justify-center rounded-full text-[13px]">
+        <span className="pastille-marque flex size-9.5 shrink-0 items-center justify-center rounded-full text-[length:var(--pas-mention)]">
           LO
         </span>
         <span className="min-w-0 flex-1">

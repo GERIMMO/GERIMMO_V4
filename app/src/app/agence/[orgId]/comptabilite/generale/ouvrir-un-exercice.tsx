@@ -51,7 +51,7 @@ export function OuvrirUnExercice({ orgId, estProprietaire, personnes, aujourdhui
           <label className="grid gap-1 text-sm">Date d’ouverture<input required type="date" name="debut" className={CHAMP} max={aujourdhui} /></label>
           <label className="grid gap-1 text-sm">Date de clôture<input required type="date" name="fin" className={CHAMP} /></label>
         </div>
-        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" name="reprise" value="oui" />
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="reprise" value="oui" />
           <span>L’activité existait déjà. Je reprends les soldes de la comptabilité précédente.</span></label>
         <BoutonEnvoi className="btn-or min-h-11" enCours={attente} enCoursTexte="Ouverture…">Ouvrir l’exercice</BoutonEnvoi>
         {etat.erreur && <p role="alert" className="err">{etat.erreur}</p>}

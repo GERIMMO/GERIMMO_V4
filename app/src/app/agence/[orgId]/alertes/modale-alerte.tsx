@@ -166,7 +166,7 @@ export function ModaleAlerte({
             {geste.libelle}
             <span aria-hidden> →</span>
           </Link>
-          <p className="mt-2 mb-0 text-[13px] text-muted-foreground">
+          <p className="mt-2 mb-0 text-[length:var(--pas-mention)] text-muted-foreground">
             {geste.seFermeSeule
               ? "Faites-le et l’alerte se refermera d’elle-même : c’est le geste lui-même qui la clôt, pas cette fenêtre."
               : "Vous reviendrez clore l’alerte ici une fois le geste fait."}
@@ -234,7 +234,7 @@ export function ModaleAlerte({
           <button
             type="button"
             onClick={() => setClotureOuverte(true)}
-            className="lien-discret text-[13px]"
+            className="lien-discret text-[length:var(--pas-mention)]"
           >
             Déjà réglé en dehors de {MARQUE.nom} ? Clore à la main
           </button>
@@ -248,7 +248,7 @@ export function ModaleAlerte({
             Marquer traitée — ce qui a été fait
           </label>
           {geste?.seFermeSeule && (
-            <p className="mt-0 mb-1 text-[13px] text-muted-foreground">
+            <p className="mt-0 mb-1 text-[length:var(--pas-mention)] text-muted-foreground">
               À n’employer que si le geste a eu lieu ailleurs : déposé dans{" "}
               {MARQUE.nom}, il aurait fermé l’alerte tout seul.
             </p>

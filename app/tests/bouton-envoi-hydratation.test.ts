@@ -85,12 +85,12 @@ describe("BoutonEnvoi avant l'hydratation (D30 B)", () => {
     expect(html).toContain("border-border");
   });
 
-  it("respecte une infobulle de l'appelant et la roue d'un envoi en cours", () => {
+  it("respecte une infobulle de l'appelant et l'indicateur d'un envoi en cours", () => {
     expect(rendre(BoutonEnvoi, { envoiNatif: true, title: "Tout est prêt" }, "Envoyer")).toContain('title="Tout est prêt"');
     const enCours = rendre(BoutonEnvoi, { envoiNatif: true, enCours: true, enCoursTexte: "Envoi…" }, "Envoyer");
     expect(enCours).toMatch(/\bdisabled=""/);
     expect(enCours).toContain("Envoi…");
-    expect(enCours).toContain("animate-spin");
+    expect(enCours).toContain("icone-chargement");
   });
 });
 

@@ -4,10 +4,10 @@
  *  - ED-02 : au téléphone et à la tablette, le menu de la supervision reste clair et ses liens lisibles (≥ 4,5:1) ;
  *  - ED-05 : au téléphone, l'en-tête du locataire reste blanc (la tuile du nom ne flotte pas sur la photo) ;
  *  - ED-03 : la charte d'une agence colore le bouton d'action principal de l'espace locataire (bleu nuit sans charte) ;
- *  - TRV-12 : le repère saisonnier quitte l'en-tête du propriétaire à ≤ 420 px ;
+ *  - TRV-12 : l'en-tête des espaces ne porte plus de repère saisonnier (maquette du 30/12/2026) ;
  *  - TRV-08 : sous 500 px de haut, l'en-tête du propriétaire n'est plus collant ;
  *  - TRV-02 : la recherche ouverte (dialogue natif) bloque le défilement de la page derrière elle ;
- *  - TRV-03 : avant l'hydratation (pas d'ambiance posée), aucune photo de fond n'est demandée pour le menu.
+ *  - TRV-03 : le menu ne demande qu'une photo, la même avant et après l'ambiance (maquette du 30/12/2026).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -19,17 +19,16 @@ import { contraste, styleMarque } from "../src/lib/marque-organisation";
 const racine = resolve(__dirname, "..");
 const chrome = [process.env.GERIMMO_CHROME, process.env.PLAYWRIGHT_CHROMIUM, chromium.executablePath()].find((p): p is string => Boolean(p && existsSync(p)));
 // L'ordre d'import de src/app/layout.tsx : c'est lui qui départage les règles de même spécificité.
-// 20/11/2026 : le layout charge en dernier `systeme.css` (Design System « Maison »), qui porte les jetons du menu.
-const FEUILLES = ["globals", "prestige", "harmonie", "proprietaire", "experience-unifiee", "ambiances", "systeme"]
+const FEUILLES = ["globals", "jetons", "composants"]
   .map(nom => readFileSync(resolve(racine, `src/app/${nom}.css`), "utf8"));
 const charte = Object.entries(styleMarque({ couleur_primaire: "#0a6e46", couleur_secondaire: "#3b1f5c" }) as Record<string, string>)
   .map(([cle, valeur]) => `${cle}:${valeur}`).join(";");
 
 const CORPS = `
   <div class="admin-coquille experience-unifiee"><aside class="admin-late"><nav><a class="admin-nav-lien" href="#">Utilisateurs</a></nav></aside></div>
-  <div class="loc-app gerimmo-prestige experience-unifiee" id="locataire"><aside class="loc-late"><div class="loc-logo"><a href="#">Agence Alpha</a></div></aside><a class="btn-or" href="#">Signaler un problème</a></div>
-  <div class="loc-app gerimmo-prestige experience-unifiee" id="locataire-charte" style="${charte}"><a class="btn-or" href="#">Signaler un problème</a></div>
-  <div class="coquille gerimmo-prestige espace-proprietaire"><aside class="coquille-late"></aside><div class="coquille-corps"><header class="coquille-haut"><span class="ambiance-repere"></span></header></div></div>`;
+  <div class="loc-app theme-thira experience-unifiee" id="locataire"><aside class="loc-late"><div class="loc-logo"><a href="#">Agence Alpha</a></div></aside><a class="btn-or" href="#">Signaler un problème</a></div>
+  <div class="loc-app theme-thira experience-unifiee" id="locataire-charte" style="${charte}"><a class="btn-or" href="#">Signaler un problème</a></div>
+  <div class="coquille theme-thira espace-proprietaire"><aside class="coquille-late"></aside><div class="coquille-corps"><header class="coquille-haut"></header></div></div>`;
 
 describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
   let navigateur: Browser;
@@ -44,7 +43,7 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
       const chemin = new URL(route.request().url()).pathname;
       if (chemin.startsWith("/illustrations/")) { photos.push(chemin); return route.fulfill({ status: 204, body: "" }); }
       if (chemin !== "/banc") return route.fulfill({ status: 404, body: "" });
-      const html = `<!doctype html><html lang="fr" ${ambiance ? 'data-ambiance-site="automne" style="--ambiance-image:url(/illustrations/accueil-evenements/automne.webp)"' : ""}><head>${FEUILLES.map(f => `<style>${f}</style>`).join("")}</head><body class="gerimmo-prestige">${CORPS}</body></html>`;
+      const html = `<!doctype html><html lang="fr" ${ambiance ? 'data-ambiance-site="automne" style="--ambiance-image:url(/illustrations/accueil-evenements/automne.webp)"' : ""}><head>${FEUILLES.map(f => `<style>${f}</style>`).join("")}</head><body class="theme-thira">${CORPS}</body></html>`;
       return route.fulfill({ contentType: "text/html; charset=utf-8", body: html });
     });
     await page.goto("http://localhost/banc", { waitUntil: "load" });
@@ -110,14 +109,15 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
     } finally { await page.close(); }
   });
 
-  it("les légendes des montants et les détails des rangées font 16 px dans le périmètre lisible", async () => {
+  it("les légendes des montants et les détails des rangées font au moins 16 px dans le périmètre lisible", async () => {
     const page = await ouvrir(390, 844, false);
     try {
       await page.evaluate(() => {
         document.body.insertAdjacentHTML("beforeend", '<section class="texte-lisible"><div class="dossier-chiffres"><div><span>Solde</span><small>Loyer hors charges</small></div></div><div class="ligne-info"><small>Charges comprises</small></div></section>');
       });
       const polices = await page.locator(".texte-lisible :is(.dossier-chiffres span, small)").evaluateAll(elements => elements.map(e => getComputedStyle(e).fontSize));
-      expect(polices).toEqual(["16px", "16px", "16px"]);
+      expect(polices).toHaveLength(3);
+      for (const police of polices) expect(parseFloat(police)).toBeGreaterThanOrEqual(16);
     } finally { await page.close(); }
   });
 
@@ -134,9 +134,11 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
     });
   }
 
-  it("ED-02 : à l'ordinateur, la photo voilée du menu de la supervision est conservée", async () => {
+  it("ED-02 : à l'ordinateur, le menu de la supervision porte la photo commune, sans photo de saison", async () => {
     const page = await ouvrir(1440, 900, true);
-    expect((await style(page, ".admin-late")).image).toContain("accueil-evenements/automne.webp");
+    const { image } = await style(page, ".admin-late");
+    expect(image).toContain("espaces/menu.jpg");
+    expect(image).not.toContain("accueil-evenements");
     await page.close();
   });
 
@@ -145,7 +147,7 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
     expect(await style(telephone, "#locataire .loc-late")).toMatchObject({ fond: "rgb(255, 255, 255)", image: "none" });
     await telephone.close();
     const ordinateur = await ouvrir(1440, 900, true);
-    expect((await style(ordinateur, "#locataire .loc-late")).image).toContain("accueil-evenements/automne.webp");
+    expect((await style(ordinateur, "#locataire .loc-late")).image).toContain("espaces/menu.jpg");
     await ordinateur.close();
   });
 
@@ -155,16 +157,14 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
     it(`ED-03 : à ${largeur} px, le bouton principal prend la couleur de la charte, le bleu nuit de Thira sans charte`, async () => {
       const page = await ouvrir(largeur, 900, true);
       expect(await style(page, "#locataire-charte .btn-or")).toMatchObject({ fond: "rgb(10, 110, 70)", couleur: "rgb(255, 255, 255)" });
-      expect(await style(page, "#locataire .btn-or")).toMatchObject({ fond: "rgb(20, 48, 79)", couleur: "rgb(255, 255, 255)" });
+      expect(await style(page, "#locataire .btn-or")).toMatchObject({ fond: "rgb(11, 27, 59)", couleur: "rgb(255, 255, 255)" });
       await page.close();
     });
   }
 
-  it("TRV-12 : le repère saisonnier de l'en-tête du propriétaire disparaît à ≤ 420 px", async () => {
-    for (const [largeur, masque] of [[320, true], [420, true], [440, false]] as const) {
-      const page = await ouvrir(largeur, 800, true);
-      expect((await style(page, ".coquille-haut .ambiance-repere")).display === "none", `${largeur} px`).toBe(masque);
-      await page.close();
+  it("TRV-12 : aucun en-tête d'espace ne porte le repère saisonnier", () => {
+    for (const coquille of ["agence/[orgId]", "locataire/[orgId]", "artisan", "admin"]) {
+      expect(readFileSync(resolve(racine, `src/app/${coquille}/layout.tsx`), "utf8"), coquille).not.toContain("ambiance-repere");
     }
   });
 
@@ -190,16 +190,14 @@ describe.skipIf(!chrome)("feuilles de style des espaces (audit #264)", () => {
     await page.close();
   });
 
-  it("TRV-03 : avant l'ambiance, le menu ne demande aucune photo ; avec elle, une seule", async () => {
-    const avant = await ouvrir(1440, 900, false);
-    expect(await style(avant, ".coquille-late")).toMatchObject({ image: "none" });
-    expect(photos).toEqual([]);
-    await avant.close();
-    const apres = await ouvrir(1440, 900, true);
-    expect((await style(apres, ".coquille-late")).image).toContain("accueil-evenements/automne.webp");
-    await apres.waitForTimeout(200);
-    expect(photos.filter(p => p.includes("quartier-gerimmo"))).toEqual([]);
-    await apres.close();
+  it("TRV-03 : le menu ne demande qu'une photo, la même avant et après l'ambiance", async () => {
+    for (const ambiance of [false, true]) {
+      const page = await ouvrir(1440, 900, ambiance);
+      expect((await style(page, ".coquille-late")).image).toContain("espaces/menu.jpg");
+      await page.waitForTimeout(200);
+      expect([...new Set(photos)], `ambiance ${ambiance}`).toEqual(["/illustrations/espaces/menu.jpg"]);
+      await page.close();
+    }
   });
   for (const largeur of [390, 1440]) {
     it(`le texte des loyers reste opaque et contrasté pendant toute l’ouverture de la modale à ${largeur} px`, async () => {

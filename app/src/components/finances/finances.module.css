@@ -1,0 +1,101 @@
+/* Finances du propriétaire, d'après la maquette validée le 30/12/2026. Jetons uniquement. */
+.chiffres { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 18px 26px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
+.chiffres dl { display: grid; flex: 1 1 560px; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 12px 24px; margin: 0; }
+.chiffres dt { color: var(--texte-secondaire); font-size: var(--pas-corps); }
+.chiffres dd { margin: 0; font-size: var(--pas-chiffre); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.chiffres dd a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.chiffres [data-ton="bon"] { color: var(--success-soft-foreground); }
+.chiffres [data-ton="suite"] { color: var(--palette-bleu); }
+.chiffres [data-ton="urgent"], .grille td[data-ton="urgent"] { color: var(--destructive-soft-foreground); }
+
+.selection { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.selection button { cursor: pointer; }
+
+/* Les trois vues : un choix parmi trois, comme les filtres des autres listes. */
+.onglets { display: inline-flex; max-width: 100%; padding: 3px; border-radius: 13px; background: var(--palette-panneau); box-shadow: inset 0 0 0 1px var(--filet); }
+.onglets a { display: flex; align-items: center; justify-content: center; min-height: var(--cible-tactile); padding: 4px 16px; border-radius: 10px; font-size: var(--pas-corps); font-weight: 600; line-height: 1.25; text-align: center; }
+.onglets a[aria-current] { background: var(--carte); box-shadow: var(--ombre-1); }
+
+.barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.barre form { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.barre select { min-height: var(--cible-tactile); max-width: 260px; padding: 0 12px; border: 1px solid var(--filet-champ); border-radius: var(--rayon-champ); background: var(--carte); font-size: var(--pas-corps); }
+
+.grille { min-width: 0; }
+.grille > header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 24px; margin-bottom: 10px; }
+.grille h2 { margin: 0; font-size: var(--titre-2); line-height: 1.3; }
+.grille header p { color: var(--texte-secondaire); font-size: var(--pas-corps); }
+.grille header ul { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 0; padding: 0; list-style: none; font-size: var(--pas-appui); }
+.grille header li { display: inline-flex; align-items: center; gap: 8px; }
+.grille header i { width: 14px; height: 14px; border: 2px solid var(--filet-champ); border-radius: 4px; }
+.vide { padding: 14px 0; color: var(--texte-secondaire); font-size: var(--pas-corps); }
+.grille table { width: 100%; border-collapse: collapse; font-size: var(--pas-corps); font-variant-numeric: tabular-nums; }
+.grille thead th { padding: 8px 2px; border-bottom: 1px solid var(--filet-champ); color: var(--texte-secondaire); font-size: var(--pas-mention); font-weight: 500; text-align: center; }
+.grille thead th:first-child { padding-left: 8px; font-size: var(--pas-appui); text-align: left; }
+.grille thead th:last-child { padding-right: 8px; font-size: var(--pas-appui); text-align: right; }
+.grille tbody tr { border-bottom: 1px solid var(--filet); }
+.grille tbody tr:last-child { border-bottom: 0; }
+.grille tbody th { padding: 7px 8px; font-weight: 700; text-align: left; overflow-wrap: break-word; }
+.grille tbody th a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.grille tbody th small { display: block; color: var(--texte-secondaire); font-size: var(--pas-appui); font-weight: 400; }
+.grille tbody td { padding: 0; text-align: center; }
+.grille tbody td:last-child { padding: 7px 8px; color: var(--texte-secondaire); text-align: right; white-space: nowrap; }
+.grille tbody td[data-ton="urgent"]:last-child { color: var(--destructive-soft-foreground); font-weight: 700; }
+/* La cible fait 44 px, le carré visible 26. */
+.case { position: relative; display: inline-grid; vertical-align: middle; place-items: center; width: 44px; height: 44px; color: var(--palette-blanc); }
+.case::before { position: absolute; z-index: 0; width: 26px; height: 26px; border: 2px solid var(--filet); border-radius: 7px; content: ""; }
+.case > svg { position: relative; z-index: 1; }
+.case[data-etat="partiel"] { color: var(--encre); }
+.case[data-etat="avenir"]::before { border-color: var(--filet-champ); }
+.grille [data-etat="recu"]:is(.case)::before, .grille li[data-etat="recu"] i { border-color: var(--success); background: var(--success); }
+.grille [data-etat="partiel"]:is(.case)::before, .grille li[data-etat="partiel"] i { border-color: var(--palette-barre-attente); background: var(--palette-barre-attente); }
+.grille [data-etat="attendu"]:is(.case)::before, .grille li[data-etat="attendu"] i { border-color: var(--destructive); background: var(--carte); }
+a.case:hover::before { box-shadow: 0 0 0 3px var(--palette-bleu-fond); }
+.case:focus-visible { outline: 3px solid var(--prestige-champagne-texte); outline-offset: -3px; border-radius: 10px; }
+.grille > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; margin-top: 6px; }
+.grille > footer :is(a, button) { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-corps); text-decoration: underline; text-underline-offset: 4px; }
+.grille > footer button { color: var(--palette-bleu); font-weight: 600; }
+
+@media (max-width: 1099px) and (hover: hover) and (pointer: fine) { .case { width: 34px; } }
+/* Sans la place de douze colonnes, chaque locataire devient un bloc : son nom, ce qu'il doit, puis deux rangées de six mois. */
+@media (max-width: 899px) {
+  .chiffres { padding: 16px; }
+  .chiffres dl { flex-basis: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grille thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .grille table, .grille tbody { display: block; }
+  .grille tbody tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; padding: 10px 0; }
+  .grille tbody th { grid-column: 1 / 9; padding-inline: 0; }
+  .grille tbody td:last-child { grid-column: 9 / -1; grid-row: 1; padding-inline: 0; }
+  .grille tbody td[data-mois] { display: grid; justify-items: center; }
+  .grille tbody td[data-mois]::after { margin-top: -8px; color: var(--texte-secondaire); font-size: var(--pas-mention); content: attr(data-mois); }
+}
+@media (max-width: 640px) {
+  .chiffres > div, .barre form, .barre nav { width: 100%; }
+  .barre select { flex: 1 1 0; min-width: 0; }
+  .onglets a { flex: 1; padding-inline: 8px; }
+  .grille tbody td[data-mois] { grid-column: span 2; }
+  .case { width: 44px; }
+}
+@media (max-width: 240px) { .chiffres dl { grid-template-columns: minmax(0, 1fr); } .grille tbody td[data-mois] { grid-column: span 3; } }
+
+/* Ce que la maquette ne montre pas reste à portée, replié. */
+.repli { border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); }
+.repli > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 18px; font-size: var(--pas-corps); font-weight: 600; cursor: pointer; list-style: none; }
+.repli > summary::-webkit-details-marker { display: none; }
+.repli > summary > span { color: var(--texte-secondaire); font-weight: 500; }
+.repli[open] > summary { border-bottom: 1px solid var(--filet); }
+.repli > div > section { border: 0; box-shadow: none; }
+
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .chiffres { padding: 11px 18px; }
+  .onglets { padding: 2px; border-radius: 9px; }
+  .onglets a { min-height: 26px; padding: 2px 14px; border-radius: 7px; font-weight: 500; }
+  .onglets a[aria-current] { font-weight: 600; }
+  .barre select { min-height: 32px; border-radius: 8px; }
+  .grille > header { margin-bottom: 4px; }
+  .grille thead th { padding-block: 5px; border-color: var(--filet); }
+  .grille tbody :is(th, td:last-child) { padding-block: 5px; line-height: 1.35; }
+  .case { height: 34px; }
+  .case::before { width: 20px; height: 20px; border-width: 1.5px; border-radius: 6px; }
+  .case > svg { width: 13px; height: 13px; }
+  .repli > summary { min-height: 38px; }
+}

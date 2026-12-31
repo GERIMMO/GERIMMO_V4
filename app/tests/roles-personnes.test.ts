@@ -5,11 +5,14 @@
  * mandats. La liste doit dire qui est qui — et se chercher sans se soucier des
  * accents ni de l'ordre des mots.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { correspond, correspondFichePersonne, normaliser, rolesDePersonne, sansRoleEnCours } from "../src/lib/roles-personnes";
+import { loyersDeLAnnee, phraseDesLoyers } from "@/lib/loyers-annee";
 import { AnnuaireProprietaire } from "../src/app/agence/[orgId]/personnes/annuaire-proprietaire";
+
+vi.mock("next/navigation", async (original) => ({ ...await original<object>(), useRouter: () => ({ push: () => undefined }) }));
 
 const vide = new Set<string>();
 const liens = (l: Partial<Record<keyof Parameters<typeof rolesDePersonne>[1], string[]>>) => ({
@@ -97,7 +100,7 @@ describe("recherche", () => {
   });
 });
 
-describe("filtres de la liste « Locataires & garants » (audit #264, FL-09)", () => {
+describe("filtres de Personnes chez le propriétaire (audit #264, FL-09 ; maquette du 30/12/2026)", () => {
   // La fiche d'un bail en préparation était nommée « Locataire · bail en
   // préparation » mais ne tombait dans aucun filtre de rôle : les compteurs ne
   // se recoupaient plus et elle n'apparaissait que sous « Toutes les fiches ».
@@ -107,23 +110,36 @@ describe("filtres de la liste « Locataires & garants » (audit #264, FL-09)", (
   });
   const compteurs = (html: string) => Object.fromEntries(
     [...html.matchAll(/<button[^>]*aria-pressed[^>]*>(.*?)<\/button>/g)]
-      .map(([, contenu]) => /^(.*?)(\d+)$/.exec(contenu.replace(/<[^>]+>/g, ""))!)
+      .map(([, contenu]) => /^(.*?), (\d+)$/.exec(contenu.replace(/<[^>]+>/g, ""))!)
       .map(([, libelle, nombre]) => [libelle, Number(nombre)]),
   );
 
-  it("range la fiche d'un bail en préparation sous « Sans bail en cours »", () => {
+  it("range toute fiche sans location en cours sous « Autres » : les deux filtres se partagent la liste", () => {
     const html = renderToStaticMarkup(createElement(AnnuaireProprietaire, {
       orgId: "o", listeIllisible: false, personnes: [
         fiche("Alice", "Locataire"),
         fiche("Chloé", "Locataire · bail en préparation"),
         fiche("Paul", "Garant · bail en préparation"),
         fiche("Lucas"),
-        { ...fiche("Claire", "Locataire"), bailEnPreparation: true },
+        { ...fiche("Claire", "Locataire"), bailEnPreparation: true, location: { lot: "Appartement 2", bien: "Lilas", loyer: { texte: "Attendu", ton: "urgent" as const }, attendu: true, fin: "12 janv. 2027", finProche: true } },
         fiche("Jean", "Propriétaire"),
       ],
     }));
     expect(compteurs(html)).toEqual({
-      "Toutes les fiches": 6, Locataires: 2, Garants: 0, Propriétaires: 1, "Baux en préparation": 3, "Sans bail en cours": 3,
+      Toutes: 6, Locataires: 2, "Loyer attendu": 1, "Bail qui finit": 1, Autres: 4,
     });
+    // Le rôle reste écrit sur chaque ligne sans location.
+    expect(html).toContain("Garant · bail en préparation");
+    expect(html).toContain("Sans bail en cours");
+  });
+});
+
+describe("les loyers de l'année dans la fiche en bref", () => {
+  const terme = (mois: string, du: number, couvert: number, statut: string) => ({ periode: `2026-${mois}-01`, montant_du: du, montant_couvert: couvert, statut });
+  it("un mois sans échéance n'est ni payé ni dû ; un loyer à venir n'est pas un retard", () => {
+    const cases = loyersDeLAnnee([terme("02", 860, 400, "partiel"), terme("03", 860, 860, "paye"), terme("10", 860, 0, "non_du"), terme("11", 860, 0, "impaye"), terme("12", 860, 0, "attendu")], 2026);
+    expect(cases.map(c => c.etat)).toEqual(["vide", "partiel", "recu", "vide", "vide", "vide", "vide", "vide", "vide", "vide", "attendu", "avenir"]);
+    expect(phraseDesLoyers(cases)).toBe("Novembre attendu, 1 mois payé en partie");
+    expect(phraseDesLoyers(loyersDeLAnnee([terme("03", 860, 860, "paye")], 2026))).toBeNull();
   });
 });

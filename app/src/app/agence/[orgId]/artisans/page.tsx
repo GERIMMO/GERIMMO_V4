@@ -86,7 +86,7 @@ export default async function PageArtisans(props: PageProps<"/agence/[orgId]/art
   const bailleurDirect = role === "proprietaire_direct";
   // Le carnet d’invitations est réservé au titulaire. La supervision consulte
   // les relations existantes ci-dessous, sans appeler cette RPC propriétaire.
-  if (bailleurDirect && !traverseeLectureSeule) return <CarnetProprietaire orgId={orgId} />;
+  if (bailleurDirect && !traverseeLectureSeule) return <CarnetProprietaire orgId={orgId} sel={sel} />;
   const chezVous = bailleurDirect ? "votre parc" : "votre agence";
 
   const { data: relationsBrutes, error: erreurRelations } = await supabase

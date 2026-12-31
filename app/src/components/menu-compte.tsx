@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { FormulaireDeconnexion } from "@/components/formulaire-deconnexion";
 import { PurgerCopiesAutresComptes } from "@/components/purger-copies-autres-comptes";
@@ -86,6 +87,7 @@ export function MenuCompte({
         <span className="loc-avat">
           {initiales || "◇"}
         </span>
+        <ChevronDown className="menu-compte-chevron" size={17} aria-hidden="true" />
         <span className="sr-only">Mon compte — ouvrir le menu</span>
       </button>
 

@@ -234,7 +234,7 @@ export async function FilActivite({
                   coupe à une ligne amputait le titre que le téléphone
                   affichait en entier. */}
               <span className="min-w-0 flex-1">
-                <b className="line-clamp-2 text-[13.5px] font-medium">{e.titre}</b>
+                <b className="line-clamp-2 text-[length:var(--pas-appui)] font-medium">{e.titre}</b>
                 <span className="line-clamp-2 text-xs text-muted-foreground sm:line-clamp-1">{e.detail}</span>
               </span>
               {nouveauDistingue && estRecent(e.ts) && (

@@ -17,6 +17,7 @@ import { compterIncidentsOuverts } from "@/lib/incidents-verifications";
 import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { ROLES_RESPONSABLES, aujourdhuiParis } from "@/lib/ged";
 import { navigationEspace, type RoleEspace } from "@/lib/navigation-espace";
+import { FournisseurDetenteur, LienDetenteur } from "@/components/detenteur-courant";
 import { BarreBasse, BarreLaterale } from "@/components/barre-laterale";
 import { MarqueOrganisation } from "@/components/marque-organisation";
 import { styleMarque } from "@/lib/marque-organisation";
@@ -250,7 +251,7 @@ export default async function LayoutAgence({
   const aFaire = portefeuilleIllisible ? 0 : actionsDuJour.total;
   const messagesALire = messagesNonLus ?? 0;
 
-  return (
+  const coquille = (
     <FournisseurRacineEspace racine={racine}>
     <div className={`coquille theme-thira ${estProprietaire ? "espace-proprietaire" : "experience-unifiee"}`} style={estProprietaire ? undefined : styleMarque(organisation)}>
       {estProprietaire && <LienContenu />}
@@ -288,16 +289,16 @@ export default async function LayoutAgence({
           </LienAssistance>}
           {/* Maquette du 30/12/2026 : messages et choses à faire, à portée de main sur chaque page. Les compteurs sont ceux
               du menu ; un téléphone les lit dans sa barre basse. */}
-          <Link href={`${base}/messages`} className="raccourci-haut max-[640px]:hidden!">
+          <LienDetenteur href={`${base}/messages`} className="raccourci-haut max-[640px]:hidden!">
             <MessageCircle aria-hidden="true" />
             <span className="sr-only">Messages{messagesALire > 0 ? ` : ${messagesALire} à lire` : ""}</span>
             {messagesALire > 0 && <span className="raccourci-haut-compteur" aria-hidden="true">{messagesALire > 99 ? "99+" : messagesALire}</span>}
-          </Link>
-          {estProprietaire && <Link href={`${base}/alertes`} className="raccourci-haut max-[640px]:hidden!">
+          </LienDetenteur>
+          {estProprietaire && <LienDetenteur href={`${base}/alertes`} className="raccourci-haut max-[640px]:hidden!">
             <Bell aria-hidden="true" />
             <span className="sr-only">À faire{aFaire > 0 ? " : des actions vous attendent" : ""}</span>
             {aFaire > 0 && <span className="raccourci-haut-point" aria-hidden="true" />}
-          </Link>}
+          </LienDetenteur>}
           <MenuCompte
             initiales={initiales}
             titre={traverseeLectureSeule ? "Superadmin · consultation" : estProprietaire ? "Espace propriétaire" : organisation.name}
@@ -365,4 +366,6 @@ export default async function LayoutAgence({
     </div>
     </FournisseurRacineEspace>
   );
+  // Le détenteur choisi suit le menu : chez le propriétaire seulement, les autres espaces n'ont pas ce filtre.
+  return estProprietaire && !traverseeLectureSeule ? <FournisseurDetenteur base={base}>{coquille}</FournisseurDetenteur> : coquille;
 }

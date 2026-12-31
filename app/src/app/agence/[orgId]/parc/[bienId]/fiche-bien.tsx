@@ -1,3 +1,4 @@
+import { LienDetenteur } from "@/components/detenteur-courant";
 import { DepliantBien } from "./depliant-bien";
 import styles from "./fiche-bien.module.css";
 import { lireLiensConsommations } from "@/lib/lecture-consommations";
@@ -308,7 +309,7 @@ export async function FicheBien({ orgId, bienId, decompte, lotFacture, integree 
   return (
     <FenetreLotProvider orgId={orgId} estProprietaire={estProprietaire}>
       <Conteneur className={`${estProprietaire?styles.fiche:""} ${integree ? "bien-visuel space-y-4" : "mx-auto w-full max-w-5xl bien-visuel space-y-[1.125rem] p-4 sm:p-7"}`}>
-      {!integree && <Link href={`${base}/parc`} className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-primary">← {libelleParc}</Link>}
+      {!integree && <LienDetenteur href={`${base}/parc`} className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-primary">← {libelleParc}</LienDetenteur>}
       <header className="bien-visuel-entete">
         <div className="bien-visuel-identite">
           <span className="bien-visuel-embleme"><IconeTrait nom={estImmeuble ? "parc" : "maison"} /></span>

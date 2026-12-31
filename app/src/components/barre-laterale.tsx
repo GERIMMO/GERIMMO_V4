@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { MarqueOrganisation } from "@/components/marque-organisation";
+import { LienDetenteur } from "@/components/detenteur-courant";
 import { PastilleCompte } from "@/components/pastille-compte";
 import { Tiroir } from "@/components/ui/tiroir";
 import { IconeTrait } from "@/components/icone-trait";
@@ -47,7 +48,7 @@ function Badge({ e }: { e: EntreeNav }) {
 function Entree({ e, active, onClick }: { e: EntreeNav; active: boolean; onClick?: () => void }) {
   const nb = e.badge ?? 0;
   return (
-    <Link
+    <LienDetenteur
       href={e.href}
       className={active ? "actif" : undefined}
       aria-current={active ? "page" : undefined}
@@ -58,7 +59,7 @@ function Entree({ e, active, onClick }: { e: EntreeNav; active: boolean; onClick
       <span className="lib">{e.libelle}</span>
       {e.pastille ?? <Badge e={e} />}
       {nb > 0 && <span className="sr-only"> — {sensDuBadge(e)}</span>}
-    </Link>
+    </LienDetenteur>
   );
 }
 
@@ -108,9 +109,9 @@ export function BarreLaterale({
   return (
     <>
       <div className="coquille-marque">
-        <Link href={`${racine}/${orgId}`} className="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden">
+        <LienDetenteur href={`${racine}/${orgId}`} className="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden">
           <MarqueOrganisation marque={{ nom_portail: marque?.nom, logo_url: marque?.logoUrl }} /><span className="sr-only"> — Tableau de bord</span>
-        </Link>
+        </LienDetenteur>
       </div>
 
       {organisations.length > 1 && (
@@ -226,7 +227,7 @@ export function BarreBasse({
     <>
       <nav className="coquille-basse" aria-label={`${espace} (téléphone)`}>
         {rapides.map((e) => (
-          <Link
+          <LienDetenteur
             key={e.href}
             href={e.href}
             className={e === active ? "actif" : undefined}
@@ -236,7 +237,7 @@ export function BarreBasse({
             <span>{e.court ?? e.libelle}</span>
             <Badge e={e} />
             <span className="sr-only">{e.court && e.court !== e.libelle ? ` — ${e.libelle}` : ""}{(e.badge ?? 0) > 0 ? ` — ${sensDuBadge(e)}` : ""}</span>
-          </Link>
+          </LienDetenteur>
         ))}
         {/* `data-assistance` : sur téléphone, « Menu » est le chemin vers l'aide ;
             l'ouvrir ne remplace pas la dernière action rapportée avec la demande. */}

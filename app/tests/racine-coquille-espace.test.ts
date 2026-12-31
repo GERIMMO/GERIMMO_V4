@@ -34,7 +34,7 @@ function adresses(v: unknown): string[] {
   return [];
 }
 
-vi.mock("next/navigation", () => ({ redirect: m.redirect, usePathname: () => "/", useSelectedLayoutSegment: m.segment, useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ redirect: m.redirect, usePathname: () => "/", useSearchParams: () => new URLSearchParams(), useSelectedLayoutSegment: m.segment, useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/espace", () => ({ verifierAccesEspace: m.acces }));
 // La classe de la panne reste la vraie : les écrans la reconnaissent (PA-ERREUR-04, portefeuille-indisponible-complements.test.ts).
 vi.mock("@/lib/portefeuille", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/portefeuille")>()), lotsDuPortefeuille: async () => null }));

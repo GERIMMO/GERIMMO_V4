@@ -1,5 +1,5 @@
+import { LienDetenteur } from "@/components/detenteur-courant";
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { Mail, Phone, MapPin, UserRound } from "lucide-react";
 import { initiales, nomComplet, type RolePersonne } from "@/lib/roles-personnes";
 import { estPersonnePhysique, normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
@@ -21,7 +21,7 @@ export function PresentationPersonne({ personne, roles, sansRole, retour, editio
   const adresse = [personne.address_line1, [personne.postal_code, personne.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const adresseComplete = Boolean(personne.address_line1 && personne.postal_code && personne.city);
   return <>
-    <Link className={styles.retour} href={retour.href}>← {retour.libelle}</Link>
+    <LienDetenteur className={styles.retour} href={retour.href}>← {retour.libelle}</LienDetenteur>
     <section className={styles.profil} aria-labelledby="nom-personne">
       <header className={styles.entete}>
         <span className={styles.avatar} aria-hidden="true">{initiales(personne.nom, personne.prenom)}</span>

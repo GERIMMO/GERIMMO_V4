@@ -68,7 +68,7 @@ export function MessagerieProprietaire({ orgId, fils, selection, conversation, a
             {(recherche || nonLuesSeulement) && <button type="button" onClick={() => { setRecherche(""); setNonLuesSeulement(false); }}>Afficher toutes les conversations</button>}
           </div>}
         </div>
-        <Link href={`${base}/personnes`} className={styles.annuaireLien}><UsersRound size={16} aria-hidden="true" />Personnes<ArrowRight size={14} aria-hidden="true" /></Link>
+        <Link href={avecDetenteur(`${base}/personnes`, detenteur)} className={styles.annuaireLien}><UsersRound size={16} aria-hidden="true" />Personnes<ArrowRight size={14} aria-hidden="true" /></Link>
       </section>}
 
       <section className={styles.conversation} aria-label={ouverte ? `Conversation avec ${[ouverte.prenom, ouverte.nom].filter(Boolean).join(" ")}` : "Vos échanges"}>
@@ -84,7 +84,7 @@ export function MessagerieProprietaire({ orgId, fils, selection, conversation, a
           <MessageCircle size={30} strokeWidth={1.4} aria-hidden="true" />
           <h2>{fils.length ? "Ouvrez une conversation" : "Aucun échange pour l’instant"}</h2>
           <p>{fils.length ? "Sélectionnez un locataire pour lire ses messages et lui répondre." : "Choisissez un locataire pour lui écrire depuis sa fiche."}</p>
-          {!fils.length && <Link href={`${base}/personnes`} className="btn-or"><PenLine size={16} aria-hidden="true" />Nouveau message</Link>}
+          {!fils.length && <Link href={avecDetenteur(`${base}/personnes`, detenteur)} className="btn-or"><PenLine size={16} aria-hidden="true" />Nouveau message</Link>}
         </div>}
       </section>
     </div>

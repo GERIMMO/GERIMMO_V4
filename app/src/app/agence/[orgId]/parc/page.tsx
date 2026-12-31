@@ -194,10 +194,6 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
   // Audit des écrans du 05/12 (P-08) : l'impayé ÉCHU de chaque bien, par la règle de « Loyers & charges » (termes échus et
   // non couverts, tous mois confondus, baux repris au décompte exclus). Lecture en échec : dite, jamais « aucun impayé ».
   const retardsParc = lignesMois ? await chargerRetardsARelancer(supabase, orgId, lignesMois, aujourdhuiParis()) : null;
-  const impayesDesBiens = retardsParc && !retardsParc.erreur && lignesMois
-    ? impayesParBien(retardsParc.baux, new Map(lignesMois.map(l => [l.bail_id, l.lot_id])),
-      new Map(biensVisibles.flatMap(b => b.lotsVisibles.map(l => [l.id, b.id] as const))))
-    : null;
 
   const totalBlocages = (blocagesParc ?? []).filter((l: { lot_id: string }) => lotsConnus.has(l.lot_id))
     .reduce((n: number, l: { blocages: string[] | null }) => n + new Set((l.blocages ?? []).map(message => etiqueterNiveau(resumerBlocage(message), message))).size, 0);
@@ -217,7 +213,15 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
   // « Tout le patrimoine », ou les biens d'un seul détenteur (nom propre, SCI) : le choix vit dans l'adresse.
   const detenteurs = estProprietaire && !erreurDetentions ? listerDetenteurs(biensVisibles.flatMap(bien => bien.lotsVisibles.map(lot => lot.id)), detentions ?? []) : [];
   const detenteurChoisi = detenteurs.find(d => d.id === detenteur) ?? null;
-  const biensDuChoix = detenteurChoisi ? biensVisibles.filter(bien => bien.lotsVisibles.some(lot => detenteurChoisi.lots.has(lot.id))) : biensVisibles;
+  // Un immeuble partagé entre deux détenteurs ne montre que les lots du détenteur choisi : lots, loyers et impayés compris.
+  const biensDuChoix = detenteurChoisi ? biensVisibles.flatMap(bien => {
+    const siens = bien.lotsVisibles.filter(lot => detenteurChoisi.lots.has(lot.id));
+    return siens.length ? [{ ...bien, lotsVisibles: siens }] : [];
+  }) : biensVisibles;
+  const impayesDesBiens = retardsParc && !retardsParc.erreur && lignesMois
+    ? impayesParBien(retardsParc.baux, new Map(lignesMois.map(l => [l.bail_id, l.lot_id])),
+      new Map(biensDuChoix.flatMap(b => b.lotsVisibles.map(l => [l.id, b.id] as const))))
+    : null;
   const lotsDuChoix = biensDuChoix.flatMap(bien => bien.lotsVisibles);
   const louesDuChoix = lotsDuChoix.filter(lot => lotOccupe(lot.etat)).length;
   const bienChoisi = estProprietaire ? biensDuChoix.find(bien => bien.id === selectionBien?.id) ?? biensDuChoix[0] : undefined;

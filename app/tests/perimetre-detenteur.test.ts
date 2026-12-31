@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { FiltreDetenteur } from "@/components/filtre-detenteur";
 import { livreDuTitulaire, ventilerParTitulaire } from "@/lib/entites-patrimoine";
 import { resumerLivre, type EcritureFinances } from "@/lib/finances";
+import { cleDetenteur } from "@/lib/lien-detenteur";
 import { alerteDansPerimetre, avecDetenteur, construirePerimetre, detenteurDemande, filtreIncidents, incidentDansPerimetre, lirePerimetreDetenteur, tacheDansPerimetre } from "@/lib/perimetre-detenteur";
 import { resumerOperations } from "@/lib/tableau-bord-proprietaire";
 
@@ -62,6 +63,16 @@ describe("le choix dans l'adresse", () => {
     expect(avecDetenteur("/loyers?detail=1#total", { id: SCI }, "entite")).toBe(`/loyers?detail=1&entite=${SCI}#total`);
     expect(detenteurDemande([SCI, CLAIRE])).toBeUndefined();
   });
+});
+
+it("le menu garde le choix sur les seuls écrans qui filtrent, jamais sur un lien précis", () => {
+  const espace = `/espace/${id(99)}`;
+  expect(cleDetenteur(espace, espace)).toBe("detenteur");
+  expect(cleDetenteur(`${espace}/loyers`, espace)).toBe("entite");
+  expect(cleDetenteur(`/agence/${id(99)}/agenda`, espace)).toBe("detenteur");
+  for (const precis of ["/faq", `/personnes/${id(1)}`, `/incidents?sel=${id(20)}`, "/alertes?traiter=x"]) expect(cleDetenteur(espace + precis, espace)).toBeNull();
+  expect(cleDetenteur("/compte", espace)).toBeNull();
+  expect(cleDetenteur("/parc", "")).toBeNull();
 });
 
 /** Une base factice : chaque table rend ses lignes, ou une erreur. */

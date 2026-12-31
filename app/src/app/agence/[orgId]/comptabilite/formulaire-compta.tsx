@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { eur, moisEnFrancais } from "@/lib/ged";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 import { CATEGORIES_DEPENSE_SAISIE, categorieDepenseDeSaisie } from "@/lib/fiscal";
+import { estTaxeFonciere } from "@/lib/ventilation-teom";
 
 // Le dernier mois RÉVOLU, à partir d'un « AAAA-MM ». C'est le mois que la base
 // accepte de clôturer (RM-4.4.1) et donc le seul dont un rapport de gestion
@@ -264,11 +265,12 @@ function ErreurChamp({ champ, erreur }: { champ: string; erreur?: string }) {
   return erreur && <p id={`${champ}-erreur`} role="alert" className="text-sm text-destructive">{erreur}</p>;
 }
 
-function ChampCategorie({ id, recette = false, valeur, erreur }: {
+function ChampCategorie({ id, recette = false, valeur, erreur, surChangement }: {
   id: string;
   recette?: boolean;
   valeur?: string;
   erreur?: string;
+  surChangement?: (valeur: string) => void;
 }) {
   return (
     <div className="w-full space-y-1 sm:w-72">
@@ -277,7 +279,9 @@ function ChampCategorie({ id, recette = false, valeur, erreur }: {
         <Input id={id} name="categorie" required defaultValue={valeur} {...attributsErreur(id, erreur)} className="h-9 w-full" />
       ) : (
         // Reposer le choix renvoyé par le serveur après la réinitialisation du formulaire.
-        <select key={valeur} id={id} name="categorie" required defaultValue={valeur && categorieDepenseDeSaisie(valeur) ? valeur : ""} {...attributsErreur(id, erreur)} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm">
+        <select key={surChangement ? undefined : valeur} id={id} name="categorie" required
+          defaultValue={surChangement ? undefined : valeur && categorieDepenseDeSaisie(valeur) ? valeur : ""}
+          value={surChangement ? valeur : undefined} onChange={surChangement ? (e) => surChangement(e.target.value) : undefined} {...attributsErreur(id, erreur)} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm">
           <option value="">Choisir une catégorie</option>
           {CATEGORIES_DEPENSE_SAISIE.map(({ valeur, libelle }) => (
             <option key={valeur} value={valeur}>{libelle}</option>
@@ -307,6 +311,8 @@ export function FormulaireEcriture({
     {}
   );
   const [sens, setSens] = useState("depense");
+  const [choixDepense, setChoixDepense] = useState({ categorie: "", retour: etat });
+  const categorieDepense = etat.succes && choixDepense.retour !== etat ? "" : choixDepense.categorie;
   const erreurLot = etat.champErreur === "lot_id" ? etat.erreur : undefined;
   const erreurMontant = etat.champErreur === "montant" ? etat.erreur : undefined;
   const erreurTeom = etat.champErreur === "teom" ? etat.erreur : undefined;
@@ -321,7 +327,7 @@ export function FormulaireEcriture({
           ce qu'on choisit (24/09). */}
       <div className="w-full space-y-1 sm:w-auto">
         <Label htmlFor="ec-sens" className="text-sm">Recette ou dépense <span aria-hidden="true">*</span></Label>
-        <select id="ec-sens" name="sens" required value={sens} onChange={(e) => setSens(e.target.value)} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto">
+        <select id="ec-sens" name="sens" required value={sens} onChange={(e) => { setSens(e.target.value); setChoixDepense({ categorie: "", retour: etat }); }} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto">
           <option value="recette">Recette</option>
           <option value="depense">Dépense</option>
         </select>
@@ -346,7 +352,8 @@ export function FormulaireEcriture({
         key={sens}
         id="ec-cat"
         recette={sens === "recette"}
-        valeur={etat.valeurs?.sens === sens ? etat.valeurs?.categorie : undefined}
+        valeur={sens === "depense" ? categorieDepense : etat.valeurs?.sens === sens ? etat.valeurs?.categorie : undefined}
+        surChangement={sens === "depense" ? (categorie) => setChoixDepense({ categorie, retour: etat }) : undefined}
         erreur={etat.champErreur === "categorie" && etat.valeurs?.sens === sens ? etat.erreur : undefined}
       />
       <div className="w-full space-y-1 sm:w-auto">
@@ -354,18 +361,21 @@ export function FormulaireEcriture({
         <Input id="ec-montant" name="montant" required type="text" inputMode="decimal" defaultValue={etat.valeurs?.montant} {...attributsErreur("ec-montant", erreurMontant)} className="h-9 w-full sm:w-28" />
         <ErreurChamp champ="ec-montant" erreur={erreurMontant} />
       </div>
-      {estProprietaire && <div className="w-full space-y-1">
-        <Label htmlFor="ec-teom">Taxe foncière : dont enlèvement des ordures ménagères (€)</Label>
-        <Input id="ec-teom" name="teom" type="text" inputMode="decimal" defaultValue={etat.valeurs?.teom ?? "0"} className="h-9 sm:max-w-48" aria-invalid={Boolean(erreurTeom)} aria-describedby={erreurTeom ? "ec-teom-erreur ec-teom-aide" : "ec-teom-aide"} />
+      {estProprietaire && sens === "depense" && estTaxeFonciere(categorieDepense) && <div className="w-full space-y-1">
+        <Label htmlFor="ec-teom">Dont enlèvement des ordures ménagères (€)</Label>
+        <Input id="ec-teom" name="teom" type="text" inputMode="decimal" defaultValue={etat.valeurs?.teom ?? "0"} className="h-9 sm:max-w-48" {...attributsErreur("ec-teom", erreurTeom)} />
         <ErreurChamp champ="ec-teom" erreur={erreurTeom} />
-        <p id="ec-teom-aide" className="text-sm text-muted-foreground">Pour une taxe foncière, saisissez le total dans « Montant », puis la part de TEOM ici : les deux parts seront enregistrées séparément. Pour toute autre dépense, laissez zéro.</p>
+        <details className="text-sm text-muted-foreground">
+          <summary className="cursor-pointer">En savoir plus</summary>
+          <p>Indiquez le total de votre taxe foncière dans « Montant ». La part des ordures ménagères sera enregistrée séparément.</p>
+        </details>
       </div>}
       <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="ec-piece" className="text-sm">Date pièce</Label>
+        <Label htmlFor="ec-piece" className="text-sm">{sens === "recette" ? "Date de la recette" : "Date de la dépense"}</Label>
         <InputDateJour id="ec-piece" className="h-9 w-full sm:w-auto" name="date_piece" valeurSoumise={etat.valeurs?.date_piece} />
       </div>
       <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="ec-imput" className="text-sm">Date d’imputation</Label>
+        <Label htmlFor="ec-imput" className="text-sm">Mois concerné</Label>
         <InputDateJour id="ec-imput" className="h-9 w-full sm:w-auto" name="date_imputation" valeurSoumise={etat.valeurs?.date_imputation} />
       </div>
       {/* Seul champ du formulaire à n'avoir eu qu'un placeholder : il porte
@@ -377,19 +387,19 @@ export function FormulaireEcriture({
       {/* L'action propre de la carte est le bouton plein ; le contour reste
           aux gestes secondaires (24/09). */}
       <BoutonEnvoi size="sm">
-        {"Ajouter l’écriture"}
+        {sens === "recette" ? "Enregistrer la recette" : "Enregistrer la dépense"}
       </BoutonEnvoi>
       <p className="w-full text-xs text-muted-foreground">
         {estProprietaire
-          ? "Rattachez l’écriture à un lot pour retrouver la dépense dans son suivi."
+          ? "Choisissez un lot pour retrouver ce montant dans son suivi."
           : estAgent
-            ? "Le lot est obligatoire : sans lot, l’écriture n’apparaîtrait ni dans votre journal ni dans aucun rapport de gestion."
-            : "Sans lot, l’écriture n’entre dans aucun rapport de gestion ni dans le portefeuille d’un agent."}
+            ? "Choisissez le lot auquel rattacher ce montant."
+            : "Choisissez un lot pour inclure ce montant dans les rapports de gestion."}
       </p>
       {etat.erreur && !etat.champErreur && <p role="alert" className="w-full text-sm text-destructive">{etat.erreur}</p>}
       {/* « Écriture enregistrée. » ou « … est déjà enregistrée » (D05) : l'écran le dit, au lieu de se taire. */}
       {!etat.erreur && etat.succes && (
-        <p role="status" className="w-full text-sm text-success-soft-foreground">{etat.succes}</p>
+        <p role="status" className="w-full text-sm text-success-soft-foreground">{etat.succes === "Écriture enregistrée." ? (sens === "recette" ? "Recette enregistrée." : "Dépense enregistrée.") : etat.succes}</p>
       )}
     </form>
   );
@@ -436,7 +446,7 @@ export function FormulaireVentilation({
         <ErreurChamp champ="v-montant" erreur={erreurMontant} />
       </div>
       <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="v-piece" className="text-sm">Date pièce</Label>
+        <Label htmlFor="v-piece" className="text-sm">Date de la dépense</Label>
         <InputDateJour id="v-piece" className="h-9 w-full sm:w-auto" name="date_piece" valeurSoumise={etat.valeurs?.date_piece} />
       </div>
       <div className="w-full space-y-1 sm:w-auto">
@@ -498,7 +508,7 @@ export function BoutonContre({ orgId, ecritureId }: { orgId: string; ecritureId:
   if (!ouvert && !etat.erreur)
     return (
       <Button type="button" size="sm" variant="ghost" onClick={() => setOuvert(true)}>
-        Annuler l’écriture
+        Annuler cette ligne
       </Button>
     );
   return (

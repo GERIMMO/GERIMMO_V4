@@ -405,8 +405,8 @@ export default async function PageMission(
           </ul>
           {rdvManques.lignes.some((r) => r.absent === "artisan") && (
             <p className={`mt-2 ${CLASSE_AIDE}`}>
-              Une absence qui vous est attribuée est comptée dans vos rendez-vous manqués, un repère visible de vous
-              seul (« Mes évaluations »). Si elle est inexacte, écrivez à votre client dans la discussion de la mission.
+              Vous seul voyez vos rendez-vous manqués dans « Mes évaluations ». En cas d’erreur, écrivez à votre client
+              dans la discussion de la mission.
             </p>
           )}
         </Carte>

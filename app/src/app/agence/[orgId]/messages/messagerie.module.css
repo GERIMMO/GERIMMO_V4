@@ -78,7 +78,7 @@
 .avertissement { background: var(--warning-soft); color: var(--warning-soft-foreground); }
 @media (max-width: 1100px) { .enteteConversation { flex-wrap: wrap; padding: 16px; } .ficheLien { margin-left: 51px; } .accueilConversation { padding: 30px 20px; } }
 @media (max-width: 1023px) {
-  .messagerie { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .messagerie { grid-template-columns: minmax(0, 1fr); min-height: 0; overflow: clip; }
   .annuaire { border-right: 0; }
   .messagerie[data-vide="true"] .annuaire { display: none; }
   .messagerie[data-vide="true"] .conversation { border: 0; }
@@ -100,7 +100,7 @@
   .enteteConversation h2 { font-size: 14px; }
   .ficheLien { margin-left: 92px; }
   .contenuConversation { padding: 14px; }
-  .historique { padding: 0 0 8px; max-height: 420px; }
+  .historique { padding: 0 0 8px; max-height: min(420px, 42dvh); overscroll-behavior-y: contain; }
   .message { max-width: 94%; padding: 12px; }
   .redaction { padding: 14px; }
   .redaction textarea { font-size: 16px; }

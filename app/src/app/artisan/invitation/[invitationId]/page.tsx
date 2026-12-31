@@ -55,11 +55,12 @@ export default async function PageInvitationArtisan(props: PageProps<"/artisan/i
           <TitreSection>Cette invitation n’est pas accessible avec ce compte</TitreSection>
           <p className="break-words text-base text-[var(--corps)]">Vous êtes connecté avec {adresseDuCompte}.</p>
           {fiche ? (
-            <p className="break-words text-base text-[var(--corps)]">
-              Votre entreprise est déjà inscrite sur {MARQUE.nom} avec cette adresse. Pour la rattacher à ce carnet,
-              demandez à la personne qui vous a invité de vous réinviter à l’adresse {adresseDuCompte}. Le nouveau lien
-              s’ouvrira avec ce compte.
-            </p>
+            <>
+              <p className="break-words text-base text-[var(--corps)]">Votre entreprise est déjà inscrite sur {MARQUE.nom} avec cette adresse.</p>
+              <p className="break-words text-base text-[var(--corps)]">
+                Pour la rattacher à ce carnet, demandez à la personne qui vous a invité de vous réinviter à l’adresse {adresseDuCompte}.
+              </p>
+            </>
           ) : (
             <>
               <p className="text-base text-[var(--corps)]">
@@ -156,8 +157,11 @@ function EnAttente({ invitation, invitant }: { invitation: InvitationRecue; invi
       <TitreSection>Votre réponse</TitreSection>
       <p className="text-base text-[var(--corps)]">
         En acceptant, vous entrez dans le carnet d’artisans de {invitant ?? "ce propriétaire"}. Il verra
-        {" "}{VISIBLE_APRES_ACCEPTATION}. Il pourra vous demander des devis pour ses biens situés dans votre zone
-        d’intervention, une fois votre inscription validée par {MARQUE.nom}. Refuser ne partage rien.
+        {" "}{VISIBLE_APRES_ACCEPTATION}.
+      </p>
+      <p className="text-base text-[var(--corps)]">
+        Après validation de votre inscription par {MARQUE.nom}, il pourra demander des devis pour ses biens dans votre zone.
+        Refuser garde ces informations privées.
       </p>
       <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">Valable jusqu’au {valableJusquAu(invitation.expire_le)} inclus.</p>
       <ReponseInvitationArtisan invitationId={invitation.id} accepter />

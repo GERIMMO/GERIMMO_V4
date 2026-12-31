@@ -76,7 +76,7 @@ test('fiscalité : qualifier copro, terrain et 230, puis retrouver le même expo
   await expect(exercice.locator('summary')).toContainText('confirmé v2');
   await ligne230.locator('summary').click();
   await expect(ligne230.getByText(/Montant retenu 300,00\s*€ × 50 % = 150,00\s*€/)).toBeVisible();
-  await expect(ligne230.getByText(/Votre quote-part après arrondi 150,00\s*€/)).toBeVisible();
+  await expect(ligne230.getByText(/Votre part après arrondi 150,00\s*€/)).toBeVisible();
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: initial.height });
     expect(await debordementHorizontal(page)).toBe(0);

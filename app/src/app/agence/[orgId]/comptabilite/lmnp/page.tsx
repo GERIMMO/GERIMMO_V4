@@ -107,16 +107,22 @@ export default async function PageLmnp({ params, searchParams }: {
         </dl>
         {!traverseeLectureSeule && <p><a className="btn-secondaire inline-flex min-h-11 items-center" href={`${base}/comptabilite/lmnp/export?${parametres(annee)}`}>Exporter pour mon comptable (CSV)</a></p>}
         <p className="text-xs text-muted-foreground">
-          Calcul depuis {debut} avec les données de {MARQUE.nom} (années au réel selon votre profil fiscal)
-          {reports ? `, avec vos reports au 1er janvier ${debut}` : ""}. Le plafond
-          d’amortissement est appliqué à l’ensemble de vos logements meublés retenus, et non logement par logement (BOFiP,
-          BOI-BIC-AMT-20-40-10-20, § 100). Il ne doit retenir que la part des loyers qui correspond aux biens amortissables (même
-          texte, § 50) : {MARQUE.nom} compte tous les loyers, sans retirer de part pour le terrain, qui ne s’amortit pas — point à
-          vérifier avec votre comptable. Les reports d’avant votre arrivée sur {MARQUE.nom} (amortissements différés,
-          déficits) se saisissent plus bas, une fois. Les frais liés à l’activité (comptabilité, CFE…) ne figurent pas dans le livre
-          d’un logement : ajoutez-les plus bas.
-          {autresReports.length > 0 && !reports && ` Vos reports sont saisis pour ${autresReports.join(", ")} : ils ne servent que si le calcul part de cette année.`}
+          Calcul depuis {debut} avec les données de {MARQUE.nom} pour vos années au réel
+          {reports ? `, avec vos reports au 1er janvier ${debut}` : ""}.
         </p>
+        <p className="text-xs text-muted-foreground">
+          {MARQUE.nom} compte tous les loyers, sans retirer de part pour le terrain, qui ne s’amortit pas — point à vérifier avec votre comptable.
+        </p>
+        {autresReports.length > 0 && !reports && <p className="text-xs text-muted-foreground">
+          Vos reports saisis pour {autresReports.join(", ")} servent uniquement si le calcul commence l’une de ces années.
+        </p>}
+        <details className="space-y-2 text-sm text-muted-foreground">
+          <summary className="min-h-11 cursor-pointer content-center font-medium">Comment ce résultat est calculé</summary>
+          <p>Le plafond d’amortissement est appliqué à l’ensemble de vos logements meublés retenus, et non logement par logement (BOFiP, BOI-BIC-AMT-20-40-10-20, § 100).</p>
+          <p>Le calcul prévu par le BOFiP retient la part des loyers liée aux biens amortissables (§ 50). Le terrain est exclu de l’amortissement.</p>
+          <p>Saisissez plus bas, une seule fois, vos reports antérieurs à {MARQUE.nom} (amortissements différés et déficits).</p>
+          <p>Ajoutez aussi vos frais d’activité, comme la comptabilité et la CFE. Ils se saisissent à part du livre du logement.</p>
+        </details>
         {(avisRegime || alertesChaine.length > 0) && <div role="status" className="rounded-lg border p-3 text-sm"><p className="font-medium">À vérifier</p><ul className="list-disc pl-5">{avisRegime && <li>{avisRegime}</li>}{[...new Set(alertesChaine)].map(a => <li key={a}>{a}</li>)}</ul></div>}
         {aVerifierChaine.length > 0 && <details className="rounded-lg border p-3 text-sm" open>
           <summary className="min-h-11 cursor-pointer content-center font-medium">Dépenses non comptées, à classer ou à répartir ({aVerifierChaine.length})</summary>
@@ -174,12 +180,14 @@ export default async function PageLmnp({ params, searchParams }: {
           <strong>Décompte des jours de votre plan :</strong> {`${convention === "annee_360" ? "année de 360 jours (mois de 30 jours)" : "jours exacts (365 ou 366 jours)"}${conventionLue.enregistreeLe ? `, enregistré le ${new Date(conventionLue.enregistreeLe).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}.` : " — appliqué par défaut, pas encore enregistré."}`}
         </p>
         <p className="text-sm text-muted-foreground">
-          Il sert au prorata de la première et de la dernière année de chaque élément. Le texte fiscal compte le temps en jours
-          sans imposer l’un ou l’autre décompte (BOFiP, BOI-BIC-AMT-20-10) : en cas de doute, voyez votre comptable. Si
-          vous reprenez un plan d’amortissement existant, gardez le sien : en changer modifie la dotation de la première et
-          de la dernière année de chaque élément, y compris pour des années déjà déclarées, à l’écran comme dans
-          l’export. {MARQUE.nom} garde la date et l’auteur de chaque changement.
+          Si vous reprenez un plan d’amortissement existant, gardez le sien : en changer modifie la dotation de la première et de la dernière année de chaque élément, y compris pour des années déjà déclarées.
         </p>
+        <details className="space-y-2 text-sm text-muted-foreground">
+          <summary className="min-h-11 cursor-pointer content-center font-medium">Comment fonctionne le décompte des jours</summary>
+          <p>Le décompte calcule la part d’année à amortir au début et à la fin de chaque élément. Les montants changent à l’écran et dans l’export.</p>
+          <p>Le texte fiscal compte le temps en jours sans imposer l’un ou l’autre décompte (BOFiP, BOI-BIC-AMT-20-10). En cas de doute, demandez à votre comptable.</p>
+          <p>{MARQUE.nom} garde la date et l’auteur de chaque changement.</p>
+        </details>
         <FormulaireConventionJours key={personne.id} version={`${convention}:${conventionLue.enregistreeLe ?? ""}`} orgId={orgId} personne={personne.id} convention={convention} enregistree={Boolean(conventionLue.enregistreeLe)} desactive={traverseeLectureSeule} />
       </div>
       <details className="rounded-lg border p-3">

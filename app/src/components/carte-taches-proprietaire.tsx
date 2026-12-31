@@ -9,7 +9,7 @@ import styles from "./carte-taches-proprietaire.module.css";
 
 const icones = { incident: Wrench, document: FileText, location: KeyRound, demande: ClipboardList };
 
-export function CarteTachesProprietaire({ taches, base, indisponible, prioritesPresentes, chambresSansBail = 0, titre = "Mes tâches", introduction, limite = 5, total, lienToutes = true, compteur = true, regrouperReleves = false }: {
+export function CarteTachesProprietaire({ taches, base, indisponible, prioritesPresentes, chambresSansBail = 0, titre = "Mes tâches", introduction, limite = 5, total, lienToutes = true, compteur = true, regrouperReleves = false, logements }: {
   taches: TacheAccueil[]; base: string; indisponible: boolean; prioritesPresentes: boolean; chambresSansBail?: number;
   titre?: string; introduction?: ReactNode; limite?: number;
   /** Le chiffre de « À faire » (P-20, audit du 05/12) : le même nombre sur l'accueil et sur cette page. */
@@ -19,9 +19,20 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
   /** Sur « À faire », l'en-tête de la page dit déjà le chiffre (audit visuel du 15/12) : la carte ne le répète pas. */
   compteur?: boolean;
   regrouperReleves?: boolean;
+  logements?: { id: string; nom: string }[];
 }) {
   // Grand parc : une ligne par obligation, dépliable sur ses lots ; le compteur reste le nombre de tâches.
-  const entrees = regrouperTachesAccueil(taches, regrouperReleves);
+  const entrees = logements ? taches : regrouperTachesAccueil(taches, regrouperReleves);
+  const noms = new Map(logements?.map(logement => [logement.id, logement.nom]));
+  const groupesLogements = new Map<string, { nom: string; taches: TacheAccueil[] }>();
+  if (logements) for (const tache of taches.slice(limite)) {
+    const id = tache.logementId ?? tache.href.match(/\/lots\/([^/#?]+)/)?.[1];
+    const nom = id ? noms.get(id) : undefined;
+    const cle = id && nom ? id : "autres";
+    const groupe = groupesLogements.get(cle) ?? { nom: nom ?? "Autres tâches", taches: [] };
+    groupe.taches.push(tache);
+    groupesLogements.set(cle, groupe);
+  }
   // PRO-03 (audit des écrans du 05/12) : « Échéance : 26/10/2026 » en rouge ne disait le retard qu'à la couleur. La
   // tâche dit maintenant « En retard de 40 jours » ou « À faire avant le 31/12/2026 », comme la page « À faire » (P-30).
   const reference = dateDeReference(aujourdhuiParis());
@@ -71,7 +82,12 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
       {lignes(entrees.slice(0, limite))}
       {entrees.length > limite && <details className={styles.suite}>
         <summary>{nombre(entrees.slice(limite)) === 1 ? "Voir l’autre tâche" : `Voir les ${nombre(entrees.slice(limite))} autres tâches`}<ChevronDown size={16} aria-hidden="true" /></summary>
-        {lignes(entrees.slice(limite))}
+        {logements ? <ul className={styles.liste}>{[...groupesLogements].map(([id, groupe]) => <li key={id}>
+          <details className={styles.groupe}>
+            <summary className={styles.geste}>{groupe.nom} ({nombre(groupe.taches)})<ChevronDown size={16} aria-hidden="true" /></summary>
+            {lignes(groupe.taches)}
+          </details>
+        </li>)}</ul> : lignes(entrees.slice(limite))}
       </details>}
     </> : !indisponible && chambresSansBail === 0 && <p className={styles.calme}><Check size={18} aria-hidden="true" />{prioritesPresentes ? "Aucune autre tâche à traiter pour le moment." : "Aucune tâche détectée pour le moment."}</p>}
     {chambresSansBail > 0 && <Link className={styles.colocations} href={`${base}/parc`}>{chambresSansBail} chambre{chambresSansBail > 1 ? "s" : ""} sans bail en cours · Voir les colocations<ArrowRight size={15} aria-hidden="true" /></Link>}

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { formaterDate } from "@/lib/ged";
 import { interlocuteurMajuscule, type InterlocuteurLocataire } from "@/lib/interlocuteur-locataire";
-import { DELAI_RESTITUTION_DEPOT, MODES_CONGE_EN_BREF } from "@/lib/rappels-droit-locataire";
+import { DELAI_RESTITUTION_DEPOT } from "@/lib/rappels-droit-locataire";
 import { ModesNotificationConge } from "@/components/modes-notification-conge";
 import { MotifsPreavisReduit } from "@/components/motifs-preavis-reduit";
 
@@ -16,6 +16,14 @@ import { MotifsPreavisReduit } from "@/components/motifs-preavis-reduit";
 // prévenir le gestionnaire tout de suite (intention de congé) et à suivre la suite. Audit Codex du 02/12/2026 (LA-01) :
 // la carte ne dit plus que la lettre recommandée « seule » fait courir le préavis ; l'article 15 I (25-8 en meublé)
 // prévoit trois modes, chacun avec son point de départ (lib/rappels-droit-locataire).
+function ModeleLettreConge() {
+  return (
+    <a className="btn-secondaire inline-flex min-h-11 items-center" href="https://www.service-public.gouv.fr/simulateur/calcul/CongeLogement" target="_blank" rel="noreferrer">
+      Préparer ma lettre de congé
+    </a>
+  );
+}
+
 export function CarteConge({
   orgId,
   enPreavis,
@@ -96,6 +104,7 @@ export function CarteConge({
               <b className="font-semibold">Donnez maintenant votre congé à votre {interlocuteur}</b> : cette annonce
               ne le remplace pas. Le congé se donne :
               <ModesNotificationConge className="mt-1" />
+              <div className="mt-3"><ModeleLettreConge /></div>
             </div>
           </div>
           <div className="loc-etape">
@@ -116,18 +125,18 @@ export function CarteConge({
         <>
           <h2 className="titre-carte text-base font-medium">Vous quittez le logement ?</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Prévenez votre {interlocuteur} ici, puis donnez-lui votre congé : {MODES_CONGE_EN_BREF}. Tout ce qui
-            suit (état des lieux, dépôt de garantie) s’organise ensuite.
+            Préparez votre lettre et prévenez votre {interlocuteur} de votre départ.
           </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            onClick={() => setOuvert(true)}
-          >
-            Annoncer mon départ
-          </Button>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <ModeleLettreConge />
+            <Button type="button" variant="outline" size="sm" onClick={() => setOuvert(true)}>
+              Annoncer mon départ
+            </Button>
+          </div>
+          <details className="mt-2 text-sm text-muted-foreground">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <ModesNotificationConge />
+          </details>
         </>
       ) : (
         <form data-saisie-confirmee action={action}>
@@ -139,6 +148,7 @@ export function CarteConge({
               votre congé :
             </p>
             <ModesNotificationConge className="mt-1" />
+            <div className="mt-3"><ModeleLettreConge /></div>
             <p className="mt-1">
               L’annonce faite ici prévient votre {interlocuteur}, elle ne remplace pas le congé.
             </p>

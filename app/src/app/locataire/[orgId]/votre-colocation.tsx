@@ -91,7 +91,7 @@ export function VotreColocation({ colocation, erreur, aujourdHui, qui }: {
         })}
       </ul>
       <p className="mt-3 text-sm text-muted-foreground">
-        Le loyer est appelé une seule fois pour tout le logement : le montant à régler est commun à la colocation.
+        Le montant du loyer est commun à toute la colocation.
         {avecParts ? ` Les parts, indiquées par votre ${qui}, servent à la répartition entre vous.` : ""}
         {" "}Si votre bail contient une clause de solidarité, chacun de vous peut être appelé à régler la totalité.
       </p>

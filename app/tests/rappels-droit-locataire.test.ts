@@ -231,7 +231,9 @@ describe("LA-01 — le congé : trois modes de notification, l'annonce dans Thir
 
   it("carte fermée « Vous quittez le logement ? » : prévenir ici, puis donner congé par l'un des trois modes", () => {
     const t = texteDe(renderToStaticMarkup(createElement(CarteConge, { orgId: "org", enPreavis: false, dateFin: null, preavisMois: 3, intentionDu: null, interlocuteur: "bailleur" })));
-    expect(t).toContain("Prévenez votre bailleur ici, puis donnez-lui votre congé : lettre recommandée avec avis de réception, acte de commissaire de justice ou remise en main propre contre récépissé ou émargement.");
+    expect(t).toContain("Préparez votre lettre et prévenez votre bailleur de votre départ.");
+    expect(t).toContain("Préparer ma lettre de congé");
+    for (const mode of MODES_NOTIFICATION_CONGE) expect(t).toContain(texteDe(mode));
     expect(t).not.toContain("envoyez votre congé par lettre recommandée");
   });
 
@@ -259,7 +261,8 @@ describe("LA-01 — le congé : trois modes de notification, l'annonce dans Thir
   it("gestion : le bandeau d'une annonce de départ dit que ce n'est pas le congé et cite les trois modes", () => {
     const page = sansCommentaires(readFileSync("src/app/agence/[orgId]/baux/[bailId]/page.tsx", "utf8")).replace(/&apos;/g, "'");
     expect(page).not.toContain("À réception de sa lettre recommandée");
-    expect(page).toContain("Cette annonce n’est pas le congé. À réception du congé (lettre recommandée avec avis de réception, acte de commissaire de justice ou remise en main propre contre récépissé ou émargement), enregistrez-le ci-dessous avec sa date de réception, de signification ou de remise");
+    expect(page).toContain("Le congé peut arriver par lettre recommandée avec avis de réception, par acte de commissaire de justice ou en main propre contre récépissé ou émargement.");
+    expect(page).toContain("Saisissez la date de réception, de signification ou de remise");
   });
 
   it("gestion : la liste des six cas existe à la troisième personne, mêmes cas que pour le locataire", () => {

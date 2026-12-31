@@ -901,12 +901,18 @@ export function FormulaireLoyers({
               Réviser le loyer
             </BoutonEnvoi>
             {anneeSautee && (
-              <p className="w-full text-sm text-warning-soft-foreground" data-revision-annee-sautee>
-                Aucune révision n’est enregistrée pour l’année de bail précédente, ou l’indice de référence de ce
-                bail est plus ancien. Une révision qui n’a pas été faite n’est pas rattrapée : le loyer se révise sur un an, avec l’indice du même trimestre de
-                l’année précédente{Number.isFinite(anneeIndiceRetenue) ? ` (${anneeIndiceRetenue - 1})` : ""}, à saisir ci-dessus.
-                {Number.isFinite(anneeIndiceRetenue) ? ` Le calcul devient : loyer actuel × IRL ${anneeIndiceRetenue} / IRL ${anneeIndiceRetenue - 1}.` : ""}
-              </p>
+              <div>
+                <p className="text-sm">Si la dernière révision date de plus d’un an, indiquez l’indice du même trimestre de l’année précédente.</p>
+                <details className="text-sm">
+                  <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+                  <p className="w-full text-sm text-warning-soft-foreground" data-revision-annee-sautee>
+                  Aucune révision n’est enregistrée pour l’année de bail précédente, ou l’indice de référence de ce
+                  bail est plus ancien. Une révision qui n’a pas été faite n’est pas rattrapée : le loyer se révise sur un an, avec l’indice du même trimestre de
+                  l’année précédente{Number.isFinite(anneeIndiceRetenue) ? ` (${anneeIndiceRetenue - 1})` : ""}, à saisir ci-dessus.
+                  {Number.isFinite(anneeIndiceRetenue) ? ` Le calcul devient : loyer actuel × IRL ${anneeIndiceRetenue} / IRL ${anneeIndiceRetenue - 1}.` : ""}
+                </p>
+                </details>
+              </div>
             )}
             {/* Troisième reprise du lot D2 : l'indice attendu pour la date de révision, dit avant la saisie. La base
                 n'accepte que lui quand le bail porte son indice d'origine (`attendu.exact`). Rien n'est dit quand le
@@ -921,21 +927,27 @@ export function FormulaireLoyers({
             {etatRev.erreur && <p className="w-full text-sm text-destructive">{etatRev.erreur}</p>}
             {etatRev.succes && <p className="w-full text-sm text-success-soft-foreground">{etatRev.succes}</p>}
           </form>
-          <p className="text-sm text-muted-foreground">
-            Nouveau loyer = loyer actuel × IRL nouveau / IRL de référence. L’indice de
-            référence est celui de la dernière révision, à défaut celui figé au bail à sa
-            signature {/* RM-3.8.2, RM-3.8.7 */} ; il ne se saisit pas ici. Le nouvel indice est
-            celui du même trimestre{trimestreReference ? ` (T${trimestreReference})` : ""}. Si la révision d’une
-            année n’a pas été faite, elle n’est pas rattrapée : le calcul se fait sur un an, avec l’indice du
-            même trimestre de l’année précédente, qui vous est alors demandé. Le
-            loyer révisé ne s’applique jamais à des jours antérieurs à la demande : il s’applique au
-            premier terme dont la période commence après la date de la demande et après le jour où vous
-            l’enregistrez ici ; un terme déjà appelé n’est pas modifié. La révision d’une année se demande au plus tard un an après sa date
-            de révision ; passé ce délai, elle est refusée (selon la fiche officielle Service-Public
-            consultée le 24/11/2026). Une seule
-            révision par année de bail ; le dépôt et les provisions ne changent pas. {MARQUE.nom} refuse la révision si le
-            dernier DPE classe le logement F ou G : la loi l’interdit {CONDITION_GEL_DPE}. {limiteGerimmoBailAncien("de la révision")}
-          </p>
+          <div>
+            <p className="text-sm">Le calcul compare les deux indices du même trimestre. Vérifiez les conditions d’application avant d’enregistrer la révision.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p className="text-sm text-muted-foreground">
+              Nouveau loyer = loyer actuel × IRL nouveau / IRL de référence. L’indice de
+              référence est celui de la dernière révision, à défaut celui figé au bail à sa
+              signature {/* RM-3.8.2, RM-3.8.7 */} ; il ne se saisit pas ici. Le nouvel indice est
+              celui du même trimestre{trimestreReference ? ` (T${trimestreReference})` : ""}. Si la révision d’une
+              année n’a pas été faite, elle n’est pas rattrapée : le calcul se fait sur un an, avec l’indice du
+              même trimestre de l’année précédente, qui vous est alors demandé. Le
+              loyer révisé ne s’applique jamais à des jours antérieurs à la demande : il s’applique au
+              premier terme dont la période commence après la date de la demande et après le jour où vous
+              l’enregistrez ici ; un terme déjà appelé n’est pas modifié. La révision d’une année se demande au plus tard un an après sa date
+              de révision ; passé ce délai, elle est refusée (selon la fiche officielle Service-Public
+              consultée le 24/11/2026). Une seule
+              révision par année de bail ; le dépôt et les provisions ne changent pas. {MARQUE.nom} refuse la révision si le
+              dernier DPE classe le logement F ou G : la loi l’interdit {CONDITION_GEL_DPE}. {limiteGerimmoBailAncien("de la révision")}
+            </p>
+            </details>
+          </div>
           {datesDuJour && (
             <p className="text-sm text-muted-foreground" data-revision-dates>
               {demandeApercu > aujourdhui ? (
@@ -1048,21 +1060,33 @@ export function FormulaireLoyers({
         {/* Date de bascule (20/11/2026) : la régularisation compare aux provisions appelées ICI. Les exercices
             commencés avant le premier mois suivi sont refusés par la base ; on le dit avant la saisie. */}
         {!chargesForfait && loyersSuivisDepuis && premierExerciceRegularisable !== null && (
-          <p className="text-sm text-muted-foreground" data-regularisation-apres-bascule>
-            Les loyers de ce bail sont suivis ici depuis {loyersSuivisDepuis} : le premier exercice de charges régularisable dans {MARQUE.nom} est {premierExerciceRegularisable}.
-            Les exercices commencés avant se régularisent en dehors de {MARQUE.nom}, qui ne connaît pas les provisions versées jusque-là.
-          </p>
+          <div>
+            <p className="text-sm">Vérifiez à partir de quel exercice vous pouvez régulariser les charges dans cet espace.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p className="text-sm text-muted-foreground" data-regularisation-apres-bascule>
+              Les loyers de ce bail sont suivis ici depuis {loyersSuivisDepuis} : le premier exercice de charges régularisable dans {MARQUE.nom} est {premierExerciceRegularisable}.
+              Les exercices commencés avant se régularisent en dehors de {MARQUE.nom}, qui ne connaît pas les provisions versées jusque-là.
+            </p>
+            </details>
+          </div>
         )}
         {/* Audit palier 1 du 22/11/2026, P1-10 (relevé C14) : l'écran citait « loi 89-462, art. 23-1 », référence
             relevée comme fausse et que je n'ai pas pu vérifier à la source. Aucun numéro d'article n'est affiché tant
             que le texte n'a pas été relu (JURISTE.md) ; la règle, elle, vient du cahier (RM-3.9.8). */}
         {chargesForfait && (
-          <p className="text-sm text-muted-foreground" data-charges-forfait>
-            {/* Audit Codex du 02/12/2026 (LA-02) : « le forfait est définitif » effaçait la révision annuelle (loi du
-                6 juillet 1989, art. 25-10 et 8-1 V, lus sur Légifrance le 03/12/2026 ; contrat type, note 10). */}
-            Charges au forfait : aucune régularisation sur les dépenses réelles (ni complément ni remboursement). Le
-            montant peut être révisé chaque année, aux mêmes conditions que le loyer, si le bail le prévoit.
-          </p>
+          <div>
+            <p className="text-sm">Les charges au forfait suivent les règles de révision prévues au bail.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p className="text-sm text-muted-foreground" data-charges-forfait>
+              {/* Audit Codex du 02/12/2026 (LA-02) : « le forfait est définitif » effaçait la révision annuelle (loi du
+                  6 juillet 1989, art. 25-10 et 8-1 V, lus sur Légifrance le 03/12/2026 ; contrat type, note 10). */}
+              Charges au forfait : aucune régularisation sur les dépenses réelles (ni complément ni remboursement). Le
+              montant peut être révisé chaque année, aux mêmes conditions que le loyer, si le bail le prévoit.
+            </p>
+            </details>
+          </div>
         )}
         {regularisations.length > 0 && (
           <ul className="text-xs text-muted-foreground">
@@ -1168,17 +1192,23 @@ export function FormulaireLoyers({
         </form>
         )}
         {!chargesForfait && (
-          <p className="text-sm text-muted-foreground">
-            Saisissez les charges de l’année entière : la quote-part du locataire est
-            ensuite calculée au prorata de ses jours d’occupation (ne saisissez pas une
-            part déjà proratisée). Provisions calculées depuis les appels de l’année ;
-            justificatif obligatoire, joint au décompte du locataire. Contrat individuel de
-            colocation : seule la part de la chambre (sa surface sur celle des chambres) est
-            imputée. Un complément se prescrit par trois ans à compter du jour où le bailleur a connu
-            les dépenses (art. 7-1) : pour un exercice de plus de trois ans, {MARQUE.nom} avertit et demande
-            une confirmation.
-            {aideSoldeNonAppele(decompteSortie)}
-          </p>
+          <div>
+            <p className="text-sm">Saisissez les charges de l’année entière et joignez le justificatif.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p className="text-sm text-muted-foreground">
+              Saisissez les charges de l’année entière : la quote-part du locataire est
+              ensuite calculée au prorata de ses jours d’occupation (ne saisissez pas une
+              part déjà proratisée). Provisions calculées depuis les appels de l’année ;
+              justificatif obligatoire, joint au décompte du locataire. Contrat individuel de
+              colocation : seule la part de la chambre (sa surface sur celle des chambres) est
+              imputée. Un complément se prescrit par trois ans à compter du jour où le bailleur a connu
+              les dépenses (art. 7-1) : pour un exercice de plus de trois ans, {MARQUE.nom} avertit et demande
+              une confirmation.
+              {aideSoldeNonAppele(decompteSortie)}
+            </p>
+            </details>
+          </div>
         )}
       </div>
 

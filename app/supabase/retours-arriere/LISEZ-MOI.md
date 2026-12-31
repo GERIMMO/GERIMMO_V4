@@ -9,6 +9,7 @@ Ce dossier **n'est pas** un dossier de migrations. Aucun chantier ne le lit : `m
 
 | Fichier | Défait | Objets touchés |
 |---|---|---|
+| `20261231080000_bail_historique_locataire_reinvite.retour.sql` | `20261231080000_bail_historique_locataire_reinvite.sql` | Remettre d’abord la version précédente du portail. Retire la fonction de lecture ajoutée et sa version du registre. Les baux et les pièces restent enregistrés. |
 | `20261229200325_zone_tendue_commune_bail.retour.sql` | `20261229200325_zone_tendue_commune_bail.sql` | Rend au zonage des honoraires sa priorité historique sur les futurs calculs du déclencheur des baux. Garde explicite du texte rétabli. Aucun bail ni zonage déjà enregistré n’est réécrit. Retire sa seule version d’historique. |
 | `20261229200326_attestation_demandee_ferme_alerte.retour.sql` | `20261229200326_attestation_demandee_ferme_alerte.sql` | Rétablit le filtre de clôture des futures validations et retire sa version de l’historique des migrations. Les attestations vérifiées et leurs alertes déjà fermées restent consultables. |
 | `20261219232435_socle_etats_journal.retour.sql` | `20261219232435_socle_etats_journal.sql` | Retire le contrôle des états de socle.journal sans modifier les lignes. Voir docs/EVENEMENTS.md. |

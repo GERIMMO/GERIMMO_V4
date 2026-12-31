@@ -168,12 +168,12 @@ export function FormulaireDetention({
               onChange={(e) => setIndivision(e.target.checked)}
               className="h-4 w-4 rounded border-input"
             />
-            Indivision — plusieurs propriétaires sur ce lot (saisir les quote-parts)
+            Indivision — plusieurs propriétaires dont il faut préciser la part
           </label>
         )}
         {montrerQuotePart ? (
           <div className="space-y-1.5">
-            <Label htmlFor="detention-quote-part">Quote-part (%)</Label>
+            <Label htmlFor="detention-quote-part">Part de propriété (%)</Label>
             {/* En erreur, la saisie est reposée via etat.valeurs (recette 22/08) */}
             <Input
               id="detention-quote-part"
@@ -412,11 +412,11 @@ export function BoutonCloreDetention({
             </div>
           }
         >
-          <p className="text-sm">
-            <b>{proprietaire}</b> ({quotePart} %) reste propriétaire de ce lot jusqu’à la fin de la journée. Dès demain, la
-            détention figurera dans « Détentions passées et à venir ». Elle peut être rouverte en cas d’erreur.
-            Tant que la propriété n’est pas de nouveau répartie à 100 %, le lot ne peut pas être mis en location.
-          </p>
+          <div className="space-y-2 text-sm">
+            <p><b>{proprietaire}</b> ({quotePart} %) garde sa part de ce lot jusqu’à la fin de la journée.</p>
+            <p>Dès demain, la détention figurera dans « Détentions passées et à venir ». Vous pourrez la rouvrir en cas d’erreur.</p>
+            <p>Pour remettre le lot en location, la propriété devra de nouveau être répartie à 100 %.</p>
+          </div>
         </Modale>
       )}
     </form>
@@ -479,12 +479,10 @@ export function BoutonSupprimerDetention({
             </div>
           }
         >
-          <p className="text-sm">
-            Supprimer la détention de <b>{proprietaire}</b> ({quotePart} %) ? La
-            ligne est effacée comme si elle n’avait jamais existé —
-            réservé aux erreurs de saisie. Pour une détention réelle qui prend
-            fin, utilisez « Mettre fin à la détention » : l’historique reste juste.
-          </p>
+          <div className="space-y-2 text-sm">
+            <p>Supprimer la détention de <b>{proprietaire}</b> ({quotePart} %) ? Cette action efface la ligne de l’historique. Elle est réservée aux erreurs de saisie.</p>
+            <p>Pour garder la trace d’une détention qui prend fin, utilisez « Mettre fin à la détention ».</p>
+          </div>
         </Modale>
       )}
     </form>

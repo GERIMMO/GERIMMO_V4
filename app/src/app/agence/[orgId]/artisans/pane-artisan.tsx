@@ -309,12 +309,18 @@ export async function PaneArtisan({
                   <span>{formaterDate(profil.created_at)}</span>
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground">
-                La visibilité appartient à l’artisan seul : il choisit de
-                rester privé ou de se rendre visible aux autres agences. De même,
-                ses attestations sont à lui — vous ne les collectez pas et ne les
-                consultez pas.
-              </p>
+              <div>
+                <p className="text-sm">L’artisan choisit la visibilité de son profil et gère ses attestations.</p>
+                <details className="text-sm">
+                  <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+                  <p className="text-xs text-muted-foreground">
+                  La visibilité appartient à l’artisan seul : il choisit de
+                  rester privé ou de se rendre visible aux autres agences. De même,
+                  ses attestations sont à lui — vous ne les collectez pas et ne les
+                  consultez pas.
+                </p>
+                </details>
+              </div>
 
               {lectureSeule || !estResponsable ? (
                 <p className="text-sm text-muted-foreground">

@@ -57,8 +57,8 @@ export function AbsencesArtisan({ absences, aujourdhui }: { absences: AbsenceArt
     <Carte className={styles.bloc}>
       <div className={styles.titreBloc}><span className={styles.icone}><CalendarOff size={19} aria-hidden /></span><div><h2>Mes absences</h2></div></div>
       <p className={CLASSE_AIDE}>
-        Pendant une absence, aucun client ne peut vous envoyer de nouvelle demande : son écran lui indique jusqu’à quand
-        vous êtes absent. Vos demandes, vos devis et vos interventions déjà en cours ne changent pas.
+        Pendant votre absence, vos clients voient votre date de retour et les nouvelles demandes sont suspendues.
+        Vous poursuivez vos demandes, devis et interventions en cours.
       </p>
       {absences.length === 0 ? (
         <p className="mt-4 text-[0.9375rem]" data-absences="aucune">Aucune absence déclarée.</p>

@@ -563,7 +563,7 @@ export async function VoletArtisan({
     erreurAffectables && "les artisans proposables",
     erreurCarnetBien && "les artisans de votre carnet pour ce bien",
     etatsReseau.error && "la disponibilité du réseau pour ce bien",
-    erreurAlerteRevision && "la révision d’imputation en attente",
+    erreurAlerteRevision && "la révision de la prise en charge",
     erreurAvenants && "les demandes de dépassement de devis",
   ].filter((q): q is string => Boolean(q));
 
@@ -1201,8 +1201,7 @@ export function ConsultationOuverte({
             cache pas — le signal est affiché, ici et au rapport de gestion. */}
         {consultation.devis_unique_assume && (
           <div className="border-l-2 border-l-[var(--warning)] bg-[var(--warning-soft)] px-3 py-2.5 text-sm text-[var(--warning-soft-foreground)]">
-            Devis unique assumé : ce dossier ne met pas les artisans en
-            concurrence. Le propriétaire le verra écrit.
+            Un seul devis est demandé. Le propriétaire en sera informé.
           </div>
         )}
 
@@ -1355,14 +1354,12 @@ export function ConsultationOuverte({
                 );
               })}
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Retenir un devis confie la mission : c’est votre décision, pas
-              celle du locataire. Le second artisan est écarté automatiquement.
-              Demander une révision renvoie le devis à l’artisan, qui a sept
-              jours pour envoyer une nouvelle version (trois au plus) ou renoncer.
-              Refuser un devis le clôt pour cet artisan, qui lit votre motif, et
-              libère la place pour en solliciter un autre.
-            </p>
+            <details className="mt-2 text-sm text-muted-foreground">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p>En retenant un devis, vous confiez la mission à cet artisan. L’autre artisan est écarté automatiquement.</p>
+              <p>L’artisan a sept jours pour envoyer un devis révisé ou renoncer. Il peut proposer jusqu’à trois versions.</p>
+              <p>Si vous refusez un devis, l’artisan reçoit votre motif et vous pouvez demander un devis à un autre artisan.</p>
+            </details>
           </div>
         )}
 

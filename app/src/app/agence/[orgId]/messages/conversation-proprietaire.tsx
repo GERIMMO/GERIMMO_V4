@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useId, useLayoutEffect, useRef } from "react";
+import { Fragment, useId } from "react";
 import { CheckCheck, MessageCircle, Send } from "lucide-react";
 import { repondreMessagePersonne, type EtatMessage } from "@/app/actions/messages";
 import { useActionFormulaire } from "@/lib/use-action-formulaire";
@@ -9,35 +9,19 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Label } from "@/components/ui/label";
 import type { MessagePersonne } from "../personnes/[personId]/carte-messages";
 import styles from "./messagerie.module.css";
+import stylesFil from "@/components/fil-messages.module.css";
+import { useFilMessages } from "@/lib/use-fil-messages";
 
 export function ConversationProprietaire({ orgId, personId, prenom, messages }: {
   orgId: string; personId: string; prenom: string | null; messages: MessagePersonne[];
 }) {
-  const historique = useRef<HTMLDivElement>(null);
-  const suivreFin = useRef(true);
-  const reponseEnvoyee = useRef(false);
-  const { etat, enCours, soumettre, version } = useActionFormulaire<EtatMessage>(async (precedent, donnees) => {
-    const retour = await repondreMessagePersonne(orgId, personId, precedent, donnees);
-    if (retour.succes) reponseEnvoyee.current = true;
-    return retour;
-  }, true);
+  const { etat, enCours, soumettre, version } = useActionFormulaire<EtatMessage>(
+    (precedent, donnees) => repondreMessagePersonne(orgId, personId, precedent, donnees), true,
+  );
   const idTexte = useId();
-  const dernierMessage = messages.at(-1)?.id;
-  // Ouvrir sur le dernier échange et montrer notre réponse après confirmation.
-  // Une mise à jour ne déplace pas le lecteur qui consulte des messages plus anciens.
-  useLayoutEffect(() => {
-    const element = historique.current;
-    if (!element || (!suivreFin.current && !reponseEnvoyee.current)) return;
-    element.scrollTop = element.scrollHeight;
-    suivreFin.current = true;
-    reponseEnvoyee.current = false;
-  }, [dernierMessage, etat]);
-  return <div className={styles.echange}>
-    {messages.length ? <div ref={historique} className={styles.historique} role="region" aria-label="Historique des messages" tabIndex={0}
-      onScroll={event => {
-        const element = event.currentTarget;
-        suivreFin.current = element.scrollHeight - element.scrollTop - element.clientHeight <= 48;
-      }}>
+  const { cadre, historique } = useFilMessages(messages.at(-1)?.id, etat.succes ? etat : null, personId);
+  return <div ref={cadre} data-fil-messages-mobile className={`${styles.echange} ${stylesFil.cadreMobile}`}>
+    {messages.length ? <div {...historique} className={`${styles.historique} ${stylesFil.historique}`} role="region" aria-label="Historique des messages" tabIndex={0}>
       {messages.map((message, index) => {
         const date = new Date(message.cree_le);
         const nouveauJour = index === 0 || jourParis(date) !== jourParis(new Date(messages[index - 1].cree_le));
@@ -51,7 +35,7 @@ export function ConversationProprietaire({ orgId, personId, prenom, messages }: 
         </Fragment>;
       })}
     </div> : <div className={styles.premierMessage}><MessageCircle size={25} strokeWidth={1.5} aria-hidden="true" /><div><strong>Commencez votre échange{prenom ? ` avec ${prenom}` : ""}</strong><p>Votre message sera disponible dans son espace locataire.</p></div></div>}
-    <form data-saisie-confirmee key={version} onSubmit={soumettre} className={styles.redaction} aria-busy={enCours}>
+    <form data-saisie-confirmee key={version} onSubmit={soumettre} className={`${styles.redaction} ${stylesFil.redaction}`} aria-busy={enCours}>
       <fieldset disabled={enCours}>
         <Label htmlFor={idTexte}>Votre message</Label>
         <textarea id={idTexte} name="texte" required maxLength={4000} rows={3}

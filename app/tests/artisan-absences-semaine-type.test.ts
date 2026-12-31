@@ -198,7 +198,8 @@ describe("les écrans de l'artisan", () => {
     const formulaires = ecran.match(/<form\b[^>]*>/g) ?? [];
     expect(formulaires).toHaveLength(3);
     for (const f of formulaires) expect(f).toContain("data-saisie-confirmee");
-    expect(ecran).toContain("Pendant une absence, aucun client ne peut vous envoyer de nouvelle demande");
+    expect(ecran).toContain("Pendant votre absence, vos clients voient votre date de retour et les nouvelles demandes sont suspendues.");
+    expect(ecran).toContain("Vous poursuivez vos demandes, devis et interventions en cours.");
     expect(ecran).toContain("Elle ne réserve rien : vous relisez");
   });
 });

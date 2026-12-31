@@ -114,12 +114,18 @@ export function FormulaireSignature({
             </div>
           }
         >
-          <p className="text-sm">
-            La zone de signature restera vierge sur TOUS les documents émis
-            ensuite — quittances, reçus, courriers. Les documents déjà générés
-            ne changent pas, et vous pourrez déposer une nouvelle signature à
-            tout moment.
-          </p>
+          <div>
+            <p className="text-sm">Les prochains documents seront émis avec une zone de signature vierge.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p className="text-sm">
+              La zone de signature restera vierge sur TOUS les documents émis
+              ensuite — quittances, reçus, courriers. Les documents déjà générés
+              ne changent pas, et vous pourrez déposer une nouvelle signature à
+              tout moment.
+            </p>
+            </details>
+          </div>
         </Modale>
       )}
 

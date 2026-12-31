@@ -59,3 +59,16 @@ Le résultat de chaque exécution doit être lu dans son rapport de test. Un nom
 3. Créer d’abord un espace testé à vide. Pour la version remplie, utiliser un ensemble distinct avec un immeuble et ses annexes, un bail nu, un meublé, un bail commun de colocation et un contrat individuel pour chaque chambre. Photographier l’état vide avant de créer les données.
 4. Rattacher les loyers fictifs, les quittances, la régularisation des charges et les états des lieux à leurs baux. Reprendre le parcours du congé. Conserver la preuve du parcours d’intervention du lot 1.
 5. Pour chaque largeur, reporter les captures, les textes et les commandes. Ouvrir les liens et commandes d’affichage utiles, vérifier les résultats des opérations sur les seuls objets de recette et qualifier chaque résultat par route, rôle et état. Consigner séparément les routes qui nécessitent un rôle ou une donnée indisponibles.
+
+### Observations du 31 décembre 2026
+
+Le navigateur a chargé la révision `65ac09038f7c705b31623ff252a2bc2d12da8592` de la recette. Les essais utilisent des montants fictifs et se limitent à la consultation et au calcul. [Déploiement GitHub](https://api.github.com/repos/GERIMMO/GERIMMO_V4/deployments/8961064739) · [Prévisualisation Vercel](https://gerimmo-v4-cs6i8hex6-gerimmo.vercel.app)
+
+| Parcours | Largeur | Résultat observé |
+|---|---:|---|
+| Révision de loyer, formulaire vide | 1 280 px | Le calcul demande le loyer et la date du bail. |
+| Révision de loyer, DPE D | 1 280 px | Pour un loyer de 800 €, le résultat affiche 809,22 € avec les indices affichés 146,68 et 148,37. |
+| Révision de loyer, DPE F | 1 280 px | La révision est bloquée et l'outil affiche le montant initial de 800 €. |
+| Rentabilité, sans crédit | 1 280 px | Le calcul affiche 4,64 % nets de charges et 7 880 € nets par an pour un coût total de 170 000 €. |
+| Rentabilité, durée de crédit nulle | 390 px | La durée d'au moins un mois est exigée. Le document occupe 390 px, sans défilement horizontal. |
+| Lien direct vers un dossier privé sans session applicative | 1 280 px | Le navigateur arrive sur l'écran de connexion Thira. Le dossier lui-même reste à vérifier avec un compte habilité. |

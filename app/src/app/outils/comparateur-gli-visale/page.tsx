@@ -32,11 +32,17 @@ export default function PageComparateurGliVisale() {
             La prime se déduit des revenus fonciers au régime réel : c’est ce qui donne le coût net. Au
             micro-foncier, elle ne se déduit pas : le coût net est le coût brut.
           </p>
-          <p>
-            Visale : le loyer charges comprises est comparé au plafond de la zone (plafond réduit pour un étudiant sans
-            revenus). Au-delà de 30 ans, l’outil indique si la situation déclarée correspond à une voie possible. Le visa
-            est délivré par Action Logement après examen du logement et du dossier.
-          </p>
+          <div>
+            <p className="text-sm">L’outil compare le loyer au plafond Visale applicable à votre situation et à la zone du logement.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p>
+              Visale : le loyer charges comprises est comparé au plafond de la zone (plafond réduit pour un étudiant sans
+              revenus). Au-delà de 30 ans, l’outil indique si la situation déclarée correspond à une voie possible. Le visa
+              est délivré par Action Logement après examen du logement et du dossier.
+            </p>
+            </details>
+          </div>
         </>
       }
       bonASavoir={

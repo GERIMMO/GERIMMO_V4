@@ -97,10 +97,8 @@ export function FormulaireInscription({ invitationId, essaiReseau = false }: {
           className={CLASSE_CHAMP}
         />
         <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
-          Quatorze chiffres. Il identifie votre entreprise sur toute la
-          plateforme : si un gestionnaire a déjà créé votre fiche, elle vous est
-          rattachée au lieu d’être dupliquée — à condition que votre
-          compte porte l’adresse e-mail qu’il a enregistrée pour vous.
+          Saisissez les 14 chiffres de votre SIRET. Si votre fiche existe déjà, elle est liée à votre compte quand
+          les deux adresses e-mail correspondent.
         </p>
       </div>
 
@@ -173,10 +171,11 @@ export function FormulaireInscription({ invitationId, essaiReseau = false }: {
           Votre zone d’intervention
         </label>
         <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
-          Des codes postaux (91300) ou des départements entiers (91, 94, 77),
-          séparés par des virgules. C’est là que le réseau {MARQUE.nom} vous
-          proposera, une fois votre inscription validée et votre profil rendu
-          public. Vous pourrez la modifier ensuite dans « Ma fiche entreprise ».
+          Séparez les codes postaux (91300) ou départements (91, 94, 77) par des virgules.
+          Vous pourrez modifier votre zone dans « Ma fiche entreprise ».
+        </p>
+        <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
+          Le réseau {MARQUE.nom} vous proposera dans cette zone après validation de votre inscription et publication de votre profil.
         </p>
         <input
           id={idZones}

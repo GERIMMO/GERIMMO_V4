@@ -118,10 +118,28 @@ export function SignatureElectroniqueBail({orgId,bailId,selection,apresSignature
     {vue?.mode==="indisponible"&&<p role="status" className="rounded-xl bg-warning-soft p-3 text-sm">{vue.fermeture ?? <><strong>Signature en ligne en préparation.</strong> Vous pouvez vérifier les personnes et préparer le PDF. L’envoi sera disponible après la connexion et les essais du prestataire. Aucun e-mail ne part pendant cette préparation.</>}</p>}
     {vue?.mode==="sandbox"&&<p role="status" className="rounded-xl bg-warning-soft p-3 text-sm font-medium">Environnement d’essai : documents fictifs uniquement.</p>}
     {vue?.essai&&<p role="status" className="rounded-xl bg-warning-soft p-3 text-sm font-medium">Essai sans engagement · le document et les invitations sont fictifs. Cet essai ne met aucun logement en location.</p>}
-    {code==="cautionnement"&&!cautionSansConfirmation&&<p className="rounded-xl bg-primary/5 p-3 text-sm">Avant l’envoi, la caution confirme elle-même son numéro de mobile, par un lien reçu par e-mail : le numéro de sa fiche n’est pas utilisé. Elle renseigne ensuite elle-même la mention de caution dans Zoho ; le bailleur la vérifie avant de signer à son tour. Une copie du bail est jointe.</p>}
-    {cautionSansConfirmation&&<p role="status" className="rounded-xl bg-warning-soft p-3 text-sm">Cet acte a été envoyé avant que la caution confirme elle-même son numéro de mobile : son code de signature part au numéro saisi sur sa fiche. Annulez ce circuit, puis préparez et envoyez de nouveau l’acte : la caution recevra un lien pour confirmer son numéro.</p>}
-    {estBail&&garantsBail.length>0&&!garantSansConfirmation&&<p className="rounded-xl bg-primary/5 p-3 text-sm">Avant l’envoi, chaque garant confirme lui-même son numéro de mobile, par un lien reçu par e-mail : le numéro de sa fiche n’est pas utilisé. S’il l’a déjà confirmé pour son acte de cautionnement, ce numéro est repris sans nouveau lien. Le bail part en signature dès que tous les garants ont confirmé.</p>}
-    {garantSansConfirmation&&<p role="status" className="rounded-xl bg-warning-soft p-3 text-sm">Ce bail a été envoyé avant que les garants confirment eux-mêmes leur numéro de mobile : leur code de signature part au numéro saisi sur leur fiche. Pour appliquer la confirmation, annulez ce circuit, puis préparez et envoyez de nouveau le bail : chaque garant recevra un lien, ou son numéro déjà confirmé pour l’acte de cautionnement sera repris.</p>}
+    {code==="cautionnement"&&!cautionSansConfirmation&&<div>
+      <p className="text-sm">La caution confirme son numéro de mobile avant la signature de l’acte.</p>
+      <details className="text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+        <p className="rounded-xl bg-primary/5 p-3 text-sm">Avant l’envoi, la caution confirme elle-même son numéro de mobile, par un lien reçu par e-mail : le numéro de sa fiche n’est pas utilisé. Elle renseigne ensuite elle-même la mention de caution dans Zoho ; le bailleur la vérifie avant de signer à son tour. Une copie du bail est jointe.</p>
+      </details>
+    </div>}
+    {cautionSansConfirmation&&<div role="status" className="rounded-xl bg-warning-soft p-3 text-sm">
+      <p>Cet acte a été envoyé avant que la caution confirme elle-même son numéro de mobile : son code de signature part au numéro saisi sur sa fiche.</p>
+      <p className="mt-1">Annulez ce circuit, puis préparez et envoyez de nouveau l’acte : la caution recevra un lien pour confirmer son numéro.</p>
+    </div>}
+    {estBail&&garantsBail.length>0&&!garantSansConfirmation&&<div>
+      <p className="text-sm">Le bail est envoyé en signature dès que tous les garants ont confirmé leur numéro de mobile.</p>
+      <details className="text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+        <p className="rounded-xl bg-primary/5 p-3 text-sm">Avant l’envoi, chaque garant confirme lui-même son numéro de mobile, par un lien reçu par e-mail : le numéro de sa fiche n’est pas utilisé. S’il l’a déjà confirmé pour son acte de cautionnement, ce numéro est repris sans nouveau lien. Le bail part en signature dès que tous les garants ont confirmé.</p>
+      </details>
+    </div>}
+    {garantSansConfirmation&&<div role="status" className="rounded-xl bg-warning-soft p-3 text-sm">
+      <p>Ce bail a été envoyé avant que les garants confirment eux-mêmes leur numéro de mobile : leur code de signature part au numéro saisi sur leur fiche.</p>
+      <p className="mt-1">Pour appliquer la confirmation, annulez ce circuit, puis préparez et envoyez de nouveau le bail : chaque garant recevra un lien, ou son numéro déjà confirmé pour l’acte de cautionnement sera repris.</p>
+    </div>}
     {!!parties.length&&<ol className="divide-y divide-border rounded-xl border border-border">
       {parties.map((p,i)=><li key={p.personId} className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 p-3 md:flex md:flex-wrap md:gap-3">
         <span className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${p.statut==="signed"?"bg-success-soft":"bg-muted"}`}>{p.statut==="signed"?<CheckCircle2 size={18}/>:i+1}</span>
@@ -133,7 +151,13 @@ export function SignatureElectroniqueBail({orgId,bailId,selection,apresSignature
     </ol>}
     {!!vue?.manquants?.length&&!actif&&c?.etat!=="termine"&&<ManquantsSignature manquants={vue.manquants} manquantsDejaAffiches={estBail ? manquantsDejaAffiches : undefined} corriger={estBail ? corriger : undefined}/>}
     {!!annexes.length&&<div className="text-sm"><p className="font-medium">Annexes jointes au contrat · {annexes.length}</p><ul className="mt-1 grid gap-x-4 sm:grid-cols-2">{annexes.map(lienPiece)}</ul></div>}
-    {!!resumesJoints.length&&<div className="text-sm" data-document-information-joint><p className="font-medium">Document d’information joint</p><p className="text-xs text-muted-foreground">Ce résumé, établi par {MARQUE.nom}, accompagne le contrat dans le même dossier de signature. Il n’est pas une annexe du contrat et ne remplace pas la notice d’information officielle, que le bailleur remet au locataire avec le contrat.</p><ul className="mt-1 grid gap-x-4 sm:grid-cols-2">{resumesJoints.map(lienPiece)}</ul></div>}
+    {!!resumesJoints.length&&<div className="text-sm" data-document-information-joint><p className="font-medium">Document d’information joint</p><div>
+      <p className="text-sm">Le document d’information accompagne le contrat dans le dossier de signature.</p>
+      <details className="text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+        <p className="text-xs text-muted-foreground">Ce résumé, établi par {MARQUE.nom}, accompagne le contrat dans le même dossier de signature. Il n’est pas une annexe du contrat et ne remplace pas la notice d’information officielle, que le bailleur remet au locataire avec le contrat.</p>
+      </details>
+    </div><ul className="mt-1 grid gap-x-4 sm:grid-cols-2">{resumesJoints.map(lienPiece)}</ul></div>}
     {code==="edl"&&c&&c.etat!=="pret"&&c.confirmation_sur_place?.texte&&<div className="rounded-xl border border-border p-3 text-sm"><p className="font-medium">Confirmation du bailleur avant l’envoi</p><p>{c.confirmation_sur_place.texte}</p><p className="text-xs text-muted-foreground">Donnée le {instant(c.confirmation_sur_place.confirme_le)}, depuis l’espace propriétaire. Elle est conservée avec ce circuit de signature.</p></div>}
     {actif&&<div className="space-y-2"><div className="flex justify-between text-sm"><span>Progression</span><span>{signes} / {parties.length} signatures</span></div><progress className="h-2 w-full accent-primary" max={Math.max(1,parties.length)} value={signes} aria-label="Signatures reçues"/><p className="text-xs text-muted-foreground">Le PDF envoyé reste inchangé. Chaque personne reçoit son invitation lorsque vient son tour.</p></div>}
     {c?.etat==="pret"&&<div className="rounded-xl bg-muted/40 p-3 space-y-3">

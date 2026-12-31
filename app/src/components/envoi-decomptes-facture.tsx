@@ -23,7 +23,8 @@ export function EnvoiDecomptesFacture({org,base,repartitionId,destinataires}:{or
     }
   });}
   return <section className={styles.form}><h2>4 · Envoi et suivi</h2>
-    <p className={styles.muted}>Partagez le détail de cette facture dans l’espace de chaque locataire. Cet envoi ne réclame aucun paiement et ne clôture pas les comptes annuels. Les provisions seront déduites lors de la régularisation.</p>
+    <p className={styles.muted}>Partagez le détail de cette facture en PDF dans l’espace de chaque locataire.</p>
+    <p className={styles.muted}>Aucun paiement n’est demandé au partage. Les comptes annuels restent ouverts et les provisions seront déduites lors de la régularisation.</p>
     <form data-saisie-libre action={()=>traiter(true)} className={styles.list}>
       {erreurSuivi && <p role="alert">{erreurSuivi}</p>}
       {destinataires.map(d=>{const e=etats[d.bail];return <article key={d.bail} className={styles.destinataire}>

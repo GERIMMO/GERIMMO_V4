@@ -27,7 +27,6 @@ export default async function PageReglesLocataire({
       accueil={base}
       libelleAccueil="Revenir à l’accueil"
       publicChoisi={publicChoisi}
-      lecteur="locataire"
       page={page}
       {...regles}
     />

@@ -152,6 +152,7 @@ export function AssistantBail({ orgId, bailId, contenus, formulaire, controleIni
       {etape < etapes.length-1 && etape !== 4 && !controle.erreur && !manquantsEtape.length && <p className={styles.validee} role="status"><CircleCheck size={17} aria-hidden="true"/>Informations requises enregistrées.</p>}
       <EtapeComplementsBail.Provider value={{etape:etapes[etape].id, revision, signalerEnregistrement, ouvrir:(id)=>{const i=etapes.findIndex(e=>e.id===id);if(i>=0)changer(i);}, allerA, signalerNonEnregistrees:setNonEnregistrees, definirGarde}}>
         {formulaire}
+        {etape === 0 && annonce}
         {contenus.map((c,i)=><section key={i} hidden={i!==etape} aria-label={etapes[i].titre} className="assistant-panneau">{c}</section>)}
       </EtapeComplementsBail.Provider>
       </div>

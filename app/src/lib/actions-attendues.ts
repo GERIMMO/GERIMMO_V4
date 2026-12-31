@@ -50,6 +50,7 @@ export type ActionAttendue = {
   /** Le dernier jour utile quand il existe : la révision du loyer se perd passé sa date limite. « À faire » range par là. */
   echeance?: string;
   bailClotureId?: string;
+  logementId?: string;
   /**
    * Les diagnostics expirés que porte un item « DPE/ERP absent ou expiré » :
    * l'alerte `diagnostic_expiration` ne connaît que son `diagnostic_id`, pas
@@ -364,6 +365,7 @@ export async function lireActionsAttendues(
     if (!lectureFinanciereEnEchec && !bauxFinancesIllisibles.has(bail.id) && !bauxAuDecompte.has(bail.id) && reste > 0) {
       impayes.push({
         cle: `impaye-${bail.id}`,
+        logementId: bail.lot_id,
         titre: `${cloture ? "Impayé d’un bail clôturé" : "Loyer impayé"}${surLeBail}`,
         detail: `${eur(reste)} échus non couverts${cloture && !bailId ? ` · À traiter par ${racine === RACINE_PROPRIETAIRE ? "le bailleur" : "vous"}` : ""}`,
         ...(cloture ? { bailClotureId: bail.id } : {}),
@@ -393,6 +395,7 @@ export async function lireActionsAttendues(
         if (revision.secondRappel && revision.limite) {
           revisionsPossibles.push({
             cle: `revision-limite-${bail.id}`,
+            logementId: bail.lot_id,
             titre: `Révision annuelle du loyer : date limite le ${formaterDate(revision.limite)}${surLeBail}`,
             detail: `Révision prévue le ${formaterDate(revision.echeance)}, pas encore demandée : passé le ${formaterDate(revision.limite)}, elle n’est plus possible pour cette année-là`,
             href: `${base}/baux/${bail.id}#revision-loyer`,
@@ -402,6 +405,7 @@ export async function lireActionsAttendues(
         } else if (revision.premierRappel) {
           revisionsPossibles.push({
             cle: `revision-${bail.id}`,
+            logementId: bail.lot_id,
             titre: `Révision annuelle du loyer possible${surLeBail}`,
             detail: `Date de révision du ${formaterDate(revision.echeance)}${jusquAu} : le loyer révisé s’applique au premier terme qui suit la demande`,
             href: `${base}/baux/${bail.id}#revision-loyer`,
@@ -416,6 +420,7 @@ export async function lireActionsAttendues(
     if (bauxAssures && bail.locataire_principal && (bail.etat === "actif" || bail.etat === "preavis") && !bauxAssures.has(bail.id)) {
       assurances.push({
         cle: `assurance-${bail.id}`,
+        logementId: bail.lot_id,
         titre: `Attestation d’assurance du locataire absente${surLeBail}`,
         detail: "Aucune attestation n’est classée pour le locataire : à lui demander, puis à classer sur sa fiche",
         href: `${base}/personnes/${bail.locataire_principal}#pieces`,
@@ -429,6 +434,7 @@ export async function lireActionsAttendues(
     if (!erreurs.edls && !bailsAvecEdl.has(bail.id) && !bail.loyers_suivis_depuis) {
       edls.push({
         cle: `edl-${bail.id}`,
+        logementId: bail.lot_id,
         titre: `État des lieux d’entrée à signer${surLeBail}`,
         detail: "Décrire l’état du logement avec le locataire à la remise des clés",
         href: `${base}/baux/${bail.id}#edl`,

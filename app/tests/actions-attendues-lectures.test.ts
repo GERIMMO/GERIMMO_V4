@@ -364,6 +364,7 @@ describe("Actions attendues : rappel de la révision annuelle du loyer (P1-13)",
     expect(cles(resultat)).toEqual(["revision-bail"]);
     expect(resultat.actions[0]).toEqual({
       cle: "revision-bail",
+      logementId: "lot",
       titre: "Révision annuelle du loyer possible — Logement",
       // Décisions du 24/11/2026 : le rappel affiche la date limite (Q23) et dit que le loyer révisé s'applique au premier
       // terme qui suit la demande (Q43) ; il ne dit plus « prend effet à la date de la demande ».
@@ -420,6 +421,7 @@ describe("Actions attendues : rappel de la révision annuelle du loyer (P1-13)",
       const resultat = await lireActionsAttendues(client(avecBail(aTrenteJours)).db, "org", { racine: "/espace" });
       expect(resultat.actions).toEqual([{
         cle: "revision-limite-bail",
+        logementId: "lot",
         titre: "Révision annuelle du loyer : date limite le 25/11/2026 — Logement",
         detail: "Révision prévue le 26/11/2025, pas encore demandée : passé le 25/11/2026, elle n’est plus possible pour cette année-là",
         href: "/espace/org/baux/bail#revision-loyer",

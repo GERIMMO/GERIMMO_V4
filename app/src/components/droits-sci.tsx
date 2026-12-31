@@ -37,7 +37,7 @@ export function DroitsSci({ action, annee, entite, simple, initial, erreurLectur
       <input type="hidden" name="version_repartition" value={initial?.version ?? 0} />
       {initial && <p className="text-sm" role="status">Droits enregistrés pour {annee} · version {initial.version}.</p>}
       {erreurLecture && <p className="err" role="alert">La dernière version n’a pas pu être lue. Rechargez la page.</p>}
-      <p className="text-sm">Indiquez les personnes présentes dans l’année, y compris les cédants sortis. Saisissez les parts détenues au 31 décembre. Pour reconstituer des opérations intervenues le même jour, saisissez-les dans l’ordre des actes.</p>
+      <p className="text-sm">Indiquez les personnes présentes dans l’année, y compris les cédants sortis. Saisissez les parts détenues au 31 décembre. Pour les opérations du même jour, suivez l’ordre des actes.</p>
       <fieldset className="min-w-0 space-y-3">
         <legend className="font-medium">Personnes et parts en pleine propriété</legend>
         {noms.map((nom, i) => <div className="grid gap-2 sm:grid-cols-[2fr_1fr]" key={i}>

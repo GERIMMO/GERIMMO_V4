@@ -362,7 +362,7 @@ export default async function PageLot(
               {(detentions ?? []).length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   {role === "proprietaire_direct"
-                    ? "Aucune détention enregistrée. Le lot ne pourra pas être mis en location tant que la propriété n’est pas répartie à 100 % — en indivision, chaque quote-part compte pour votre récapitulatif fiscal."
+                    ? "Aucun propriétaire enregistré. Pour mettre le lot en location, répartissez la propriété à 100 %. En indivision, la part de chaque propriétaire sert au récapitulatif fiscal."
                     : "Aucun propriétaire mandant enregistré. Le lot ne pourra pas être mis en location tant que la propriété n’est pas répartie à 100 %."}
                 </p>
               ) : (
@@ -585,7 +585,7 @@ export default async function PageLot(
               {traverseeLectureSeule ? <p className="text-sm text-muted-foreground">Les contrats se préparent et s’activent depuis le compte propriétaire.</p> : detentionsActives.length === 0 ? (
                 <div className="space-y-2 text-sm text-muted-foreground">
                   <p>
-                    Ajoutez les propriétaires du lot avant de créer un bail. Le locataire sera choisi dans le parcours du bail.
+                    Ajoutez les propriétaires du lot avant de créer un bail. Vous choisirez le locataire en préparant le bail.
                   </p>
                   {/* Le message dit où aller : la section Détention de cette
                       fiche, et la création de la fiche du locataire. */}
@@ -830,7 +830,7 @@ export default async function PageLot(
           <div><dt className="text-sm text-muted-foreground">Dossier du logement</dt><dd>{nbEquip} équipement(s) · {nbDiag + nbDiagBien} diagnostic(s)</dd></div>
         </dl>
         <div className="flex flex-wrap gap-3"><Link className="btn-or" href={retourContrat ?? ficheHref}>{retourContrat ? "Revenir au bail" : "Terminer et voir le lot"}</Link>{!retourContrat && <Link className="btn-secondaire" href={`${ficheHref}${estProprietaire ? "#nouvelle-location" : "#baux"}`}>Passer à la création d’un bail <ArrowRight size={16} aria-hidden="true" /></Link>}</div>
-        <p className="text-sm text-muted-foreground">Locataires, garants, dates, loyer, clauses et signature se renseignent dans le parcours du bail.</p>
+        <p className="text-sm text-muted-foreground">Renseignez les locataires, garants, dates, loyer et clauses à la création du bail, avant de le signer.</p>
       </div>
     ]} />
   </main>;
@@ -862,11 +862,10 @@ export default async function PageLot(
                     } en cours`
               }
             >
-              <p className="mb-3 text-sm text-muted-foreground">
-                Saisie de l’appel du syndic poste par poste, ventilé récupérable
-                (locataire) / non récupérable (propriétaire). La part récupérable alimente
-                la régularisation, bloquée tant qu’aucun appel n’est ventilé.
-              </p>
+              <div className="mb-3 space-y-1 text-sm text-muted-foreground">
+                <p>Saisissez l’appel du syndic poste par poste et répartissez les charges entre le locataire et le propriétaire.</p>
+                <p>La régularisation reprend la part du locataire. Pour la préparer, répartissez d’abord au moins un appel de charges.</p>
+              </div>
               <AppelsCharges
                 lectureSeule={traverseeLectureSeule}
                 orgId={orgId}

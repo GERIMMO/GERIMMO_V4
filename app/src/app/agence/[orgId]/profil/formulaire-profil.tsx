@@ -387,12 +387,18 @@ function Formulaire({
             <input id="pr-avis-auto" type="checkbox" name="appels_envoi_auto" defaultChecked={organisation.appels_envoi_auto} className={CASE} />
             Annoncer chaque échéance au locataire par e-mail
           </label>
-          <p className="text-sm text-muted-foreground">
-            Le locataire reçoit le montant et la date de chaque échéance, avec son solde antérieur s’il en a un. Une
-            échéance déjà réglée n’est jamais réclamée, et cocher la case n’envoie pas l’historique : seuls les appels
-            de moins de 45 jours partent. Vérifiez l’adresse e-mail de vos locataires avant de cocher. Décochée, rien
-            ne part.
-          </p>
+          <div>
+            <p className="text-sm">L’avis indique le montant à payer, la date d’échéance et le solde éventuel.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p className="text-sm text-muted-foreground">
+              Le locataire reçoit le montant et la date de chaque échéance, avec son solde antérieur s’il en a un. Une
+              échéance déjà réglée n’est jamais réclamée, et cocher la case n’envoie pas l’historique : seuls les appels
+              de moins de 45 jours partent. Vérifiez l’adresse e-mail de vos locataires avant de cocher. Décochée, rien
+              ne part.
+            </p>
+            </details>
+          </div>
         </> : <p className="text-sm text-muted-foreground">L’envoi automatique des avis est suspendu. Les échéances restent consultables dans Loyers.</p>}
       </SousSection>
       <SousSection titre="Envoi des quittances" id="quittances">
@@ -412,13 +418,19 @@ function Formulaire({
         {estProprietaire ? <>
           <p className="text-sm text-muted-foreground">Les quittances et reçus non envoyés partent une fois par jour, sans nouvelle validation.</p>
           <Fonctionnement titre="quittances et reçus"><p>Seuls les documents émis depuis moins de 45 jours et jamais envoyés sont concernés. En désactivant l’option, vous gardez l’envoi manuel depuis Finances.</p></Fonctionnement>
-        </> : <p className="text-sm text-muted-foreground">
-          Une fois par jour, les quittances émises depuis moins de 45 jours et
-          jamais envoyées partent au locataire, sans qu’il y ait à cliquer.
-          Cocher cette case vaut validation permanente de leur envoi. Décochée,
-          rien ne part sans votre geste — l’envoi groupé reste disponible
-          depuis « Loyers et charges ».
-        </p>}
+        </> : <div>
+          <p className="text-sm">Les quittances émises récemment peuvent être envoyées automatiquement au locataire.</p>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p className="text-sm text-muted-foreground">
+            Une fois par jour, les quittances émises depuis moins de 45 jours et
+            jamais envoyées partent au locataire, sans qu’il y ait à cliquer.
+            Cocher cette case vaut validation permanente de leur envoi. Décochée,
+            rien ne part sans votre geste — l’envoi groupé reste disponible
+            depuis « Loyers et charges ».
+          </p>
+          </details>
+        </div>}
       </SousSection>
       <SousSection titre="Relances d’impayé" id="relances">
         {envoisProposes.relances ? <>
@@ -427,7 +439,13 @@ function Formulaire({
             <input id="pr-relances-auto" type="checkbox" name="relances_envoi_auto" defaultChecked={organisation.relances_envoi_auto} className={CASE} />
             Relancer automatiquement les loyers impayés par e-mail
           </label>
-          {estProprietaire && <p className="text-sm text-muted-foreground">Rien ne part sans vous : votre confirmation « Pas encore reçu » est demandée avant chaque relance, et le paiement est revérifié juste avant l’envoi. Décochée, aucune relance ne part ; la relance en PDF reste disponible.</p>}
+          {estProprietaire && <div>
+            <p className="text-sm">Vous confirmez chaque relance avant son envoi.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p className="text-sm text-muted-foreground">Rien ne part sans vous : votre confirmation « Pas encore reçu » est demandée avant chaque relance, et le paiement est revérifié juste avant l’envoi. Décochée, aucune relance ne part ; la relance en PDF reste disponible.</p>
+            </details>
+          </div>}
         </> : <p className="text-sm text-muted-foreground">Les courriers de relance automatiques sont suspendus. Vos seuils de suivi restent enregistrés.</p>}
         <div className="grid gap-3 sm:grid-cols-2">
           <label htmlFor="pr-relance-1" className="text-sm">
@@ -466,7 +484,13 @@ function Formulaire({
             />
           </label>
         </div>
-        {estProprietaire ? <Fonctionnement titre="relances d’impayés">{envoisProposes.relances ? <p>Chaque matin, le loyer impayé le plus ancien de chaque bail est vérifié. La première relance suit le premier délai, puis la seconde le second : jamais deux le même jour. Les relances manuelles comptent aussi et chaque envoi est conservé dans le bail. Une dette totale inférieure au seuil n’est pas relancée.</p> : <p>{RELANCES_QUAND_PROPOSEES}</p>}<p data-caution-relance>{CAUTION_ET_RELANCES}</p></Fonctionnement> : <p className="text-sm text-muted-foreground">
+        {estProprietaire ? <Fonctionnement titre="relances d’impayés">{envoisProposes.relances ? <div>
+          <p className="text-sm">Les relances automatiques suivent le plus ancien loyer impayé de chaque bail.</p>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p>Chaque matin, le loyer impayé le plus ancien de chaque bail est vérifié. La première relance suit le premier délai, puis la seconde le second : jamais deux le même jour. Les relances manuelles comptent aussi et chaque envoi est conservé dans le bail. Une dette totale inférieure au seuil n’est pas relancée.</p>
+          </details>
+        </div> : <p>{RELANCES_QUAND_PROPOSEES}</p>}<p data-caution-relance>{CAUTION_ET_RELANCES}</p></Fonctionnement> : <p className="text-sm text-muted-foreground">
           {envoisProposes.relances ? <>
           Chaque matin, le terme impayé le plus ancien de chaque bail reçoit sa
           première relance passé le premier délai, puis la seconde passé le

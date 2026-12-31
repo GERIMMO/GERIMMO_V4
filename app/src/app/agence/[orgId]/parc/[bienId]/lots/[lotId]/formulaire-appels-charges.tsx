@@ -98,7 +98,7 @@ function AppelBloc({
         <span className="font-medium">Exercice {appel.exercice}</span>
         <span className="text-sm text-muted-foreground">· total appel {eur(appel.total)}</span>
         <span className="badge-statut text-muted-foreground">
-          {appel.statut === "brouillon" ? "Brouillon" : appel.statut === "ventile" ? "Ventilé" : "Figé"}
+          {appel.statut === "brouillon" ? "Brouillon" : appel.statut === "ventile" ? "Réparti" : "Figé"}
         </span>
         {appel.document_id && (
           <a
@@ -231,8 +231,10 @@ function FormCreerAppel({
         </BoutonEnvoi>
       </div>
       <p className="text-sm text-muted-foreground">
-        Puis saisissez chaque poste. Chacun naît « à qualifier » : {MARQUE.nom} suggère une nature d’après son intitulé, vous
-        choisissez et confirmez poste par poste. Rien n’est mis à la charge du locataire sans votre choix.
+        Saisissez les postes un par un. {MARQUE.nom} suggère une catégorie d’après le nom du poste.
+      </p>
+      <p className="text-sm text-muted-foreground">
+        Confirmez pour chaque poste s’il revient au locataire ou au propriétaire. Chaque poste reste « à qualifier » avant votre confirmation.
       </p>
       {etat.erreur && <p className="text-sm text-destructive">{etat.erreur}</p>}
     </form>
@@ -346,7 +348,7 @@ function BoutonValider({
   return (
     <form data-saisie-confirmee action={action} className="flex flex-wrap items-center gap-2">
       <BoutonEnvoi size="sm" enCoursTexte="…">
-        Valider la ventilation
+        Valider la répartition
       </BoutonEnvoi>
       <span className="text-xs text-muted-foreground">
         Total des postes = total de l’appel, aucun poste à qualifier, aucune nature proposée restée sans confirmation.

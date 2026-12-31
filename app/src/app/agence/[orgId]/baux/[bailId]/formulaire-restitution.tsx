@@ -280,12 +280,18 @@ export function FormulaireRestitution({
       )}
 
       {restitution.sans_edl_entree && (
-        <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
-          Sans état des lieux d’entrée signé, le locataire est présumé avoir reçu le
-          logement en bon état (art. 1731 du Code civil) : une retenue reste possible, mais
-          seulement justifiée (devis, facture, constat) — et la présomption tombe si le
-          bailleur a fait obstacle à l’état des lieux. Le décompte le mentionne.
-        </p>
+        <div>
+          <p className="text-sm">Sans état des lieux d’entrée signé, toute retenue doit être justifiée par une pièce.</p>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
+            Sans état des lieux d’entrée signé, le locataire est présumé avoir reçu le
+            logement en bon état (art. 1731 du Code civil) : une retenue reste possible, mais
+            seulement justifiée (devis, facture, constat) — et la présomption tombe si le
+            bailleur a fait obstacle à l’état des lieux. Le décompte le mentionne.
+          </p>
+          </details>
+        </div>
       )}
 
       {retenues.length > 0 && (
@@ -314,18 +320,24 @@ export function FormulaireRestitution({
       )}
       {/* Décision du 24/11/2026 (Q49) : chaque retenue a son justificatif ; sans lui, les deux décomptes sont bloqués. */}
       {retenues.some(r => !retenueJustifiee(r)) && (
-        <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground" data-retenues-sans-justificatif>
-          Chaque retenue demande un justificatif : un devis suffit, comme une facture, un état des lieux ou des photos.
-          Tant qu’une retenue n’a pas le sien, ni le décompte de restitution ni le décompte des retenues ne
-          peuvent être générés.{" "}
-          {/* Reprise du lot D3 (B1) : un devis pour plusieurs réparations, ou l'état des lieux de sortie déjà rangé. */}
-          <span data-meme-piece>Une même pièce peut justifier plusieurs retenues : choisissez de nouveau le même fichier,
-          il est rattaché sans copie, même s’il est déjà rangé dans vos documents.</span>{" "}
-          {/* Reprise du lot D3 (M1) : le blocage du PDF n'arrête pas le délai. Aucun article ni délai chiffré ajouté ici :
-              le délai de ce dossier est affiché plus haut (« Délai légal »). */}
-          <span data-delai-court-toujours>Ce blocage n’arrête pas le délai de restitution du dépôt : il continue de
-          courir depuis la remise des clés.</span>
-        </p>
+        <div>
+          <p className="text-sm">Joignez une pièce justificative à chaque retenue avant de générer le décompte.</p>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground" data-retenues-sans-justificatif>
+            Chaque retenue demande un justificatif : un devis suffit, comme une facture, un état des lieux ou des photos.
+            Tant qu’une retenue n’a pas le sien, ni le décompte de restitution ni le décompte des retenues ne
+            peuvent être générés.{" "}
+            {/* Reprise du lot D3 (B1) : un devis pour plusieurs réparations, ou l'état des lieux de sortie déjà rangé. */}
+            <span data-meme-piece>Une même pièce peut justifier plusieurs retenues : choisissez de nouveau le même fichier,
+            il est rattaché sans copie, même s’il est déjà rangé dans vos documents.</span>{" "}
+            {/* Reprise du lot D3 (M1) : le blocage du PDF n'arrête pas le délai. Aucun article ni délai chiffré ajouté ici :
+                le délai de ce dossier est affiché plus haut (« Délai légal »). */}
+            <span data-delai-court-toujours>Ce blocage n’arrête pas le délai de restitution du dépôt : il continue de
+            courir depuis la remise des clés.</span>
+          </p>
+          </details>
+        </div>
       )}
 
       {!finalise && (
@@ -360,11 +372,12 @@ export function FormulaireRestitution({
           {/* Reprise du lot D3 (M1) : un décompte finalisé avant que le justificatif soit exigé (il s'imprimait avec
               « Non fourni ») ne se génère plus tant qu'une pièce manque. On le dit là où se trouve le bouton. */}
           {retenues.some(r => !retenueJustifiee(r)) && (
-            <p className="text-sm text-warning-soft-foreground" data-decompte-finalise-sans-piece>
-              Ce décompte est finalisé, mais une retenue n’a pas de justificatif : il ne peut plus être généré de
-              nouveau tant que la pièce manque. Joignez-la ci-dessus (c’est encore possible après la finalisation).
-              Les décomptes déjà générés restent rangés dans vos documents.
-            </p>
+            <div className="text-sm text-warning-soft-foreground" data-decompte-finalise-sans-piece>
+              <p>Ce décompte est finalisé, mais une retenue n’a pas de justificatif : il ne peut plus être généré de
+              nouveau tant que la pièce manque.</p>
+              <p className="mt-1">Joignez-la ci-dessus (c’est encore possible après la finalisation).
+              Les décomptes déjà générés restent rangés dans vos documents.</p>
+            </div>
           )}
           {/* Le décompte PDF (art. 22 loi 89) : à générer puis envoyer au locataire */}
           <BoutonGenererDocument
@@ -455,11 +468,12 @@ function FormDemarrer({
       {existante ? (
         <>
           <input type="hidden" name="correction" value="1" />
-          <p className="text-sm text-muted-foreground">
-            Une date de remise des clés ou un délai mal saisi se corrige ici, tant que le décompte
-            n’est pas finalisé. Ces deux réponses ne changent aucun montant : le dépôt et les
-            impayés restent ceux arrêtés le {formaterDateHeure(existante.montantsArretesLe)}.
-          </p>
+          <div className="text-sm text-muted-foreground">
+            <p>Une date de remise des clés ou un délai mal saisi se corrige ici, tant que le décompte
+            n’est pas finalisé.</p>
+            <p className="mt-1">Ces deux réponses ne changent aucun montant : le dépôt et les
+            impayés restent ceux arrêtés le {formaterDateHeure(existante.montantsArretesLe)}.</p>
+          </div>
         </>
       ) : null}
       <p className="text-sm text-muted-foreground">
@@ -816,12 +830,13 @@ function FormDecompteEnvoye({
           du décompte — tranché »). Dit ici, à l'instant où l'on déclare
           l'envoi, plutôt que nulle part. */}
       {avecRetenues && (
-        <p className="mb-2 border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
-          Décompte AVEC retenues : il part en lettre recommandée avec accusé de
-          réception, hors plateforme. Déposez le justificatif LRAR en GED,
+        <div className="mb-2 border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
+          <p>Décompte AVEC retenues : il part en lettre recommandée avec accusé de
+          réception, hors plateforme.</p>
+          <p className="mt-1">Déposez le justificatif LRAR en GED,
           rattaché au bail, avec sa date de première présentation — l’e-mail et
-          l’espace locataire restent en parallèle pour la consultation.
-        </p>
+          l’espace locataire restent en parallèle pour la consultation.</p>
+        </div>
       )}
     <form data-saisie-confirmee action={action} className="flex flex-wrap items-end gap-2">
       <div className="space-y-1.5">
@@ -964,12 +979,12 @@ function BoutonFinaliser({
           )}
           {/* Audit palier 1 du 22/11/2026, P1-09 : l'écran promettait « un décompte rectificatif envoyé au
               locataire ». Aucun geste de Gerimmo n'en produit (une seule restitution par bail). On dit ce qui est. */}
-          <p className="text-sm" data-decompte-fige>
-            Une fois finalisé, le décompte est figé : aucune retenue ne peut plus
-            être ajoutée ni retirée. {MARQUE.nom} ne produit pas de décompte rectificatif :
-            relisez les montants avant de finaliser. Une correction ultérieure se
-            ferait par un écrit au locataire, hors de {MARQUE.nom}.
-          </p>
+          <div className="text-sm" data-decompte-fige>
+            <p>Une fois finalisé, le décompte est figé : aucune retenue ne peut plus
+            être ajoutée ni retirée. {MARQUE.nom} ne produit pas de décompte rectificatif :</p>
+            <p className="mt-1">relisez les montants avant de finaliser. Une correction ultérieure se
+            ferait par un écrit au locataire, hors de {MARQUE.nom}.</p>
+          </div>
         </Modale>
       )}
     </form>

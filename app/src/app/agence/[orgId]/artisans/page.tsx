@@ -330,19 +330,31 @@ export default async function PageArtisans(props: PageProps<"/agence/[orgId]/art
             </Card>}
             <Card size="sm">
               <CardContent className="space-y-2 text-sm text-muted-foreground">
-                <p>
-                  <b className="text-foreground">Validation {MARQUE.nom}.</b> Un artisan
-                  n’est proposé à l’affectation qu’une fois validé
-                  par la plateforme et son SIRET vérifié. Cette décision ne
-                  vous appartient pas — elle porte sur le droit d’exister
-                  chez {MARQUE.nom}, pas sur un chantier.
-                </p>
-                <p>
-                  <b className="text-foreground">Décennale.</b> Vous n’avez pas
-                  à surveiller ses attestations : la recherche d’affectation ne
-                  vous propose que des artisans à jour pour la nature des travaux
-                  demandée, et le contrôle est refait au moment de retenir le devis.
-                </p>
+                <div>
+                  <p className="text-sm">La plateforme valide l’artisan et vérifie son SIRET avant de le proposer.</p>
+                  <details className="text-sm">
+                    <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+                    <p>
+                    <b className="text-foreground">Validation {MARQUE.nom}.</b> Un artisan
+                    n’est proposé à l’affectation qu’une fois validé
+                    par la plateforme et son SIRET vérifié. Cette décision ne
+                    vous appartient pas — elle porte sur le droit d’exister
+                    chez {MARQUE.nom}, pas sur un chantier.
+                  </p>
+                  </details>
+                </div>
+                <div>
+                  <p className="text-sm">L’assurance décennale est vérifiée selon la nature des travaux.</p>
+                  <details className="text-sm">
+                    <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+                    <p>
+                    <b className="text-foreground">Décennale.</b> Vous n’avez pas
+                    à surveiller ses attestations : la recherche d’affectation ne
+                    vous propose que des artisans à jour pour la nature des travaux
+                    demandée, et le contrôle est refait au moment de retenir le devis.
+                  </p>
+                  </details>
+                </div>
               </CardContent>
             </Card>
           </div>

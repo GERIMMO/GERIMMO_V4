@@ -42,7 +42,7 @@ describe("Déclaration adaptée : garde effective écran, export et document", (
   it("SCI ir : montants présentés pour la 2072, export des montants, fiche SCI et jamais la fiche 2044", async () => {
     const tables = dossier(); tables.persons[0].qualite = "SCI"; Object.assign(tables.fiscal_profils_detenteurs[0], { qualite: "SCI", imposition: "ir", location_nue: "non_concerne" });
     banc.base = baseSimulee(tables); const html = await afficher();
-    expect(html).toContain("est une SCI à l’impôt sur le revenu : la société dépose la déclaration n° 2072");
+    expect(html).toContain("relève de l’impôt sur le revenu. La société dépose la déclaration n° 2072 et chaque associé déclare sa part.");
     expect(html).toContain("Exporter les montants (CSV)");
     expect(decodeURIComponent(html.match(/href="data:text\/csv;charset=utf-8,([^"]+)"/)?.[1] ?? "")).toContain("SCI à l’impôt sur le revenu. Rubriques numérotées comme la déclaration n° 2044");
     expect(html).not.toContain("Télécharger la fiche 2044");

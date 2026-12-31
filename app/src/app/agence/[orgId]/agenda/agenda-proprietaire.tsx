@@ -110,7 +110,10 @@ export function RepereEcheances({ nombre, echeances }: { nombre: number; echeanc
 
 /** Les échéances du mois n'ont pas pu être lues : l'écran le dit, sans compte ni fausse absence. */
 export function EcheancesIllisibles() {
-  return <p className={styles.echeancesIllisibles} role="status" data-echeances-illisibles>Les échéances de ce mois (loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer) n’ont pas pu être lues. Les rendez-vous restent affichés ; rechargez la page pour réessayer.</p>;
+  return <div className={styles.echeancesIllisibles} role="status" data-echeances-illisibles>
+    <p>Les échéances de ce mois (loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer) n’ont pas pu être lues.</p>
+    <p className="mt-1">Les rendez-vous restent affichés ; rechargez la page pour réessayer.</p>
+  </div>;
 }
 
 export function RappelsIllisibles() {

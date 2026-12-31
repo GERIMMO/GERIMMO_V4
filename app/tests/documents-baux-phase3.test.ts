@@ -213,7 +213,7 @@ describe("C08, C12, C13, C20, C29 — clauses du bail", () => {
   it("C08 : les deux écrans de saisie le disent quand « première location » est choisie", () => {
     for (const f of ["src/app/agence/[orgId]/baux/[bailId]/formulaire-complements-bail.tsx", "src/app/agence/[orgId]/baux/[bailId]/formulaire-parcours-bail.tsx"]) {
       expect(source(f)).toContain("data-travaux-premiere-location");
-      expect(source(f)).toContain("Ce que vous saisissez ici n’y figure pas.");
+      expect(source(f)).toMatch(/Pour une première location, le (?:contrat|bail) affiche « Sans objet » (?:à la place des|pour les) travaux réalisés depuis le bail précédent\./);
     }
   });
   it("C08 (reprise) : le récapitulatif avant signature dit « Sans objet — première location », sans les travaux ni leur montant", () => {

@@ -155,11 +155,12 @@ export function RubriqueAvenantsBail({
             </div>
           ) : (
             <div className="space-y-2 text-sm text-muted-foreground">
-              <p>
-                Une fois l’avenant signé par le bailleur et le locataire, enregistrez-le ici avec sa pièce. S’il modifie
+              <div>
+                <p>Une fois l’avenant signé par le bailleur et le locataire, enregistrez-le ici avec sa pièce.</p>
+                <p className="mt-1">S’il modifie
                 le loyer ou les charges, les nouveaux montants s’appliquent aux loyers appelés à partir de sa date
-                d’effet — jamais aux loyers déjà appelés.
-              </p>
+                d’effet — jamais aux loyers déjà appelés.</p>
+              </div>
               <ul className="list-disc space-y-1 pl-5" data-avenant-a-savoir>
                 <li>Le dépôt de garantie ne change pas.</li>
                 <li>

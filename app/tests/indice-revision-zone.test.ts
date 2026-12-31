@@ -138,12 +138,16 @@ describe("message de la recherche hors métropole", () => {
     expect(t).toBe(`${MESSAGE_ZONE_SPECIFIQUE["outre-mer"]} Aucun indice n’est proposé pour ce bail : le code postal du logement (97400) le situe outre-mer.`);
   });
 
-  it("code postal absent ou illisible : rien n'est supposé, le message dit quoi faire", () => {
-    expect(rendre({ proposition: { etat: "zone_inconnue", codePostal: "7500" }, luLe: "2026-11-22" })).toBe(
-      "Le code postal du logement (7500) ne permet pas de savoir si l’indice de la France métropolitaine s’applique : la Corse et l’outre-mer ont leur propre IRL, publié par l’Insee. Aucun indice n’est proposé : corrigez l’adresse du logement, ou saisissez vous-même l’indice de sa zone.",
-    );
-    expect(rendre({ proposition: { etat: "zone_inconnue", codePostal: null }, luLe: "2026-11-22" })).toBe(
-      "Le code postal du logement (non renseigné) ne permet pas de savoir si l’indice de la France métropolitaine s’applique : la Corse et l’outre-mer ont leur propre IRL, publié par l’Insee. Aucun indice n’est proposé : corrigez l’adresse du logement, ou saisissez vous-même l’indice de sa zone.",
-    );
+  it.each(["7500", null])("code postal %s : le conseil reste visible et les précisions sont repliées", (codePostal) => {
+    const html = renderToStaticMarkup(createElement(MessageIndicePropose, {
+      retour: { proposition: { etat: "zone_inconnue", codePostal }, luLe: "2026-11-22" },
+    }));
+    const aide = /<details\b(?![^>]*\bopen\b)[^>]*>([\s\S]*?)<\/details>/.exec(html);
+    expect(aide).not.toBeNull();
+    expect(texte(html.slice(0, aide!.index))).toBe("Vérifiez la commune du logement pour choisir la bonne série d’indices.");
+    expect(aide?.[1]).toContain('data-indice-etat="zone_inconnue"');
+    expect(texte(aide?.[1] ?? "")).toContain(`Le code postal du logement (${codePostal ?? "non renseigné"}) ne permet pas de savoir si l’indice de la France métropolitaine s’applique`);
+    expect(texte(aide?.[1] ?? "")).toContain("Aucun indice n’est proposé : corrigez l’adresse du logement, ou saisissez vous-même l’indice de sa zone.");
+    expect(html).not.toContain("001515333");
   });
 });

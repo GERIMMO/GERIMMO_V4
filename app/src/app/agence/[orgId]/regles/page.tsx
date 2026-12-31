@@ -32,7 +32,6 @@ export default async function PageRegles({
         accueil={base}
         libelleAccueil="Revenir au tableau de bord"
         publicChoisi={publicChoisi}
-        lecteur={estProprietaire ? "bailleur" : "agence"}
         page={page}
         {...regles}
       />

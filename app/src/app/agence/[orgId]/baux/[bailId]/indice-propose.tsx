@@ -85,15 +85,21 @@ export function MessageIndicePropose({ retour }: { retour: RetourPropositionIndi
             {/* Reprise du lot D2 : une révision non faite n'est pas rattrapée, calcul sur un an. Troisième reprise : même
                 phrase que le formulaire et la base, qui savent seulement qu'aucune révision n'est enregistrée. */}
             {p.precedent && (
-              <p className="text-warning-soft-foreground" data-indice-annee-sautee>
-                Aucune révision n’est enregistrée pour l’année de bail précédente, ou l’indice de référence de ce bail est
-                plus ancien. Une révision qui n’a pas été faite n’est pas rattrapée : le loyer se révise sur un an, avec
-                l’indice du T{p.trimestre}{" "}
-                {p.precedent.annee}
-                {p.precedent.valeur !== null
-                  ? ` (${indiceEnClair(p.precedent.valeur)} selon l’Insee, reporté dans le formulaire : vérifiez-le).`
-                  : ", que l’Insee ne publie pas dans cette série : saisissez-le vous-même."}
-              </p>
+              <div>
+                <p className="text-sm">Pour reprendre une révision, l’indice du même trimestre de l’année précédente peut être nécessaire.</p>
+                <details className="text-sm">
+                  <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+                  <p className="text-warning-soft-foreground" data-indice-annee-sautee>
+                  Aucune révision n’est enregistrée pour l’année de bail précédente, ou l’indice de référence de ce bail est
+                  plus ancien. Une révision qui n’a pas été faite n’est pas rattrapée : le loyer se révise sur un an, avec
+                  l’indice du T{p.trimestre}{" "}
+                  {p.precedent.annee}
+                  {p.precedent.valeur !== null
+                    ? ` (${indiceEnClair(p.precedent.valeur)} selon l’Insee, reporté dans le formulaire : vérifiez-le).`
+                    : ", que l’Insee ne publie pas dans cette série : saisissez-le vous-même."}
+                </p>
+                </details>
+              </div>
             )}
             {p.referencePubliee !== null && p.referenceBail !== null && !memeIndice(p.referencePubliee, p.referenceBail) && (
               <p className="text-warning-soft-foreground" data-indice-ecart>
@@ -129,11 +135,17 @@ export function MessageIndicePropose({ retour }: { retour: RetourPropositionIndi
           </p>
         )}
         {p?.etat === "zone_inconnue" && (
-          <p data-indice-etat="zone_inconnue">
-            Le code postal du logement ({p.codePostal ?? "non renseigné"}) ne permet pas de savoir si l’indice de la France
-            métropolitaine s’applique : la Corse et l’outre-mer ont leur propre IRL, publié par l’Insee. Aucun indice
-            n’est proposé : corrigez l’adresse du logement, ou saisissez vous-même l’indice de sa zone.
-          </p>
+          <div>
+            <p className="text-sm">Vérifiez la commune du logement pour choisir la bonne série d’indices.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p data-indice-etat="zone_inconnue">
+              Le code postal du logement ({p.codePostal ?? "non renseigné"}) ne permet pas de savoir si l’indice de la France
+              métropolitaine s’applique : la Corse et l’outre-mer ont leur propre IRL, publié par l’Insee. Aucun indice
+              n’est proposé : corrigez l’adresse du logement, ou saisissez vous-même l’indice de sa zone.
+            </p>
+            </details>
+          </div>
         )}
         {p?.etat === "indisponible" && (
           <p data-indice-etat="indisponible">

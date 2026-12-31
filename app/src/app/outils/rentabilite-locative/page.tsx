@@ -23,9 +23,10 @@ export default function PageRentabiliteLocative() {
           <p className="outil-formule">Rentabilité brute = loyer annuel hors charges ÷ prix total</p>
           <p className="outil-formule">Rentabilité nette = (loyer annuel − charges − vacance) ÷ prix total</p>
           <p>
-            Le prix total additionne le prix d’achat, les frais d’acquisition et les travaux. La rentabilité nette
-            retire les charges non récupérables, la taxe foncière, l’assurance, la gestion et la vacance (en mois de
-            loyer).
+            Le prix total comprend le prix d’achat, les frais d’acquisition et les travaux.
+          </p>
+          <p>
+            La rentabilité nette tient compte des charges non récupérables, de la taxe foncière, de l’assurance, de la gestion et des périodes sans locataire.
           </p>
           <p>
             Trésorerie mensuelle = revenu net annuel ÷ 12 − mensualité. La mensualité se calcule par la formule

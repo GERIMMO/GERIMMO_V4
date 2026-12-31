@@ -25,10 +25,7 @@ export function EchecLecture({ quoi }: { quoi: string[] }) {
         : {quoi.join(", ")}.
       </p>
       <p className="mt-1">
-        Ce n’est pas un dossier vide : c’est la lecture qui a échoué. Ce qui
-        manque ci-dessous existe peut-être — rechargez la page dans un instant
-        avant d’en tirer une conclusion, et n’enregistrez rien sur la foi de cet
-        écran.
+        Rechargez la page pour afficher les informations manquantes avant de continuer.
       </p>
     </div>
   );

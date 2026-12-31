@@ -204,12 +204,18 @@ export function PointageReleve({
         <div className="entete-carte">
           <h2 className="titre-carte leading-[inherit]">1. Votre relevé</h2>
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Sur le site de votre banque, téléchargez les opérations de votre compte au format CSV (ou OFX), puis
-          choisissez le fichier ici. <b className="font-semibold text-foreground">Il est lu sur votre appareil : il n’est
-          ni envoyé à {MARQUE.nom} ni conservé.</b> Seules les lignes que vous confirmez sont enregistrées (leur date, leur
-          montant et leur libellé).
-        </p>
+        <div>
+          <p className="text-sm">Téléchargez les opérations bancaires en CSV ou OFX avant de les importer.</p>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p className="mt-1 text-sm text-muted-foreground">
+            Sur le site de votre banque, téléchargez les opérations de votre compte au format CSV (ou OFX), puis
+            choisissez le fichier ici. <b className="font-semibold text-foreground">Il est lu sur votre appareil : il n’est
+            ni envoyé à {MARQUE.nom} ni conservé.</b> Seules les lignes que vous confirmez sont enregistrées (leur date, leur
+            montant et leur libellé).
+          </p>
+          </details>
+        </div>
         <div className="mt-3">
           <ChampFichier
             id="releve-banque"
@@ -223,11 +229,17 @@ export function PointageReleve({
           {/* Audit « concurrent hostile » du 01/12/2026 : pourquoi un fichier plutôt qu'une connexion bancaire, dit près
               du bouton. Vérifié dans le code : aucune connexion bancaire n'existe dans l'application ; le fichier est lu
               ici, dans le navigateur (lireReleve, sans appel réseau) ; seules les lignes confirmées partent au serveur. */}
-          <p className="mt-2 text-sm text-muted-foreground" data-pourquoi-fichier>
-            <b className="font-semibold text-foreground">Pourquoi un fichier ?</b> {MARQUE.nom} ne se connecte pas à votre
-            banque et ne vous demande jamais vos codes d’accès. Vous importez le relevé que vous avez vous-même
-            téléchargé depuis votre banque, et rien n’est lu en dehors de ce fichier.
-          </p>
+          <div>
+            <p className="text-sm">Le rapprochement se fait à partir du fichier exporté par votre banque.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p className="mt-2 text-sm text-muted-foreground" data-pourquoi-fichier>
+              <b className="font-semibold text-foreground">Pourquoi un fichier ?</b> {MARQUE.nom} ne se connecte pas à votre
+              banque et ne vous demande jamais vos codes d’accès. Vous importez le relevé que vous avez vous-même
+              téléchargé depuis votre banque, et rien n’est lu en dehors de ce fichier.
+            </p>
+            </details>
+          </div>
         </div>
         {erreurFichier && <p className="err mt-3 mb-0" role="alert" data-erreur-releve>{erreurFichier}</p>}
         {appels.length === 0 && (

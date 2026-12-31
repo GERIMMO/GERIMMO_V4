@@ -170,7 +170,7 @@ function NouvelleFacture({ p, c, derniere, fini }: { p: Props; c: ContratFournit
     }} />
     <label><input type="checkbox" name="automatique" defaultChecked/> Préparer automatiquement les relevés et la répartition. Je valide les montants avant le partage.</label>
     {c.categorie === "teom" && <p className={styles.caption}>Recopiez uniquement la ligne « taxe d’enlèvement des ordures ménagères » et ses frais de gestion. Le total de l’avis foncier ne sera pas repris automatiquement.</p>}
-    <div className={styles.fields}><Champ titre="Référence de la facture"><input name="reference" required maxLength={150} {...champ("reference")} /></Champ><Champ titre={c.categorie === "teom" ? "Montant TEOM (€), hors autres taxes" : "Total TTC (€)"}><input name="total" inputMode="decimal" required {...champ("total")} /></Champ><Champ titre="Période du"><input type="date" name="periode_debut" required {...champ("periode_debut")} /></Champ><Champ titre="Au"><input type="date" name="periode_fin" required {...champ("periode_fin")} /></Champ></div>
+    <div className={styles.fields}><Champ titre="Référence de la facture"><input name="reference" required maxLength={150} {...champ("reference")} /></Champ><Champ titre={c.categorie === "teom" ? "Taxe d’enlèvement des ordures ménagères (€)" : "Total TTC (€)"}><input name="total" inputMode="decimal" required {...champ("total")} /></Champ><Champ titre="Période du"><input type="date" name="periode_debut" required {...champ("periode_debut")} /></Champ><Champ titre="Au"><input type="date" name="periode_fin" required {...champ("periode_fin")} /></Champ></div>
     <details open={lectureAppliquee}><summary>Consommation, abonnement et paiement</summary><div className={styles.fields}>{c.categorie === "gaz" && <Champ titre="Unité indiquée sur la facture"><select name="unite_consommation" {...champ("unite_consommation")}><option value="">À vérifier sur la facture</option><option value="m3">m³</option><option value="kwh">kWh</option></select></Champ>}<Champ titre="Consommation facturée (unité du compteur)"><input name="consommation" inputMode="decimal" {...champ("consommation")} /></Champ><Champ titre="Dont abonnement / frais fixes (€)"><input name="frais_fixes" inputMode="decimal" {...champ("frais_fixes")} /></Champ>{c.categorie === "teom" && <Champ titre="Dont frais de gestion (€)"><input name="frais_gestion" inputMode="decimal" {...champ("frais_gestion")} /></Champ>}<Champ titre="À payer avant le"><input name="date_echeance" type="date" {...champ("date_echeance")} /></Champ></div></details>
   </Form>;
 }
@@ -185,7 +185,8 @@ function AvisTaxeFonciere({ p, fini }: { p: Props; fini: (message: string) => vo
   const lire = (nom: string) => { const m = lireMontantFacultatif(lus[nom] ?? ""); return "erreur" in m ? 0 : m.montant ?? 0; };
   const proprietaire = lire("total_avis") - lire("teom") - lire("frais_gestion");
   return <Form p={p} action="taxe_fonciere" titre="Enregistrer l’avis" fini={fini} bloque={preparation || !!erreurDepot} extra={etat => etat.documentId && empreinte && etat.documentEmpreinte === empreinte ? <><input type="hidden" name="document_id" value={etat.documentId} /><p className={styles.caption}>La pièce est déjà conservée. Corrigez les informations puis réessayez.</p></> : null}>
-    <p className={styles.caption}>Seule la taxe d’enlèvement des ordures ménagères (TEOM) se répercute aux locataires ; la taxe foncière elle-même et les frais de gestion restent au propriétaire et sont déductibles de ses revenus fonciers.</p>
+    <p className={styles.caption}>Vous pouvez répercuter la taxe d’enlèvement des ordures ménagères aux locataires.</p>
+    <p className={styles.caption}>La taxe foncière et les frais de gestion restent à la charge du propriétaire. Ils sont déductibles des revenus fonciers.</p>
     <ChampFichier id={champId} ref={lierDocument} name="document" accept="application/pdf,image/jpeg,image/png" depotDirect libelle="Joindre l’avis de taxe foncière" onChange={choisirDocument} />
     {preparation && <p role="status" className={styles.muted}>Préparation du document…</p>}{erreurDepot && <p role="alert" className={styles.error}>{erreurDepot}</p>}
     <LectureDocumentAssistee key={fichier ? `${fichier.name}-${fichier.lastModified}` : "vide"} orgId={p.orgId} fichier={fichier} appliquer={lecture => {
@@ -197,8 +198,8 @@ function AvisTaxeFonciere({ p, fini }: { p: Props; fini: (message: string) => vo
       <Champ titre="Date de l’avis"><input name="date_avis" type="date" required max={p.aujourdHui} {...champ("date_avis")} /></Champ>
       <Champ titre="Année"><input name="annee" type="number" min={2000} max={anneeParis} required {...champ("annee")} /></Champ>
       <Champ titre="Total de l’avis (€)"><input name="total_avis" inputMode="decimal" required {...champ("total_avis")} /></Champ>
-      <Champ titre="Dont TEOM (€)"><input name="teom" inputMode="decimal" {...champ("teom")} /></Champ>
-      <Champ titre="Dont frais de gestion de la TEOM (€)"><input name="frais_gestion" inputMode="decimal" {...champ("frais_gestion")} /></Champ>
+      <Champ titre="Dont taxe d’enlèvement des ordures ménagères (€)"><input name="teom" inputMode="decimal" {...champ("teom")} /></Champ>
+      <Champ titre="Dont frais de gestion de cette taxe (€)"><input name="frais_gestion" inputMode="decimal" {...champ("frais_gestion")} /></Champ>
     </div>
     {lire("total_avis") > 0 && <p className={styles.caption}>Part à répartir entre les locataires : {eur(lire("teom"))} · part du propriétaire (déductible) : {eur(Math.max(0, proprietaire))}.</p>}
   </Form>;

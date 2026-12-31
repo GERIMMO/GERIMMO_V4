@@ -149,7 +149,9 @@ describe.skipIf(!chrome)("Navigation du bail : entrer dans une étape sans l’e
     expect(await page.locator("[data-annonce-bail]").count()).toBe(0);
     await page.getByRole("button",{name:/Étape 01 Le bail/}).click();
     await page.getByRole("heading",{name:"Le bail",exact:true}).waitFor();
-    await page.getByText("Ce que ce bail va vous demander",{exact:true}).waitFor();
+    const annonce = page.locator("[data-annonce-bail]");
+    expect(await annonce.getAttribute("open")).toBeNull();
+    await annonce.locator("summary").click();
     expect(await page.locator("[data-annonce-bail] h4").allTextContents()).toEqual(["Pour produire le PDF du bail","Pour activer le bail"]);
     await page.getByRole("link",{name:/Surface manquante/}).click();
     await page.getByRole("heading",{name:"Le logement",exact:true}).waitFor();

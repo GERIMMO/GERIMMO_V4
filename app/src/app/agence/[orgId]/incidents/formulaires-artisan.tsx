@@ -561,11 +561,17 @@ export function FormulaireRendezVousManque({
       <BoutonEnvoi variant="outline" enCoursTexte="Enregistrement…">
         Consigner le rendez-vous manqué
       </BoutonEnvoi>
-      <p className="text-sm text-muted-foreground">
-        Le rendez-vous tombe : un nouveau est à convenir. L’absence reste au dossier. La personne dite absente le lit
-        dans son espace ; votre précision n’est lue que par vous. Un artisan dit absent le voit compté dans ses
-        rendez-vous manqués, un repère visible de lui seul, qui n’entre pas dans sa note.
-      </p>
+      <div>
+        <p className="text-sm">Déclarez l’absence pour convenir d’un nouveau rendez-vous.</p>
+        <details className="text-sm">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+          <p className="text-sm text-muted-foreground">
+          Le rendez-vous tombe : un nouveau est à convenir. L’absence reste au dossier. La personne dite absente le lit
+          dans son espace ; votre précision n’est lue que par vous. Un artisan dit absent le voit compté dans ses
+          rendez-vous manqués, un repère visible de lui seul, qui n’entre pas dans sa note.
+        </p>
+        </details>
+      </div>
     </form>
   );
 }

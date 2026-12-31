@@ -149,7 +149,9 @@ describe("le volet artisan du gérant", () => {
     expect(html).toContain("Retenir ce devis");
     expect(html).toContain("Refuser");
     expect(html).toContain("le devis de Plomberie Martin");
-    expect(html).toContain("libère la place pour en solliciter un autre");
+    const aide = html.match(/<details(?![^>]*\bopen\b)[^>]*>(?:(?!<\/details>)[\s\S])*?vous pouvez demander un devis à un autre artisan\.<\/p><\/details>/)?.[0];
+    expect(aide).toContain("En savoir plus");
+    expect(aide).toContain("Si vous refusez un devis, l’artisan reçoit votre motif");
   });
 
   it("montre un devis refusé en lecture seule, avec sa date et le motif transmis, sans bouton", () => {

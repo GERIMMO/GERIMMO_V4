@@ -188,7 +188,7 @@ function FormulairePersonneSaisie({ orgId, lots, estBailleurDirect = false, dans
       <Link className="underline underline-offset-2" href={lienRetourBailApresPersonne(orgId, retourBail.bailId, retourBail.etape, null, racine)}>Revenir au bail sans créer de fiche</Link>
     </p>}
     {etat.creationIncertaine && (creationId
-      ? <p role="alert" className="mb-4 rounded-xl bg-warning-soft p-4 text-sm">Un enregistrement a été interrompu. Vous pouvez relancer l’envoi : si la fiche a bien été créée, elle sera retrouvée et ne sera pas créée une seconde fois. Votre saisie et vos documents restent disponibles ici. <Link className="underline" href={`${base}/personnes`}>Voir les fiches</Link></p>
+      ? <p role="alert" className="mb-4 rounded-xl bg-warning-soft p-4 text-sm">Un enregistrement a été interrompu. Relancez l’envoi : si la fiche a bien été créée, elle sera retrouvée, sans doublon. Votre saisie et vos documents restent ici. <Link className="underline" href={`${base}/personnes`}>Voir les fiches</Link></p>
       : <p role="alert" className="mb-4 rounded-xl bg-warning-soft p-4 text-sm">Un enregistrement a été interrompu. Vérifiez la fiche dans la liste avant de recommencer. Votre saisie et vos documents restent disponibles ici. <Link className="underline" href={`${base}/personnes`}>Voir les fiches</Link></p>)}
     <NavigationParcours titre="Création d’une fiche" label="Étapes de la création d’une fiche" etape={etape} changer={changer} accessibles={role ? 5 : 1}
       etapes={ETAPES.map((e,i) => ({...e,...(i<3 ? {statut:restants[i] ? "incomplet" as const : "complet" as const, restant:restants[i]} : i===3 ? {statutLibelle: pieces.length ? `${pieces.length} préparé${pieces.length>1 ? "s" : ""}` : "Facultatif"} : {})}))} />

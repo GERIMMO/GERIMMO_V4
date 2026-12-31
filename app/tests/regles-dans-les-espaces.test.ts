@@ -40,7 +40,6 @@ const regle = (n: number, publics: string[] = ["bailleur"]): RegleAConnaitre => 
 const rendre = (props: Partial<Parameters<typeof ReglesAConnaitre>[0]> = {}) =>
   renderToStaticMarkup(
     ReglesAConnaitre({
-      lecteur: "agence",
       adresse: `/agence/${ORG}/regles`,
       accueil: `/agence/${ORG}`,
       libelleAccueil: "Revenir au tableau de bord",
@@ -125,27 +124,15 @@ describe("les deux pages restent derrière la garde de leur espace et ne lisent 
     expect(appels).toContainEqual(["range", [REGLES_PAR_PAGE, 2 * REGLES_PAR_PAGE - 1]]);
     expect(appels.filter(([m]) => m === "order")).toEqual([["order", ["valide_le", { ascending: false }]], ["order", ["id"]]]);
 
-    appels.length = 0;
-    await lireRegles(supabase as never, null, 1);
-    expect(appels.some(([m]) => m === "contains")).toBe(false);
   });
 });
 
-describe("l'adresse : le public du profil par défaut, « tous » pour lever le filtre", () => {
-  it("sans paramètre, la page ouvre sur le public du profil", () => {
+describe("la lecture dans un espace reste attachée au rôle connecté", () => {
+  it("ignore les filtres publics de l’ancienne adresse", () => {
     expect(parametresRegles({}, "agence")).toEqual({ publicChoisi: "agence", page: 1 });
-    expect(parametresRegles({}, "locataire")).toEqual({ publicChoisi: "locataire", page: 1 });
-  });
-
-  it("« tous » lève le filtre ; une valeur inconnue aussi, sans erreur", () => {
-    expect(parametresRegles({ public: "tous" }, "agence").publicChoisi).toBeNull();
-    expect(parametresRegles({ public: "n-importe-quoi" }, "agence").publicChoisi).toBeNull();
-    expect(parametresRegles({ public: ["bailleur", "locataire"] }, "agence").publicChoisi).toBe("agence");
-  });
-
-  it("un onglet choisi est respecté ; « artisan » n'est pas servi ici", () => {
-    expect(parametresRegles({ public: "bailleur" }, "locataire").publicChoisi).toBe("bailleur");
-    expect(parametresRegles({ public: "artisan" }, "locataire").publicChoisi).toBeNull();
+    expect(parametresRegles({ public: "tous" }, "agence").publicChoisi).toBe("agence");
+    expect(parametresRegles({ public: "bailleur" }, "locataire").publicChoisi).toBe("locataire");
+    expect(parametresRegles({ public: ["bailleur", "locataire"] }, "artisan").publicChoisi).toBe("artisan");
   });
 
   it("la page est bornée entre 1 et 1000", () => {
@@ -157,39 +144,36 @@ describe("l'adresse : le public du profil par défaut, « tous » pour lever le 
   });
 
   it("les liens restent sous la page de l'espace", () => {
-    expect(lienRegles(`/agence/${ORG}/regles`, null)).toBe(`/agence/${ORG}/regles?public=tous`);
-    expect(lienRegles(`/locataire/${ORG}/regles`, "bailleur")).toBe(`/locataire/${ORG}/regles?public=bailleur`);
-    expect(lienRegles(`/espace/${ORG}/regles`, "bailleur", 3)).toBe(`/espace/${ORG}/regles?public=bailleur&page=3`);
+    expect(lienRegles(`/agence/${ORG}/regles`)).toBe(`/agence/${ORG}/regles`);
+    expect(lienRegles(`/espace/${ORG}/regles`, 3)).toBe(`/espace/${ORG}/regles?page=3`);
   });
 });
 
-describe("l'écran : les mêmes onglets et les mêmes textes que /veille, sans sortir de l'espace", () => {
-  it("un seul titre d'écran, et aucun lien vers /veille ni vers une page hors de l'espace", () => {
+describe("résumés et détails des règles dans l’espace", () => {
+  it("présente un seul titre et aucune navigation par rôle", () => {
     const html = rendre();
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain("Les règles à connaître");
+    expect(html).not.toContain('aria-label="Informations par public"');
+    expect(html).not.toContain("Tout voir");
     expect(html).not.toContain("/veille");
-    const liensInternes = [...html.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]);
-    expect(liensInternes.length).toBeGreaterThan(0);
-    for (const lien of liensInternes) expect(lien.startsWith(`/agence/${ORG}`), lien).toBe(true);
   });
 
-  it("décision D33 : « Tout voir », bailleurs, locataires ; ni onglet « Agences », ni onglet « Artisans »", () => {
-    const html = rendre();
-    const debut = html.indexOf('aria-label="Informations par public"');
-    const onglets = html.slice(debut, html.indexOf("</nav>", debut));
-    expect(onglets).toContain("Tout voir");
-    expect(onglets).toContain("Propriétaires bailleurs");
-    expect(onglets).toContain("Locataires");
-    expect(onglets).not.toContain("Agences");
-    expect(onglets).not.toContain("Artisans");
-    expect(onglets).not.toContain("public=agence");
+  it("présente un résumé court et laisse la démarche dans un détail replié", () => {
+    const resume = "Une première phrase explique le changement. Une deuxième en précise les conditions.";
+    const html = rendre({ lignes: [{ ...regle(1), resume }] });
+    expect(html).toMatch(/<p class="mt-3">Une première phrase explique le changement\.<\/p><details/);
+    expect(html).toContain(resume);
+    expect(html).toContain("En savoir plus");
+    expect(html).not.toContain("<details open");
   });
 
-  it("l'onglet actif est annoncé ; pour une agence, aucun onglet n'est actif, comme sur /veille", () => {
-    expect(rendre({ publicChoisi: "agence" })).not.toContain('aria-current="page"');
-    expect(rendre({ publicChoisi: "bailleur" })).toMatch(/aria-current="page"[^>]*>Propriétaires bailleurs/);
-    expect(rendre({ publicChoisi: null })).toMatch(/aria-current="page"[^>]*>Tout voir/);
+  it("corrige les échéances de la facturation électronique pour l’artisan", () => {
+    const html = rendre({ publicChoisi: "artisan", lignes: [{ ...regle(1, ["artisan"]), titre: "La facturation électronique est effective depuis le 1er septembre 2026" }] });
+    expect(html).toContain("la réception est obligatoire depuis le 1er septembre 2026");
+    expect(html).toContain("l’émission le sera à partir du 1er septembre 2027");
+    expect(html).toContain("https://www.economie.gouv.fr/tout-savoir-sur-la-facturation-electronique-pour-les-entreprises");
+    expect(html).not.toContain("effective depuis");
   });
 
   it("la source officielle s'ouvre dans un nouvel onglet ; une adresse hors des sources admises n'est pas un lien", () => {
@@ -212,11 +196,11 @@ describe("l'écran : les mêmes onglets et les mêmes textes que /veille, sans s
     expect(html).not.toContain("Aucune nouvelle règle");
   });
 
-  it("la pagination garde le public choisi", () => {
+  it("la pagination n’expose aucun choix de rôle", () => {
     const html = rendre({ lignes: Array.from({ length: REGLES_PAR_PAGE }, (_, i) => regle(i)), total: 45, page: 2, publicChoisi: "bailleur" });
     expect(html).toContain("Page 2 sur 3");
-    expect(html).toContain(`href="/agence/${ORG}/regles?public=bailleur"`);
-    expect(html).toContain(`href="/agence/${ORG}/regles?public=bailleur&amp;page=3"`);
+    expect(html).toContain(`href="/agence/${ORG}/regles"`);
+    expect(html).toContain(`href="/agence/${ORG}/regles?page=3"`);
     expect(rendre({ total: 5 })).not.toContain('aria-label="Pagination"');
   });
 });

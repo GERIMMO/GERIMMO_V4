@@ -9,6 +9,7 @@ Ce dossier **n'est pas** un dossier de migrations. Aucun chantier ne le lit : `m
 
 | Fichier | Défait | Objets touchés |
 |---|---|---|
+| `20261231080000_bail_historique_locataire_reinvite.retour.sql` | `20261231080000_bail_historique_locataire_reinvite.sql` | Remettre d’abord la version précédente du portail. Retire la fonction de lecture ajoutée et sa version du registre. Les baux et les pièces restent enregistrés. |
 | `20261229200325_zone_tendue_commune_bail.retour.sql` | `20261229200325_zone_tendue_commune_bail.sql` | Rend au zonage des honoraires sa priorité historique sur les futurs calculs du déclencheur des baux. Garde explicite du texte rétabli. Aucun bail ni zonage déjà enregistré n’est réécrit. Retire sa seule version d’historique. |
 | `20261229200326_attestation_demandee_ferme_alerte.retour.sql` | `20261229200326_attestation_demandee_ferme_alerte.sql` | Rétablit le filtre de clôture des futures validations et retire sa version de l’historique des migrations. Les attestations vérifiées et leurs alertes déjà fermées restent consultables. |
 | `20261219232435_socle_etats_journal.retour.sql` | `20261219232435_socle_etats_journal.sql` | Retire le contrôle des états de socle.journal sans modifier les lignes. Voir docs/EVENEMENTS.md. |
@@ -697,6 +698,7 @@ du dépôt (`finaliser_decompte`, `marquer_decompte_envoye`) est au jour de Pari
 
 **Ordre des retours.** Les deux retours sont indépendants entre eux (aucune fonction commune) ; ordre recommandé : `…821000` puis `…820000`. Ils se jouent
 **AVANT** le retour de `20261014500000`, qui refuse tant qu'un objet cite `aujourdhui_paris()` et nomme ces fonctions. Ordre complet si tout doit être défait :
+`20261230165000` (clés de charges et contrats des compteurs : exécuter le retour uniquement si aucun des nouveaux réglages n’est utilisé. Sinon, conserver les données et corriger en avant), puis
 `20261229091955` (accord de devis quand la signature est indisponible : rend à `public.retenir_devis` la transaction qui utilise le jour de Paris), puis
 `20261229090447` (accord de devis quand la signature est fermée : remet le contrôle antérieur du budget dans `public.retenir_devis`). Ces deux retours précèdent celui du lot B5 et conservent les accords, missions et preuves. Continuer avec
 `20261229090437` (contrôle du SIRET au registre et des justificatifs lors de la validation des artisans). Après arrêt des validations, exécuter `20261229090437_socle_controle_siret_justificatifs.retour.sql` si aucune preuve de vérification du SIRET n’a été consignée. Si une preuve existe, conserver la migration et corriger en avant. Continuer avec
@@ -1336,3 +1338,9 @@ La migration `20261112195752_relances_apres_decompte.sql` attend une ancienne d�
 Pour rejouer la garde sur un banc de recette, défaire d’abord `20261129210823`, rejouer
 `20261112195752`, puis réappliquer `20261129210823`. Le test `finance-dates-rejeu.test.ts`
 compare les définitions finales.
+
+## Lots, annexes et charges par catégorie
+
+Le retour `20261231084627` rétablit le contrôle des seules clés dédiées sans modifier les données. Un brouillon qui porte la trace d’une clé générale doit être recalculé avant validation avec l’ancienne règle. Les décomptes validés, justificatifs et écritures restent conservés.
+
+Sur un banc qui n’utilise aucun des nouveaux réglages, appliquer ensuite le retour `20261230165000`, puis `20261230164000`. Les scripts refusent de retirer un type de lot explicite, une clé dédiée, un rattachement de compteur ou un rôle déjà enregistré. Si ces données existent, conserver le schéma et corriger en avant pour que les anciennes interfaces ne puissent pas répartir une charge en ignorant une exclusion ou un paiement direct.

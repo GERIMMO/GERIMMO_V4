@@ -44,12 +44,16 @@ export default async function PageRenovation({ params, searchParams }: {
 
   const titre = <header>
     <Link href={`${base}/loyers`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
-    <div className="entete-page"><TitreEcran rubrique="finances">Rénovation et aides</TitreEcran></div>
-    <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-      À partir du diagnostic de performance énergétique (DPE) de chaque logement : ce qui change pour le louer, et les aides
-      publiques à étudier avant des travaux. {MARQUE.nom} vous informe à partir des textes officiels lus le {date(SOURCES.decence.lu)} ;
-      il ne dépose aucun dossier et ne promet aucun montant.
-    </p>
+    <div className="entete-page"><div><TitreEcran rubrique="finances">Rénovation et aides</TitreEcran>
+      <p>Consultez les effets du diagnostic énergétique sur la location de chaque logement.</p></div></div>
+      <details className="text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+          À partir du diagnostic de performance énergétique (DPE) de chaque logement : ce qui change pour le louer, et les aides
+          publiques à étudier avant des travaux. {MARQUE.nom} vous informe à partir des textes officiels lus le {date(SOURCES.decence.lu)} ;
+          il ne dépose aucun dossier et ne promet aucun montant.
+        </p>
+      </details>
   </header>;
 
   if ("erreur" in parc) return <main className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">{parc.erreur}</p></main>;
@@ -145,7 +149,13 @@ export default async function PageRenovation({ params, searchParams }: {
     <section id="verifier-dpe" aria-labelledby="titre-verifier" className="loc-carte space-y-3">
       <div>
         <h2 id="titre-verifier" className="text-lg font-semibold">Vérifier un DPE auprès de l’ADEME</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Retrouvez la classe et les dates officielles d’un DPE à partir de son numéro, et comparez-les à ce que vous avez enregistré. Les DPE réalisés avant juillet 2021 n’y figurent pas : ils ne sont plus valables. L’ADEME met ses données à jour chaque semaine : un DPE tout récent peut ne pas y être encore.</p>
+        <div>
+          <p className="text-sm">Vérifiez la classe et les dates du diagnostic à partir de son numéro officiel.</p>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p className="mt-1 text-sm text-muted-foreground">Retrouvez la classe et les dates officielles d’un DPE à partir de son numéro, et comparez-les à ce que vous avez enregistré. Les DPE réalisés avant juillet 2021 n’y figurent pas : ils ne sont plus valables. L’ADEME met ses données à jour chaque semaine : un DPE tout récent peut ne pas y être encore.</p>
+          </details>
+        </div>
       </div>
       {/* `key` : le lien d'une carte change l'adresse ; le formulaire se remonte avec le numéro et le logement préremplis. */}
       <VerificationDpe key={`verification-${dpeInitial.logement}`} orgId={orgId} base={base} initial={dpeInitial} logements={parc.logements.map(l => ({ id: l.lotId, nom: l.nom, bienId: l.bienId }))} />
@@ -254,7 +264,13 @@ function Resultat({ s, c, date, societe }: { s: Simulation; c: (cents: number) =
       {s.prime ? <>
         <p>Prime : au plus {Math.round(s.prime.taux * 100)} % de {c(s.prime.baseCents)} hors taxes{s.prime.baseCents < s.htCents ? ` (travaux retenus dans la limite de ${c(s.prime.plafondCents)})` : ""}, soit <strong className="montant">{c(s.prime.retenueCents)} au maximum</strong>, non garantis : seule l’Anah l’accorde, après un rendez-vous obligatoire avec France Rénov’ ({FRANCE_RENOV.telephone}).</p>
         {s.prime.ecretementCents !== null && s.prime.ecretementCents < s.prime.primeCents && <p>Le total des aides est limité à {c(s.prime.ecretementCents)} pour votre catégorie de revenus.</p>}
-        <p className="text-muted-foreground">Barème du {date(p.baremeDu)}, dans la limite du budget de l’Anah. Le gain de classes est celui que constate l’audit énergétique, pas celui que vous visez. Mon Accompagnateur Rénov’ est obligatoire, et les travaux ne commencent qu’après l’accusé de réception de l’Anah. Depuis le {date(p.baremeDu)}, pas de prime si une maison individuelle garde un chauffage au gaz. Engagements : logement loué en résidence principale pendant {p.dureeLocationAnnees} ans ; au plus {p.logementsMaxSurCinqAns} logements aidés sur 5 ans ; logement d’au moins {p.ancienneteMinimaleAnnees} ans ; métropole seulement.</p>
+        <div>
+          <p className="text-sm">Le montant de l’aide dépend du gain de classes énergétiques et du barème de l’Anah.</p>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p className="text-muted-foreground">Barème du {date(p.baremeDu)}, dans la limite du budget de l’Anah. Le gain de classes est celui que constate l’audit énergétique, pas celui que vous visez. Mon Accompagnateur Rénov’ est obligatoire, et les travaux ne commencent qu’après l’accusé de réception de l’Anah. Depuis le {date(p.baremeDu)}, pas de prime si une maison individuelle garde un chauffage au gaz. Engagements : logement loué en résidence principale pendant {p.dureeLocationAnnees} ans ; au plus {p.logementsMaxSurCinqAns} logements aidés sur 5 ans ; logement d’au moins {p.ancienneteMinimaleAnnees} ans ; métropole seulement.</p>
+          </details>
+        </div>
         {societe && <p className="text-muted-foreground">Un propriétaire de cet espace est une société : le décret ne vise que les personnes physiques. À confirmer avec France Rénov’.</p>}
       </> : <>
         <p>{s.motifSansPrime}</p>
@@ -267,16 +283,34 @@ function Resultat({ s, c, date, societe }: { s: Simulation; c: (cents: number) =
       <h4 className="font-medium">2. Éco-prêt à taux zéro</h4>
       <p>{s.prime ? "Reste à payer si la prime maximale est accordée" : "Reste à payer"} : <strong className="montant">{c(s.resteAPayerCents)}</strong>.</p>
       {s.motifSansPret ? <p>{s.motifSansPret}</p> : s.ecoPtz ? <p>Prêt sans intérêt possible jusqu’à <strong className="montant">{c(s.ecoPtz.montantCents)}</strong> (plafond de {c(s.ecoPtz.plafondCents)} pour « {LIBELLES_ECO_PTZ[s.pret].toLowerCase()} »), soit environ <strong className="montant">{c(s.ecoPtz.mensualiteCents)}</strong> par mois sur {s.ecoPtz.dureeMaxAnnees} ans au plus.</p> : <p>Aucun reste à payer : pas de prêt à prévoir.</p>}
-      <p className="text-muted-foreground">Sans condition de ressources, accordé par une banque partenaire, pour un logement achevé depuis plus de {ECO_PTZ.ancienneteMinimaleAnnees} ans, loué en résidence principale dans les {ECO_PTZ.locationDansLesMois} mois après les travaux. Offres de prêt émises jusqu’au {date(ECO_PTZ.offresJusquAu)}. Avec MaPrimeRénov’, le prêt couvre le reste à charge de la notification, dans la limite de {c(ECO_PTZ.cumulMaPrimeRenov.plafondCents)}, sur {ECO_PTZ.cumulMaPrimeRenov.dureeMaxAnnees} ans au plus.</p>
+      <div>
+        <p className="text-sm">Une banque partenaire peut financer certains travaux, sans condition de ressources.</p>
+        <details className="text-sm">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+          <p className="text-muted-foreground">Sans condition de ressources, accordé par une banque partenaire, pour un logement achevé depuis plus de {ECO_PTZ.ancienneteMinimaleAnnees} ans, loué en résidence principale dans les {ECO_PTZ.locationDansLesMois} mois après les travaux. Offres de prêt émises jusqu’au {date(ECO_PTZ.offresJusquAu)}. Avec MaPrimeRénov’, le prêt couvre le reste à charge de la notification, dans la limite de {c(ECO_PTZ.cumulMaPrimeRenov.plafondCents)}, sur {ECO_PTZ.cumulMaPrimeRenov.dureeMaxAnnees} ans au plus.</p>
+        </details>
+      </div>
       <p><Reference s={SOURCES.ecoPtz} /></p>
     </div>
 
     <div className="space-y-1 text-sm">
       <h4 className="font-medium">3. Déficit foncier (location nue au régime réel)</h4>
       {s.deficit.eligible
-        ? <p>Passage de {s.avant} à {s.apres} : si tout le devis porte sur des travaux de rénovation énergétique éligibles, la part de votre déficit foncier imputable sur votre revenu global peut atteindre <strong className="montant">{c(s.deficit.limiteCents)}</strong> au lieu de {c(DEFICIT_FONCIER.limiteCents)}, pour l’année où les travaux sont payés.</p>
+        ? <div>
+          <p className="text-sm">Le taux réduit s’applique aux travaux de rénovation énergétique éligibles.</p>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p>Passage de {s.avant} à {s.apres} : si tout le devis porte sur des travaux de rénovation énergétique éligibles, la part de votre déficit foncier imputable sur votre revenu global peut atteindre <strong className="montant">{c(s.deficit.limiteCents)}</strong> au lieu de {c(DEFICIT_FONCIER.limiteCents)}, pour l’année où les travaux sont payés.</p>
+          </details>
+        </div>
         : <p>La limite ordinaire de {c(DEFICIT_FONCIER.limiteCents)} s’applique : elle n’est relevée que pour des travaux faisant passer le logement de E, F ou G à A, B, C ou D.</p>}
-      <p className="text-muted-foreground">DPE de départ en cours de validité à une date comprise entre le {date(DEFICIT_FONCIER.dpeDepartValideAPartirDu)} et la veille des travaux. Travaux réalisés au plus tard le {date(DEFICIT_FONCIER.travauxRealisesJusquAu)} et payés au plus tard le {date(DEFICIT_FONCIER.depensesPayeesJusquAu)}, nouvelle classe justifiée par un DPE au plus tard le {date(DEFICIT_FONCIER.nouvelleClasseJustifieeJusquAu)}, logement loué jusqu’au 31 décembre de la troisième année suivante. C’est une option, exercée en inscrivant ces dépenses ligne 224 bis de la déclaration n° 2044. Ne concerne pas la location meublée. Information, pas un conseil fiscal : voyez votre comptable.</p>
+      <div>
+        <p className="text-sm">Vérifiez la date du diagnostic et les conditions d’éligibilité de vos travaux.</p>
+        <details className="text-sm">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+          <p className="text-muted-foreground">DPE de départ en cours de validité à une date comprise entre le {date(DEFICIT_FONCIER.dpeDepartValideAPartirDu)} et la veille des travaux. Travaux réalisés au plus tard le {date(DEFICIT_FONCIER.travauxRealisesJusquAu)} et payés au plus tard le {date(DEFICIT_FONCIER.depensesPayeesJusquAu)}, nouvelle classe justifiée par un DPE au plus tard le {date(DEFICIT_FONCIER.nouvelleClasseJustifieeJusquAu)}, logement loué jusqu’au 31 décembre de la troisième année suivante. C’est une option, exercée en inscrivant ces dépenses ligne 224 bis de la déclaration n° 2044. Ne concerne pas la location meublée. Information, pas un conseil fiscal : voyez votre comptable.</p>
+        </details>
+      </div>
       <p><Reference s={SOURCES.deficit} /></p>
     </div>
   </div>;

@@ -47,7 +47,8 @@ test('invitation locale : refus, expiration, attente du bail, occupation et dép
   console.log('ETAPE relecture propriétaire');p=await owner.newPage();await sansSyntheseAlertes(p);await p.goto(`/espace/${org}/personnes/${person}#acces-locataire`);card=p.locator("#acces-locataire");await expect(card.getByText('Expirée',{exact:true})).toBeVisible();await card.getByRole('button',{name:'Envoyer une nouvelle invitation'}).click();await expect.poll(async()=>(await db.query("select envoye_le from invitations_locataires where person_id=$1 and etat='en_attente' and expire_le>now()",[person])).rows[0]?.envoye_le).toBeTruthy();id=await latest();
   await t.goto(`/invitations/${id}`);await t.getByRole('button',{name:'Accepter l’invitation',exact:true}).click();await t.waitForURL(`/locataire/${org}`);
   await expect(t.getByRole('heading',{name:'Votre bail n’est pas encore actif',level:1})).toBeVisible();
-  await expect(t.getByText(/Responsable de la prochaine étape/)).toBeVisible();
+  await expect(t.getByText('Vérification du dossier.', { exact: true })).toBeVisible();
+  await expect(t.getByText('Activation de votre espace.', { exact: true })).toBeVisible();
   expect((await db.query('select account_id from persons where id=$1',[person])).rows[0].account_id).toBe(target);
   console.log('ETAPE relecture propriétaire');p=await owner.newPage();await sansSyntheseAlertes(p);await p.goto(`/espace/${org}/personnes/${person}#acces-locataire`);card=p.locator("#acces-locataire");await expect(card.getByText(/Compte locataire actif/)).toBeVisible();await card.getByText('Historique des invitations',{exact:true}).click();await expect(card.locator('li')).toHaveCount(3);
   await p.screenshot({path:info.outputPath('invitation-acceptee-historique.png'),fullPage:true});

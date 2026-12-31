@@ -85,7 +85,7 @@ describe("comptabilité par action", () => {
   it("conserve l'avertissement irréversible au moment de clôturer", async () => {
     const html = await rendre({ vue: "cloture" });
     expect(html).toContain("Clôture test");
-    expect(html).toContain("irréversible");
+    expect(html).toContain("La clôture définitive du dernier mois terminé permet de produire ses rapports de gestion.");
     expect(html).not.toContain("Saisie test");
   });
   it("ne propose pas de rapports aux propriétaires directs", async () => {

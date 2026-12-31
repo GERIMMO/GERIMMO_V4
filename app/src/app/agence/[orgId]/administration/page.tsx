@@ -268,14 +268,15 @@ export default async function PageAdministration(
             {/* 24/09 : le vocabulaire du formulaire où se fait le geste
                 (« Confié à », fiche du propriétaire dans Personnes), et non
                 plus « titulaire » / « fiche du mandant », introuvables. */}
-            <p className="text-sm text-warning-soft-foreground">
-              {nbAConfier} lot{nbAConfier > 1 ? "s" : ""} sous mandat
+            <div className="text-sm text-warning-soft-foreground">
+              <p>{nbAConfier} lot{nbAConfier > 1 ? "s" : ""} sous mandat
               {nbAConfier > 1 ? " ne figurent" : " ne figure"} dans le
               portefeuille d’aucun membre ci-dessus — mandat laissé à
-              «&nbsp;Toute l’agence&nbsp;», ou confié à un agent parti. Un
+              «&nbsp;Toute l’agence&nbsp;», ou confié à un agent parti.</p>
+              <p className="mt-1">Un
               mandat se confie à un agent depuis la fiche du propriétaire
-              (Personnes), champ «&nbsp;Confié à&nbsp;».
-            </p>
+              (Personnes), champ «&nbsp;Confié à&nbsp;».</p>
+            </div>
             {mandantsAConfier.length > 0 && (
               <ul className="mt-2">
                 {mandantsAConfier.map(([personId, p]) => (

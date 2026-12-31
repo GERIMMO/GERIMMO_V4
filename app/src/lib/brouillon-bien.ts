@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const CHAMPS_BROUILLON_BIEN = ["nom", "address_line1", "address_line2", "postal_code", "city", "commune_insee", "annee_construction", "copropriete", "zone_tendue", "parties_communes", "acces_tic"] as const;
-const lot = z.object({ nom: z.string().max(200).optional(), surface: z.string().max(30), pieces: z.string().max(10) });
+const lot = z.object({ nom: z.string().max(200).optional(), surface: z.string().max(30), pieces: z.string().max(10), type_lot: z.string().max(32).optional() });
 const schema = z.object({
   version: z.literal(1), enregistreLe: z.number().finite(), creationId: z.string().uuid(),
   etape: z.union([z.literal(0), z.literal(1)]), type: z.string().max(40), divise: z.boolean(),

@@ -1,3 +1,4 @@
+import { comparerLotsParType, natureLotDuBien, type TypeLot } from "@/lib/type-lot";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { lireToutesLesPages } from "@/lib/lecture-complete";
 
@@ -51,7 +52,7 @@ export function totalLoyersDuParc(baux: readonly { lot_id: string; loyer_hc: Mon
 }
 
 export type LotDuPatrimoine = {
-  id: string; bien_id: string; nom: string; etat: string; surface_m2: number | null; pieces: number | null;
+  id: string; bien_id: string; nom: string; type_lot?: TypeLot; etat: string; surface_m2: number | null; pieces: number | null;
   identifiant_fiscal: string | null; chauffage: string | null; eau_chaude: string | null;
   locaux_privatifs: string | null; description: string | null; meuble: boolean;
 };
@@ -69,13 +70,21 @@ export async function chargerPatrimoineDuParc(db: SupabaseClient, orgId: string)
       .select("id,nom,type,address_line1,postal_code,city,archived_at,annee_construction,zone_tendue", { count: "exact" })
       .eq("organization_id", orgId).order("nom").order("id").range(debut, fin), bien => bien.id),
     lireToutesLesPages<LotDuPatrimoine>((debut, fin) => db.from("lots")
-      .select("id,bien_id,nom,etat,surface_m2,pieces,identifiant_fiscal,chauffage,eau_chaude,locaux_privatifs,description,meuble", { count: "exact" })
+      .select("id,bien_id,nom,type_lot,etat,surface_m2,pieces,identifiant_fiscal,chauffage,eau_chaude,locaux_privatifs,description,meuble", { count: "exact" })
       .eq("organization_id", orgId).order("id").range(debut, fin), lot => lot.id),
   ]);
   if (biens.echec || lots.echec) return { data: null, error: biens.echec ?? lots.echec };
   const parBien = new Map<string, LotDuPatrimoine[]>();
-  for (const lot of [...lots.lignes!].sort(parNomNaturel)) { const groupe = parBien.get(lot.bien_id) ?? []; groupe.push(lot); parBien.set(lot.bien_id, groupe); }
-  return { data: [...biens.lignes!].sort(parNomNaturel).map(bien => ({ ...bien, lots: parBien.get(bien.id) ?? [] })), error: null };
+  for (const lot of lots.lignes!) {
+    const groupe = parBien.get(lot.bien_id) ?? [];
+    groupe.push(lot);
+    parBien.set(lot.bien_id, groupe);
+  }
+  return { data: [...biens.lignes!].sort(parNomNaturel).map(bien => {
+    const lots = (parBien.get(bien.id) ?? []).map(lot => ({ ...lot, type_lot: lot.type_lot ?? natureLotDuBien(bien.type) }));
+    lots.sort((a, b) => comparerLotsParType(a, b) || a.id.localeCompare(b.id));
+    return { ...bien, lots };
+  }), error: null };
 }
 
 // Audit visuel du 15/12/2026 : les lots se lisent par page dans l'ordre de leur identifiant (pour une pagination

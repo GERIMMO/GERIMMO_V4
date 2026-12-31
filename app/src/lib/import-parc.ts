@@ -23,7 +23,7 @@ export const COLONNES = [
   ["lot", "Nom du lot", true],
   ["etage", "Étage", false],
   ["surface", "Surface (m²)", false],
-  ["pieces", "Pièces", false],
+  ["pieces", "Pièces du logement", false],
   ["proprietaire_nom", "Nom du propriétaire", true],
   ["proprietaire_prenom", "Prénom du propriétaire", false],
   ["proprietaire_email", "Email du propriétaire", false],
@@ -36,6 +36,7 @@ export const COLONNES = [
   ["depot_garantie", "Dépôt de garantie (€)", false],
   ["date_debut", "Date d'entrée (AAAA-MM-JJ)", false],
   ["jour_echeance", "Jour d'échéance (1 si vide)", false],
+  ["type_lot", "Type de lot (logement, cave, parking_garage, local, autre)", false],
 ] as const satisfies readonly Colonne[];
 
 const COLONNES_BIEN = ["bien", "adresse", "adresse2", "code_postal", "ville"] as const;
@@ -67,7 +68,7 @@ export function gabaritCsv(): string {
     "Résidence des Tilleuls", "appartement", "12 rue des Tilleuls", "Bâtiment A",
     "75011", "Paris", "1974", "A12", "3e", "42", "2",
     "Durand", "Paul", "paul.durand@exemple.fr", "100",
-    "Petit", "Awa", "awa.petit@exemple.fr", "700", "50", "700", "2026-01-01", "1",
+    "Petit", "Awa", "awa.petit@exemple.fr", "700", "50", "700", "2026-01-01", "1", "logement",
   ]);
 }
 

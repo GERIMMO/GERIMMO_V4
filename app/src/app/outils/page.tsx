@@ -31,10 +31,12 @@ export default function PageOutils() {
             <p className="eyebrow">Pour les propriétaires bailleurs</p>
             <h1>Outils gratuits</h1>
             <p>
-              Les calculs de la gestion locative, prêts en une minute : révision de loyer, quittance, garantie des
-              loyers, fiscalité du meublé, rentabilité. Sans compte et sans inscription ; rien de ce que vous saisissez
-              n’est envoyé à nos serveurs.
+              Calculez une révision de loyer, créez une quittance ou estimez la fiscalité et la rentabilité d’une location, sans créer de compte.
             </p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p>Les données saisies dans ces outils restent sur votre appareil.</p>
+            </details>
             <div className="public-page-reperes">
               <PucesGratuit />
               <span className="outil-puce">Résultat immédiat</span>

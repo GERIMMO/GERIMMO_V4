@@ -24,7 +24,11 @@ export function PresenceReseau({ fiche, exclu }: { fiche: FichePresenceReseau; e
           </li>
         ))}
       </ul>
-      <p className={styles.aide}>Vous êtes proposé pour chaque bien situé dans votre zone (le code postal du bien, ou son département si vous avez choisi tout le département), pour chacun de vos métiers. Pour les travaux qui l’exigent, il faut aussi une garantie décennale valide. Un client ou {MARQUE.nom} peut vous écarter par une liste noire.</p>
+      <p className={styles.aide}>Le réseau vous propose pour vos métiers dans les codes postaux ou départements que vous couvrez.</p>
+      <details className={styles.aide}>
+        <summary>En savoir plus</summary>
+        <p>Pour les travaux concernés, il faut une garantie décennale valide. Un client ou {MARQUE.nom} peut vous retirer de ses propositions.</p>
+      </details>
     </Carte>
   );
 }

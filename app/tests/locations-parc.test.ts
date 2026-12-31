@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { chargerBauxActifsDuParc, chargerChambresDuParc, chargerPatrimoineDuParc, verifierLectureDuParc, totalLoyersDuParc } from "@/lib/locations-parc";
+import type { TypeLot } from "@/lib/type-lot";
 
 describe("Les loyers du parc suivent uniquement ses lots visibles", () => {
   const connus = new Set(["visible"]);
@@ -58,7 +59,10 @@ describe("Les locations du parc sont lues entièrement", () => {
 
 describe("Patrimoine propriétaire : biens et lots indépendamment complets", () => {
   it("reconstruit 1001 biens et 1001 lots dans un même bien sans plafonner la jointure", async () => {
-    const tables = { biens: lignes().map(b => ({ ...b, nom: b.id })), lots: lignes().map(l => ({ ...l, bien_id: "id-0000" })) };
+    const tables = {
+      biens: lignes().map(b => ({ ...b, nom: b.id })),
+      lots: lignes().map((l, n) => ({ ...l, nom: `Lot ${n + 1}`, bien_id: "id-0000", type_lot: "logement" })),
+    };
     const { db, lectures } = client(tables);
     const resultat = await chargerPatrimoineDuParc(db, "org");
     expect(resultat.error).toBeNull(); expect(resultat.data).toHaveLength(1001);
@@ -67,17 +71,21 @@ describe("Patrimoine propriétaire : biens et lots indépendamment complets", ()
     for (const table of ["biens", "lots"]) expect(lectures.filter(l => l.table === table).map(l => l.debut)).toEqual([0, 333, 666, 999]);
   });
   // Audit visuel du 15/12/2026 : lus dans l'ordre des identifiants, les lots défilaient « Lot 6, Lot 10, Lot 3… ».
-  it("range les biens puis leurs lots par nom, dans l'ordre naturel des numéros", async () => {
+  it("range les biens par nom et leurs lots par type puis par nom en respectant l'ordre naturel des numéros", async () => {
     const bien = (id: string, nom: string) => ({ id, nom, organization_id: "org" });
-    const lot = (id: string, bien_id: string, nom: string) => ({ id, bien_id, nom, organization_id: "org" });
+    const lot = (id: string, bien_id: string, nom: string, type_lot: TypeLot = "logement") => ({ id, bien_id, nom, type_lot, organization_id: "org" });
     const { db } = client({
       biens: [bien("b1", "Résidence 10"), bien("b2", "résidence 2"), bien("b3", "E2E Résidence des Tests")],
-      lots: [lot("l1", "b2", "Lot 10"), lot("l2", "b2", "Lot 3"), lot("l3", "b3", "E2E Lot 1"), lot("l4", "b2", "Lot 1"), lot("l5", "b2", "lot 2"), lot("l6", "b1", "Lot unique")],
+      lots: [
+        lot("l7", "b2", "Garage 1", "parking_garage"), lot("l1", "b2", "Lot 10"), lot("l2", "b2", "Lot 3"),
+        lot("l3", "b3", "E2E Lot 1"), lot("l4", "b2", "Lot 1"), lot("l8", "b2", "Cave 2", "cave"),
+        lot("l5", "b2", "lot 2"), lot("l6", "b1", "Lot unique"),
+      ],
     });
     const resultat = await chargerPatrimoineDuParc(db, "org");
     expect(resultat.data!.map(b => [b.nom, b.lots.map(l => l.nom)])).toEqual([
       ["E2E Résidence des Tests", ["E2E Lot 1"]],
-      ["résidence 2", ["Lot 1", "lot 2", "Lot 3", "Lot 10"]],
+      ["résidence 2", ["Lot 1", "lot 2", "Lot 3", "Lot 10", "Cave 2", "Garage 1"]],
       ["Résidence 10", ["Lot unique"]],
     ]);
   });

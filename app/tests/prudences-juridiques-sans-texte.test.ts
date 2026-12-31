@@ -78,7 +78,7 @@ describe("P0-04 — pièces demandées", () => {
 
   it("avant tout bail signé, la carte dit que seules les pièces de la liste du décret peuvent être exigées", async () => {
     const html = await rendre({ annexes: ["I"] });
-    const rappel = /<p[^>]*data-rappel-pieces-avant-bail[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
+    const rappel = /<div[^>]*data-rappel-pieces-avant-bail[^>]*>([\s\S]*?)<\/details>/.exec(html)?.[1] ?? "";
     expect(texteDe(rappel)).toContain("Avant la signature du bail, et pour une caution, seules les pièces de la liste ci-dessous peuvent être exigées (décret n° 2015-1437 du 5 novembre 2015, annexe I, en vigueur depuis le 1er janvier 2023).");
     expect(texteDe(rappel)).toContain("il ne contrôle pas ce que vous demandez par un autre moyen");
     expect(texteDe(rappel)).not.toMatch(/conforme/i);
@@ -282,7 +282,7 @@ describe("P0-09 — cautionnement demandé par un bailleur en société", () => 
   it("la carte donne la règle lue dans l'article 22-1 et annonce le refus", async () => {
     const { CarteCautionnement } = await import("@/app/agence/[orgId]/baux/[bailId]/carte-cautionnement");
     const html = renderToStaticMarkup(createElement(CarteCautionnement, { orgId: "org", bailId: "b1", garants: [{ id: "g1", nom: "Paul Garant" }] }));
-    const rappel = /<p[^>]*data-rappel-caution-societe[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
+    const rappel = /<div[^>]*data-rappel-caution-societe[^>]*>([\s\S]*?)<\/details>/.exec(html)?.[1] ?? "";
     expect(texteDe(rappel)).toContain("Bailleur en société (SCI non familiale, autre personne morale) : la loi ne lui permet de demander la caution d'une personne que si le logement est loué à un étudiant qui ne bénéficie pas d'une bourse de l'enseignement supérieur.");
     expect(texteDe(rappel)).toContain("Hors de ce cas, Thira ne prépare pas l'acte.");
     expect(texteDe(rappel)).not.toContain("Thira ne contrôle pas");

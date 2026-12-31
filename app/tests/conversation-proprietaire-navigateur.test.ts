@@ -10,6 +10,7 @@ describe.skipIf(!chrome)("Messagerie propriétaire : suivre le dernier échange 
   let navigateur: Browser, contexte: BrowserContext, page: Page, script: string;
   let erreurs: string[];
   const css = readFileSync(resolve(racine, "src/app/agence/[orgId]/messages/messagerie.module.css"), "utf8");
+  const cssFil = readFileSync(resolve(racine, "src/components/fil-messages.module.css"), "utf8");
   const historique = () => page.getByRole("region", { name: "Historique des messages" });
   const ecartDuBas = () => historique().evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop);
   const remonter = async () => {
@@ -38,12 +39,17 @@ describe.skipIf(!chrome)("Messagerie propriétaire : suivre le dernier échange 
   afterAll(async () => { await navigateur?.close(); });
   beforeEach(async () => {
     contexte = await navigateur.newContext({ locale: "fr-FR", viewport: { width: 390, height: 844 } });
-    page = await contexte.newPage(); page.setDefaultTimeout(3000);
+    page = await contexte.newPage(); page.setDefaultTimeout(3000); page.setDefaultNavigationTimeout(20000);
     erreurs = []; page.on("pageerror", erreur => erreurs.push(erreur.message));
-    await page.route("http://localhost/**", route => route.fulfill(new URL(route.request().url()).pathname === "/banc.js"
-      ? { contentType: "text/javascript; charset=utf-8", body: script }
-      : { contentType: "text/html; charset=utf-8", body: `<!doctype html><html lang="fr"><head><title>Conversation fictive</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui}main{max-width:700px;margin:auto;padding:16px}button{min-height:44px}${css}</style></head><body><div id="racine"></div><script src="/banc.js"></script></body></html>` }));
-    await page.goto("http://localhost/espace/fictif/messages");
+    await page.route("http://localhost/**", route => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/banc.js") return route.fulfill({ contentType: "text/javascript; charset=utf-8", body: script });
+      const avecBarre = url.searchParams.has("barre");
+      const avantFil = avecBarre ? '<div style="height:440px"></div>' : '';
+      const barre = avecBarre ? '<nav class="coquille-basse" style="position:fixed;bottom:0;height:56px;width:100px"></nav>' : '';
+      return route.fulfill({ contentType: "text/html; charset=utf-8", body: `<!doctype html><html lang="fr"><head><title>Conversation fictive</title><style>*{box-sizing:border-box}body{margin:0;font:16px system-ui}main{max-width:700px;margin:auto;padding:16px}button{min-height:44px}${css}${cssFil}</style></head><body>${avantFil}<div id="racine"></div>${barre}<script src="/banc.js"></script></body></html>` });
+    });
+    await page.goto("http://localhost/espace/fictif/messages", { waitUntil: "domcontentloaded" });
     await historique().waitFor();
   });
   afterEach(async () => { await contexte?.close(); expect(erreurs).toEqual([]); });
@@ -52,6 +58,19 @@ describe.skipIf(!chrome)("Messagerie propriétaire : suivre le dernier échange 
     await expect.poll(ecartDuBas).toBeLessThanOrEqual(1);
     expect(await historique().evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+  it("sur téléphone, laisse le dernier message au-dessus du composeur et de la barre d’espace", async () => {
+    await page.goto("http://localhost/espace/fictif/messages?barre=1", { waitUntil: "domcontentloaded" });
+    await expect.poll(ecartDuBas).toBeLessThanOrEqual(1);
+    const composer = page.locator("[data-fil-messages-mobile] form");
+    const avant = await composer.boundingBox();
+    const message = await historique().locator(".message").last().boundingBox();
+    const barre = await page.locator(".coquille-basse").boundingBox();
+    expect(avant && message && barre).toBeTruthy();
+    expect(message!.y + message!.height).toBeLessThanOrEqual(avant!.y + 1);
+    expect(avant!.y + avant!.height).toBeLessThanOrEqual(barre!.y + 1);
+    await remonter();
+    expect((await composer.boundingBox())?.y).toBeCloseTo(avant!.y, 1);
   });
   it("suit un nouveau message si le lecteur est déjà en bas", async () => {
     await page.getByRole("button", { name: "Recevoir un message fictif" }).click();

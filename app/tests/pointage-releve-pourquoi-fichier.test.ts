@@ -30,9 +30,12 @@ const rendre = () => renderToStaticMarkup(createElement(PointageReleve, {
 const EXPLICATION = "Pourquoi un fichier ? Thira ne se connecte pas à votre banque et ne vous demande jamais vos codes d’accès. Vous importez le relevé que vous avez vous-même téléchargé depuis votre banque, et rien n’est lu en dehors de ce fichier.";
 
 describe("L'import du relevé dit pourquoi c'est un fichier", () => {
-  it("l'explication est à l'écran, sans jargon", () => {
-    const texte = texteDe(rendre());
-    expect(texte).toContain(EXPLICATION);
+  it("l’explication reste accessible dans l’aide repliée, sans jargon", () => {
+    const html = rendre();
+    const aide = [...html.matchAll(/<details\b(?![^>]*\bopen\b)[^>]*>([\s\S]*?)<\/details>/g)]
+      .find((bloc) => bloc[1].includes("data-pourquoi-fichier"));
+    expect(texteDe(aide?.[1] ?? "")).toContain(`En savoir plus ${EXPLICATION}`);
+    const texte = texteDe(html);
     for (const jargon of [/\bAPI\b/, /agrégat/i, /DSP2|PSD2/, /open banking/i, /synchronis/i]) expect(texte).not.toMatch(jargon);
   });
 
@@ -43,9 +46,10 @@ describe("L'import du relevé dit pourquoi c'est un fichier", () => {
     const explication = carte.indexOf("data-pourquoi-fichier");
     expect(champ).toBeGreaterThan(-1);
     expect(explication).toBeGreaterThan(champ);
-    // Rien entre le champ et l'explication, sinon les libellés du champ lui-même.
+    // Le champ est suivi de son indication courte et de la commande de dépliage.
     expect(texteDe(carte.slice(champ, explication).replace(/^[^>]*>/, "").replace(/<p[^>]*$/, ""))
-      .replace(/Choisir le relevé|Aucun relevé choisi/g, "").trim()).toBe("");
+      .replace(/Choisir le relevé|Aucun relevé choisi/g, "").trim())
+      .toBe("Le rapprochement se fait à partir du fichier exporté par votre banque. En savoir plus");
   });
 
   it("le texte dit vrai : aucun appel réseau à la lecture du fichier, et aucune connexion bancaire dans l'application", () => {

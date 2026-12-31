@@ -169,12 +169,18 @@ export default async function PageMandats(props: PageProps<"/agence/[orgId]/mand
       {liste.length === 0 ? (
         <div className="vide-guide">
           <p className="titre">Aucun mandat en cours</p>
-          <p className="explication">
-            Un mandat de gestion lie l’agence à un propriétaire bailleur : c’est
-            lui qui ouvre les rapports de gestion et les versements. Pour en créer
-            un, ouvrez la fiche du propriétaire dans Personnes, puis la carte
-            « Mandats de gestion ».
-          </p>
+          <div>
+            <p className="text-sm">Créez un mandat pour suivre la gestion d’un propriétaire et préparer ses rapports.</p>
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+              <p className="explication">
+              Un mandat de gestion lie l’agence à un propriétaire bailleur : c’est
+              lui qui ouvre les rapports de gestion et les versements. Pour en créer
+              un, ouvrez la fiche du propriétaire dans Personnes, puis la carte
+              « Mandats de gestion ».
+            </p>
+            </details>
+          </div>
           {/* L'état vide mène là où le mandat se crée (24/09). */}
           <span className="geste">
             <Link

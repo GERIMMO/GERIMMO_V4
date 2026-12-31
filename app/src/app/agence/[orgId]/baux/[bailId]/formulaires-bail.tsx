@@ -248,17 +248,23 @@ export function FormulaireConge({
               />
             </details>
             {zoneTendue ? (
-              <p className="text-sm text-muted-foreground" data-conge-zone-tendue>
-                Logement en zone tendue : le préavis est d’un mois seulement si le locataire le demande dans
-                sa lettre de congé, en précisant ce motif et en le justifiant. Sinon, le préavis est de trois mois.
-                Cochez la case après l’avoir vérifié sur la lettre ; vous pouvez joindre le justificatif.
-              </p>
+              <div className="text-sm text-muted-foreground" data-conge-zone-tendue>
+                <p>Logement en zone tendue : le préavis est d’un mois seulement si le locataire le demande dans
+                sa lettre de congé, en précisant ce motif et en le justifiant. Sinon, le préavis est de trois mois.</p>
+                <p className="mt-1">Cochez la case après l’avoir vérifié sur la lettre ; vous pouvez joindre le justificatif.</p>
+              </div>
             ) : zoneInconnue ? (
-              <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
-                Zone tendue non renseignée pour ce bail : un congé à 1 mois est accepté
-                sans justificatif, puis signalé à vérifier (en zone tendue, le locataire y a
-                droit s’il le précise et le justifie dans sa lettre). Renseignez la zone sur la fiche du bien.
-              </p>
+              <div>
+                <p className="text-sm">La zone tendue reste à vérifier. Renseignez-la sur la fiche du bien.</p>
+                <details className="text-sm">
+                  <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+                  <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
+                  Zone tendue non renseignée pour ce bail : un congé à 1 mois est accepté
+                  sans justificatif, puis signalé à vérifier (en zone tendue, le locataire y a
+                  droit s’il le précise et le justifie dans sa lettre). Renseignez la zone sur la fiche du bien.
+                </p>
+                </details>
+              </div>
             ) : (
               <p className="text-sm text-muted-foreground">
                 Hors zone tendue (zone figée au bail à sa signature), le préavis d’un mois demande un
@@ -277,8 +283,8 @@ export function FormulaireConge({
         )
       )}
 
-      <p className="text-sm text-muted-foreground">
-        Préavis appliqué : <span className="font-medium">{preavis} mois</span>
+      <div className="text-sm text-muted-foreground">
+        <p>Préavis appliqué : <span className="font-medium">{preavis} mois</span>
         {par === "bailleur"
           ? meuble
             ? " (bailleur, meublé)"
@@ -288,11 +294,17 @@ export function FormulaireConge({
             : reduit
               ? " (locataire, réduit : motif précisé et justifié dans la lettre)"
               : " (locataire, nu)"}
-        . Le délai commence à la réception effective du congé : pour un recommandé, le jour où le
-        destinataire reçoit la lettre (pas le passage du facteur ; une lettre non retirée ne fait pas courir le
-        délai) ; pour un acte de commissaire de justice, le jour de la signification ; pour une remise en main
-        propre, le jour de la remise.
-      </p>
+        .</p>
+        <p className="mt-1">Le préavis commence le jour où le destinataire reçoit officiellement le congé.</p>
+        <details>
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Pour un recommandé, retenez la date à laquelle le destinataire reçoit la lettre. Un recommandé non retiré ne fait pas courir le délai.</li>
+            <li>Pour un acte de commissaire de justice, retenez la date de signification.</li>
+            <li>Pour une remise en main propre, retenez la date de remise.</li>
+          </ul>
+        </details>
+      </div>
 
       <BoutonEnvoi enCoursTexte="Enregistrement…" size="sm" variant="outline">
         Enregistrer le congé

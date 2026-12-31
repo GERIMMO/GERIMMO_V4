@@ -230,7 +230,7 @@ describe("X12 : une lecture en panne fait refuser tout montant, quelle que soit 
     const texte = await page();
     expect(texte).toContain(`Aucun montant n'est affiché : ${libelle} n'`);
     expect(texte).toContain("pas pu être lu");
-    expect(texte).toContain("Ce n'est pas une année sans recettes ni charges : c'est la lecture qui a échoué");
+    expect(texte).toContain("Rechargez la page avant de reporter vos montants sur une déclaration");
     expect(texte).not.toContain("Recettes confirmées");
     expect(texte).not.toContain("2 340,00");
     expect(texte).not.toContain("limite de 1 000 lignes");
@@ -303,7 +303,7 @@ describe("Justificatifs des lignes de la 2044", () => {
     banc.base = baseSimulee(tables);
     const texte = await page();
     // `texteDe` rend les apostrophes droites.
-    expect(texte).toContain("est une SCI à l'impôt sur le revenu : la société dépose la déclaration n° 2072");
+    expect(texte).toContain("relève de l'impôt sur le revenu. La société dépose la déclaration n° 2072");
     expect(texte).toContain("Exporter les montants (CSV)");
     expect(texte).toContain("Fiche SCI préremplie");
     expect(texte).not.toContain("Télécharger la fiche 2044");
@@ -363,7 +363,7 @@ describe("Lecture des justificatifs et quote-part affichée", () => {
     }));
     const texte = texteDe(html);
     expect(texte.match(/Montant retenu 10,01 € × 50 % = 5,01 €/g)).toHaveLength(2);
-    expect(texte).toContain("Sous-total confirmé 20,02 € · Votre quote-part après arrondi 10,01 €");
+    expect(texte).toContain("Sous-total confirmé 20,02 € · Votre part après arrondi 10,01 €");
     expect(html).toContain('href="/espace/org/documents/doc-a/fichier"');
     expect(html).toContain('href="/espace/org/documents/doc-b/fichier"');
   });

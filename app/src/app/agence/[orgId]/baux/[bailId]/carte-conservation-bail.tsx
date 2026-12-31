@@ -66,11 +66,17 @@ export function CarteConservationBail({ conservation, erreur, orgId, bailId, bas
           <>
             {c.etat !== "termine" ? (
               c.duree_mois ? (
-                <p className="text-sm">
-                  Rien n’est supprimé tant que le bail n’est pas terminé. Le compte des {c.duree_mois} mois part de la
-                  plus tardive de ces dates : fin du bail, sortie réelle du locataire, état des lieux de sortie, restitution du
-                  dépôt de garantie ou dernière modification du bail.
-                </p>
+                <div>
+                  <p className="text-sm">La durée de conservation commence après la fin du bail.</p>
+                  <details className="text-sm">
+                    <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+                    <p className="text-sm">
+                    Rien n’est supprimé tant que le bail n’est pas terminé. Le compte des {c.duree_mois} mois part de la
+                    plus tardive de ces dates : fin du bail, sortie réelle du locataire, état des lieux de sortie, restitution du
+                    dépôt de garantie ou dernière modification du bail.
+                  </p>
+                  </details>
+                </div>
               ) : (
                 <p className="text-sm">
                   Rien n’est supprimé tant que le bail n’est pas terminé. Aucune durée de conservation n’est active pour

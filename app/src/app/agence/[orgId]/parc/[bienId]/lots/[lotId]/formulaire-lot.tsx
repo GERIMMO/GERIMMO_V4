@@ -1,5 +1,7 @@
 "use client";
 
+import { natureLotDuBien, TYPES_LOT } from "@/lib/type-lot";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 import { useId, useState, type FormEvent } from "react";
 import { AlerteSurfaceLogement } from "@/components/alerte-surface-logement";
 import { useActionFormulaire } from "@/lib/use-action-formulaire";
@@ -70,6 +72,8 @@ function ErreurRequise({ id, message }: { id: string; message?: string }) {
 export type LotFormulaire = {
   id: string;
   nom: string;
+  type_lot?: keyof typeof TYPES_LOT;
+  etat?: string;
   surface_m2: number | null;
   surface_carrez: number | null;
   pieces: number | null;
@@ -103,11 +107,14 @@ export function FormulaireLot({
   /** Présentation ciblée du bail : les autres champs restent montés et soumis. */
   champsVisibles?: string[];
 }) {
-  const masquer = (champ: string) => champsVisibles !== undefined && !champsVisibles.includes(champ);
+  const [typeLot, setTypeLot] = useState(lot.type_lot ?? natureLotDuBien(typeBien));
+  const habitation = typeLot === "logement";
+  const propresAuLogement = ["identifiant_fiscal", "pieces", "chauffage", "eau_chaude", "locaux_privatifs", "meuble"];
+  const masquer = (champ: string) => (champsVisibles !== undefined && !champsVisibles.includes(champ)) || (!habitation && propresAuLogement.includes(champ));
   const actionLiee = modifierLot.bind(null, orgId, bienId, lot.id);
   const { etat, soumettre: action, enCours } = useActionFormulaire<EtatParc>(actionLiee);
-  const [surface, setSurface] = useState(String(lot.surface_m2 ?? ""));
-  const [carrez, setCarrez] = useState(String(lot.surface_carrez ?? ""));
+  const [surface, setSurface] = useState(lot.surface_m2 == null ? "" : nombreAffiche(Number(lot.surface_m2), { useGrouping: false }));
+  const [carrez, setCarrez] = useState(lot.surface_carrez == null ? "" : nombreAffiche(Number(lot.surface_carrez), { useGrouping: false }));
   const [identifiantFiscal, setIdentifiantFiscal] = useState(lot.identifiant_fiscal ?? "");
   const [erreursRequises, setErreursRequises] = useState<Record<string, string | undefined>>({});
   const erreurSurface = etat.champErreur === "surface_m2" && etat.valeurs?.surface_m2 === surface ? etat.erreur : undefined;
@@ -157,6 +164,12 @@ export function FormulaireLot({
           <Input id="lot-nom" name="nom" required maxLength={120} defaultValue={etat.valeurs?.nom ?? lot.nom} {...attributsErreur("nom", "lot-nom")} />
           <ErreurRequise id="lot-nom" message={erreurRequise("nom")} />
         </div>
+        {champsVisibles === undefined && <div className="space-y-2">
+          <Label htmlFor="lot-type-form">Type de lot</Label>
+          <select id="lot-type-form" name="type_lot" value={typeLot} disabled={verrouille || (Boolean(lot.etat) && lot.etat !== "brouillon")} onChange={event => setTypeLot(event.target.value as keyof typeof TYPES_LOT)} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm">
+            {Object.entries(TYPES_LOT).map(([code, libelle]) => <option key={code} value={code}>{libelle}</option>)}
+          </select>
+        </div>}
         <div hidden={masquer("etage")} className="space-y-2">
           <Label htmlFor="lot-etage">Étage (facultatif)</Label>
           <Input id="lot-etage" name="etage" maxLength={40} defaultValue={etat.valeurs?.etage ?? lot.etage ?? ""} />
@@ -166,7 +179,8 @@ export function FormulaireLot({
           <Input
             id="lot-fiscal"
             name="identifiant_fiscal"
-            required
+            required={habitation}
+            disabled={!habitation}
             autoCapitalize="characters"
             spellCheck={false}
             value={identifiantFiscal}
@@ -180,13 +194,13 @@ export function FormulaireLot({
           </p>
         </div>
         <div hidden={masquer("surface_m2")} className="space-y-2">
-          <Label htmlFor="lot-surface-form" champ="lot.surface_m2" renseigne={String(etat.valeurs?.surface_m2 ?? lot.surface_m2 ?? "").trim() !== ""}>Surface (m²) *</Label>
+          <Label htmlFor="lot-surface-form" champ="lot.surface_m2" renseigne={String(etat.valeurs?.surface_m2 ?? lot.surface_m2 ?? "").trim() !== ""}>Surface (m²){habitation && " *"}</Label>
           <Input
             id="lot-surface-form"
             name="surface_m2"
             type="text"
             inputMode="decimal"
-            aria-required="true"
+            aria-required={habitation}
             value={surface}
             onChange={event => setSurface(event.target.value)}
             aria-invalid={Boolean(erreurSurface)}
@@ -194,7 +208,7 @@ export function FormulaireLot({
             disabled={verrouille}
           />
           {erreurSurface && <p id="lot-surface-erreur" role="alert" className="text-sm text-destructive">{erreurSurface}</p>}
-          <AlerteSurfaceLogement id="lot-surface-aide" surface={surface} typeBien={typeBien} />
+          {habitation && <AlerteSurfaceLogement id="lot-surface-aide" surface={surface} typeBien="appartement" />}
         </div>
         <div hidden={masquer("surface_carrez")} className="space-y-2">
           <Label htmlFor="lot-carrez">Surface Carrez (m²) (facultatif)</Label>
@@ -235,7 +249,7 @@ export function FormulaireLot({
             name="tantieme"
             type="text"
             inputMode="decimal"
-            defaultValue={etat.valeurs?.tantieme ?? lot.tantieme ?? ""}
+            defaultValue={etat.valeurs?.tantieme ?? (lot.tantieme == null ? "" : nombreAffiche(Number(lot.tantieme), { useGrouping: false }))}
           />
         </div>
         {/* Régimes de chauffage/eau chaude et accessoires : repris tels quels
@@ -271,14 +285,14 @@ export function FormulaireLot({
         </div>
       </div>
       <div hidden={masquer("description")} className="space-y-2">
-        <Label htmlFor="lot-description" champ="lot.description" renseigne={String(etat.valeurs?.description ?? lot.description ?? "").trim() !== ""}>Autres parties du logement *</Label>
+        <Label htmlFor="lot-description" champ="lot.description" renseigne={String(etat.valeurs?.description ?? lot.description ?? "").trim() !== ""}>{habitation ? "Autres parties du logement *" : "Description (facultative)"}</Label>
         <textarea
           id="lot-description"
           name="description"
           rows={3}
           maxLength={2000}
-          required
-          placeholder="Balcon, terrasse, jardin… ou Néant"
+          required={habitation}
+          placeholder={habitation ? "Balcon, terrasse, jardin… ou Néant" : "Ex. accès par la cour"}
           defaultValue={etat.valeurs?.description ?? lot.description ?? ""}
           className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
           {...attributsErreur("description", "lot-description")}

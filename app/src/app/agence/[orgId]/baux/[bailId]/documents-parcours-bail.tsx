@@ -128,8 +128,12 @@ export async function DocumentsParcoursBail({ orgId, bailId, lotId, bienId, anne
         <article id="notice-deposee" className={styles.carte} data-ton={tonNoticeDeposee}>
           <div className={styles.carteEntete}><h4>Notice d’information officielle</h4><span className={styles.etat} data-ton={tonNoticeDeposee}>{docsBail.error ? "Indisponible" : carteNotice.etat}</span></div>
           <p className={styles.obligation}>{carteNotice.obligation}</p>
-          <p data-notice-officielle>Déposez ici le texte complet de la notice d’information, en PDF. Vous le trouverez sur le site officiel de l’administration (service-public.fr). {MARQUE.nom} ne fournit pas ce texte et ne vérifie pas le fichier déposé : assurez-vous qu’il s’agit bien de la version applicable à la date de signature.</p>
-          <p data-notice-version>Version à déposer pour un contrat conclu ou renouvelé depuis le 18 octobre 2026 : l’annexe de l’arrêté du 29 mai 2015 dans sa rédaction issue de l’arrêté du 9 octobre 2026. Une notice plus ancienne ne convient pas.</p>
+          <p className="text-sm">Déposez le PDF complet de la notice officielle applicable à la date de signature.</p>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p data-notice-officielle>Vous trouverez le texte sur Service Public. {MARQUE.nom} ne fournit pas ce texte et ne vérifie pas le fichier déposé.</p>
+            <p data-notice-version>Version à déposer pour un contrat conclu ou renouvelé depuis le 18 octobre 2026 : l’annexe de l’arrêté du 29 mai 2015 dans sa rédaction issue de l’arrêté du 9 octobre 2026. Une notice plus ancienne ne convient pas.</p>
+          </details>
           <p data-notice-effet>{carteNotice.effet}</p>
           {!docsBail.error && <div className={styles.actions}>{noticeDeposee && <ApercuPieceBail fichier={fichier(noticeDeposee.id)} titre="Notice d’information déposée" mime="application/pdf"/>}<FormulaireNoticeBail orgId={orgId} bailId={bailId} dejaDeposee={Boolean(noticeDeposee)}/></div>}
           {/* Reprise du lot D3 (M7) : « Déposer une autre version » ne fait pas disparaître les précédentes de la fiche. */}

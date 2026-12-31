@@ -112,8 +112,8 @@ for (const profil of ['admin','agent','proprietaire','locataire'] as const) {
    // adresse le ramène DANS son espace (/locataire/<id>/regles), où le menu fait le retour. Le filtre l'y garde.
    if(profil==='locataire'){
     await expect(page).toHaveURL(new RegExp(`${retour}/regles$`));
-    await page.getByRole('link',{name:'Tout voir',exact:true}).click();
-    await expect(page).toHaveURL(new RegExp(`${retour}/regles\\?`));
+    // Lot C du 30/12/2026 : dans son espace, chacun lit les règles de son rôle ; le filtre par public n'existe plus.
+    await expect(page.getByRole('link',{name:'Tout voir',exact:true})).toHaveCount(0);
     await expect(page.getByRole('heading',{level:1,name:'Les règles à connaître'})).toBeVisible();
     await expect(page.getByRole('link',{name:'← Revenir à mon espace',exact:true})).toHaveCount(0);
     return;

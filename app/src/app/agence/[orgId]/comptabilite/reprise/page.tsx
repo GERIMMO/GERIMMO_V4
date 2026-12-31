@@ -69,7 +69,7 @@ export default async function PageRepriseComptable(
           className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline"
         >
           {/* Le mot du menu (audit 27/09), et 44 px au doigt. */}
-          ← {organisation.type === "proprietaire_direct" ? "Livre recettes-dépenses" : "Écritures et rapports de gestion"}
+          ← {organisation.type === "proprietaire_direct" ? "Livre recettes-dépenses" : "Livre de comptes et rapports de gestion"}
         </Link>
         <div className="entete-page">
           {/* Lot E du visuel (17/12) : la reprise ne concerne qu’une agence ; « mes comptes » parlait comme un propriétaire. */}
@@ -93,8 +93,7 @@ export default async function PageRepriseComptable(
         <div role="alert" className="err">
           <p className="font-medium">L’historique de vos reprises n’a pas pu être lu.</p>
           <p className="mt-1">
-            Ce n’est pas une première reprise : c’est la lecture qui a échoué. Une balance a peut-être déjà basculé, ou un
-            contrôle est peut-être en cours — le contrôle et la bascule restent fermés tant que l’historique n’est pas lu.
+            Une reprise a peut-être déjà été faite ou un contrôle est peut-être en cours. Rechargez la page pour rétablir l’accès au contrôle et à la bascule.
           </p>
           <Link
             href={`${base}/comptabilite/reprise`}
@@ -106,13 +105,13 @@ export default async function PageRepriseComptable(
       )}
 
       {basculee && (
-        <p role="status" className="loc-carte text-sm">
-          <b className="font-semibold">Une balance a déjà été reprise</b> le{" "}
-          {formaterDate(basculee.basculee_le ?? basculee.date_bascule ?? "")}, pour{" "}
-          {eur(basculee.tresorerie_annoncee)}. Une bascule est définitive : les
-          corrections passent par des écritures rectificatives (de nouvelles
-          écritures qui corrigent les premières), pas par une seconde reprise.
-        </p>
+        <div role="status" className="loc-carte space-y-1 text-sm">
+          <p>
+            <b className="font-semibold">Une balance a déjà été reprise</b> le{" "}
+            {formaterDate(basculee.basculee_le ?? basculee.date_bascule ?? "")}, pour {eur(basculee.tresorerie_annoncee)}.
+          </p>
+          <p>La reprise est définitive. Pour corriger les montants, ajoutez des lignes de correction dans le livre de comptes.</p>
+        </div>
       )}
 
       <section className="loc-carte">
@@ -120,11 +119,10 @@ export default async function PageRepriseComptable(
           <h2 className="titre-carte leading-[inherit]">1. Le gabarit</h2>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
-          Quatre questions par ligne : de quoi s’agit-il, combien, pour qui,
-          et qui détient l’argent. Partez de ce fichier ou de l’export
-          de votre outil actuel — les en-têtes sont reconnus sans accents ni
-          casse, et les colonnes inconnues sont ignorées, pas refusées.
+          Indiquez sur chaque ligne le type de solde, le montant, la personne concernée et qui détient l’argent.
+          Utilisez ce modèle ou l’export de votre outil actuel.
         </p>
+        <p className="mt-1 text-sm text-muted-foreground">Les en-têtes sont reconnus avec ou sans accents et majuscules. Les colonnes inconnues sont ignorées.</p>
         {/* Le gabarit est un exemple : bouton secondaire. Le geste qui fait
             avancer le parcours, « Contrôler la balance », porte le plein
             (24/09). */}
@@ -180,12 +178,10 @@ export default async function PageRepriseComptable(
         <div className="entete-carte">
           <h2 className="titre-carte leading-[inherit]">2. Le contrôle, puis la bascule</h2>
         </div>
-        <p className="mt-1 mb-4 text-sm text-muted-foreground">
-          Le contrôle n’écrit rien : il dit, ligne par ligne, ce qui
-          passera, et affiche l’écart entre ce que vous annoncez et ce que
-          le détail justifie. La bascule ne s’ouvre qu’à écart nul : quand le
-          total annoncé est égal au total du détail.
-        </p>
+        <div className="mt-1 mb-4 space-y-1 text-sm text-muted-foreground">
+          <p>Le contrôle indique ce qui sera repris, ligne par ligne, sans modifier vos comptes.</p>
+          <p>Vous pouvez valider la reprise quand le total des lignes correspond à la trésorerie annoncée.</p>
+        </div>
         {historiqueIllisible ? (
           <p className="text-sm text-muted-foreground">
             Le contrôle et la bascule s’ouvriront quand l’historique de vos reprises aura pu être lu.
@@ -208,13 +204,8 @@ export default async function PageRepriseComptable(
         <div className="entete-carte">
           <h2 className="titre-carte leading-[inherit]">À savoir avant de basculer</h2>
         </div>
-        <p>
-          <b>Une dette de locataire n’est pas écrite au compte.</b> Elle
-          serait un appel de loyer pour une période que vos comptes ici
-          n’ont pas connue : elle polluerait l’échéancier et
-          déclencherait des quittances fausses. Elle est enregistrée dans la
-          balance, signalée, et reste à traiter par le parcours de relance.
-        </p>
+        <p><b>Une dette de locataire figure dans la balance.</b> Elle est signalée pour que vous puissiez la traiter dans les relances.</p>
+        <p>La reprise ne crée aucun appel de loyer ni quittance pour ces périodes passées.</p>
         <p>
           <b>Un dépôt détenu par le propriétaire</b> est enregistré lui aussi,
           mais n’entre pas dans votre trésorerie : vous ne l’avez pas.

@@ -5,6 +5,8 @@ import { useActionStateProtegee as useActionState } from "@/lib/use-action-state
 import { validerCle, type EtatParc } from "@/app/actions/parc";
 import { MODES_CLE, proposerCle } from "@/lib/parc";
 import { lireDecimal } from "@/lib/saisie-montant";
+import { nombreAffiche } from "@/lib/nombre-affiche";
+import { CATEGORIES_FOURNITURE } from "@/lib/consommations";
 import { Button } from "@/components/ui/button";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
@@ -35,12 +37,14 @@ export function FormulaireCle({
   lots,
   aujourdHui,
   proposerDate,
+  categoriesExistantes = [],
 }: {
   orgId: string;
   bienId: string;
   lots: LotCle[];
   aujourdHui?: string;
   proposerDate?: boolean;
+  categoriesExistantes?: (string | null)[];
 }) {
   const actionLiee = validerCle.bind(null, orgId, bienId);
   const [etat, action] = useActionState<EtatParc, FormData>(actionLiee, {});
@@ -52,31 +56,42 @@ export function FormulaireCle({
   // tirés de useId(), un par lot — jamais de chaîne en dur.
   const idPart = useId();
   const [saisieModifiee, setSaisieModifiee] = useState(false);
-  const tantiemesManquants = mode === "tantiemes" && lots.some(l => !l.tantieme || l.tantieme <= 0);
-  const [parts, setParts] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      proposerCle("surface", lots).map((l) => [l.lot_id, String(l.pourcentage)])
-    )
-  );
+  const [categorie, setCategorie] = useState("");
+  const [exclus, setExclus] = useState<string[]>([]);
+  const inclus = (ids: string[]) => lots.filter(lot => !ids.includes(lot.id));
+  const lotsInclus = inclus(exclus);
+  const tantiemesManquants = mode === "tantiemes" && lotsInclus.some(l => !l.tantieme || l.tantieme <= 0);
+  const calculerParts = (methode: typeof mode, lotsInclus: LotCle[]) => ({
+    ...Object.fromEntries(lots.map(lot => [lot.id, "0"])),
+    ...Object.fromEntries(proposerCle(methode, lotsInclus).map(ligne => [ligne.lot_id, nombreAffiche(ligne.pourcentage, { useGrouping: false })])),
+  });
+  const [parts, setParts] = useState(() => calculerParts("surface", lots));
 
-  const proposer = (nouveau: "surface" | "tantiemes" | "parts_egales") => {
-    setMode(nouveau);
+  const proposer = (methode: typeof mode) => {
+    setMode(methode);
     setSaisieModifiee(true);
-    setParts(
-      Object.fromEntries(
-        proposerCle(nouveau, lots).map((l) => [l.lot_id, String(l.pourcentage)])
-      )
-    );
+    setParts(calculerParts(methode, lotsInclus));
+  };
+  const choisirCategorie = (valeur: string) => {
+    setCategorie(valeur);
+    setExclus([]);
+    setParts(calculerParts(mode, lots));
+    setSaisieModifiee(true);
+  };
+  const inclureLot = (id: string, selectionne: boolean) => {
+    const prochainsExclus = selectionne ? exclus.filter(lotId => lotId !== id) : [...exclus, id];
+    setExclus(prochainsExclus);
+    setParts(calculerParts(mode, inclus(prochainsExclus)));
+    setSaisieModifiee(true);
   };
 
-  // Le total se lit comme le serveur lira chaque part : « 33,5 » vaut 33,5 ; une part illisible ne compte pour rien.
   const total = Object.values(parts).reduce((s, p) => {
     const lu = lireDecimal(p);
     return s + ("valeur" in lu ? lu.valeur : 0);
   }, 0);
   const totalArrondi = Math.round(total * 100) / 100;
-  // Sans surface saisie sur les lots, la proposition par surface n'a pas de sens
-  const surfacesConnues = lots.every((l) => l.surface_m2 !== null && l.surface_m2 > 0);
+  const surfacesConnues = lotsInclus.every(lot => lot.surface_m2 !== null && lot.surface_m2 > 0);
+  const dater = categorie ? !categoriesExistantes.includes(categorie) : proposerDate;
 
   if (etat.succes && !nouvelleCle) return <div role="status" className="space-y-2"><p>Clé de répartition validée.</p><Button type="button" variant="outline" onClick={() => {setNouvelleCle(true); setModifier(true);}}>Préparer une nouvelle répartition</Button></div>;
   return (
@@ -98,7 +113,14 @@ export function FormulaireCle({
         </Button>
       </div>
 
-      {proposerDate && (
+      <div className="space-y-1">
+        <Label htmlFor={`${idPart}-categorie`}>Type de charge</Label>
+        <select id={`${idPart}-categorie`} name="categorie_fourniture" value={categorie} onChange={event => choisirCategorie(event.target.value)} className="h-9 w-full max-w-xs rounded-md border border-input bg-transparent px-2 text-sm">
+          <option value="">Clé générale du bâtiment</option>
+          {Object.entries(CATEGORIES_FOURNITURE).map(([code, libelle]) => <option key={code} value={code}>{libelle}</option>)}
+        </select>
+      </div>
+      {dater && (
         <div className="space-y-1">
           <Label htmlFor={idPart + "-effet"}>Clé applicable à partir du</Label>
           <Input className="max-w-xs" id={idPart + "-effet"} type="date" name="date_effet" max={aujourdHui} defaultValue={aujourdHui} required onChange={() => setSaisieModifiee(true)} />
@@ -140,10 +162,13 @@ export function FormulaireCle({
             <span className="min-w-0 flex-1 truncate text-sm">
               {lot.nom}
               {lot.surface_m2 !== null && (
-                <span className="text-muted-foreground"> — {lot.surface_m2} m²</span>
+                <span className="text-muted-foreground"> — {nombreAffiche(lot.surface_m2)} m²</span>
               )}
             </span>
-            {modifier ? (
+            {categorie && <label className="flex shrink-0 items-center gap-1 text-sm">
+              <input type="checkbox" aria-label={`Inclure ${lot.nom}`} checked={!exclus.includes(lot.id)} onChange={event => inclureLot(lot.id, event.target.checked)} /> Inclure
+            </label>}
+            {modifier && !exclus.includes(lot.id) ? (
               <>
                 <Label htmlFor={`${idPart}-${lot.id}`} className="sr-only">
                   Pourcentage attribué à {lot.nom}
@@ -175,7 +200,7 @@ export function FormulaireCle({
       <p
         className={`text-sm ${totalArrondi === 100 ? "text-muted-foreground" : "text-destructive"}`}
       >
-        Total : {totalArrondi} % {totalArrondi !== 100 && "— il faut exactement 100 %"}
+        Total : {nombreAffiche(totalArrondi)} % {totalArrondi !== 100 && "— il faut exactement 100 %"}
       </p>
       {!saisieModifiee && etat.erreur && <p className="text-sm text-destructive">{etat.erreur}</p>}
       {etat.succes && (

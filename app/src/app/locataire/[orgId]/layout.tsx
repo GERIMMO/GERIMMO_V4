@@ -11,9 +11,11 @@ import { MenuCompte } from "@/components/menu-compte";
 import { PastilleCompte } from "@/components/pastille-compte";
 import { nomComplet } from "@/lib/roles-personnes";
 import { etatAssuranceLocataire } from "@/lib/assurance-locataire";
-import { aEchoue } from "./panne-lecture";
+import { aEchoue, LectureImpossible } from "./panne-lecture";
+import { DemandesPieces, type DemandePiece } from "./documents/depot-piece";
+import { interlocuteurDeLIdentite } from "@/lib/identite-contact-locataire";
 import { BOUTON_URGENCE } from "./pastille-locataire";
-import { signalementOuvert } from "./types";
+import { signalementOuvert, situationLocataire } from "./types";
 import { FournisseurEtatIA } from "@/components/etat-ia";
 import { etatIA } from "@/lib/etat-ia";
 import { iaUtilisateursPermise } from "@/lib/services-payants-serveur";
@@ -92,6 +94,14 @@ export default async function LayoutLocataire({
   // L'assurance n'est réclamée qu'à un locataire en place : sans bail actif,
   // le badge ne réclame rien (audit 06/09 — badge figé à 1 pour un sortant).
   const bailActif = ((baux ?? []) as unknown[]).length > 0;
+  const situation = situationLocataire({ adhesionActive, baux, erreurBaux: eBaux, depart, erreurDepart: eDepart });
+  const attenteSansHistorique = situation.enAttente && !situation.historique;
+  // Une réinvitation rouvre le dossier de préparation sans masquer le bail précédent.
+  const archive = attenteSansHistorique
+    ? await supabase.rpc("mon_bail_historique_consultable", { p_org: orgId })
+    : null;
+  const attenteActivation = attenteSansHistorique && archive?.data !== true;
+  const qui = interlocuteurDeLIdentite(identite);
   // Le badge se déclenche à J-30, pas à l'expiration : c'est le seuil que
   // RM-0b.5.1 rend dû AU LOCATAIRE, et celui que l'accueil et la page
   // Documents affichent désormais (revue 11/09 — le menu restait muet
@@ -134,7 +144,7 @@ export default async function LayoutLocataire({
             Espace locataire
           </span>
         </div>
-        <SidebarLocataire
+        {!attenteActivation && <SidebarLocataire
           orgId={orgId}
           libelleContact={identite.titre}
           badgeDocuments={
@@ -143,7 +153,7 @@ export default async function LayoutLocataire({
           // Audit palier 1 (P1-05) : une discussion d'intervention à lire s'ajoute aux demandes en cours.
           badgeDemandes={demandesEnCours + echangesNonLus.lignes.length}
           badgeMessages={Number(nonLus ?? 0)}
-        />
+        />}
         <div className="coquille-pied loc-pied"><PastilleCompte initiales={initiales} href="/compte" /></div>
       </aside>
       <div className="min-w-0">
@@ -167,7 +177,7 @@ export default async function LayoutLocataire({
             compteId={user.id}
           />
         </header>
-        {comptesIncertains && (
+        {!attenteActivation && comptesIncertains && (
           <p
             role="alert"
             className="border-b border-border bg-[var(--destructive-soft)] px-4 py-1.5 text-center text-xs text-destructive-soft-foreground"
@@ -184,7 +194,22 @@ export default async function LayoutLocataire({
         )}
         {/* Plus de marge basse réservée au rond flottant (25/09, D40) : l'aide
             vit dans la barre latérale, le rond n'existe plus chez le locataire. */}
-        <main id="contenu-espace" tabIndex={-1} className="loc-corps mx-auto"><FournisseurEtatIA etat={etatDeLIA}>{children}</FournisseurEtatIA></main>
+        <main id="contenu-espace" tabIndex={-1} className="loc-corps mx-auto">
+          {attenteActivation ? (
+            <div className="space-y-4">
+              <section className="loc-carte texte-lisible">
+                <h1>Votre bail n’est pas encore actif</h1>
+                <p className="mt-2 text-muted-foreground">Votre dossier est en préparation avec votre {qui}.</p>
+                <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm">
+                  <li><b>Vérification du dossier.</b> Déposez ci-dessous les pièces qui vous sont demandées.</li>
+                  <li><b>Signature du bail.</b> Suivez les instructions de votre {qui} pour le signer.</li>
+                  <li><b>Activation de votre espace.</b> Vos documents, paiements et demandes seront accessibles ici.</li>
+                </ol>
+              </section>
+              {eDemandes ? <LectureImpossible quoi="les pièces demandées" /> : <DemandesPieces orgId={orgId} demandes={(demandes ?? []) as DemandePiece[]} interlocuteur={qui} />}
+            </div>
+          ) : <FournisseurEtatIA etat={etatDeLIA}>{children}</FournisseurEtatIA>}
+        </main>
       </div>
     </div>
   );

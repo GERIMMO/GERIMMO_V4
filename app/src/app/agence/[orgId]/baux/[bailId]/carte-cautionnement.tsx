@@ -23,20 +23,32 @@ export function CarteCautionnement({
 }) {
   return (
     <div className="space-y-1">
-      <p className="text-xs text-muted-foreground">
-        Depuis 2022, la mention type peut être dactylographiée : le PDF
-        l’imprime dans un encadré que la caution appose elle-même avant de
-        signer. La forme solidaire permet de poursuivre la caution sans
-        discuter d’abord le locataire.
-      </p>
+      <div>
+        <p className="text-sm">La caution complète la mention qui figure dans le contrat avant de signer.</p>
+        <details className="text-sm">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+          <p className="text-xs text-muted-foreground">
+          Depuis 2022, la mention type peut être dactylographiée : le PDF
+          l’imprime dans un encadré que la caution appose elle-même avant de
+          signer. La forme solidaire permet de poursuivre la caution sans
+          discuter d’abord le locataire.
+        </p>
+        </details>
+      </div>
       {/* Textes officiels, lot T2 (R03-A1) : la règle de l'article 22-1 de la loi du 6 juillet 1989, lue dans le recueil ; le
           serveur refuse l'acte (assemblerCautionnement). L'ancien texte n'était qu'un rappel (« Gerimmo ne contrôle pas »). */}
-      <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-rappel-caution-societe>
-        <strong>Bailleur en société (SCI non familiale, autre personne morale) :</strong> la loi ne lui permet de
-        demander la caution d’une personne que si le logement est loué à un étudiant qui ne bénéficie pas d’une
-        bourse de l’enseignement supérieur. Hors de ce cas, {MARQUE.nom} ne prépare pas l’acte. Une SCI familiale
-        (constituée entre parents et alliés jusqu’au quatrième degré) n’est pas concernée.
-      </p>
+      <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-rappel-caution-societe>
+        <p>Vérifiez que votre société peut demander une caution personnelle dans cette situation.</p>
+        <details className="text-sm">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+          <p>
+          <strong>Bailleur en société (SCI non familiale, autre personne morale) :</strong> la loi ne lui permet de
+          demander la caution d’une personne que si le logement est loué à un étudiant qui ne bénéficie pas d’une
+          bourse de l’enseignement supérieur. Hors de ce cas, {MARQUE.nom} ne prépare pas l’acte. Une SCI familiale
+          (constituée entre parents et alliés jusqu’au quatrième degré) n’est pas concernée.
+        </p>
+        </details>
+      </div>
       <p className="text-xs text-muted-foreground" data-rappel-caution-colocation>
         Bail à plusieurs locataires : l’acte nomme le locataire pour lequel la caution s’engage. {MARQUE.nom} ne le
         prépare pas tant que le garant n’est pas rattaché à l’un d’eux (personnes du bail).

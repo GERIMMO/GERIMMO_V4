@@ -50,7 +50,7 @@ test("appel de charges : chaque poste naît « à qualifier », la suggestion se
     await expect(rubrique.getByRole("button").first()).toHaveAttribute("aria-expanded", "true", { timeout: 30_000 });
     const neuf = rubrique.locator(`[data-appel-exercice="${annee}"]`);
     await expect(neuf).toBeVisible();
-    await expect(rubrique).toContainText("Chacun naît « à qualifier »");
+    await expect(rubrique).toContainText("Chaque poste reste « à qualifier » avant votre confirmation");
 
     // ── 1. Un poste au mot connu : « à qualifier », la suggestion à côté.
     const ajouter = async (libelle: string, montant: string) => {
@@ -74,7 +74,7 @@ test("appel de charges : chaque poste naît « à qualifier », la suggestion se
     await neuf.screenshot({ path: info.outputPath("charges-postes-a-qualifier.png") });
 
     // ── 3. Tant qu'un poste reste à qualifier, la validation est refusée.
-    await neuf.getByRole("button", { name: "Valider la ventilation", exact: true }).click();
+    await neuf.getByRole("button", { name: "Valider la répartition", exact: true }).click();
     await expect(neuf).toContainText("2 poste(s) restent à qualifier");
     expect(await statut(appelNeuf)).toBe("brouillon");
 
@@ -89,8 +89,8 @@ test("appel de charges : chaque poste naît « à qualifier », la suggestion se
       { libelle: "Ascenseur — entretien", montant: 300, nature: "recuperable", propose: false },
       { libelle: "Travaux ascenseur", montant: 200, nature: "non_recuperable", propose: false },
     ]);
-    await neuf.getByRole("button", { name: "Valider la ventilation", exact: true }).click();
-    await expect(neuf).toContainText("Ventilé");
+    await neuf.getByRole("button", { name: "Valider la répartition", exact: true }).click();
+    await expect(neuf).toContainText("Réparti");
     expect(await statut(appelNeuf)).toBe("ventile");
 
     // ── 4. Un poste « récupérable » proposé avant ce lot, jamais confirmé : la validation le refuse et dit quoi faire.
@@ -98,7 +98,7 @@ test("appel de charges : chaque poste naît « à qualifier », la suggestion se
     const ligneJardin = ancien.locator("li").filter({ hasText: "Création jardin" });
     await expect(ligneJardin).toContainText("Récupérable (locataire) (proposé)");
     await expect(ligneJardin.locator("[data-proposition-a-confirmer]")).toContainText("confirmez-la par « Qualifier », ou corrigez-la");
-    await ancien.getByRole("button", { name: "Valider la ventilation", exact: true }).click();
+    await ancien.getByRole("button", { name: "Valider la répartition", exact: true }).click();
     await expect(ancien).toContainText("1 poste(s) proposé(s) « récupérable » attendent votre confirmation");
     expect(await statut(appelAncien)).toBe("brouillon");
     await ancien.screenshot({ path: info.outputPath("charges-proposition-a-confirmer.png") });
@@ -106,8 +106,8 @@ test("appel de charges : chaque poste naît « à qualifier », la suggestion se
     await ligneJardin.locator('select[name="nature"]').selectOption("non_recuperable");
     await ligneJardin.getByRole("button", { name: "Qualifier", exact: true }).click();
     await expect(ligneJardin).toContainText("Non récupérable (propriétaire)");
-    await ancien.getByRole("button", { name: "Valider la ventilation", exact: true }).click();
-    await expect(ancien).toContainText("Ventilé");
+    await ancien.getByRole("button", { name: "Valider la répartition", exact: true }).click();
+    await expect(ancien).toContainText("Réparti");
     expect(await statut(appelAncien)).toBe("ventile");
     // Seul ce que le gestionnaire a confirmé « récupérable » est compté pour le locataire. La somme est relue dans les
     // tables, avec la règle de `charges_recuperables_exercice` (appel ventilé ou figé, poste récupérable) : cette

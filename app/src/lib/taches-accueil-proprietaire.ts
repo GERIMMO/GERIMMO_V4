@@ -27,6 +27,7 @@ export type TacheAccueil = {
    * qu'elle couvre ; la somme des lignes redonne le chiffre de « À faire ».
    */
   poids?: number;
+  logementId?: string;
 };
 
 type Options = {
@@ -79,8 +80,12 @@ export function construireTachesAccueil({ base, actions, lots, lotsSansBail, lot
     cles.add(action.cle);
     if (incident) incidentsDejaAffiches.add(incident);
     const href = action.href ?? `${base}/alertes?traiter=${action.alerte!.id}`;
-    const lot = action.source === "alerte" && typeof action.alerte.details?.lot_id === "string"
-      ? nomsLots.get(action.alerte.details.lot_id) ?? null : null;
+    const idAlerte = action.source === "alerte" && typeof action.alerte.details?.lot_id === "string" ? action.alerte.details.lot_id : undefined;
+    const idBail = href.match(/\/baux\/([^/#?]+)/)?.[1];
+    const logementId = idAlerte ?? href.match(/\/lots\/([^/#?]+)/)?.[1]
+      ?? (action.source === "bail" ? action.logementId : undefined)
+      ?? lotsEnPreparation.find(lot => idBail && lot.brouillons.includes(idBail))?.id;
+    const lot = logementId ? nomsLots.get(logementId) ?? null : null;
     const nature = href.startsWith(`${base}/incidents`) ? "incident" : href.startsWith(`${base}/documents`) || href.endsWith("#diagnostics") ? "document" : "demande";
     const geste = nature === "incident" ? "Voir l’incident" : href.startsWith(`${base}/documents`) ? "Voir le document"
       : href.endsWith("#diagnostics") ? "Voir les diagnostics" : href.endsWith("#edl") ? "Voir l’état des lieux"
@@ -92,7 +97,7 @@ export function construireTachesAccueil({ base, actions, lots, lotsSansBail, lot
     const suffixe = action.titre.includes(" — ") ? action.titre.slice(action.titre.indexOf(" — ") + 3) : null;
     const lieu = action.source === "alerte" ? (lot && suffixe?.startsWith(lot) ? suffixe : lot) : action.source === "rapport" ? null : suffixe;
     taches.push({ cle: action.cle, type, titre: action.titre, detail: action.detail, echeance: action.echeance,
-      contexte: lot && !action.titre.includes(lot) ? lot : null, lieu, href, geste, nature, poids: poids.get(action.cle) ?? 1 });
+      contexte: lot && !action.titre.includes(lot) ? lot : null, lieu, href, geste, nature, logementId, poids: poids.get(action.cle) ?? 1 });
   }
 
   // Un diagnostic déjà demandé par une alerte conserve sa place et sa cible.
@@ -100,7 +105,7 @@ export function construireTachesAccueil({ base, actions, lots, lotsSansBail, lot
     const href = `${base}/parc/${diagnostic.lot.bien_id}/lots/${diagnostic.lot.id}#diagnostics`;
     if (ciblesExistantes.has(href)) continue;
     ciblesExistantes.add(href);
-    taches.push({ cle: `surveillance-${diagnostic.id}`, type: "surveillance", titre: "Vérifier les conditions de location", contexte: diagnostic.lot.nom, lieu: diagnostic.lot.nom,
+    taches.push({ cle: `surveillance-${diagnostic.id}`, type: "surveillance", titre: "Vérifier les conditions de location", contexte: diagnostic.lot.nom, lieu: diagnostic.lot.nom, logementId: diagnostic.lot.id,
       detail: `DPE ${diagnostic.classe_dpe}`, echeance: null, href, geste: "Voir le DPE", nature: "document" });
   }
 
@@ -110,7 +115,7 @@ export function construireTachesAccueil({ base, actions, lots, lotsSansBail, lot
     const href = lot.brouillons.length === 1 ? `${base}/baux/${lot.brouillons[0]}` : `${base}/parc/${lot.bien_id}/lots/${lot.id}#baux`;
     if (ciblesExistantes.has(href)) continue;
     ciblesExistantes.add(href);
-    taches.push({ cle: `bail-preparation-${lot.id}`, type: "bail-preparation", titre: "Finaliser le bail", contexte: lot.nom, lieu: lot.nom,
+    taches.push({ cle: `bail-preparation-${lot.id}`, type: "bail-preparation", titre: "Finaliser le bail", contexte: lot.nom, lieu: lot.nom, logementId: lot.id,
       detail: lot.brouillons.length > 1 ? `${lot.brouillons.length} baux en préparation` : "Bail en préparation",
       echeance: null, href, geste: lot.brouillons.length > 1 ? "Voir les baux" : "Reprendre le bail", nature: "location" });
   }
@@ -119,7 +124,7 @@ export function construireTachesAccueil({ base, actions, lots, lotsSansBail, lot
   for (const lot of lotsSansBail) {
     const blocages = preparations.get(lot.id);
     const pret = blocages?.length === 0;
-    taches.push({ cle: `location-${lot.id}`, type: pret ? "location-prete" : "location", titre: pret ? "Créer le bail" : "Préparer la location", contexte: lot.nom, lieu: lot.nom,
+    taches.push({ cle: `location-${lot.id}`, type: pret ? "location-prete" : "location", titre: pret ? "Créer le bail" : "Préparer la location", contexte: lot.nom, lieu: lot.nom, logementId: lot.id,
       detail: pret ? "Le logement est prêt pour son bail" : blocages === null ? "Préparation à vérifier" : null,
       echeance: null, href: `${base}/parc/${lot.bien_id}/lots/${lot.id}${pret ? "#baux" : ""}`,
       geste: pret ? "Créer le bail" : "Continuer", nature: "location" });

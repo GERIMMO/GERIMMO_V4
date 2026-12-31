@@ -88,6 +88,8 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   const bail = new URL(page.url()).pathname;
   // La première étape annonce ce que le PDF et l'activation demanderont, et ce qui est déjà connu.
   const annonce = page.locator("[data-annonce-bail]");
+  await expect(annonce).not.toHaveAttribute("open", "");
+  await annonce.locator("summary").click();
   await expect(annonce).toContainText("Pour produire le PDF du bail");
   await expect(annonce).toContainText("Pour activer le bail");
   await expect(annonce.locator("summary")).toContainText(/\d+ éléments? déjà connus? sur \d+/);

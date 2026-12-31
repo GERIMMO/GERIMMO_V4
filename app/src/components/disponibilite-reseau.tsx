@@ -72,7 +72,13 @@ export function ConfirmerCommunesEvidentes({ orgId, nbSansCommune }: { orgId: st
   if (nbSansCommune === 0 && !etat.succes) return null;
   return <form data-saisie-confirmee action={action} className="space-y-2 rounded-xl border border-[var(--filet)] bg-[var(--ivoire)] p-4">
     <p className="text-sm font-medium">{nbSansCommune} bien{nbSansCommune > 1 ? "s" : ""} sans commune confirmée</p>
-    <p className="text-xs text-muted-foreground">Le réseau d’artisans se vérifie à l’adresse exacte de chaque bien. Confirmez en une fois les biens dont le code postal ne dessert qu’une commune (ou une seule au nom de la ville saisie) ; les autres restent à choisir un par un ci-dessous.</p>
+    <div>
+      <p className="text-sm">Confirmez l’adresse de vos biens pour vérifier quels artisans peuvent intervenir.</p>
+      <details className="text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+        <p className="text-xs text-muted-foreground">Le réseau d’artisans se vérifie à l’adresse exacte de chaque bien. Confirmez en une fois les biens dont le code postal ne dessert qu’une commune (ou une seule au nom de la ville saisie) ; les autres restent à choisir un par un ci-dessous.</p>
+      </details>
+    </div>
     <BoutonEnvoi variant="outline" enCoursTexte="Confirmation…">Confirmer les communes évidentes</BoutonEnvoi>
     <RetourReseau etat={etat} />
   </form>;

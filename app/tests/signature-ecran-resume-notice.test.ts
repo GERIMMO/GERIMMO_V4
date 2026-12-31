@@ -48,11 +48,16 @@ function rendre(vue: VueSignatureBail): string {
 /** Chaque bloc de pièces : son intitulé et les titres des pièces qu'il liste. */
 function blocs(html: string) {
   const annexes = /<p class="font-medium">Annexes jointes au contrat · (\d+)<\/p><ul[^>]*>(.*?)<\/ul>/.exec(html);
-  const information = /<div class="text-sm" data-document-information-joint="[^"]*">(.*?)<\/div>/.exec(html);
+  const information = /<div\b[^>]*data-document-information-joint(?:="[^"]*")?[^>]*>([\s\S]*?<ul\b[^>]*>[\s\S]*?<\/ul>)<\/div>/.exec(html);
+  const aideInformation = /<details\b(?![^>]*\bopen\b)[^>]*>([\s\S]*?)<\/details>/.exec(information?.[1] ?? "");
   const titres = (ul: string | undefined) => [...(ul ?? "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1].replace(/&#x27;/g, "'"));
   return {
     annexes: annexes ? { nombre: Number(annexes[1]), titres: titres(annexes[2]) } : null,
-    information: information ? { texte: information[1].replace(/<[^>]+>/g, " "), titres: titres(information[1]) } : null,
+    information: information ? {
+      texte: information[1].replace(/<[^>]+>/g, " "),
+      aide: aideInformation?.[1].replace(/<[^>]+>/g, " "),
+      titres: titres(information[1]),
+    } : null,
   };
 }
 beforeEach(() => { banc.vue = null; banc.appels = 0; });
@@ -66,7 +71,9 @@ describe("T15 (reprise) — l'écran de signature ne range plus le résumé de l
     expect(annexes).toEqual({ nombre: 2, titres: ["DPE", "ERP — état des risques"] });
     expect(information?.titres).toEqual([TITRE_GED_RESUME_NOTICE]);
     expect(information?.texte).toContain("Document d’information joint");
-    expect(information?.texte).toContain("Il n’est pas une annexe du contrat");
+    expect(information?.texte).toContain("Le document d’information accompagne le contrat dans le dossier de signature.");
+    expect(information?.aide).toContain("En savoir plus");
+    expect(information?.aide).toContain("Il n’est pas une annexe du contrat et ne remplace pas la notice d’information officielle");
   });
 
   it("avant toute préparation (pièces lues pour le dossier) : même partage", () => {

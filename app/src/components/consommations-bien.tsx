@@ -1,3 +1,5 @@
+import { comparerLotsParType, type TypeLot } from "@/lib/type-lot";
+import { nombreAffiche } from "@/lib/nombre-affiche";
 import { LIBELLE_REPRIS_AU_DECOMPTE } from "@/lib/libelle-decompte-depart";
 import { SuiviLotProprietaire } from "./fenetre-lot";
 import { ParcoursDepense } from "./parcours-depense";
@@ -8,7 +10,7 @@ import type { RepartitionFourniture } from "@/lib/proposition-repartition";
 import { createClient } from "@/lib/supabase/server";
 import { ReceiptEuro } from "lucide-react";
 import { FicheFactureFourniture, FormulairesConsommations, type BailConso, type SuggestionCompteur, type Props } from "./consommations-formulaires";
-import { TYPES_COMPTEUR, CATEGORIES_FOURNITURE } from "@/lib/consommations";
+import { TYPES_COMPTEUR, CATEGORIES_FOURNITURE, ROLES_FOURNITURE, libelleFrequenceFourniture } from "@/lib/consommations";
 import type { CompteurConsommation, ContratFourniture, DemandeReleve, FactureFourniture, ReleveConsommation } from "@/lib/consommations";
 import Link from "next/link";
 import { lireLivreFinances, resumerLivre } from "@/lib/finances";
@@ -25,12 +27,12 @@ export async function ConsommationsBien({ orgId, bienId, lotId = null, bienNom, 
   const results = await Promise.all([
     lireCollectionConsommations<CompteurConsommation>((debut, fin) => db.from("compteurs_consommation").select("*,remplacement:remplacements_compteur!ancien_id(ancien_id,nouveau_id,date_pose)", { count: "exact" }).eq("organization_id", orgId).eq("bien_id", bienId).order("created_at").order("id").range(debut, fin)),
     lireCollectionConsommations<ContratFourniture>((debut, fin) => db.from("contrats_fourniture").select("*", { count: "exact" }).eq("organization_id", orgId).eq("bien_id", bienId).order("created_at").order("id").range(debut, fin)),
-    lireCollectionConsommations<{ id: string; nom: string; etat: string }>((debut, fin) => db.from("lots").select("id,nom,etat", { count: "exact" }).eq("organization_id", orgId).eq("bien_id", bienId).order("nom").order("id").range(debut, fin)),
+    lireCollectionConsommations<{ id: string; nom: string; etat: string; type_lot: TypeLot }>((debut, fin) => db.from("lots").select("id,nom,etat,type_lot", { count: "exact" }).eq("organization_id", orgId).eq("bien_id", bienId).order("nom").order("id").range(debut, fin)),
   ]);
   if (results.some(r => r.error)) return <section className={styles.panel}><div className={styles.body}><h2>Dépenses et charges</h2><p role="alert">Ce suivi est momentanément indisponible. Rechargez la page.</p></div></section>;
   const compteurs = ((results[0].data ?? []) as CompteurConsommation[]);
   const contrats = ((results[1].data ?? []) as ContratFourniture[]);
-  const lots = (results[2].data ?? []) as { id: string; nom: string; etat: string }[];
+  const lots = results[2].data.sort(comparerLotsParType);
   const idsLots = lots.map(l => l.id);
   const [bauxR, facturesR, demandesR, relevesR] = await Promise.all([
     lireLiensConsommations<{ id: string; lot_id: string; locataire_principal: string | null; chambre_id:string|null; charges_mode: string; date_debut: string; date_fin: string | null; etat: string; person: { nom: string; prenom: string | null }[] | { nom: string; prenom: string | null } | null }>(idsLots, (ids, debut, fin) => db.from("baux").select("id,lot_id,locataire_principal,chambre_id,charges_mode,date_debut,date_fin,etat,person:persons!baux_locataire_meme_org_fk(nom,prenom)", { count: "exact" }).eq("organization_id", orgId).in("lot_id", ids).in("etat", ["actif", "preavis", "termine"]).order("id").range(debut, fin)),
@@ -60,7 +62,7 @@ export async function ConsommationsBien({ orgId, bienId, lotId = null, bienNom, 
     }
   }
   const cles = await lireCollectionConsommations((debut, fin) => db.from("cles_repartition")
-    .select("id,date_effet,invalidated_at,cle_repartition_lignes(lot_id,pourcentage)", { count: "exact" })
+    .select("id,categorie_fourniture,date_effet,invalidated_at,cle_repartition_lignes(lot_id,pourcentage)", { count: "exact" })
     .eq("organization_id", orgId).eq("bien_id", bienId).order("date_effet").order("id").range(debut, fin));
   const liensReleves = await lireLiensConsommations<{id:string;facture_id:string;demande_id:string}>(facturesR.data.map(f=>f.id),(ids,debut,fin)=>db.from("factures_demandes_releves").select("id,facture_id,demande_id",{count:"exact"}).eq("organization_id",orgId).in("facture_id",ids).order("facture_id").order("demande_id").range(debut,fin));
   if(liensReleves.error) return <p role="alert">Le suivi des demandes de relevés est indisponible. Rechargez la page.</p>;
@@ -117,14 +119,14 @@ export async function ConsommationsBien({ orgId, bienId, lotId = null, bienNom, 
   </section>
     {lotId && <section id="compteurs-lot" className={styles.panel} aria-label="Compteurs et abonnements">
       <header className={styles.header}><h2>Compteurs et abonnements</h2></header>
-      <div className={styles.body}><h3>Ce logement</h3>
-        <FormulairesConsommations {...donnees} lotId={lotId} lots={lots.filter(l=>l.id===lotId)} compteurs={compteursLot} principaux={compteurs.filter(c => !c.lot_id)} contrats={contratsLot}
+      <div className={styles.body}><h3>{lots.find(lot => lot.id === lotId)?.type_lot === "logement" ? "Ce logement" : "Ce lot"}</h3>
+        <FormulairesConsommations {...donnees} lotId={lotId} lots={lots.filter(l=>l.id===lotId)} compteurs={compteursLot} principaux={compteurs.filter(c => !c.lot_id)} contrats={contratsLot} contratsCompatibles={contrats}
           baux={baux.filter(b=>b.lot_id===lotId)} suggestions={suggestions.filter(s=>s.lotId===lotId)}
           demandes={demandesR.data.filter(d=>idsCompteursLot.has(d.compteur_id))} releves={relevesR.data.filter(r=>idsCompteursLot.has(r.compteur_id))}
           factures={facturesLot} repartitions={repartitionsR.data.filter(r => idsFacturesLot.has(r.facture_id))} />
         {(communs.length > 0 || compteursCommuns.length > 0) && <div><h3>Communs au bien{bienNom && ` · ${bienNom}`}</h3>
-          {compteursCommuns.map(c => { const r = relevesR.data.find(l => l.compteur_id === c.id); return <p key={c.id}>{c.libelle} · {TYPES_COMPTEUR[c.type]} · {r?.index_releve ?? c.index_initial} {c.unite === "m3" ? "m³" : "kWh"} au {formaterDate(r?.date_releve ?? c.date_index_initial)}</p>; })}
-          {communs.map(c => <p key={c.id}>{c.fournisseur} · {CATEGORIES_FOURNITURE[c.categorie]}{c.reference && ` · ${c.reference}`}{c.montant_cents != null && ` · ${eur(c.montant_cents / 100)} tous les ${c.periodicite_mois} mois`}{c.echeance && ` · Échéance le ${formaterDate(c.echeance)}`}<br />Souscrit par · {c.souscripteur || "À renseigner"} · Payé par · {c.payeur || "À renseigner"}</p>)}
+          {compteursCommuns.map(c => { const r = relevesR.data.find(l => l.compteur_id === c.id); return <p key={c.id}>{c.libelle} · {TYPES_COMPTEUR[c.type]} · {nombreAffiche(Number(r?.index_releve ?? c.index_initial))} {c.unite === "m3" ? "m³" : "kWh"} au {formaterDate(r?.date_releve ?? c.date_index_initial)}</p>; })}
+          {communs.map(c => <p key={c.id}>{c.fournisseur} · {CATEGORIES_FOURNITURE[c.categorie]}{c.reference && ` · ${c.reference}`}{c.montant_cents != null && ` · ${eur(c.montant_cents / 100)}`} · {libelleFrequenceFourniture(c.periodicite_mois)}{c.echeance && ` · Échéance le ${formaterDate(c.echeance)}`}<br />Souscrit par · {c.role_souscripteur ? ROLES_FOURNITURE[c.role_souscripteur] : c.souscripteur || "À renseigner"} · Payé par · {c.role_payeur ? ROLES_FOURNITURE[c.role_payeur] : c.payeur || "À renseigner"}</p>)}
         </div>}
         <Link href={`${base}/parc/${bienId}#consommations`}>Gérer les compteurs et abonnements du bien</Link>
       </div>

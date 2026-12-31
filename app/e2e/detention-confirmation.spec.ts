@@ -45,7 +45,7 @@ test("G-19 : mettre fin à une détention exige une confirmation explicite", asy
     await bouton.click();
     const dialogue = page.getByRole("dialog", { name: "Mettre fin à cette détention" });
     await expect(dialogue).toBeVisible();
-    await expect(dialogue).toContainText("reste propriétaire de ce lot jusqu’à la fin de la journée");
+    await expect(dialogue).toContainText("garde sa part de ce lot jusqu’à la fin de la journée");
     await expect(dialogue).toContainText("%");
     await dialogue.getByRole("button", { name: "Annuler" }).click();
     await expect(dialogue).toHaveCount(0);

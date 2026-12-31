@@ -1,5 +1,6 @@
 "use client";
 
+import { TYPES_LOT } from "@/lib/type-lot";
 import { useEffect, useId, useState } from "react";
 import { useActionStateProtegee as useActionState } from "@/lib/use-action-state-protegee";
 import { decouperBien, type EtatParc } from "@/app/actions/parc";
@@ -8,7 +9,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-type LigneSaisie = { nom: string; surface: string };
+type LigneSaisie = { nom: string; surface: string; type: string; pieces: string };
 
 // Formulaire entièrement contrôlé (revue 23/08) : les champs répétés
 // `lot_nom`/`lot_surface` ne survivent pas au reset React après une erreur —
@@ -23,7 +24,7 @@ export function FormulaireDecoupage({
 }) {
   const actionLiee = decouperBien.bind(null, orgId, bienId);
   const [etat, action] = useActionState<EtatParc, FormData>(actionLiee, {});
-  const [lignes, setLignes] = useState<LigneSaisie[]>([{ nom: "", surface: "" }]);
+  const [lignes, setLignes] = useState<LigneSaisie[]>([{ nom: "", surface: "", type: "logement", pieces: "" }]);
   // Lignes de saisie compactes : un libellé visible casserait la rangée, les
   // libellés n'existent donc que pour la synthèse vocale. Identifiants tirés
   // de useId() — la page peut aligner plusieurs formulaires.
@@ -34,7 +35,7 @@ export function FormulaireDecoupage({
     // Découpage réussi : on repart d'une ligne vide (piloté par la réponse
     // du serveur, même idiome que l'assistant personnes)
     /* eslint-disable react-hooks/set-state-in-effect */
-    setLignes([{ nom: "", surface: "" }]);
+    setLignes([{ nom: "", surface: "", type: "logement", pieces: "" }]);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [etat]);
 
@@ -44,7 +45,7 @@ export function FormulaireDecoupage({
   return (
     <form data-saisie-confirmee action={action} className="space-y-3">
       {lignes.map((l, i) => (
-        <div key={i} className="flex gap-2">
+        <div key={i} className="flex flex-wrap gap-2">
           <Label htmlFor={`${idLigne}-nom-${i}`} className="sr-only">
             Nom du lot à créer (ligne {i + 1} sur {lignes.length})
           </Label>
@@ -57,6 +58,10 @@ export function FormulaireDecoupage({
             value={l.nom}
             onChange={(e) => majLigne(i, "nom", e.target.value)}
           />
+          <Label htmlFor={`${idLigne}-type-${i}`} className="sr-only">Type du lot {i + 1}</Label>
+          <select id={`${idLigne}-type-${i}`} name="lot_type" value={l.type} onChange={e => majLigne(i, "type", e.target.value)} className="h-9 rounded-md border border-input bg-transparent px-2 text-sm">
+            {Object.entries(TYPES_LOT).map(([code, libelle]) => <option key={code} value={code}>{libelle}</option>)}
+          </select>
           <Label htmlFor={`${idLigne}-surface-${i}`} className="sr-only">
             Surface en m² du lot à créer (ligne {i + 1} sur {lignes.length})
           </Label>
@@ -70,6 +75,10 @@ export function FormulaireDecoupage({
             value={l.surface}
             onChange={(e) => majLigne(i, "surface", e.target.value)}
           />
+          {l.type === "logement" ? <>
+            <Label htmlFor={`${idLigne}-pieces-${i}`} className="sr-only">Nombre de pièces du logement {i + 1}</Label>
+            <Input id={`${idLigne}-pieces-${i}`} name="lot_pieces" type="number" min={1} placeholder="Pièces" className="w-24" value={l.pieces} onChange={e => majLigne(i, "pieces", e.target.value)} />
+          </> : <input name="lot_pieces" type="hidden" value="" />}
         </div>
       ))}
       <div className="flex items-center gap-2">
@@ -77,7 +86,7 @@ export function FormulaireDecoupage({
           type="button"
           size="sm"
           variant="ghost"
-          onClick={() => setLignes((prev) => [...prev, { nom: "", surface: "" }])}
+          onClick={() => setLignes((prev) => [...prev, { nom: "", surface: "", type: "logement", pieces: "" }])}
         >
           + Ajouter une ligne
         </Button>

@@ -38,11 +38,11 @@ export function RepereMicroBic({ annee, seuil, baseImposableCents, recettesConnu
   return (
     <fieldset className="space-y-3 rounded-xl border border-border p-3">
       <legend className="px-1 font-medium">Vérifier le plafond du micro-BIC</legend>
-      <p className="text-sm text-muted-foreground">
-        Pour {annee}, comparez vos deux années de recettes HT à {formaterEuros(seuil)}.
-        Indiquez les recettes de toute votre activité, ou 0 € si vous n’aviez pas d’activité cette année-là.
-        En cas d’année d’activité incomplète, vérifiez l’ajustement avec votre comptable.
-      </p>
+      <div className="text-sm text-muted-foreground">
+        <p>Pour {annee}, comparez vos deux années de recettes HT à {formaterEuros(seuil)}.
+        Indiquez les recettes de toute votre activité, ou 0 € si vous n’aviez pas d’activité cette année-là.</p>
+        <p className="mt-1">En cas d’année d’activité incomplète, vérifiez l’ajustement avec votre comptable.</p>
+      </div>
       {(recettesConnues.precedente != null || recettesConnues.avantDerniere != null) && <p className="text-sm">
         Les montants proposés reprennent les loyers acquis suivis dans {MARQUE.nom}. Vérifiez-les et complétez-les selon votre méthode comptable et les recettes de vos autres locations.
       </p>}

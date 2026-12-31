@@ -87,7 +87,8 @@
 /* --- Dossier : contenu ------------------------------------------------------------------------------------------------- */
 .incident-contenu { display: grid; gap: 16px; }
 .incident-contexte { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
-.incident-contexte .chrono { max-height: 250px; overflow-y: auto; padding-right: 10px; }
+/* La liste défile : une pastille posée sur le bord y serait coupée. Le trait est donc dessiné à l’intérieur (31/12/2026). */
+.incident-contexte .chrono { max-height: 250px; overflow-y: auto; padding-right: 10px; padding-left: 23px; border-left: 0; background: linear-gradient(var(--filet), var(--filet)) 3px 0 / 2px 100% no-repeat; }
 .incident-photos:empty { display: none; }
 .theme-thira .incident-dossier [data-slot="card"] { gap: 14px; padding-block: 19px; }
 .theme-thira .incident-dossier :is([data-slot="card-header"],[data-slot="card-content"]) { padding-inline: 21px; }

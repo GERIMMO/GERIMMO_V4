@@ -99,9 +99,7 @@ export function FormulaireReprise({ orgId, ouverte = null }: { orgId: string; ou
         {/* L'irréversibilité se lit LÀ où l'on clique « Basculer », pas
             seulement dans les notes du bas de page (24/09). */}
         <p className="text-sm">
-          <b>La bascule est définitive</b> : après elle, on corrige par écritures
-          rectificatives, pas par une seconde reprise — c’est ce qu’exige
-          une comptabilité, et ce qui vous protège.
+          <b>La bascule est définitive.</b> Toute correction se fait ensuite en ajoutant des lignes dans le livre de comptes.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {/* « Contrôler » est le geste qui fait avancer le parcours : bouton
@@ -249,10 +247,12 @@ function RepriseEnCours({ orgId, ouverte, onAbandon }: { orgId: string; ouverte:
     <div data-reprise-en-cours className="rounded-lg border border-border bg-[var(--filet-leger)] p-3 text-sm">
       <p>
         <b className="font-semibold">Une reprise est en cours</b>
-        {ouverte.dateBascule && <> : date de bascule du {formaterDate(ouverte.dateBascule)}</>}
-        {ouverte.tresorerie !== null && <>, trésorerie annoncée {eur(ouverte.tresorerie)}</>}. Rien n’est encore écrit
-        dans vos comptes. Pour la poursuivre, déposez de nouveau votre fichier et contrôlez la balance. Si vous changez
-        la date ou la trésorerie, le contrôle repart d’une reprise neuve.
+        {ouverte.dateBascule && <> (date de bascule du {formaterDate(ouverte.dateBascule)})</>}
+        {ouverte.tresorerie !== null && <>, pour une trésorerie annoncée {eur(ouverte.tresorerie)}</>}.
+      </p>
+      <p className="mt-1">Rien n’est encore écrit dans vos comptes. Pour reprendre le contrôle de la balance, déposez de nouveau votre fichier.</p>
+      <p className="mt-1">
+        Si vous changez la date ou la trésorerie annoncée, un nouveau contrôle démarre.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
         <Button

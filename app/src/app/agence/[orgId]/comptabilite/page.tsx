@@ -56,6 +56,8 @@ const LIGNES_JOURNAL = 200;
 // lib/categories-ecriture.ts, partagée avec les documents imprimés (phase 3, lot 42).
 const libelleCategorie = libelleCategorieEcriture;
 
+type LienFourniture = { repartition_id: string | null };
+
 type Ecriture = {
   id: string;
   categorie: string;
@@ -69,6 +71,7 @@ type Ecriture = {
   encaissement_id: string | null;
   depot_encaissement_id: string | null;
   lot_id: string | null;
+  lien_fourniture: LienFourniture | LienFourniture[] | null;
   /** D23 : le numéro de la facture d'intervention dont le règlement a créé l'écriture (posé par la page, pas lu du journal). */
   reglement_facture?: string | null;
 };
@@ -86,7 +89,7 @@ export default async function PageComptabilite(props: {
     { id: "journal", libelle: "Journal" },
     ...(estProprietaire && role === "proprietaire_direct" && !traverseeLectureSeule
       ? [{ id: "controle", libelle: "Contrôle des loyers" }] : []),
-    { id: "saisie", libelle: "Ajouter une écriture" },
+    { id: "saisie", libelle: "Ajouter au journal" },
     ...(role !== "agent" ? [{ id: "cloture", libelle: "Clôture" }] : []),
     ...(!estProprietaire ? [{ id: "rapports", libelle: "Rapports" }] : []),
   ];
@@ -116,7 +119,7 @@ export default async function PageComptabilite(props: {
   ] = await Promise.all([
     supabase
       .from("ecritures")
-      .select("id, categorie, sens, montant, date_piece, date_imputation, libelle, systeme, contre_ecriture_de, encaissement_id, depot_encaissement_id, lot_id")
+      .select("id, categorie, sens, montant, date_piece, date_imputation, libelle, systeme, contre_ecriture_de, encaissement_id, depot_encaissement_id, lot_id, lien_fourniture:ecritures_factures_fourniture(repartition_id)")
       .eq("organization_id", orgId)
       .order("date_imputation", { ascending: false })
       .limit(LIGNES_JOURNAL),
@@ -175,7 +178,7 @@ export default async function PageComptabilite(props: {
   // annuler ; sans les lots, une écriture se saisirait hors de tout rapport de
   // gestion. On nomme ce qui a échoué plutôt que de montrer un livre neuf.
   const lecturesEnEchec = [
-    erreurEcritures && "le journal des écritures",
+    erreurEcritures && "le journal des opérations",
     erreurTotaux && "les totaux du livre",
     erreurClotures && "les mois déjà clôturés",
     erreurLots && "la liste des lots",
@@ -200,10 +203,7 @@ export default async function PageComptabilite(props: {
             : {lecturesEnEchec.join(", ")}.
           </p>
           <p className="mt-1">
-            Ce n’est pas un livre vide : c’est la lecture qui n’a pas abouti. Les
-            montants ne sont donc pas affichés — un total calculé sur une lecture
-            incomplète serait faux. Rechargez la page dans un instant, et ne
-            saisissez rien sur la foi de cet écran.
+            Le livre de comptes est momentanément indisponible. Rechargez la page avant de saisir un nouveau montant.
           </p>
         </div>
       </main>
@@ -240,7 +240,14 @@ export default async function PageComptabilite(props: {
   const numeroDemande = typeof recherche.page === "string" ? Number(recherche.page) : 1;
   const pageJournal = Number.isSafeInteger(numeroDemande)
     ? Math.min(nombrePages, Math.max(1, numeroDemande)) : 1;
-  const lignesPage = lignes.slice((pageJournal - 1) * taillePage, pageJournal * taillePage);
+  const nomsDesLots = new Map((lots ?? []).map((lot) => [lot.id, lot.nom]));
+  const lignesPage = lignes.slice((pageJournal - 1) * taillePage, pageJournal * taillePage).map((e) => {
+    const lien = Array.isArray(e.lien_fourniture) ? e.lien_fourniture[0] : e.lien_fourniture;
+    return {
+      ...e,
+      nomLotReparti: lien?.repartition_id && e.lot_id ? nomsDesLots.get(e.lot_id) : undefined,
+    };
+  });
 
   const t = (Array.isArray(totaux) ? totaux[0] : totaux) as
     | { recettes: number | string; depenses: number | string }
@@ -310,7 +317,7 @@ export default async function PageComptabilite(props: {
       <div className="flex flex-wrap items-center gap-x-1">
         <h2 className="font-heading text-base font-medium">Totaux du livre</h2>
         <InfoContextuelle libelle="Ce que comptent ces totaux">
-          Tout le livre depuis son ouverture, hors dépôts de garantie et écritures annulées. Le total couvre aussi les opérations en dehors du mois en cours et du journal affiché.
+          Tout le livre depuis son ouverture, hors dépôts de garantie et opérations annulées. Le total couvre aussi les opérations en dehors du mois en cours et du journal affiché.
         </InfoContextuelle>
       </div>
       <div className="grille-kpi">
@@ -459,14 +466,8 @@ export default async function PageComptabilite(props: {
       {vue === "saisie" && (
       <Card>
         <CardHeader>
-          <CardTitle>Saisir une écriture</CardTitle>
-          <CardDescription>
-            Deux dates : celle de la pièce justificative, et celle à laquelle
-            l’écriture compte (son mois comptable).
-            {estProprietaire
-              ? " Les loyers encaissés s’inscrivent tout seuls."
-              : " Les honoraires, eux, se créent tout seuls à chaque encaissement de loyer."}
-          </CardDescription>
+          <CardTitle>Ajouter une recette ou une dépense</CardTitle>
+          <CardDescription>Enregistrez un montant et le mois auquel il se rapporte.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <FormulaireEcriture
@@ -475,6 +476,10 @@ export default async function PageComptabilite(props: {
             estProprietaire={estProprietaire}
             estAgent={role === "agent"}
           />
+          <details className="text-sm text-muted-foreground">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p>{estProprietaire ? "Les loyers encaissés s’ajoutent automatiquement au livre de comptes." : "Les honoraires s’ajoutent automatiquement quand vous enregistrez un loyer encaissé."}</p>
+          </details>
           <details className="rounded-lg border border-border p-3">
             <summary className="min-h-11 cursor-pointer content-center py-2 text-sm font-medium">
               Répartir une dépense entre plusieurs lots
@@ -498,8 +503,8 @@ export default async function PageComptabilite(props: {
             <CardTitle>Clôturer un mois</CardTitle>
             <CardDescription>
               {estProprietaire
-                ? "Fige les écritures du dernier mois révolu ; irréversible. Recommandé, jamais imposé."
-                : "Fige les écritures du dernier mois révolu et débloque ses rapports de gestion ; irréversible."}
+                ? "La clôture du dernier mois terminé est définitive et reste facultative."
+                : "La clôture définitive du dernier mois terminé permet de produire ses rapports de gestion."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -569,22 +574,17 @@ export default async function PageComptabilite(props: {
               moins. Les deux se disent. */}
           <CardDescription>
             {journalTronque
-              ? portefeuille
-                ? `Les écritures de votre portefeuille parmi les ${LIGNES_JOURNAL} plus récentes de l’agence. Le livre en contient davantage : l’export porte tout votre portefeuille.`
-                : `Les ${LIGNES_JOURNAL} écritures les plus récentes, de la plus récente à la plus ancienne. Le livre en contient davantage : l’export les porte toutes.`
-              : portefeuille
-                ? "Les écritures de votre portefeuille, de la plus récente à la plus ancienne."
-                : "Toutes les écritures, de la plus récente à la plus ancienne."}{" "}
-            La date affichée est celle où l’écriture compte (son mois comptable) ; « pièce » désigne le justificatif et sa date.
+              ? `Cette page présente les opérations visibles parmi les ${LIGNES_JOURNAL} plus récentes. L’export reprend tout votre journal.`
+              : "Vos opérations sont affichées de la plus récente à la plus ancienne."}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {lignes.length === 0 ? (
             <div className="vide-guide">
-              <p className="titre">Aucune écriture pour l’instant</p>
+              <p className="titre">Aucune opération pour l’instant</p>
               <p className="explication">
                 Les encaissements alimentent automatiquement le journal.
-                <Link href={hrefVue("saisie")} className="mt-2 block font-medium text-primary underline">Ajouter une écriture</Link>
+                <Link href={hrefVue("saisie")} className="mt-2 block font-medium text-primary underline">Ajouter au journal</Link>
               </p>
             </div>
           ) : (
@@ -619,6 +619,7 @@ export default async function PageComptabilite(props: {
                       pièce {formaterDate(e.date_piece)}
                       {e.systeme ? " · créée automatiquement" : ""}
                       {e.reglement_facture && !e.contre_ecriture_de ? ` · née du règlement de la facture n° ${e.reglement_facture}` : ""}
+                      {e.nomLotReparti && <span className="block font-medium text-foreground">Lot {e.nomLotReparti}</span>}
                     </p>
                     {!annulationHorsJournal(e) && !clot && (
                       <BoutonContre orgId={orgId} ecritureId={e.id} />
@@ -660,6 +661,7 @@ export default async function PageComptabilite(props: {
                           pièce {formaterDate(e.date_piece)}
                           {e.systeme ? " · créée automatiquement" : ""}
                           {e.reglement_facture && !e.contre_ecriture_de ? ` · née du règlement de la facture n° ${e.reglement_facture}` : ""}
+                          {e.nomLotReparti && <span className="block font-medium text-foreground">Lot {e.nomLotReparti}</span>}
                         </td>
                         <td
                           className={`nombre montant font-medium ${e.sens === "recette" ? "text-success" : ""}`}
@@ -696,8 +698,9 @@ export default async function PageComptabilite(props: {
             </>
           )}
           <details className="mt-4 text-sm text-muted-foreground">
-            <summary className="min-h-11 cursor-pointer content-center py-2">Corriger une écriture</summary>
-            <p>Une écriture ne se modifie pas. Son annulation crée une écriture liée et conserve l’historique.</p>
+            <summary className="min-h-11 cursor-pointer content-center py-2">En savoir plus</summary>
+            <p>La date du journal correspond au mois concerné. La date de la pièce est celle du justificatif.</p>
+            <p>Pour corriger une opération, annulez-la et saisissez le bon montant. L’historique des opérations est conservé.</p>
           </details>
         </CardContent>
       </Card>

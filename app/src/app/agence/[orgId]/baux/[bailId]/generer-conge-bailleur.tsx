@@ -55,17 +55,23 @@ export function GenererCongeBailleur({
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">
-        Le congé du bailleur ne vaut qu’au terme du bail : le locataire doit l’avoir reçu
-        au moins <b className="font-semibold">{meuble ? "3 mois" : "6 mois"}</b> avant
-        l’échéance. À notifier par lettre recommandée avec demande d’avis de réception, acte de
-        commissaire de justice ou remise en main propre contre récépissé ou émargement — à chaque locataire
-        individuellement. {MARQUE.nom} ne notifie pas ce congé : la date de réception est à
-        enregistrer ensuite sur la fiche du bail.
-        {terme
-          ? ` Terme de la période en cours : ${formaterDate(terme)} — si le préavis n’y tient plus à la date de réception, le congé vise l’échéance suivante.`
-          : " Le terme du bail ne se calcule pas (durée réduite ou date de début manquante) : il restera à compléter sur l’épreuve."}
-      </p>
+      <div>
+        <p className="text-sm">Vérifiez que le locataire recevra le congé dans les délais avant la fin du bail.</p>
+        <details className="text-sm">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+          <p className="text-xs text-muted-foreground">
+          Le congé du bailleur ne vaut qu’au terme du bail : le locataire doit l’avoir reçu
+          au moins <b className="font-semibold">{meuble ? "3 mois" : "6 mois"}</b> avant
+          l’échéance. À notifier par lettre recommandée avec demande d’avis de réception, acte de
+          commissaire de justice ou remise en main propre contre récépissé ou émargement — à chaque locataire
+          individuellement. {MARQUE.nom} ne notifie pas ce congé : la date de réception est à
+          enregistrer ensuite sur la fiche du bail.
+          {terme
+            ? ` Terme de la période en cours : ${formaterDate(terme)} — si le préavis n’y tient plus à la date de réception, le congé vise l’échéance suivante.`
+            : " Le terme du bail ne se calcule pas (durée réduite ou date de début manquante) : il restera à compléter sur l’épreuve."}
+        </p>
+        </details>
+      </div>
       {terme && dateLimite && (
         <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-conge-date-limite={dateLimite}>
           <strong>Pour ce terme, le locataire doit avoir reçu le congé au plus tard le {formaterDate(dateLimite)}.</strong>{" "}
@@ -239,12 +245,18 @@ export function GenererCongeBailleur({
         </p>
       )}
       {motif === "vente" && !meuble && (
-        <p className="text-xs text-muted-foreground" data-conge-texte-reproduit>
-          La lettre reproduit les cinq premiers alinéas de l’article 15 II de la loi du 6 juillet 1989, dans la
-          version en vigueur depuis le 29 juillet 2023 : vérifiez sur Légifrance que ce texte n’a pas changé. Elle
-          écrit toujours que le congé vaut offre de vente : ce modèle ne traite pas les cas où la loi l’écarte
-          (vente à un parent jusqu’au troisième degré, par exemple).
-        </p>
+        <div>
+          <p className="text-sm">Vérifiez la lettre, puis adressez le congé au locataire dans les formes prévues.</p>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
+            <p className="text-xs text-muted-foreground" data-conge-texte-reproduit>
+            La lettre reproduit les cinq premiers alinéas de l’article 15 II de la loi du 6 juillet 1989, dans la
+            version en vigueur depuis le 29 juillet 2023 : vérifiez sur Légifrance que ce texte n’a pas changé. Elle
+            écrit toujours que le congé vaut offre de vente : ce modèle ne traite pas les cas où la loi l’écarte
+            (vente à un parent jusqu’au troisième degré, par exemple).
+          </p>
+          </details>
+        </div>
       )}
       {nuVenteOuReprise && (
         <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-conge-notice-a-joindre>

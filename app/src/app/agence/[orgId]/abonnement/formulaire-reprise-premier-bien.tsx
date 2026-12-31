@@ -13,10 +13,10 @@ export function FormulaireReprisePremierBien({ orgId, base, fin }: { orgId: stri
   </p>;
   return (
     <form data-saisie-libre action={action} className="mt-4 space-y-3">
-      <p className="text-sm">
-        Vous pouvez rouvrir votre espace une seule fois, sans carte bancaire. Si vous le rouvrez aujourd’hui, il restera ouvert jusqu’au {jourEnLettres(fin)} inclus.{" "}
-        Vous pourrez souscrire après avoir ajouté votre premier bien. Sans abonnement, votre espace repassera en lecture seule après cette date.
-      </p>
+      <div className="text-sm">
+        <p>Vous pouvez rouvrir votre espace une seule fois, sans carte bancaire. Si vous le rouvrez aujourd’hui, il restera ouvert jusqu’au {jourEnLettres(fin)} inclus.{" "}</p>
+        <p className="mt-1">Vous pourrez souscrire après avoir ajouté votre premier bien. Sans abonnement, votre espace repassera en lecture seule après cette date.</p>
+      </div>
       <BoutonEnvoi enCoursTexte="Réouverture…" className="min-h-11 max-w-full whitespace-normal text-left">
         Rouvrir mon espace 7 jours pour ajouter mon premier bien
       </BoutonEnvoi>

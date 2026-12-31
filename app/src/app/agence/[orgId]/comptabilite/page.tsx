@@ -56,6 +56,8 @@ const LIGNES_JOURNAL = 200;
 // lib/categories-ecriture.ts, partagée avec les documents imprimés (phase 3, lot 42).
 const libelleCategorie = libelleCategorieEcriture;
 
+type LienFourniture = { repartition_id: string | null };
+
 type Ecriture = {
   id: string;
   categorie: string;
@@ -69,6 +71,7 @@ type Ecriture = {
   encaissement_id: string | null;
   depot_encaissement_id: string | null;
   lot_id: string | null;
+  lien_fourniture: LienFourniture | LienFourniture[] | null;
   /** D23 : le numéro de la facture d'intervention dont le règlement a créé l'écriture (posé par la page, pas lu du journal). */
   reglement_facture?: string | null;
 };
@@ -116,7 +119,7 @@ export default async function PageComptabilite(props: {
   ] = await Promise.all([
     supabase
       .from("ecritures")
-      .select("id, categorie, sens, montant, date_piece, date_imputation, libelle, systeme, contre_ecriture_de, encaissement_id, depot_encaissement_id, lot_id")
+      .select("id, categorie, sens, montant, date_piece, date_imputation, libelle, systeme, contre_ecriture_de, encaissement_id, depot_encaissement_id, lot_id, lien_fourniture:ecritures_factures_fourniture(repartition_id)")
       .eq("organization_id", orgId)
       .order("date_imputation", { ascending: false })
       .limit(LIGNES_JOURNAL),
@@ -237,7 +240,14 @@ export default async function PageComptabilite(props: {
   const numeroDemande = typeof recherche.page === "string" ? Number(recherche.page) : 1;
   const pageJournal = Number.isSafeInteger(numeroDemande)
     ? Math.min(nombrePages, Math.max(1, numeroDemande)) : 1;
-  const lignesPage = lignes.slice((pageJournal - 1) * taillePage, pageJournal * taillePage);
+  const nomsDesLots = new Map((lots ?? []).map((lot) => [lot.id, lot.nom]));
+  const lignesPage = lignes.slice((pageJournal - 1) * taillePage, pageJournal * taillePage).map((e) => {
+    const lien = Array.isArray(e.lien_fourniture) ? e.lien_fourniture[0] : e.lien_fourniture;
+    return {
+      ...e,
+      nomLotReparti: lien?.repartition_id && e.lot_id ? nomsDesLots.get(e.lot_id) : undefined,
+    };
+  });
 
   const t = (Array.isArray(totaux) ? totaux[0] : totaux) as
     | { recettes: number | string; depenses: number | string }
@@ -609,6 +619,7 @@ export default async function PageComptabilite(props: {
                       pièce {formaterDate(e.date_piece)}
                       {e.systeme ? " · créée automatiquement" : ""}
                       {e.reglement_facture && !e.contre_ecriture_de ? ` · née du règlement de la facture n° ${e.reglement_facture}` : ""}
+                      {e.nomLotReparti && <span className="block font-medium text-foreground">Lot {e.nomLotReparti}</span>}
                     </p>
                     {!annulationHorsJournal(e) && !clot && (
                       <BoutonContre orgId={orgId} ecritureId={e.id} />
@@ -650,6 +661,7 @@ export default async function PageComptabilite(props: {
                           pièce {formaterDate(e.date_piece)}
                           {e.systeme ? " · créée automatiquement" : ""}
                           {e.reglement_facture && !e.contre_ecriture_de ? ` · née du règlement de la facture n° ${e.reglement_facture}` : ""}
+                          {e.nomLotReparti && <span className="block font-medium text-foreground">Lot {e.nomLotReparti}</span>}
                         </td>
                         <td
                           className={`nombre montant font-medium ${e.sens === "recette" ? "text-success" : ""}`}

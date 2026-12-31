@@ -1,17 +1,18 @@
+import { natureLotDuBien, type TypeLot } from "@/lib/type-lot";
 import { obligatoireEnDefaut } from "@/lib/diagnostics";
 import { statutDiagnostic } from "@/lib/parc";
 
 export type DiagnosticAvancement = { type: string; date_expiration: string | null; classe_dpe?: string | null };
-export type CaracteristiquesAvancement = { nom: string; surface_m2: number | null; pieces: number | null; identifiant_fiscal: string | null; chauffage: string | null; eau_chaude: string | null; locaux_privatifs: string | null; description: string | null };
+export type CaracteristiquesAvancement = { type_lot?: TypeLot; nom: string; surface_m2: number | null; pieces: number | null; identifiant_fiscal: string | null; chauffage: string | null; eau_chaude: string | null; locaux_privatifs: string | null; description: string | null };
 const rempli = (valeur: string | null) => Boolean(valeur?.trim());
 
 /** Caractéristiques du lot encore à renseigner, nommées comme dans la carte « Le logement » :
  * la liste des biens et la fiche du lot disent la même chose (audit #264, FL-05). */
 export function caracteristiquesManquantes(lot: CaracteristiquesAvancement, typeBien: string): string[] {
-  const habitation = ["appartement", "maison", "immeuble"].includes(typeBien);
+  const habitation = (lot.type_lot ?? natureLotDuBien(typeBien)) === "logement";
   return [
     !rempli(lot.nom) && "Nom",
-    !(Number(lot.surface_m2) > 0) && "Surface",
+    (habitation || lot.type_lot == null) && !(Number(lot.surface_m2) > 0) && "Surface",
     habitation && !(Number(lot.pieces) > 0) && "Pièces",
     habitation && !rempli(lot.chauffage) && "Chauffage",
     habitation && !rempli(lot.eau_chaude) && "Eau chaude",
@@ -30,7 +31,7 @@ export function avancementLot({ lot, bien, quoteParts, pieces, diagnosticsLot, d
   diagnosticsLot: DiagnosticAvancement[] | null;
   diagnosticsBien: DiagnosticAvancement[] | null;
 }) {
-  const habitation = ["appartement", "maison", "immeuble"].includes(bien.type);
+  const habitation = (lot.type_lot ?? natureLotDuBien(bien.type)) === "logement";
   const controles = [
     { titre: "Adresse", ancre: "batiment", fait: [bien.address_line1, bien.postal_code, bien.city].every(rempli) },
     { titre: "Caractéristiques", ancre: "caracteristiques", fait: caracteristiquesManquantes(lot, bien.type).length === 0 },
@@ -39,7 +40,7 @@ export function avancementLot({ lot, bien, quoteParts, pieces, diagnosticsLot, d
     { titre: "Diagnostics", ancre: "diagnostics", fait: diagnosticsLot === null || diagnosticsBien === null ? null :
       (!habitation || (!obligatoireEnDefaut("dpe", diagnosticsLot) && !diagnosticsLot.some(d => d.type === "dpe" && d.classe_dpe === "G"))) &&
       !obligatoireEnDefaut("erp", diagnosticsBien) &&
-      ![...diagnosticsLot, ...diagnosticsBien].some(d => statutDiagnostic(d.date_expiration) === "expire") },
+      ![...diagnosticsLot, ...diagnosticsBien].some(d => (habitation || d.type !== "dpe") && statutDiagnostic(d.date_expiration) === "expire") },
   ];
   if (controles.some(c => c.fait === null)) return null;
   const faits = controles.filter(c => c.fait).length;

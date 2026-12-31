@@ -26,7 +26,7 @@ export async function ajouterDepenseSimple(orgId: string, bienId: string, _etat:
     const contrat = saisieContrat(f);
     let q = supabase.from("contrats_fourniture").select("id").eq("organization_id",orgId).eq("bien_id",bienId).eq("fournisseur",contrat.fournisseur).eq("categorie",contrat.categorie).eq("actif",true);
     q = scope ? q.eq("lot_id",scope) : q.is("lot_id",null);
-    const existant = await q.order("created_at").limit(1).maybeSingle();
+    const existant = await q.order("created_at").order("id").limit(1).maybeSingle();
     if (existant.error) return { erreur: "Les dépenses précédentes n’ont pas pu être vérifiées. Réessayez." };
     let contratId = existant.data?.id;
     if (!contratId) {

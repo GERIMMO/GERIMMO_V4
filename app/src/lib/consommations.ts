@@ -7,6 +7,7 @@ export type TypeCompteur = keyof typeof TYPES_COMPTEUR;
 export type CompteurConsommation = {
   id: string; organization_id: string; bien_id: string; lot_id: string | null;
   compteur_principal_id?: string | null;
+  contrat_id?: string | null;
   remplacement?: {ancien_id:string;nouveau_id:string;date_pose:string} | null;
   type: TypeCompteur; unite: "m3" | "kwh"; libelle: string; numero: string | null;
   emplacement: string | null; index_initial: number | string; date_index_initial: string;
@@ -36,9 +37,25 @@ export const CATEGORIES_FOURNITURE = {
   electricite_privative: "Électricité du logement", gaz: "Gaz", chauffage: "Chauffage",
   internet: "Internet", assurance: "Assurance", entretien: "Entretien", teom: "Ordures ménagères (TEOM)", autre: "Autre abonnement",
 } as const;
+export const ROLES_FOURNITURE = { proprietaire: "Propriétaire", locataire: "Locataire" } as const;
+export type RoleFourniture = keyof typeof ROLES_FOURNITURE;
+
+export function libelleFrequenceFourniture(mois: number) {
+  if (mois === 1) return "Chaque mois";
+  if (mois === 12) return "Chaque année";
+  return `Tous les ${mois} mois`;
+}
+
+/** Un compteur expressément rattaché à un autre contrat n’est jamais repris. */
+export function compteursDuContrat<T extends Pick<CompteurConsommation, "contrat_id" | "lot_id" | "date_index_initial">>(compteurs: T[], contratId: string, fin: string) {
+  const lotsRelies = new Set(compteurs.filter(m => m.contrat_id === contratId && m.date_index_initial <= fin).map(m => m.lot_id));
+  return compteurs.filter(m => m.contrat_id === contratId || (!m.contrat_id && !lotsRelies.has(m.lot_id)));
+}
+
 export type ContratFourniture = {
   id: string; organization_id: string; bien_id: string; lot_id: string | null;
   souscripteur?: string | null; payeur?: string | null;
+  role_souscripteur?: RoleFourniture | null; role_payeur?: RoleFourniture | null;
   fournisseur: string; categorie: keyof typeof CATEGORIES_FOURNITURE; reference: string | null;
   montant_cents: number | null; periodicite_mois: number; echeance: string | null;
   preavis_jours: number; actif: boolean; created_at: string;
@@ -127,6 +144,7 @@ export function alertesContrats(contrats: ContratFourniture[], factures: Facture
   const maintenant = jour(aujourdHui);
   return [
     ...contrats.filter(c => c.actif && c.echeance && jour(c.echeance) - c.preavis_jours <= maintenant + 30).map(c => ({ id: `contrat:${c.id}`, titre: `${c.fournisseur} : échéance à examiner`, date: c.echeance!, type: "contrat" as const })),
-    ...factures.filter(f => !f.payee_le && f.date_echeance && jour(f.date_echeance) <= maintenant + 7).map(f => ({ id: `facture:${f.id}`, titre: "Paiement d’une facture à vérifier", date: f.date_echeance!, type: "facture" as const })),
+    ...factures.filter(f => !f.payee_le && f.date_echeance && jour(f.date_echeance) <= maintenant + 7
+      && !contrats.some(c => c.id === f.contrat_id && c.role_payeur === "locataire")).map(f => ({ id: `facture:${f.id}`, titre: "Paiement d’une facture à vérifier", date: f.date_echeance!, type: "facture" as const })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 }

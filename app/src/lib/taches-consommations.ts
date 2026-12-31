@@ -49,7 +49,7 @@ export const chargerTachesConsommations = cache(async (db: SupabaseClient, orgId
   }
   const validees = new Set(rr.data.map(r => r.facture_id));
   const aRepartir = factures.filter(f => !validees.has(f.id));
-  const recuperables = contrats.filter(c => autorisationRegularisation("provision", c.categorie).autorisee && aRepartir.some(f => f.contrat_id === c.id));
+  const recuperables = contrats.filter(c => c.role_payeur !== "locataire" && autorisationRegularisation("provision", c.categorie).autorisee && aRepartir.some(f => f.contrat_id === c.id));
   const logements = await lireLiensConsommations<{ id: string; bien_id: string }>(recuperables.filter(c => !c.lot_id).map(c => c.bien_id), (ids, debut, fin) => db.from("lots").select("id,bien_id", { count: "exact" }).eq("organization_id", orgId).in("bien_id", ids).order("id").range(debut, fin));
   if (logements.error) return { taches: [], indisponible: true };
   const [occupations, paiements] = await Promise.all([
@@ -66,7 +66,7 @@ export const chargerTachesConsommations = cache(async (db: SupabaseClient, orgId
   for (const f of aRepartir) {
     if(auto.data.some(j=>j.id===f.id))continue;
     const c = contrats.find(c => c.id === f.contrat_id);
-    if (!c) continue;
+    if (!c || c.role_payeur === "locataire") continue;
     const lots = c.lot_id ? [c.lot_id] : logements.data.filter(l => l.bien_id === c.bien_id).map(l => l.id);
     const locataireConcerne = occupations.data.some(b => lots.includes(b.lot_id) && b.date_debut <= f.periode_fin && (!b.date_fin || b.date_fin >= f.periode_debut) && autorisationRegularisation(b.charges_mode, c.categorie).autorisee);
     if (locataireConcerne) {

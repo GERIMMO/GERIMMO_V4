@@ -1,4 +1,5 @@
 import { LienDetenteur } from "@/components/detenteur-courant";
+import { TYPES_LOT, type TypeLot } from "@/lib/type-lot";
 import { ConsommationsBien } from "@/components/consommations-bien";
 import { SuiviLotProprietaire } from "@/components/fenetre-lot";
 import { OngletsFicheLogement } from "./onglets-fiche-logement";
@@ -201,9 +202,11 @@ export default async function PageLot(
   const jourPropriete = aujourdhuiParis();
   const detentionsActives = (detentions ?? []).filter(d => situerDetention(d, jourPropriete) === "actuelle");
   const autresDetentions = (detentions ?? []).filter(d => situerDetention(d, jourPropriete) !== "actuelle");
+  const typeLot = lot.type_lot as TypeLot;
+  const habitation = typeLot === "logement";
   const nbChambres = chambres?.length ?? 0;
   const colocationPertinente =
-    !["parking", "local", "terrain"].includes(bien.type ?? "") ||
+    habitation ||
     nbChambres > 0 ||
     lot.colocation_loyer_reference != null ||
     Boolean(erreurChambres);
@@ -213,7 +216,7 @@ export default async function PageLot(
   // lot, et ceux de l'immeuble (ils restent portés par le bien en base).
   // DOC-01 : l'échéance d'un DPE réalisé avant le 01/07/2021 est ramenée au plafond du décret n° 2020-1610.
   const diagnostics = diagnosticsLus && avecEcheanceReglementaire(diagnosticsLus);
-  const exigiblesLot = diagnosticsExigibles(bien, "lot");
+  const exigiblesLot = habitation ? diagnosticsExigibles(bien, "lot") : [];
   const exigiblesBien = diagnosticsExigibles(bien, "bien");
   const bilanLot = bilanDiagnostics(exigiblesLot.map(e => e.type), diagnostics ?? [], (qualifications ?? []) as QualificationDiagnostic[]);
   const bilanBien = bilanDiagnostics(exigiblesBien.map(e => e.type), diagnosticsBien ?? []);
@@ -226,7 +229,7 @@ export default async function PageLot(
     aRenouveler: bilanLot.aRenouveler + bilanBien.aRenouveler,
     aConfirmer: bilanLot.aConfirmer + bilanBien.aConfirmer,
   };
-  const decence = ["appartement", "maison", "immeuble"].includes(bien.type) ? alertesDecence(lot) : [];
+  const decence = habitation ? alertesDecence(lot) : [];
   // « L'immeuble » ne se dit que d'un immeuble (24/09) : sur un appartement,
   // les diagnostics communs (ERP, termites…) sont ceux « du bien ».
   const duBien = bien.type === "immeuble" ? "de l’immeuble" : "du bien";
@@ -307,7 +310,7 @@ export default async function PageLot(
       ancre: "diagnostics-immeuble",
     });
   }
-  if (!erreurPieces && !erreurChambres && (piecesLot ?? []).length === 0 && (chambres ?? []).length === 0) {
+  if (habitation && !erreurPieces && !erreurChambres && (piecesLot ?? []).length === 0 && (chambres ?? []).length === 0) {
     attention.push({
       cle: "pieces",
       texte: "Aucune pièce définie : l’état des lieux n’aura pas de grille à remplir.",
@@ -316,7 +319,7 @@ export default async function PageLot(
   }
   // Mêmes contrôles que la liste des biens (« Compléter : caractéristiques ») : la fiche dit
   // ce qui manque et ouvre directement le formulaire du lot (audit #264, FL-05).
-  const caracteristiquesAFaire = caracteristiquesManquantes(lot, bien.type);
+  const caracteristiquesAFaire = habitation ? caracteristiquesManquantes(lot, bien.type) : [];
   if (caracteristiquesAFaire.length > 0) {
     attention.push({
       cle: "caracteristiques",
@@ -889,12 +892,39 @@ export default async function PageLot(
         const personne = d.person as unknown as { nom: string; prenom: string | null; account_id: string | null; qualite: string | null } | null;
         // La qualité porte la durée du bail nu : elle se lit ici, pas seulement sur la fiche de la personne (audit #264, FL-04).
         const qualite = normaliserQualiteBailleur(personne?.qualite);
-        return <li key={d.id}><span className={styles.avatar} aria-hidden="true">{personne ? [personne.prenom?.[0], personne.nom[0]].filter(Boolean).join("").toUpperCase() : "—"}</span><div><strong>{nomPersonne(personne)}</strong><small>{[personne?.account_id === user.id ? "Vous" : null, qualite, qualite && !lot.meuble && dureeBailNuAnnees([qualite]) === 6 ? "bail nu de 6 ans" : null, `Depuis le ${formaterDate(d.date_debut)}`].filter(Boolean).join(" · ")}</small></div><span className={styles.quotePart}>{Number(d.quote_part)} %</span></li>;
+        return <li key={d.id}><span className={styles.avatar} aria-hidden="true">{personne ? [personne.prenom?.[0], personne.nom[0]].filter(Boolean).join("").toUpperCase() : "—"}</span><div><strong>{nomPersonne(personne)}</strong><small>{[personne?.account_id === user.id ? "Vous" : null, qualite, habitation && qualite && !lot.meuble && dureeBailNuAnnees([qualite]) === 6 ? "bail nu de 6 ans" : null, `Depuis le ${formaterDate(d.date_debut)}`].filter(Boolean).join(" · ")}</small></div><span className={styles.quotePart}>{Number(d.quote_part)} %</span></li>;
       })}</ul> : <p className={styles.texteVide}>Aucun propriétaire rattaché.</p>}
       {totalQuoteParts !== 100 && <p className={styles.repartitionIncomplete}>{totalQuoteParts} % attribués sur 100 %</p>}
       <details className={styles.editionDiscrete}><summary>{traverseeLectureSeule ? "Historique de propriété" : "Gérer la propriété"}<ChevronDown size={14} aria-hidden="true" /></summary><div>{rubriqueDetention}</div></details>
     </>}
   </section>;
+
+  if (!habitation) return (
+    <main data-proprietaire={estProprietaire} className={`${styles.fiche} mx-auto w-full max-w-7xl space-y-4 p-4 sm:p-7`}>
+      <Link href={`${base}/parc/${bienId}`} className="inline-flex min-h-11 items-center text-sm">← {bien.nom}</Link>
+      <header className={styles.entete}>
+        <p>{TYPES_LOT[typeLot]}</p><h1>{lot.nom}</h1>
+        <p>{[bien.address_line1, bien.postal_code, bien.city].filter(Boolean).join(" · ")}</p>
+      </header>
+      <OngletsDossier rubriques={[
+        { id: "caracteristiques-lot", titre: "Caractéristiques", contenu: <><section className={styles.panneau}>
+          <h2>Caractéristiques du lot</h2>
+          {lot.surface_m2 != null && <p>Surface · {formaterSurface(lot.surface_m2)}</p>}
+          {lot.description && <p>{lot.description}</p>}
+          {!traverseeLectureSeule && <details open={modifier === "1"} className={styles.editionDiscrete}>
+            <summary>Modifier les caractéristiques</summary>
+            <FormulaireLot orgId={orgId} bienId={bienId} lot={lot} verrouille={verrouille} copropriete={bien.copropriete} typeBien={bien.type} />
+          </details>}
+          {statutLot}
+        </section>{propriete}</> },
+        { id: "argent-lot", titre: "Argent", contenu: <><ConsommationsBien orgId={orgId} bienId={bienId} bienNom={bien.nom} lotId={lotId} base={base} lectureSeule={traverseeLectureSeule} />{chargesLot}</> },
+        { id: "documents-lot", titre: "Documents", contenu: <section className={styles.panneau}>
+          <h2>Documents du lot</h2><Link href={`${base}/documents?bien=${bienId}`}>Ouvrir les documents du bien</Link>{rubriqueDiagnosticsImmeuble}
+        </section> },
+        ...((baux ?? []).length ? [{ id: "contrats-lot", titre: "Contrats", contenu: rubriqueBaux }] : []),
+      ]} />
+    </main>
+  );
   const dernierBailTermine = anciensBaux.filter(b => b.etat === "termine")
     .sort((a, b) => (b.date_fin ?? b.date_debut ?? "").localeCompare(a.date_fin ?? a.date_debut ?? ""))[0];
   const contratResume = bailEnCours ?? dernierBailTermine;

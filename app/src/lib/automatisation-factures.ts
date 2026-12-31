@@ -6,7 +6,8 @@ import { methodeConseillee, recuperationConseillee } from "./conseil-repartition
 import { periodesCompteurs, compteursPourFacture, fluideCompatible } from "./compteurs-facture";
 import { indexDate } from "./controle-compteur-general";
 import { lireCollectionConsommations, lireLiensConsommations } from "./lecture-consommations";
-import type { CompteurConsommation, ReleveConsommation } from "./consommations";
+import { compteursDuContrat, type CompteurConsommation, type ReleveConsommation } from "./consommations";
+import { clesPourFourniture, lotsDeLaCle } from "./cle-facture";
 import { aujourdhuiParis } from "./ged";
 import { MARQUE } from "./marque";
 
@@ -27,30 +28,40 @@ export async function traiterFactureAutomatique(service:SupabaseClient,org:strin
   if(fr.error||!fr.data)throw new Error("Facture indisponible."); const f=fr.data;
   const cr=await db.from("contrats_fourniture").select("*").eq("organization_id",org).eq("id",f.contrat_id).single();
   if(cr.error||!cr.data)throw new Error("Contrat indisponible."); const c=cr.data;
+  if (c.role_payeur === "locataire") return suivi("terminee", "Facture à régler directement par le locataire. Aucune charge à récupérer.");
   const rep=await db.from("repartitions_fourniture").select("*").eq("organization_id",org).eq("facture_id",id).maybeSingle();
   if(rep.error)throw new Error("Répartition indisponible.");
   const r=rep.data;
   if(r?.statut!=="validee") {
    const lr=await lireCollectionConsommations<{id:string;nom:string}>((a,b)=>db.from("lots").select("id,nom",{count:"exact"}).eq("organization_id",org).eq("bien_id",c.bien_id).order("id").range(a,b));
-   if(lr.error)throw new Error("Logements indisponibles.");const lots=lr.data.filter(l=>!c.lot_id||l.id===c.lot_id);
+   if (lr.error) throw new Error("Lots indisponibles.");
+   const lotsBien = lr.data.filter(l => !c.lot_id || l.id === c.lot_id);
+   const cles = c.lot_id ? { data: [], error: null } : await lireCollectionConsommations((a, b) => db.from("cles_repartition")
+     .select("id,categorie_fourniture,date_effet,invalidated_at,cle_repartition_lignes(lot_id,pourcentage)", { count: "exact" })
+     .eq("organization_id", org).eq("bien_id", c.bien_id).lte("date_effet", f.periode_fin).order("id").range(a, b));
+   if (cles.error) throw new Error("Clés de répartition indisponibles.");
+   const regles = clesPourFourniture(cles.data, c.categorie, f.periode_debut, f.periode_fin);
+   if (regles.changeDediee) throw new Error("La clé a changé durant cette facture. Séparez les périodes.");
+   const lots = lotsDeLaCle(lotsBien, regles.dediee);
    const br=await lireLiensConsommations<{id:string;lot_id:string;chambre_id:string|null;charges_mode:string;date_debut:string;date_fin:string|null;etat:string}>(lots.map(l=>l.id),(ids,a,b)=>db.from("baux").select("id,lot_id,chambre_id,charges_mode,date_debut,date_fin,etat",{count:"exact"}).eq("organization_id",org).in("lot_id",ids).in("etat",["actif","preavis","termine"]).order("id").range(a,b));
    const mr=await lireCollectionConsommations<CompteurConsommation>((a,b)=>db.from("compteurs_consommation").select("*,remplacement:remplacements_compteur!ancien_id(ancien_id,nouveau_id,date_pose)",{count:"exact"}).eq("organization_id",org).eq("bien_id",c.bien_id).order("id").range(a,b));
    if(br.error||mr.error)throw new Error("Baux ou compteurs indisponibles.");
    if(["entretien","autre"].includes(c.categorie))throw new Error("Précisez la part récupérable de cette prestation avant de poursuivre.");
    const reg=r?.source?.reglages;
-   const mode=methodeConseillee(c.categorie,lots,mr.data,f.periode_debut,reg?.mode_interface);
+   const compteurs = compteursDuContrat(mr.data, c.id, f.periode_fin);
+   const mode=methodeConseillee(c.categorie,lots,compteurs,f.periode_debut,reg?.mode_interface);
    const conseil=recuperationConseillee(c.categorie,lots,br.data.map(b=>({...b,mode_charges:b.charges_mode})),f.periode_debut,f.periode_fin);
    if(conseil.inconnus)throw new Error("Complétez le mode de charges des baux concernés.");
    if(br.data.some(b=>b.chambre_id && b.date_debut <= f.periode_fin && (!b.date_fin || b.date_fin >= f.periode_debut)) && !reg?.colocation)throw new Error("Confirmez une fois la clé entre les chambres de la colocation.");
    if(mode==="consommations") {
-    const rr=await lireLiensConsommations<ReleveConsommation>(mr.data.map(m=>m.id),(ids,a,b)=>db.from("releves_consommation").select("*",{count:"exact"}).eq("organization_id",org).in("compteur_id",ids).order("id").range(a,b));
+    const rr=await lireLiensConsommations<ReleveConsommation>(compteurs.map(m=>m.id),(ids,a,b)=>db.from("releves_consommation").select("*",{count:"exact"}).eq("organization_id",org).in("compteur_id",ids).order("id").range(a,b));
     if(rr.error)throw new Error("Relevés indisponibles.");
     let demandeEnregistree = false;
     const datesFutures: string[] = [];
     const problemes: string[] = [];
     for(const lot of lots) {
      // Un compteur arrêté peut documenter intégralement une facture ancienne.
-     const chaines = periodesCompteurs(mr.data, mr.data.flatMap(m => m.remplacement ?? []), f.periode_debut, f.periode_fin, c.categorie, lot.id);
+     const chaines = periodesCompteurs(compteurs, compteurs.flatMap(m => m.remplacement ?? []), f.periode_debut, f.periode_fin, c.categorie, lot.id);
      if (chaines.some(ch => ch.length > 1)) {
        if (chaines.length !== 1) { problemes.push(`Choisissez le compteur facturé de ${lot.nom}.`); continue; }
        const manque = chaines[0].flatMap(p => [p.debut,p.fin].filter(j => indexDate(p.compteur,rr.data,j)==null).map(j => ({m:p.compteur,j}))).at(0);
@@ -61,13 +72,13 @@ export async function traiterFactureAutomatique(service:SupabaseClient,org:strin
        if (demande.error) problemes.push(`${lot.nom} : ${demande.error.message}`); else demandeEnregistree = true;
        continue;
      }
-     const documentes = compteursPourFacture(mr.data, rr.data, f, c.categorie, lot.id);
+     const documentes = compteursPourFacture(compteurs, rr.data, f, c.categorie, lot.id);
      if (documentes.length === 1) continue;
      if (documentes.length > 1) {
        problemes.push(`Choisissez le compteur facturé de ${lot.nom}.`);
        continue;
      }
-     const possibles=mr.data.filter(m=>m.lot_id===lot.id && m.actif && m.date_index_initial<=f.periode_debut && fluideCompatible(m.type,c.categorie));
+     const possibles=compteurs.filter(m=>m.lot_id===lot.id && m.actif && m.date_index_initial<=f.periode_debut && fluideCompatible(m.type,c.categorie));
      if(possibles.length!==1){problemes.push(`Vérifiez le compteur de ${lot.nom}.`);continue;}
      const m=possibles[0];
      const dates=[f.periode_debut,f.periode_fin].filter(j=>indexDate(m,rr.data,j)==null).sort();

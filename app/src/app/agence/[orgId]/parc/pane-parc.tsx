@@ -1,3 +1,4 @@
+import { comparerLotsParType, TYPES_LOT, type TypeLot } from "@/lib/type-lot";
 import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ETATS_LOT, COULEURS_ETAT_LOT, TYPES_BIEN, formaterSurface } from "@/lib/parc";
@@ -50,7 +51,7 @@ export async function PaneParc({
   const { data: bien, error: erreurBien } = await supabase
     .from("biens")
     .select(
-      "id, nom, type, address_line1, postal_code, city, copropriete, lots!lots_bien_id_fkey(id, nom, etat, surface_m2, pieces)"
+      "id, nom, type, address_line1, postal_code, city, copropriete, lots!lots_bien_id_fkey(id, nom, etat, surface_m2, pieces, type_lot)"
     )
     .eq("id", selection.id)
     .eq("organization_id", orgId)
@@ -59,8 +60,8 @@ export async function PaneParc({
   // un bien qui existe (relevé du 11/09).
   if (erreurBien) return <Echec retour={retour} quoi={["le bien"]} />;
   if (!bien) return <Introuvable retour={retour} />;
-  const lots = (bien.lots as { id: string; nom: string; etat: string; surface_m2: number | null; pieces: number | null }[])
-    .filter((l) => l.etat !== "archive");
+  const lots = (bien.lots as { id: string; nom: string; type_lot: TypeLot; etat: string; surface_m2: number | null; pieces: number | null }[])
+    .filter((l) => l.etat !== "archive").sort(comparerLotsParType);
   const loues = lots.filter((l) => l.etat === "loue" || l.etat === "preavis").length;
   const { data: baux, error: erreurBaux } = await supabase
     .from("baux")
@@ -131,7 +132,8 @@ export async function PaneParc({
                 <small className="block truncate">
                   {[
                     l.surface_m2 !== null ? formaterSurface(l.surface_m2) : null,
-                    l.pieces !== null ? `${l.pieces} pièce${l.pieces > 1 ? "s" : ""}` : null,
+                    TYPES_LOT[l.type_lot],
+                    l.type_lot === "logement" && l.pieces !== null ? `${l.pieces} pièce${l.pieces > 1 ? "s" : ""}` : null,
                     b?.occupant ? nomComplet(b.occupant) : "libre",
                   ]
                     .filter(Boolean)

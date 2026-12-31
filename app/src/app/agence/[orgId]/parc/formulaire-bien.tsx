@@ -1,4 +1,5 @@
 "use client";
+import { natureLotDuBien, TYPES_LOT } from "@/lib/type-lot";
 import { useActionStateSuivi } from "@/lib/suivi-enregistrement";
 
 import Link from "next/link";
@@ -70,6 +71,7 @@ function verifierControleBien(controle: ControleBien): string | undefined {
   }
   if (nom === "pieces" && validite.rangeUnderflow) return "Le nombre de pièces doit être au moins égal à 1.";
   if (nom === "surface_m2") {
+    if (!valeur && !controle.required) return undefined;
     if (/^-\d+(?:[.,]\d+)?$/.test(valeur)) return "La surface doit être positive.";
     const surface = lireDecimal(valeur);
     if ("erreur" in surface) return "Saisissez une surface en m², par exemple 42,5.";
@@ -342,14 +344,15 @@ export function FormulaireBien({
   const [divise, setDivise] = useState(brouillonInitial?.divise ?? false);
   const multiLots = !nonDecoupable && (type === "immeuble" || divise);
 
-  const [lots, setLots] = useState<{ nom: string; surface: string; pieces: string }[]>(brouillonInitial?.lots ?? [
+  const [lots, setLots] = useState<{ nom: string; surface: string; pieces: string; type_lot?: string }[]>(brouillonInitial?.lots ?? [
     { nom: "", surface: "", pieces: "" },
   ]);
-  const majLot = (i: number, champ: "nom" | "surface" | "pieces", valeur: string) =>
+  const majLot = (i: number, champ: "nom" | "surface" | "pieces" | "type_lot", valeur: string) =>
     setLots((l) => l.map((x, j) => (j === i ? { ...x, [champ]: valeur } : x)));
-  const [lotUnique, setLotUnique] = useState<{nom?: string; surface: string; pieces: string}>(brouillonInitial?.lotUnique ?? {surface: "", pieces: ""});
-  const majLotUnique = (champ: "nom" | "surface" | "pieces", valeur: string) =>
+  const [lotUnique, setLotUnique] = useState<{nom?: string; surface: string; pieces: string; type_lot?: string}>(brouillonInitial?.lotUnique ?? {surface: "", pieces: ""});
+  const majLotUnique = (champ: "nom" | "surface" | "pieces" | "type_lot", valeur: string) =>
     setLotUnique(lot => ({ ...lot, [champ]: valeur }));
+  const typeLotUnique = lotUnique.type_lot ?? natureLotDuBien(type);
   const ajouterLot = () => { modifie.current = true; setLots((l) => [...l, { nom: "", surface: "", pieces: "" }]); if (guideActif) actualiserReperes(); };
 
   function effacerErreursLots() {
@@ -697,7 +700,9 @@ export function FormulaireBien({
                   définir ensuite pour ventiler les charges communes.
                 </p>
               </div>
-              {lots.map((lot, i) => (
+              {lots.map((lot, i) => {
+                const nature = lot.type_lot ?? natureLotDuBien(type);
+                return (
                 <div key={i} className={guideActif ? styles.lotLigne : "flex flex-wrap items-end gap-2"}>
                   <div className="space-y-1">
                     <Label htmlFor={`${idLot}-nom-${i}`} className="text-sm">
@@ -716,8 +721,14 @@ export function FormulaireBien({
                     <ErreurChampBien champ={`${idLot}-nom-${i}`} erreur={erreursSaisie[`${idLot}-nom-${i}`]} />
                   </div>
                   <div className="space-y-1">
+                    <Label htmlFor={`${idLot}-nature-${i}`}>Type de lot</Label>
+                    <select id={`${idLot}-nature-${i}`} value={nature} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm" onChange={event => majLot(i, "type_lot", event.target.value)}>
+                      {Object.entries(TYPES_LOT).map(([code, libelle]) => <option key={code} value={code}>{libelle}</option>)}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
                     <Label htmlFor={`${idLot}-surface-${i}`} className="text-sm">
-                      Surface (m²) *
+                      Surface (m²){nature === "logement" && " *"}
                     </Label>
                     <Input
                       id={`${idLot}-surface-${i}`}
@@ -726,14 +737,14 @@ export function FormulaireBien({
                       onChange={(e) => majLot(i, "surface", e.target.value)}
                       type="text"
                       inputMode="decimal"
-                      required
+                      required={nature === "logement"}
                       className="w-28"
                       {...attributsErreur(`${idLot}-surface-${i}`, `${idLot}-surface-aide-${i}`)}
                     />
                     <ErreurChampBien champ={`${idLot}-surface-${i}`} erreur={erreursSaisie[`${idLot}-surface-${i}`]} />
-                    <AlerteSurfaceLogement id={`${idLot}-surface-aide-${i}`} surface={lot.surface} typeBien={type} />
+                    {nature === "logement" && <AlerteSurfaceLogement id={`${idLot}-surface-aide-${i}`} surface={lot.surface} typeBien="appartement" />}
                   </div>
-                  <div className="space-y-1">
+                  {nature === "logement" && <div className="space-y-1">
                     <Label htmlFor={`${idLot}-pieces-${i}`} className="text-sm">
                       Pièces *
                     </Label>
@@ -749,7 +760,7 @@ export function FormulaireBien({
                       {...attributsErreur(`${idLot}-pieces-${i}`)}
                     />
                     <ErreurChampBien champ={`${idLot}-pieces-${i}`} erreur={erreursSaisie[`${idLot}-pieces-${i}`]} />
-                  </div>
+                  </div>}
                   {lots.length > 1 && (
                     <Button
                       type="button"
@@ -761,7 +772,7 @@ export function FormulaireBien({
                     </Button>
                   )}
                 </div>
-              ))}
+              ); })}
               <Button type="button" variant="outline" size="sm" onClick={ajouterLot}>
                 + Ajouter un lot
               </Button>
@@ -779,29 +790,35 @@ export function FormulaireBien({
                 <ErreurChampBien champ={`${idLot}-unique-nom`} erreur={erreursSaisie[`${idLot}-unique-nom`]} />
                 <p className="text-xs text-muted-foreground">Le nom affiché dans votre parc. Vous pouvez l’adapter ici.</p>
               </div>
+              <div className="space-y-2">
+                <Label htmlFor={`${idLot}-type-unique`}>Type de lot</Label>
+                <select id={`${idLot}-type-unique`} value={typeLotUnique} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm" onChange={event => majLotUnique("type_lot", event.target.value)}>
+                  {Object.entries(TYPES_LOT).map(([code, libelle]) => <option key={code} value={code}>{libelle}</option>)}
+                </select>
+              </div>
               <input type="hidden" name="lots" value={JSON.stringify([lotUnique])} />
               <div className="space-y-2">
                 <Label htmlFor="lot-surface">
-                  Surface {nonDecoupable ? "" : "du lot unique "}(m²) *
+                  Surface {nonDecoupable ? "" : "du lot unique "}(m²){typeLotUnique === "logement" && " *"}
                 </Label>
                 <Input
                   id="lot-surface"
                   name="surface_m2"
                   type="text"
                   inputMode="decimal"
-                  required
+                  required={typeLotUnique === "logement"}
                   value={lotUnique.surface}
                   onChange={e => majLotUnique("surface", e.currentTarget.value)}
                   {...attributsErreur("lot-surface", `${idLot}-surface-aide`)}
                 />
                 <ErreurChampBien champ="lot-surface" erreur={erreursSaisie["lot-surface"]} />
-                <AlerteSurfaceLogement id={`${idLot}-surface-aide`} surface={lotUnique.surface} typeBien={type} />
+                {typeLotUnique === "logement" && <AlerteSurfaceLogement id={`${idLot}-surface-aide`} surface={lotUnique.surface} typeBien="appartement" />}
               </div>
-              <div className="space-y-2">
+              {typeLotUnique === "logement" && <div className="space-y-2">
                 <Label htmlFor="lot-pieces">Nombre de pièces *</Label>
                 <Input id="lot-pieces" name="pieces" type="number" min={1} required {...attributsErreur("lot-pieces")} value={lotUnique.pieces} onChange={e => majLotUnique("pieces", e.currentTarget.value)} />
                 <ErreurChampBien champ="lot-pieces" erreur={erreursSaisie["lot-pieces"]} />
-              </div>
+              </div>}
             </div>
           )}
         </div>

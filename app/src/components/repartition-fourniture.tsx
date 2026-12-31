@@ -4,7 +4,7 @@ import { conseilFacture, methodeConseillee, recuperationConseillee, type BailPou
 import { EnvoiDecomptesFacture, type DestinataireDecompte } from "./envoi-decomptes-facture";
 import { EtapesFacture } from "./etapes-facture";
 import { SaisieIndexFacture } from "./saisie-index-facture";
-import { cleApplicableAuDebut, partsEgalesEnregistrees, type CleFacture } from "@/lib/cle-facture";
+import { clesPourFourniture, lotsDeLaCle, partsEgalesEnregistrees, type CleFacture } from "@/lib/cle-facture";
 import { useEffect, useState, useTransition } from "react";
 import { useActionStateProtegee } from "@/lib/use-action-state-protegee";
 import { rouvrirRepartitionFourniture, demanderIndexFacture, preparerRepartitionFourniture, validerRepartitionFourniture, type EtatRepartition } from "@/app/actions/repartition-fourniture";
@@ -21,8 +21,10 @@ import styles from "./consommations.module.css";
 import { MARQUE } from "@/lib/marque";
 import { nombreAffiche } from "@/lib/nombre-affiche";
 
-export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgId, base, factureId, existante, lots, lectureSeule, categorie, reglagesPrecedents, baux = [], compteurs = [], releves = [], demandes = [], facture, aujourdhui }: { pleinePage?: boolean; decomptes?: import("@/lib/regularisation-fournitures").EtatLigneDecompte[] | null; cles?: CleFacture[]; bienId: string; orgId: string; base: string; factureId: string; existante?: RepartitionFourniture; lots: { id: string; nom: string }[]; lectureSeule: boolean; categorie: string; reglagesPrecedents?: { mode_interface?: string; colocation?: string | null }; baux?: ({ id: string; nom: string; chambre_id?:string|null } & BailPourConseil)[]; compteurs?: CompteurConsommation[]; releves?: ReleveConsommation[]; demandes?: DemandeReleve[]; facture?: FactureFourniture; ouvertInitialement?: boolean; aujourdhui: string }) {
+export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgId, base, factureId, existante, lots: lotsDuBien, lectureSeule, categorie, contratLot, payeeParLocataire, reglagesPrecedents, baux = [], compteurs = [], releves = [], demandes = [], facture, aujourdhui }: { pleinePage?: boolean; decomptes?: import("@/lib/regularisation-fournitures").EtatLigneDecompte[] | null; cles?: CleFacture[]; bienId: string; orgId: string; base: string; factureId: string; existante?: RepartitionFourniture; lots: { id: string; nom: string }[]; lectureSeule: boolean; categorie: string; contratLot?: boolean; payeeParLocataire?: boolean; reglagesPrecedents?: { mode_interface?: string; colocation?: string | null }; baux?: ({ id: string; nom: string; chambre_id?:string|null } & BailPourConseil)[]; compteurs?: CompteurConsommation[]; releves?: ReleveConsommation[]; demandes?: DemandeReleve[]; facture?: FactureFourniture; ouvertInitialement?: boolean; aujourdhui: string }) {
   const router=useRouter();
+  const regles = facture && !contratLot ? clesPourFourniture(cles, categorie, facture.periode_debut, facture.periode_fin) : null;
+  const lots = lotsDeLaCle(lotsDuBien, regles?.dediee);
   const collecteEnCours=demandes.some(d=>d.statut==="attendue" && compteurs.some(m=>m.id===d.compteur_id && lots.some(l=>l.id===m.lot_id)));
   useEffect(()=>{
     if(!collecteEnCours) return;
@@ -41,17 +43,17 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
   }, {} as EtatRepartition);
   const source = rouverte ? etat.repartition ?? (existante ? {...existante,statut:"brouillon" as const} : undefined) : existante?.statut === "validee" ? existante : etat.repartition ?? existante;
   const r = source && validee ? {...source, statut:"validee" as const} : source;
-  const recuperable = !["electricite_privative", "assurance", "internet", "autre"].includes(categorie);
+  const recuperable = !payeeParLocataire && !["electricite_privative", "assurance", "internet", "autre"].includes(categorie);
   const reglages = r?.source?.reglages ?? reglagesPrecedents;
   const mesure = ["eau","electricite_commune","gaz","chauffage"].includes(categorie);
-  const egales = !!facture && partsEgalesEnregistrees(cles, lots, facture.periode_debut, facture.periode_fin);
+  const egales = !!facture && !!regles && !regles.changee && partsEgalesEnregistrees(regles.pertinentes, lots, facture.periode_debut, facture.periode_fin);
   const [mode, changerMode] = useState(reglages?.mode_interface === "egales" && egales ? "egales" : methodeConseillee(categorie,lots,compteurs,facture?.periode_debut ?? aujourdhui,reglages?.mode_interface));
   const relevesManquants = mode === "consommations" && !!facture && lots.some(l=>chainesDocumentees(compteurs,releves,facture,categorie,l.id).length===0);
   const proposition = recuperationConseillee(categorie,lots,baux,facture?.periode_debut ?? aujourdhui,facture?.periode_fin ?? aujourdhui);
   const choixRecuperable = r && r.lignes.some(l=>l.bail_id) && proposition.eligibles>0 ? r.lignes.some(l=>l.recuperable) : proposition.coche;
-  const cle = facture && cleApplicableAuDebut(cles, facture.periode_debut);
-  const cleApplicable = !facture || lots.length<=1 || (cle && lots.every(l => cle.cle_repartition_lignes.some(v => v.lot_id === l.id && Number(v.pourcentage) > 0)));
-  const cleManquante = mode !== "consommations" && !cleApplicable;
+  const cleNecessaire = Boolean(regles && (mode !== "consommations" || Number(facture?.frais_fixes_cents) > 0));
+  const cleChangee = regles?.changeDediee || (cleNecessaire && regles?.changee);
+  const cleManquante = cleNecessaire && !regles?.cle;
   const colocationConcernee=baux.some(b=>b.chambre_id && lots.some(l=>l.id===b.lot_id) && !!b.date_debut && b.date_debut<=(facture?.periode_fin ?? aujourdhui) && (!b.date_fin||b.date_fin>=(facture?.periode_debut ?? aujourdhui)));
   const [modifie, modifier] = useState(false);
   const indexes = new Map((r?.source?.compteurs ?? []).map(m => [`${m.id}/${m.periode_debut}/${m.periode_fin}`, m]));
@@ -62,7 +64,7 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
   const poidsTotal = r?.lignes.reduce((total, ligne) => total + Number(ligne.poids), 0) ?? 0;
   const destinataires = [...new Map((r?.lignes ?? []).filter(l=>l.recuperable && l.bail_id).map(l=>{
 
-    const d: DestinataireDecompte = {bail:l.bail_id!, nom:baux.find(b=>b.id===l.bail_id)?.nom ?? "Locataire", logement:lots.find(x=>x.id===l.lot_id)?.nom ?? "Logement"};
+    const d: DestinataireDecompte = {bail:l.bail_id!, nom:baux.find(b=>b.id===l.bail_id)?.nom ?? "Locataire", logement:lotsDuBien.find(x=>x.id===l.lot_id)?.nom ?? "Logement"};
     return [d.bail, d];
   })).values()];
   const consommationTotale = unite && mesures.every(m=>m.unite===unite) ? quantite(mesures.reduce((s,m)=>s+m.fin-m.debut,0),unite) : "—";
@@ -90,7 +92,7 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
             const disponibles = chaines.map(c => c[0].compteur);
             if (chaines.length === 1 && chaines[0].length > 1) return chaines[0].map(p => {
               const debut = Number(indexDate(p.compteur,releves,p.debut)), fin = Number(indexDate(p.compteur,releves,p.fin));
-              return <tr key={p.compteur.id}><th scope="row">{lot.nom}<small>{p.compteur.numero ?? p.compteur.libelle} · {formaterDate(p.debut)} au {formaterDate(p.fin)}</small></th><td>{debut}</td><td>{fin}</td><td>{fin >= debut ? quantite(fin-debut,p.compteur.unite) : "Index à vérifier"}</td></tr>;
+              return <tr key={p.compteur.id}><th scope="row">{lot.nom}<small>{p.compteur.numero ?? p.compteur.libelle} · {formaterDate(p.debut)} au {formaterDate(p.fin)}</small></th><td>{nombreAffiche(debut)}</td><td>{nombreAffiche(fin)}</td><td>{fin >= debut ? quantite(fin-debut,p.compteur.unite) : "Index à vérifier"}</td></tr>;
             });
             const compteur = disponibles.length === 1 ? disponibles[0] : undefined;
             const debut = compteur ? indexDate(compteur, releves, facture.periode_debut) : null;
@@ -118,17 +120,18 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
           {recuperable && <p>Le calcul tient compte de l’occupation et du mode de charges du bail. Aucun complément pour les charges couvertes par un forfait ; les provisions seront déduites lors de la régularisation.</p>}
           <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F947" target="_blank" rel="noreferrer">Règles des charges récupérables · baux d’habitation</a>
         </aside>
-        <p role="status" className={styles.caption}>{proposition.motif}</p>
-        {recuperable ? <label className="!flex flex-row items-start gap-2"><input name="recuperable" type="checkbox" className="mt-1" defaultChecked={choixRecuperable} />Inclure la part récupérable dans les charges des locataires.</label> : <p className={styles.muted}>Cette dépense reste au propriétaire.</p>}
+        <p role="status" className={styles.caption}>{payeeParLocataire ? "Le locataire règle cette facture directement au fournisseur." : proposition.motif}</p>
+        {recuperable ? <label className="!flex flex-row items-start gap-2"><input name="recuperable" type="checkbox" className="mt-1" defaultChecked={choixRecuperable} />Inclure la part récupérable dans les charges des locataires.</label> : !payeeParLocataire && <p className={styles.muted}>Cette dépense reste au propriétaire.</p>}
         <p className={styles.caption}>Les dates des baux sont reprises pour calculer l’occupation. Les logements vacants, les forfaits et les frais de gestion restent à votre charge.</p>
+        {cleChangee && <p role="status" className={styles.muted}>La clé a changé durant cette facture. Séparez les périodes avant la répartition.</p>}
         {cleManquante && <p role="status" className={styles.muted}>La clé du bâtiment doit être renseignée pour cette période. <a href={`${base}/parc/${bienId}`}>Compléter la clé du bâtiment</a>. Aucune part n’est inventée.</p>}
         {relevesManquants && <p role="status" className={styles.muted}>Complétez les données indiquées ci-dessus pour activer le calcul réel. Votre facture est déjà enregistrée.</p>}
         {etat.erreur && <p className={styles.error} role="alert">{etat.erreur}</p>}
-        <div className={styles.piedParcours}><a href={`${base}/parc/${bienId}#consommations`}>← Retour aux factures</a><BoutonEnvoi enCours={pending} disabled={relevesManquants || cleManquante} enCoursTexte="Calcul…">Calculer la répartition →</BoutonEnvoi></div>
+        <div className={styles.piedParcours}><a href={`${base}/parc/${bienId}#consommations`}>← Retour aux factures</a><BoutonEnvoi enCours={pending} disabled={relevesManquants || cleManquante || cleChangee || !lots.length} enCoursTexte="Calcul…">Calculer la répartition →</BoutonEnvoi></div>
       </form>}
       {(vue === 3 || vue === 4) && r && (!modifie || r.statut === "validee") && !pending && !etat.erreur && <div id="facture-etape-3" className={styles.invoice}><div className={styles.resumeCalcul} data-valide={r.statut === "validee"}>
           <div><CircleCheck aria-hidden="true"/><span><strong>{r.statut === "validee" ? "Répartition validée" : "Calcul à vérifier"}</strong><small>{r.statut === "validee" ? "Vous pouvez partager le détail de cette facture avec les locataires." : "Vérifiez les montants avant de confirmer la répartition."}</small></span></div>
-          <span>À votre charge · <strong>{eur(Number(r.total_proprietaire_cents)/100)}</strong></span>
+          <span>{payeeParLocataire ? "Payée directement par le locataire" : "À votre charge"} · <strong>{eur(Number(r.total_proprietaire_cents)/100)}</strong></span>
         </div>
         <dl className={styles.indicateursFacture}>
           <div><ClipboardList/><dt>Montant de la facture</dt><dd>{eur((Number(r.total_recuperable_cents)+Number(r.total_proprietaire_cents))/100)}</dd></div>
@@ -142,10 +145,10 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
           <thead><tr><th>Logement</th><th>{selonReleves ? "Relevé (index)" : "Clé"}</th>{selonReleves && <th>Consommation</th>}<th>Part calculée</th><th>Récupérable</th></tr></thead>
           <tbody>{r.lignes.map((l,i)=>{
             const index = indexes.get(`${l.compteur_id}/${l.periode_debut}/${l.periode_fin}`);
-            return <tr key={i}><th scope="row"><House aria-hidden="true" className={styles.iconeLogement}/>{lots.find(x=>x.id===l.lot_id)?.nom ?? "Logement"}
+            return <tr key={i}><th scope="row"><House aria-hidden="true" className={styles.iconeLogement}/>{lotsDuBien.find(x=>x.id===l.lot_id)?.nom ?? "Lot"}
               <small>{l.bail_id ? baux.find(b=>b.id===l.bail_id)?.nom ?? "Bail concerné" : "Vacant"}</small>
               {(l.periode_debut !== facture?.periode_debut || l.periode_fin !== facture?.periode_fin) && l.periode_debut && l.periode_fin && <small>{formaterDate(l.periode_debut)} – {formaterDate(l.periode_fin)}</small>}</th>
-              <td>{selonReleves ? (index ? `${index.debut} → ${index.fin}` : "—") : poidsTotal ? nombreAffiche(100*Number(l.poids)/poidsTotal, {maximumFractionDigits:2})+" %" : "—"}</td>
+              <td>{selonReleves ? (index ? `${nombreAffiche(index.debut)} → ${nombreAffiche(index.fin)}` : "—") : poidsTotal ? nombreAffiche(100*Number(l.poids)/poidsTotal, {maximumFractionDigits:2})+" %" : "—"}</td>
               {selonReleves && <td>{index ? quantite(index.fin-index.debut, index.unite) : "—"}{index && r.lignes.some((autre,j)=>j!==i && autre.compteur_id===l.compteur_id && autre.periode_debut===l.periode_debut && autre.periode_fin===l.periode_fin) && <small>Compteur partagé</small>}</td>}
               <td>{eur(l.montant_cents/100)}{Number(l.fixe_cents)>0 && <small>dont {eur(Number(l.fixe_cents)/100)} fixes</small>}</td>
               <td><span className={l.recuperable ? styles.recuperable : undefined}>{eur(l.recuperable ? l.montant_cents/100 : 0)}</span>
@@ -170,7 +173,7 @@ export function RepartitionFacture({ pleinePage = false, cles = [], bienId, orgI
         {r.statut === "validee" && <div className={styles.piedParcours}>
           <a href={`${base}/parc/${bienId}#consommations`}>← Retour au bien</a>
           {!lectureSeule && <Button variant="outline" disabled={correction} onClick={()=>lancerCorrection(async()=>{let res:EtatRepartition;try{res=await rouvrirRepartitionFourniture(orgId,r.id);}catch{correctionErreur("La page a été actualisée. Rechargez puis réessayez ; la facture est conservée.");return;}if(res.erreur){correctionErreur(res.erreur);return;}marquerRouverte(true);marquerValidee(false);modifier(true);changerVue(2);})}>{correction?"Ouverture…":"Corriger la répartition"}</Button>}
-          <Button variant="outline" onClick={()=>telecharger(r,lots)}>Exporter le calcul (CSV)</Button>
+          <Button variant="outline" onClick={()=>telecharger(r,lotsDuBien)}>Exporter le calcul (CSV)</Button>
           {!lectureSeule && destinataires.length > 0 && <Button onClick={()=>changerVue(5)}>Décomptes et envoi ({destinataires.length}) →</Button>}
         </div>}
       </div>}

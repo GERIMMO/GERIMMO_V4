@@ -24,7 +24,7 @@ import { monter, texte, trouver } from "./aide/hooks-sans-dom";
 const orgId = "organisation";
 const bienId = "bâtiment";
 const lot: LotFormulaire = {
-  id: "logement", nom: "Appartement", identifiant_fiscal: "012345678901",
+  id: "logement", nom: "Appartement", type_lot: "logement", identifiant_fiscal: "012345678901",
   surface_m2: 42, surface_carrez: null, pieces: 2, meuble: false, etage: null,
   description: "Néant", tantieme: null, chauffage: "Individuel", eau_chaude: "Ballon", locaux_privatifs: "Néant",
 };
@@ -86,6 +86,18 @@ describe("identifiant fiscal du logement", () => {
     banc.base!.tables.lots.push({ ...lot, id: "autre-logement", organization_id: orgId, identifiant_fiscal: "référence héritée" });
     expect(await modifier("référence héritée")).toMatchObject({ champErreur: "identifiant_fiscal" });
     expect(banc.base!.ecritures).toEqual([]);
+  });
+
+  it.each([null, "", "   "])("renomme une cave sans exiger ni effacer son ancien identifiant fiscal (champ soumis : %j)", async champ => {
+    const cave = { id: "cave", nom: "Cave", type_lot: "cave", identifiant_fiscal: "ancienne référence", organization_id: orgId, bien_id: bienId };
+    banc.base!.tables.lots.push(cave);
+    const saisie = new FormData();
+    saisie.set("nom", "Cave 2");
+    if (champ !== null) saisie.set("identifiant_fiscal", champ);
+
+    expect(await modifierLot(orgId, bienId, cave.id, {}, saisie)).toEqual({ succes: "Lot mis à jour." });
+    expect(banc.base!.tables.lots[1]).toMatchObject({ nom: "Cave 2", identifiant_fiscal: "ancienne référence" });
+    expect(banc.base!.ecritures[0].valeurs).not.toHaveProperty("identifiant_fiscal");
   });
 
   it("montre le message sous le champ et le retire au changement de la valeur refusée", async () => {

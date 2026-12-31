@@ -89,3 +89,27 @@ it.each([
   expect(resultat.erreur).toMatch(message);
   expect(appels).toHaveLength(0);
 });
+
+it.each([0, null])("conserve le relevé d’un lot avec une part fixe %s en l’absence de clé dédiée", async pourcentage => {
+  const { calculerFactureExistante } = await vi.importActual<typeof import("../src/lib/calcul-facture-existant")>("../src/lib/calcul-facture-existant");
+  const { db, tables } = base();
+  tables.factures_fourniture = [{ id: "f", contrat_id: "c", periode_debut: "2026-10-01", periode_fin: "2026-10-31", unite_consommation: "m3", frais_fixes_cents: 1200 }];
+  tables.cles_repartition = [{ date_effet: "2026-01-01", categorie_fourniture: null, cle_repartition_lignes: [
+    { lot_id: "a", pourcentage: 100 }, ...(pourcentage === null ? [] : [{ lot_id: "b", pourcentage }]),
+  ] }];
+  tables.repartitions_fourniture = [{ id: "rep" }];
+  const rpc = vi.spyOn(db, "rpc");
+  const formulaire = new FormData();
+  formulaire.set("mode", "consommations");
+
+  expect(await calculerFactureExistante(db, "org", "f", formulaire)).toMatchObject({ repartition: { id: "rep" } });
+  expect(rpc).toHaveBeenCalledWith("preparer_repartition_fourniture", expect.objectContaining({
+    p_mode: "consommations",
+    p_parts: [
+      expect.objectContaining({ lot_id: "a", compteur_id: "a" }),
+      expect.objectContaining({ lot_id: "b", compteur_id: "b", poids_fixe: 0 }),
+    ],
+  }));
+  const { p_parts } = rpc.mock.calls[0][1] as { p_parts: { poids_fixe: number }[] };
+  expect(p_parts[0].poids_fixe).toBeGreaterThan(0);
+});

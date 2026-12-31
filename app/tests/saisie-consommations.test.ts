@@ -1,4 +1,4 @@
-import { partsEgalesEnregistrees } from "@/lib/cle-facture";
+import { clesPourFourniture, lotsDeLaCle, partsEgalesEnregistrees } from "@/lib/cle-facture";
 import { describe, expect, it } from "vitest";
 import { saisieCompteur, saisieContrat, saisieFacture } from "@/lib/saisie-consommations";
 import { proposerPartsOccupation } from "@/lib/proposition-repartition";
@@ -16,6 +16,14 @@ describe("saisie et répartition du patrimoine", () => {
     const contrat = { fournisseur: "Eau locale", categorie: "eau", souscripteur: "SCI du Parc" };
     expect(saisieContrat(fd(contrat))).toMatchObject({ souscripteur: "SCI du Parc", payeur: null });
     expect(saisieContrat(fd({ ...contrat, payeur: "Camille" }))).toMatchObject({ souscripteur: "SCI du Parc", payeur: "Camille" });
+  });
+  it("conserve les rôles distincts et ne déduit aucun rôle d’un nom historique", () => {
+    const contrat = { fournisseur: "Eau locale", categorie: "eau" };
+    const explicite = saisieContrat(fd({ ...contrat, role_souscripteur: "proprietaire", role_payeur: "locataire" }));
+    expect(explicite).toMatchObject({ role_souscripteur: "proprietaire", role_payeur: "locataire" });
+    expect(explicite).not.toHaveProperty("payeur");
+    expect(saisieContrat(fd({ ...contrat, payeur: "Locataire" }))).not.toHaveProperty("role_payeur");
+    expect(() => saisieContrat(fd({ ...contrat, role_payeur: "inconnu" }))).toThrow(/Propriétaire ou Locataire/);
   });
   it("un contrat nécessite seulement le fournisseur et sa nature", () => expect(saisieContrat(fd({ fournisseur: "Eau locale", categorie: "eau" }))).toMatchObject({ montant_cents: null, echeance: null, preavis_jours: 30 }));
   it("conserve les centimes, isole les frais TEOM et refuse un montant illisible", () => {
@@ -68,4 +76,18 @@ it("retient la dernière clé validée le même jour, même pour une ancienne fa
     }
   }
   expect(partsEgalesEnregistrees([ancienne, cle(50, ancienne.invalidated_at)], lots, "2026-02-01", "2026-02-28")).toBe(false);
+});
+
+
+it("applique la clé de la catégorie au bon jour, sans réintroduire l’annexe ni prendre une autre charge", () => {
+  const lots = [{ id: "logement" }, { id: "annexe" }];
+  const generale = { date_effet: "2025-01-01", cle_repartition_lignes: [{ lot_id: "logement", pourcentage: 70 }, { lot_id: "annexe", pourcentage: 30 }] };
+  const eau = { categorie_fourniture: "eau", date_effet: "2026-01-01", cle_repartition_lignes: [{ lot_id: "logement", pourcentage: 100 }, { lot_id: "annexe", pourcentage: 0 }] };
+  const elec = { categorie_fourniture: "electricite_commune", date_effet: "2026-01-10", cle_repartition_lignes: generale.cle_repartition_lignes };
+  const cles = [generale, eau, elec];
+  expect(clesPourFourniture(cles, "eau", "2025-12-01", "2025-12-31").cle).toBe(generale);
+  expect(clesPourFourniture(cles, "eau", "2025-12-01", "2026-01-02").changeDediee).toBe(true);
+  const mois = clesPourFourniture(cles, "eau", "2026-01-01", "2026-01-31");
+  expect(mois).toMatchObject({ cle: eau, changee: false });
+  expect(lotsDeLaCle(lots, mois.dediee)).toEqual([lots[0]]);
 });

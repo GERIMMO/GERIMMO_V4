@@ -229,12 +229,12 @@ test("artisan : rendez-vous manqué consigné des deux côtés, puis relance d'u
       await expect(liste.locator('li[data-absent="artisan"]')).toHaveCount(1, { timeout: 30_000 });
       await expect(liste).toContainText("votre client a indiqué que vous ne vous êtes pas présenté.");
       await expect(page.locator("body")).not.toContainText(noteGerant);
-      await expect(page.locator("body")).toContainText("Une absence qui vous est attribuée est comptée dans vos rendez-vous manqués");
+      await expect(page.locator("body")).toContainText("Vous seul voyez vos rendez-vous manqués dans « Évaluations »");
       await page.goto("/artisan/note");
       const repere = page.locator("[data-rdv-manques-artisan]");
       await expect(repere).toHaveAttribute("data-rdv-manques-artisan", String(absencesAvant + 1), { timeout: 30_000 });
       await expect(repere).toContainText(`Rendez-vous manqués sur douze mois : ${absencesAvant + 1}.`);
-      await expect(repere).toContainText("Ces indicateurs n’entrent pas dans le calcul de votre note.");
+      await expect(page.locator("body")).toContainText("Ces indicateurs n’entrent pas dans le calcul de votre note.");
       await tientDansLEcran(page, repere);
       await page.screenshot({ path: info.outputPath("artisan-reperes.png"), fullPage: true });
 

@@ -37,11 +37,11 @@ export function CarteCautionnement({
       </div>
       {/* Textes officiels, lot T2 (R03-A1) : la règle de l'article 22-1 de la loi du 6 juillet 1989, lue dans le recueil ; le
           serveur refuse l'acte (assemblerCautionnement). L'ancien texte n'était qu'un rappel (« Gerimmo ne contrôle pas »). */}
-      <div>
-        <p className="text-sm">Vérifiez que votre société peut demander une caution personnelle dans cette situation.</p>
+      <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-rappel-caution-societe>
+        <p>Vérifiez que votre société peut demander une caution personnelle dans cette situation.</p>
         <details className="text-sm">
           <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
-          <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-rappel-caution-societe>
+          <p>
           <strong>Bailleur en société (SCI non familiale, autre personne morale) :</strong> la loi ne lui permet de
           demander la caution d’une personne que si le logement est loué à un étudiant qui ne bénéficie pas d’une
           bourse de l’enseignement supérieur. Hors de ce cas, {MARQUE.nom} ne prépare pas l’acte. Une SCI familiale

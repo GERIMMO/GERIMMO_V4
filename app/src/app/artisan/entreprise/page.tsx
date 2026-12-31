@@ -48,7 +48,7 @@ export default async function PageEntreprise() {
   const raccourcis = [
     { href: "/artisan/attestations", titre: "Mes attestations", icone: FileCheck2, ton: "or", detail: pieces.erreur ? "Chargement indisponible" : aucunePiece ? "Aucune attestation déposée" : piecesTendues ? `${piecesTendues} à renouveler` : `${pieces.lignes.length} déposée${pieces.lignes.length > 1 ? "s" : ""}`, tendu: aucunePiece || piecesTendues > 0 },
     { href: "/artisan/facturation", titre: "Ma facturation", icone: Banknote, ton: "vert", detail: "Interventions et factures déposées", tendu: false },
-    { href: "/artisan/note", titre: "Mes évaluations", icone: Star, ton: "violet", detail: note.erreur ? "Évaluations indisponibles" : note.note?.publiable ? `${nombreAffiche(Number(note.note.note_publiee ?? 0), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sur 5 · ${note.note.nb_evaluations} avis` : "Note pas encore publiée", tendu: false },
+    { href: "/artisan/note", titre: "Évaluations", icone: Star, ton: "violet", detail: note.erreur ? "Évaluations indisponibles" : note.note?.publiable ? `${nombreAffiche(Number(note.note.note_publiee ?? 0), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} sur 5 · ${note.note.nb_evaluations} avis` : "Note pas encore publiée", tendu: false },
   ];
 
   return <div className={styles.page}>

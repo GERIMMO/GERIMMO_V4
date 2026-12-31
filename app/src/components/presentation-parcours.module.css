@@ -114,7 +114,7 @@
 .creation :global([data-bien-groupes]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; align-items:start; }
 .creation :global([data-bien-groupes]) > div { min-width:0; margin-top:0; }
 .creation :global([data-bien-section]) { display:grid; gap:18px; }
-.creation :global([data-bien-section]) > * { margin-top:0; }
+.creation :global([data-bien-section]) > * { margin-block:0; }
 .creation :global(.saisie-repere) { padding-bottom:12px; }
 .creation :global(.saisie-repere > span) { display:none; }
 .creation :global(.saisie-repere h2) { font-family:var(--font-interface),sans-serif; font-size:var(--pas-corps); }

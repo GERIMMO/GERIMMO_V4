@@ -14,7 +14,7 @@ import styles from "./annuaire-personnes.module.css";
 /** La fiche en bref à droite du tableau : joindre la personne, son bail, ses loyers de l'année et les pièces de son dossier. */
 export async function ApercuPersonne({ supabase, orgId, base, personne, bail, annee }: {
   supabase: SupabaseClient; orgId: string; base: string; personne: PersonneListe; annee: number;
-  bail: { id: string; debut: string | null; fin: string | null; loyer: number | null } | null;
+  bail: { id: string; debut: string | null; fin: string | null; reconduit: boolean; loyer: number | null } | null;
 }) {
   const [dossier, termes, garants, edl] = await Promise.all([
     supabase.rpc("dossier_personne", { p_person: personne.id }),
@@ -32,7 +32,8 @@ export async function ApercuPersonne({ supabase, orgId, base, personne, bail, an
   const lignes: [string, string, Ton?][] = [["Téléphone", personne.telephone || "Non renseigné"], ["E-mail", personne.email || "Non renseigné"]];
   if (bail) lignes.push(
     ["Loyer", bail.loyer === null ? "Non lu" : `${eurCourt(bail.loyer)} par mois`],
-    ["Bail", bail.debut ? `${jourLu(bail.debut)}${bail.fin ? ` au ${jourLu(bail.fin)}` : ""}` : "Dates non renseignées"],
+    ["Bail", !bail.debut ? "Dates non renseignées" : bail.fin && !bail.reconduit ? `${jourLu(bail.debut)} au ${jourLu(bail.fin)}` : `Depuis le ${jourLu(bail.debut)}`],
+    ...(bail.fin && bail.reconduit ? [["Terme du bail", `${jourLu(bail.fin)}, reconduit sauf congé`] as [string, string]] : []),
     ["Garant", nomsGarants === null ? "Non lu" : nomsGarants.join(", ") || "Aucun enregistré"],
   );
   return <section className={commun.carte} aria-labelledby="apercu-personne-titre">

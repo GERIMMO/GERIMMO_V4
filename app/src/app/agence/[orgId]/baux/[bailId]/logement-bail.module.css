@@ -8,7 +8,7 @@
 .titre > svg { flex-shrink:0; color:var(--texte-secondaire); }
 .titre h3 { margin:0; color:var(--encre); font-size:var(--pas-appui); font-weight:650; line-height:1.5; }
 .compteur { padding:3px 6px; border-radius:5px; background:var(--warning-soft); color:var(--warning-soft-foreground); font-size:var(--pas-mention); font-weight:600; white-space:nowrap; }
-.modifier { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:5px 8px; border:1px solid var(--filet); border-radius:var(--rayon-bouton); background:var(--carte); color:var(--encre); font-size:var(--pas-mention); font-weight:600; white-space:nowrap; }
+.modifier { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:var(--cible-tactile); padding:5px 8px; border:1px solid var(--filet); border-radius:var(--rayon-bouton); background:var(--carte); color:var(--encre); font-size:var(--pas-mention); font-weight:600; white-space:nowrap; }
 .modifier:hover { border-color:var(--marque); background:var(--survol); }
 .modifier:focus-visible { outline:2px solid var(--prestige-nuit); outline-offset:3px; }
 .details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:0; padding:4px 16px 7px; column-gap:18px; }

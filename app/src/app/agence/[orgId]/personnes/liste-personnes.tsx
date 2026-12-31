@@ -20,7 +20,7 @@ export type PersonneListe = {
   bailEnPreparation?: boolean;
   // Messages du locataire pas encore lus par un gestionnaire (chantier D1)
   messagesNonLus?: number;
-  /** Chez le propriétaire : le logement loué, son loyer du mois et la fin du bail. Absent : pas locataire en ce moment. */
+  /** Chez le propriétaire : le logement loué, son loyer du mois et le terme du bail (`finProche` : il finit vraiment). Absent : pas locataire en ce moment. */
   location?: { lot: string; bien: string | null; loyer: { texte: string; ton: Ton }; attendu: boolean; fin: string | null; finProche: boolean };
 };
 

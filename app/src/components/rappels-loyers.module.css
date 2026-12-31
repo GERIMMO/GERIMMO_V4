@@ -29,7 +29,7 @@
 .montant small { color: var(--texte-secondaire); font-size: var(--pas-mention); }
 .montant small.total { color: var(--encre); font-weight: 650; }
 .choix, .reponses { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-.choix button, .reponses button { min-height: 44px; }
+.choix button, .reponses button { min-height: var(--cible-tactile); }
 .reponses button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; border: 1px solid; border-radius: var(--rayon-bouton); line-height: 1.25; font-size: var(--pas-mention); font-weight: 600; cursor: pointer; transition: border-color var(--duree-rapide) ease, background-color var(--duree-rapide) ease; }
 .reponses button svg { flex-shrink: 0; }
 .reponses .recu { color: var(--success-soft-foreground); border-color: color-mix(in srgb, var(--success) 32%, var(--palette-blanc)); background: var(--success-soft); }
@@ -58,7 +58,7 @@
 .precision { margin-top: 8px; }
 .pied { margin-top: 8px; display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 .pied svg { flex-shrink: 0; }
-.pied a { margin-left: auto; min-height: 30px; align-content: center; font-weight: 600; color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
+.pied a { margin-left: auto; min-height: var(--cible-tactile); align-content: center; font-weight: 600; color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 600px) {
   .bilan, .ligne { padding: 12px; }
   .montant { max-width: 10rem; }
@@ -107,7 +107,7 @@
 .pret { background: var(--success-soft); color: var(--success-soft-foreground); }
 .suite .recommande { padding: 0; border: 0; background: none; margin: 6px 0; }
 .recommande summary, .lienSuivi { font-size: var(--pas-mention); color: var(--encre); cursor: pointer; }
-.lienSuivi { display: inline-block; text-decoration: underline; text-underline-offset: 3px; margin-top: 6px; }
+.lienSuivi { display: inline-flex; align-items: center; min-height: var(--cible-tactile); text-decoration: underline; text-underline-offset: 3px; margin-top: 6px; }
 @media (max-width: 720px) { .suivi { grid-template-columns: 1fr; } .suite { border-left: 0; border-top: 1px solid var(--filet); padding: 10px 0 0; } }
 
 .frise li[data-etat=actif] b { color: var(--warning-soft-foreground); }
@@ -133,9 +133,6 @@
   .frise small, .frise b { margin-top: 2px; }
   .compteur { font-weight: 650; }
 }
-@media (min-width: 721px) {
-  .carte[data-condense] .reponses button { min-height: 34px; }
-}
 @media (max-width: 720px) {
   .carte[data-condense] .suite { padding-top: 5px; }
 }
@@ -146,5 +143,5 @@
 .suite .recommande { display: grid; gap: 6px; }
 .recommande .choix { margin: 0; }
 /* L'envoi du recommandé est l'action principale de ce palier : le bleu nuit, ou la couleur de la charte de l'agence. */
-.disponible + div > form > button { background: var(--bouton-principal, var(--marque)); color: var(--sur-bouton-principal, var(--sur-marque)); border-color: var(--bouton-principal, var(--marque)); white-space: normal; height: auto; min-height: 36px; }
+.disponible + div > form > button { background: var(--bouton-principal, var(--marque)); color: var(--sur-bouton-principal, var(--sur-marque)); border-color: var(--bouton-principal, var(--marque)); white-space: normal; height: auto; min-height: var(--cible-tactile); }
 .disponible + div > form > button:hover { background: var(--bouton-principal-survol, var(--marque-sombre)); color: var(--sur-bouton-principal, var(--sur-marque)); }

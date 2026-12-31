@@ -160,6 +160,24 @@ export function urgenceTache(tache: Pick<TacheAccueil, "echeance">, aujourdHui: 
   return jour <= demain ? "urgent" : "suite";
 }
 
+/** Une date plus lointaine ne passe pas devant une obligation déjà manquante (DPE absent, attestation non classée). */
+const JOURS_DATE_PROCHE = 30;
+
+/**
+ * « La plus urgente en premier » : ce qui se perd aujourd'hui ou demain, puis les retards, puis les dates des trente
+ * prochains jours, puis le reste dans l'ordre reçu. Même ordre que les sections de « À faire ».
+ */
+export function trierParUrgence<T extends Pick<TacheAccueil, "echeance">>(taches: readonly T[], aujourdHui: string): T[] {
+  const proche = new Date(Date.parse(`${aujourdHui}T00:00:00Z`) + JOURS_DATE_PROCHE * 86400000).toISOString().slice(0, 10);
+  const rang = (t: T) => {
+    const urgence = urgenceTache(t, aujourdHui);
+    return urgence === "urgent" ? 0 : urgence === "retard" ? 1 : t.echeance && t.echeance.slice(0, 10) <= proche ? 2 : 3;
+  };
+  return taches.map(t => ({ t, r: rang(t) }))
+    .sort((a, b) => a.r - b.r || (a.r === 3 ? 0 : a.t.echeance!.slice(0, 10).localeCompare(b.t.echeance!.slice(0, 10))))
+    .map(({ t }) => t);
+}
+
 /** L'obligation sans le lieu : « DPE absent ou expiré — Lot 3 » → « DPE absent ou expiré » ; un titre sans lieu reste entier. */
 const obligation = (tache: TacheAccueil) => tache.lieu && tache.titre.endsWith(` — ${tache.lieu}`)
   ? tache.titre.slice(0, -tache.lieu.length - 3) : tache.titre;

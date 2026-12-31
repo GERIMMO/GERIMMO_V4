@@ -79,7 +79,7 @@ button.stat[aria-pressed="true"], a.stat[aria-current="true"] { border-color: va
 
 /* Filtres en pastilles. */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 16px; }
-.filters a { padding: 7px 12px; border-radius: var(--rayon-bouton); border: 1px solid var(--filet); background: var(--carte); font-size: var(--pas-mention); color: var(--texte-secondaire); min-height: 40px; display: inline-flex; align-items: center; transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease, color var(--duree-rapide) ease; }
+.filters a { padding: 7px 12px; border-radius: var(--rayon-bouton); border: 1px solid var(--filet); background: var(--carte); font-size: var(--pas-mention); color: var(--texte-secondaire); min-height: var(--cible-tactile); display: inline-flex; align-items: center; transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease, color var(--duree-rapide) ease; }
 .filters a:hover { border-color: var(--marque); color: var(--encre); }
 .filters a[aria-current="true"], .filters a[aria-current="page"] { background: var(--marque); color: var(--sur-marque); border-color: var(--marque); }
 

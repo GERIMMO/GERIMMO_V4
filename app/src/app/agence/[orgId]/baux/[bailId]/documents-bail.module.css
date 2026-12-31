@@ -15,7 +15,7 @@
 .etat[data-ton="ok"] { background:var(--success-soft); color:var(--success-soft-foreground); }
 .etat[data-ton="attention"] { background:var(--warning-soft); color:var(--warning-soft-foreground); }
 .actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
-.actions a, .actions button { display:inline-flex; align-items:center; gap:5px; min-height:36px; font-size:var(--pas-mention); color:var(--encre); }
+.actions a, .actions button { display:inline-flex; align-items:center; gap:5px; min-height:var(--cible-tactile); font-size:var(--pas-mention); color:var(--encre); }
 .actions a:hover, .actions button:hover { text-decoration:underline; text-underline-offset:3px; }
 .editionClasse { flex-basis:100%; }
 .editionClasse[hidden], .depot[hidden] { display:none; }
@@ -35,7 +35,7 @@
 .carte p { margin:0; }
 .carte .obligation { font-size:var(--pas-mention); font-weight:600; color:var(--encre); }
 .carte .actions { margin-top:auto; padding-top:8px; }
-.boutonDiscret, .lien { display:inline-flex; align-items:center; gap:6px; padding:7px 0; min-height:38px; font-size:var(--pas-mention); font-weight:600; color:var(--encre); text-align:left; }
+.boutonDiscret, .lien { display:inline-flex; align-items:center; gap:6px; padding:7px 0; min-height:var(--cible-tactile); font-size:var(--pas-mention); font-weight:600; color:var(--encre); text-align:left; }
 .boutonDiscret:disabled { opacity:.5; cursor:not-allowed; }
 .boutonDiscret:hover, .lien:hover { text-decoration:underline; text-underline-offset:3px; }
 .documentRepris { display:grid; gap:4px; font-size:var(--pas-mention); overflow-wrap:anywhere; }

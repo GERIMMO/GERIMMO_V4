@@ -51,6 +51,8 @@
 .incident-reperes span { font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .incident-reperes :is(a,strong) { font-size: var(--pas-mention); font-weight: 550; overflow-wrap: anywhere; }
 .incident-reperes a:hover { text-decoration: underline; }
+/* Au doigt, appeler ou ouvrir une fiche demande une vraie cible. */
+@media (pointer: coarse) { .incident-reperes a { display: inline-flex; align-items: center; min-height: var(--cible-tactile); } }
 .incident-reperes small { font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .incident-reperes .incident-telephone { font-weight: 400; color: var(--marque-sombre); }
 .incident-attribution { padding: 0 22px; border-top: 1px solid var(--filet-leger); font-size: var(--pas-mention); }

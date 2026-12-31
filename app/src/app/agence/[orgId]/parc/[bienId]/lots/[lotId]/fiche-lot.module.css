@@ -45,7 +45,7 @@
 .contenu { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
 .contenu > div { min-width:0; }
 .fiche :global(.dossier-raccourcis) { padding:5px; gap:6px; margin-bottom:18px; }
-.fiche :global(.dossier-raccourcis button) { flex:1; font-size:var(--pas-mention); min-height:42px; }
+.fiche :global(.dossier-raccourcis button) { flex:1; font-size:var(--pas-mention); min-height:var(--cible-tactile); }
 .fiche :global(.dossier-raccourcis button[aria-current=page]) { background:var(--marque); color:var(--sur-marque); }
 .apercu { display:grid; gap:18px; }
 .locationResume { display:flex; flex-wrap:wrap; align-items:center; gap:16px; padding:19px 20px; border:1px solid var(--filet); border-radius:var(--rayon-carte); background:var(--carte); box-shadow:var(--ombre-1); scroll-margin-top:96px; }
@@ -71,7 +71,7 @@
 .sousRubrique { margin-top:18px; padding-top:14px; border-top:1px solid var(--filet-leger); }
 .sousRubrique > div { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
 .sousRubrique h3 { flex:1; font-size:var(--pas-mention); font-weight:600; }
-.sousRubrique a { font-size:var(--pas-mention); color:var(--texte-secondaire); min-height:30px; display:inline-flex; align-items:center; }
+.sousRubrique a { font-size:var(--pas-mention); color:var(--texte-secondaire); min-height:var(--cible-tactile); display:inline-flex; align-items:center; }
 .sousRubrique p, .texteVide { font-size:var(--pas-mention); line-height:1.6; color:var(--texte-secondaire); }
 .etiquettes { display:flex; flex-wrap:wrap; gap:7px; }
 .etiquettes li { font-size:var(--pas-mention); line-height:1.5; border-radius:6px; border:1px solid var(--filet); padding:5px 9px; background:var(--creme); overflow-wrap:anywhere; }
@@ -270,7 +270,7 @@
 }
 @media(max-width:639px) {
  .ficheProprietaire .panneauEntete { flex-wrap:wrap; gap:8px; }
- .ficheProprietaire .panneauEntete > a { min-height:36px; }
+ .ficheProprietaire .panneauEntete > a { min-height:var(--cible-tactile); }
  .recapDetails > div { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:10px; }
  .fiche .recapEntete h2 { font-size:var(--pas-sous-titre); }
  .blocsFiche, .situationGrille { gap:14px; }
@@ -279,7 +279,7 @@
 .pointsAttention > strong { font-weight:650; padding:8px 0; }
 .pointsAttention ul { display:flex; flex-wrap:wrap; gap:0 24px; min-width:0; }
 .pointsAttention li { min-width:0; }
-.pointsAttention a { display:inline-flex; gap:8px; align-items:center; min-height:36px; }
+.pointsAttention a { display:inline-flex; gap:8px; align-items:center; min-height:var(--cible-tactile); }
 .pointsAttention a:hover { text-decoration:underline; text-underline-offset:4px; }
 .pointsAttention svg { flex-shrink:0; }
 @media(max-width:639px) { .pointsAttention { display:block; } .pointsAttention > strong { display:block; padding:4px 0; } .pointsAttention a { min-height:44px; } }
@@ -364,7 +364,7 @@
 .sixCartes .descriptionLogement { gap:10px; }
 .sixCartes .inventaire h3 { margin-bottom:6px; }
 .sixCartes .editionDiscrete { margin-top:4px; }
-.sixCartes .editionDiscrete > summary { min-height:36px; }
+.sixCartes .editionDiscrete > summary { min-height:var(--cible-tactile); }
 .actionsEntete > div { scroll-margin-top:90px; }
 @media(max-width:639px) { .sixCartes .editionDiscrete > summary { min-height:44px; } }
 

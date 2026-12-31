@@ -14,9 +14,10 @@ export type Ton = "bon" | "attente" | "urgent" | "neutre";
 export type PointDeRegle = { nom: string; etat: string; detail: string; ton: Ton };
 export type BailDImmeuble = {
   id: string; etat: string; type: string; date_debut: string | null; date_fin: string | null;
-  revision_irl: boolean | null;
+  revision_irl: boolean | null; meuble_etudiant?: boolean | null;
 };
-export type ReperesBail = { fin: string | null; revision: { texte: string; ton: Ton } | null };
+/** `reconduit` : sans congé, le bail repart à son terme ; la date n'est alors pas une fin. */
+export type ReperesBail = { fin: string | null; reconduit: boolean; revision: { texte: string; ton: Ton } | null };
 
 /** « 14 juin 2028 » : le jour d'une date sans heure, sans décalage de fuseau. */
 export function jourLu(iso: string, mois: "short" | "long" = "short"): string {
@@ -28,18 +29,26 @@ export function typeDuLot(lot: { pieces: number | null; surface_m2: number | nul
   return [lot.pieces ? `T${lot.pieces}` : null, lot.surface_m2 !== null ? formaterSurface(lot.surface_m2) : null].filter(Boolean).join(", ");
 }
 
+/**
+ * Un bail vide ou meublé se reconduit à son terme quand personne n'a donné congé : l'annoncer « qui finit » ferait croire
+ * le logement bientôt libre. Il finit quand un congé a posé sa date de fin, ou quand il est étudiant (9 mois, sans
+ * reconduction) : la règle de `terme_bail_calcule` et du récapitulatif du bail.
+ */
+export const seReconduit = (bail: Pick<BailDImmeuble, "etat" | "type" | "date_fin" | "meuble_etudiant">) =>
+  !bail.date_fin && bail.etat !== "preavis" && !(bail.type !== "nu" && bail.meuble_etudiant);
+
 /** Une fin de bail se signale dans les deux mois qui la précèdent ; au-delà, la date suffit. */
 const JOURS_FIN_PROCHE = 60;
 export const finProche = (fin: string | null, jour: string) => Boolean(fin && fin >= jour && (Date.parse(fin) - Date.parse(jour)) / 86400000 <= JOURS_FIN_PROCHE);
 
 /** Ce qu'un propriétaire doit lire du lot en un mot. `retards` à `null` : les loyers dus n'ont pas pu être lus. */
 export function etatDuLot({ etat, baux, retards, jour }: {
-  etat: string; baux: readonly { id: string; etat: string; fin: string | null }[]; retards: ReadonlyMap<string, number> | null; jour: string;
+  etat: string; baux: readonly { id: string; etat: string; fin: string | null; reconduit: boolean }[]; retards: ReadonlyMap<string, number> | null; jour: string;
 }): { texte: string; ton: Ton } {
   if (baux.length === 0) return etat === "disponible" ? { texte: "Libre", ton: "attente" } : { texte: ETATS_LOT[etat] ?? etat, ton: "neutre" };
   if (retards && baux.some(b => (retards.get(b.id) ?? 0) > 0)) return { texte: "Loyer attendu", ton: "urgent" };
   if (etat === "preavis" || baux.some(b => b.etat === "preavis")) return { texte: "Départ prévu", ton: "attente" };
-  if (baux.some(b => finProche(b.fin, jour))) return { texte: "Fin de bail", ton: "attente" };
+  if (baux.some(b => !b.reconduit && finProche(b.fin, jour))) return { texte: "Fin de bail", ton: "attente" };
   return retards ? { texte: "À jour", ton: "bon" } : { texte: "Loyers non lus", ton: "attente" };
 }
 
@@ -115,7 +124,7 @@ export async function lireReperesDesBaux(db: SupabaseClient, orgId: string, baux
       .catch(() => ({ lignes: null, echec: { message: "Révisions illisibles" } })),
   ]);
   const effets = revisions.echec ? null : Map.groupBy((revisions.lignes ?? []).filter(r => connus.has(r.bail_id)), r => r.bail_id);
-  return new Map(baux.map(bail => [bail.id, { fin: termes.get(bail.id) ?? null,
+  return new Map(baux.map(bail => [bail.id, { fin: termes.get(bail.id) ?? null, reconduit: seReconduit(bail),
     revision: effets ? etatRevision(bail, (effets.get(bail.id) ?? []).map(r => r.date_effet), bail.classeDpe, jour) : null }]));
 }
 

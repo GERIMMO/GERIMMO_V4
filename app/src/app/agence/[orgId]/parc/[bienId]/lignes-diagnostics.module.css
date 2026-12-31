@@ -21,9 +21,9 @@
 .qualification fieldset { min-width:0; }
 .qualification legend { font-size:var(--pas-mention); font-weight:500; margin-bottom:10px; }
 .choixQualification { display:flex; flex-wrap:wrap; gap:8px; }
-.choixQualification button { min-height:40px; height:auto; white-space:normal; text-align:left; }
+.choixQualification button { min-height:var(--cible-tactile); height:auto; white-space:normal; text-align:left; }
 .qualification label { display:block; font-size:var(--pas-mention); font-weight:500; margin-bottom:5px; }
-.qualification input[type="date"] { min-width:0; max-width:100%; min-height:40px; border:1px solid var(--filet-champ); background:var(--surface); border-radius:var(--rayon-champ); padding:7px 9px; font-size:var(--pas-appui); }
+.qualification input[type="date"] { min-width:0; max-width:100%; min-height:var(--cible-tactile); border:1px solid var(--filet-champ); background:var(--surface); border-radius:var(--rayon-champ); padding:7px 9px; font-size:var(--pas-appui); }
 .indication { margin:0 0 10px; font-size:var(--pas-mention); line-height:1.5; color:var(--texte-secondaire); }
 .qualificationResume { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 0; }
 .qualificationResume p { font-size:var(--pas-mention); line-height:1.5; color:var(--texte-secondaire); }
@@ -32,10 +32,10 @@
 .complementaires > summary { cursor:pointer; min-height:44px; align-content:center; font-size:var(--pas-mention); font-weight:500; color:var(--texte-secondaire); }
 @media (max-width:480px) { .choixQualification { gap:6px; } .choixQualification button { flex:1 1 auto; } .qualificationResume { align-items:flex-start; } }
 
-.champAnnee { width:112px; min-height:40px; border:1px solid var(--filet-champ); background:var(--surface); border-radius:var(--rayon-champ); padding:7px 10px; font-size:var(--pas-appui); font-variant-numeric:tabular-nums; }
+.champAnnee { width:112px; min-height:var(--cible-tactile); border:1px solid var(--filet-champ); background:var(--surface); border-radius:var(--rayon-champ); padding:7px 10px; font-size:var(--pas-appui); font-variant-numeric:tabular-nums; }
 .precisionInstallation { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px; font-size:var(--pas-mention); line-height:1.5; color:var(--texte-secondaire); }
 .precisionInstallation button { text-decoration:underline; text-underline-offset:3px; padding:0; text-align:left; }
-.qualification label.sansGaz { display:flex; align-items:center; gap:8px; font-size:var(--pas-mention); font-weight:400; min-height:40px; margin:4px 0; }
+.qualification label.sansGaz { display:flex; align-items:center; gap:8px; font-size:var(--pas-mention); font-weight:400; min-height:var(--cible-tactile); margin:4px 0; }
 .sansGaz input { width:16px; height:16px; accent-color:var(--primary); }
 
 /* Dans la fiche du lot, des lignes courtes ; le dépôt garde sa largeur complète. */

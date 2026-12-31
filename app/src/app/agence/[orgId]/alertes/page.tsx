@@ -23,7 +23,7 @@ import { ListeAlertes, type AlerteRang } from "./liste-alertes";
 import { baseEspace, racineEspace } from "@/lib/racine-espace";
 import { CarteTachesProprietaire } from "@/components/carte-taches-proprietaire";
 import { autresTachesProprietaire, compterTachesProprietaire, detaillerCompteTaches, lireSourcesTachesProprietaire } from "@/lib/compte-taches-proprietaire";
-import { urgenceTache, type Urgence } from "@/lib/taches-accueil-proprietaire";
+import { trierParUrgence, urgenceTache, type Urgence } from "@/lib/taches-accueil-proprietaire";
 import styles from "./alertes-proprietaire.module.css";
 import { MARQUE } from "@/lib/marque";
 import { chargerCiblesRappels, lierRattachementRappel, valeurRattachement } from "@/lib/rattachements-rappels";
@@ -162,13 +162,13 @@ export default async function PageAlertes(
   // une ligne par obligation, rangés par urgence. Une action que cette liste ne porterait pas garde son rang d'avant.
   const jour = aujourdhuiParis();
   const clesAlertes = new Set((verifications?.actions ?? []).filter(a => a.source === "alerte").map(a => a.cle));
-  const taches = (lectureAutres?.toutes ?? []).filter(t => !clesAlertes.has(t.cle));
+  const taches = trierParUrgence((lectureAutres?.toutes ?? []).filter(t => !clesAlertes.has(t.cle)), jour);
   const clesTaches = new Set(taches.map(t => t.cle));
   const horsListe = (liste: RangDuJour[]) => estProprietaire && lectureAutres ? liste.filter(a => !clesTaches.has(a.cle)) : liste;
   const bauxRestants = horsListe(surLesBaux), rapportsRestants = horsListe(rapports);
   const parUrgence = (u: Urgence) => taches.filter(t => urgenceTache(t, jour) === u);
   const URGENCES: { cle: Urgence; titre: string }[] = [
-    { cle: "retard", titre: "En retard" }, { cle: "urgent", titre: "Aujourd’hui et demain" }, { cle: "suite", titre: "À préparer" },
+    { cle: "urgent", titre: "Aujourd’hui et demain" }, { cle: "retard", titre: "En retard" }, { cle: "suite", titre: "À préparer" },
   ];
   const cartesTaches = lectureAutres && URGENCES.flatMap(({ cle, titre }) => {
     const liste = parUrgence(cle);

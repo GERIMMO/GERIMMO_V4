@@ -791,7 +791,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   padding: 9px 10px;
   font-size: var(--pas-appui);
   color: var(--corps);
-  min-height: 40px;
+  min-height: var(--cible-tactile);
   border-radius: var(--radius-md);
 }
 .menu-compte-volet a:hover,
@@ -1345,7 +1345,7 @@ p a {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 40px;
+    min-height: var(--cible-tactile);
     font-size: var(--pas-mention);
     color: var(--bleu);
   }
@@ -1742,7 +1742,7 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: var(--cible-tactile);
   padding: 7px 10px;
   border-radius: 8px;
   font-size: var(--pas-mention);
@@ -2398,7 +2398,7 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
   flex-wrap: wrap; /* sur téléphone, le sous-titre passe dessous, le titre reste entier */
   align-items: center;
   gap: 4px 8px;
-  min-height: 40px;
+  min-height: var(--cible-tactile);
   color: var(--texte-2);
   font-size: var(--pas-appui);
   font-weight: 500;
@@ -3352,12 +3352,12 @@ h2 { font-size: var(--pas-section); }
 .dossier-chiffres span { font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .dossier-chiffres strong { font-size: var(--pas-sous-titre); color: var(--encre); overflow-wrap: anywhere; }
 .dossier-chiffres small, .dossier-chiffres a { font-size: var(--pas-mention); color: var(--texte-secondaire); }
-.dossier-chiffres a { color: var(--marque-sombre); min-height: 30px; display: flex; align-items: center; }
+.dossier-chiffres a { color: var(--marque-sombre); min-height: var(--cible-tactile); display: flex; align-items: center; }
 .saisie-repere { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--trait); }
 .saisie-repere > span { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; color: var(--sur-marque); background: var(--marque); font-weight: 650; }
 .saisie-repere h2 { font-size: var(--pas-sous-titre); font-weight: 650; }
 .saisie-repere p { font-size: var(--pas-mention); color: var(--texte-secondaire); margin-top: 3px; }
-.saisie-bien input:not([type=checkbox]), .saisie-bien select { min-height: 42px; border-radius: 8px; background: var(--surface); }
+.saisie-bien input:not([type=checkbox]), .saisie-bien select { min-height: var(--cible-tactile); border-radius: 8px; background: var(--surface); }
 .dossier-location .rang-section { min-height: 68px; }
 .dossier-location .rang-section[aria-expanded=true] { background: color-mix(in srgb, var(--marque) 5%, var(--surface)); margin-bottom: 15px; }
 @media (max-width: 1199px) { .dossier-grille { grid-template-columns: minmax(0,1fr); } .dossier-reperes { position: static; grid-template-columns: repeat(2,minmax(0,1fr)); } .dossier-chiffres { grid-template-columns: repeat(2,minmax(0,1fr)); } }

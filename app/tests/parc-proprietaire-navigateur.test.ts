@@ -58,8 +58,10 @@ describe.skipIf(!chrome)("Biens et locations : l'immeuble, ses lots et le lot ch
     await page.getByRole("button", { name: "Libres, 1", exact: true }).click();
     const lots = page.getByRole("table").locator("button[data-lot]");
     expect(await lots.allTextContents()).toEqual(["Studio cour"]);
-    await lots.first().click();
     const fiche = page.locator("#fiche-bien");
+    // Sans autre clic : la fiche suit la liste filtrée, elle ne reste pas sur un lot loué que la liste ne montre plus.
+    await fiche.getByRole("heading", { name: "Studio cour", exact: true }).waitFor();
+    expect(await lots.first().getAttribute("aria-pressed")).toBe("true");
     expect(await fiche.getByRole("link", { name: "À compléter : Diagnostics" }).getAttribute("href")).toBe("/espace/fictif/parc/residence/lots/studio#diagnostics");
     expect(await fiche.getByRole("link", { name: "Créer une location" }).getAttribute("href")).toBe("/espace/fictif/parc/residence/lots/studio#contrats-lot");
     expect(await fiche.getByRole("link", { name: "Voir le bail" }).count()).toBe(0);

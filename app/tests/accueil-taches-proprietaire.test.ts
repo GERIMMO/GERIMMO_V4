@@ -314,4 +314,14 @@ describe("accueil : compte neuf et fin du tutoriel", () => {
     }
     expect(html).not.toContain("Voir les 3 autres tâches");
   });
+  it("une date limite du jour passe devant les demandes sans date, même reçue en dernier (audit du 31/12/2026)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-31T09:00:00Z"));
+    try {
+      m.verifications.mockResolvedValue(lecture([...Array.from({ length: 8 }, (_, i) => action(`Demande ${i + 1}`)), { ...action("Révision du loyer"), echeance: "2026-12-31" }]));
+      const html = await rendre();
+      expect(html.indexOf("Révision du loyer")).toBeGreaterThan(-1);
+      expect(html.indexOf("Révision du loyer")).toBeLessThan(html.indexOf("Demande 1"));
+      expect(html).toContain("À faire aujourd’hui");
+    } finally { vi.useRealTimers(); }
+  });
 });

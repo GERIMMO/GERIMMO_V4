@@ -610,7 +610,7 @@ export function FormulaireBien({
             defaultChecked={etat.valeurs ? etat.valeurs.copropriete === "on" : brouillonInitial ? brouillonInitial.champs.copropriete === "on" : bien?.copropriete}
             className="size-4"
           />
-          <Label htmlFor="bien-copro">En copropriété</Label>
+          <Label htmlFor="bien-copro" className="min-h-11">En copropriété</Label>
         </div>
         {/* Audit gestion du 29/09 : trois réponses, dont « non vérifiée » —
             une case décochée valait « hors zone tendue » pour un bien que

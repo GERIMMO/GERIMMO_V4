@@ -55,7 +55,7 @@ a.case:hover::before { box-shadow: 0 0 0 3px var(--palette-bleu-fond); }
 .grille > footer :is(a, button) { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-corps); text-decoration: underline; text-underline-offset: 4px; }
 .grille > footer button { color: var(--palette-bleu); font-weight: 600; }
 
-@media (max-width: 1099px) { .case { width: 34px; } }
+@media (max-width: 1099px) and (hover: hover) and (pointer: fine) { .case { width: 34px; } }
 /* Sans la place de douze colonnes, chaque locataire devient un bloc : son nom, ce qu'il doit, puis deux rangées de six mois. */
 @media (max-width: 899px) {
   .chiffres { padding: 16px; }

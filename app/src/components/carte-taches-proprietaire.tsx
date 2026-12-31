@@ -44,7 +44,7 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
   const reference = dateDeReference(aujourdhuiParis());
   const echeance = (date: string) => {
     const e = echeanceDeTache(date.slice(0, 10), reference);
-    return e && <small data-en-retard={e.enRetard}><time dateTime={date}>{e.texte}</time></small>;
+    return e && <small data-en-retard={e.enRetard} data-urgent={(!e.enRetard && e.jours <= 1) || undefined}><time dateTime={date}>{e.texte}</time></small>;
   };
   // Une ligne compte ce qu'elle représente : la ligne des loyers ses échéances, celle d'un incident ses demandes (P-20).
   const poids = (tache: TacheAccueil) => tache.poids ?? 1;
@@ -60,9 +60,9 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
         <summary className={styles.tache} data-signal-alerte={tache.taches.some(estAlerte) || undefined}>
           <span className={styles.icone} data-nature={tache.nature}><Icone size={18} aria-hidden="true" /></span>
           <span className={styles.contenu}><b>{titreAlerteLisible(titre)}</b>{!surAccueil && detail && <small>{detail}</small>}
-            {tache.echeance && (echeanceDeTache(tache.echeance.slice(0, 10), reference)?.enRetard
+            {tache.echeance && ((echeanceDeTache(tache.echeance.slice(0, 10), reference)?.jours ?? 2) <= 1
               ? echeance(tache.echeance)
-              : <small>Prochaine échéance : <time dateTime={tache.echeance}>{formaterDate(tache.echeance)}</time></small>)}
+              : !titre.includes(formaterDate(tache.echeance)) && <small>Prochaine échéance : <time dateTime={tache.echeance}>{formaterDate(tache.echeance)}</time></small>)}
           </span>
           <span className={styles.geste}>{!surAccueil && `Voir les ${tache.unite}`}<ChevronDown size={16} aria-hidden="true" /></span>
         </summary>

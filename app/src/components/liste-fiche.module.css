@@ -14,6 +14,7 @@
 .recherche:focus-within { border-color: var(--palette-bleu); box-shadow: 0 0 0 1px var(--palette-bleu); }
 .recherche > svg { flex: none; color: var(--texte-secondaire); }
 .recherche input { flex: 1; min-width: 0; min-height: var(--cible-tactile); padding: 0; border: 0; outline: 0; background: none; font-size: var(--pas-corps); }
+.page .recherche input:focus-visible { outline: none; }
 .recherche input::-webkit-search-cancel-button { appearance: none; }
 .recherche button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; }
 .trouves { flex: none; padding-inline-end: 10px; color: var(--texte-secondaire); font-size: var(--pas-appui); }
@@ -25,7 +26,7 @@
 .entete h2 a:hover, .enteteFiche h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .lien { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-appui); text-decoration: underline; text-underline-offset: 4px; }
 .filtres { display: inline-flex; padding: 3px; border-radius: 13px; background: var(--palette-panneau); box-shadow: inset 0 0 0 1px var(--filet); }
-.filtres button { min-height: calc(var(--cible-tactile) - 6px); padding: 0 13px; border-radius: 10px; font-size: var(--pas-appui); font-weight: 600; white-space: nowrap; }
+.filtres button { min-height: var(--cible-tactile); padding: 0 13px; border-radius: 10px; font-size: var(--pas-appui); font-weight: 600; white-space: nowrap; }
 .filtres button[aria-pressed="true"] { background: var(--carte); box-shadow: var(--ombre-1); }
 
 .tableau { width: 100%; border-collapse: collapse; font-size: var(--pas-corps); font-variant-numeric: tabular-nums; }
@@ -79,7 +80,7 @@
   .duo { gap: 12px; }
   .entete { min-height: 32px; margin-bottom: 4px; }
   .filtres { padding: 2px; border-radius: 9px; }
-  .filtres button { padding-inline: 11px; border-radius: 7px; font-weight: 500; }
+  .filtres button { min-height: calc(var(--cible-tactile) - 6px); padding-inline: 11px; border-radius: 7px; font-weight: 500; }
   .filtres button[aria-pressed="true"] { font-weight: 600; }
   .tableau thead th { padding-block: 5px; border-color: var(--filet); }
   .tableau :is(td, th[scope="row"]) { padding-block: 5px; line-height: 1.35; }

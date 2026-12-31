@@ -12,7 +12,7 @@ import { MARQUE } from "@/lib/marque";
 import { situerDetention } from "@/lib/dates-detention";
 import { Suspense } from "react";
 import listeFiche from "@/components/liste-fiche.module.css";
-import { finProche, jourLu, lireTermesDesBaux, loyerDuMois } from "@/lib/fiche-immeuble";
+import { finProche, jourLu, lireTermesDesBaux, loyerDuMois, seReconduit } from "@/lib/fiche-immeuble";
 import { totalLoyersDuParc } from "@/lib/locations-parc";
 import { chargerRetardsARelancer } from "@/lib/retards-a-relancer";
 import { baseEspace } from "@/lib/racine-espace";
@@ -70,8 +70,8 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
         .eq("organization_id", orgId).eq("etat", "actif").order("id").range(debut, fin),
       (m) => m.id
     ),
-    lireToutEnReponse<{ id: string; locataire_principal: string | null; etat: string; lot_id: string | null; date_debut: string | null; date_fin: string | null; loyer_hc: number | string | null; charges: number | string | null }>(
-      (debut, fin) => supabase.from("baux").select("id, locataire_principal, etat, lot_id, date_debut, date_fin, loyer_hc, charges", { count: "exact" })
+    lireToutEnReponse<{ id: string; locataire_principal: string | null; etat: string; type: string; meuble_etudiant: boolean | null; lot_id: string | null; date_debut: string | null; date_fin: string | null; loyer_hc: number | string | null; charges: number | string | null }>(
+      (debut, fin) => supabase.from("baux").select("id, locataire_principal, etat, type, meuble_etudiant, lot_id, date_debut, date_fin, loyer_hc, charges", { count: "exact" })
         .eq("organization_id", orgId).order("id").range(debut, fin),
       (b) => b.id
     ),
@@ -157,7 +157,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
     ),
   };
 
-  // Chez le propriétaire, le tableau dit où loge chaque locataire, si son loyer du mois est là et quand finit son bail
+  // Chez le propriétaire, le tableau dit où loge chaque locataire, si son loyer du mois est là et quand vient le terme de son bail
   // (maquette du 30/12/2026). Au-delà du plafond, les termes calculés par la base ne sont pas demandés un à un.
   const TERMES_MAX = 200;
   const mois = aujourdhui.slice(0, 7);
@@ -180,7 +180,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
     const bien = lot ? bienParId.get(lot.bien_id) : undefined, fin = termes.get(bail.id) ?? null;
     const loyer = loyerDuMois(bail.id, echeances, parBail);
     return { lot: lot ? (lot.nom === "Lot unique" && bien ? bien.nom : lot.nom) : "Logement archivé", bien: lot?.nom === "Lot unique" ? null : bien?.nom ?? null,
-      loyer, attendu: echeances !== null && (loyer.ton === "urgent" || loyer.ton === "attente"), fin: fin ? jourLu(fin) : null, finProche: finProche(fin, aujourdhui) };
+      loyer, attendu: echeances !== null && (loyer.ton === "urgent" || loyer.ton === "attente"), fin: fin ? jourLu(fin) : null, finProche: bail.etat === "preavis" || (!seReconduit(bail) && finProche(fin, aujourdhui)) };
   };
 
   const fiches: PersonneListe[] = (
@@ -248,7 +248,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
           moisCourt={MOIS_COURTS[Number(mois.slice(5, 7)) - 1]} choisie={choisie?.id ?? null}
           apercu={choisie && <Suspense key={choisie.id} fallback={<div className={listeFiche.carte} aria-hidden="true" style={{ minHeight: 420 }} />}>
             <ApercuPersonne supabase={supabase} orgId={orgId} base={base} personne={choisie} annee={Number(mois.slice(0, 4))}
-              bail={bailChoisi ? { id: bailChoisi.id, debut: bailChoisi.date_debut, fin: termes.get(bailChoisi.id) ?? null, loyer: totalLoyersDuParc([{ lot_id: "", loyer_hc: bailChoisi.loyer_hc, charges: bailChoisi.charges }], new Set([""])) } : null} />
+              bail={bailChoisi ? { id: bailChoisi.id, debut: bailChoisi.date_debut, fin: termes.get(bailChoisi.id) ?? null, reconduit: seReconduit(bailChoisi), loyer: totalLoyersDuParc([{ lot_id: "", loyer_hc: bailChoisi.loyer_hc, charges: bailChoisi.charges }], new Set([""])) } : null} />
           </Suspense>} />}
         creation={<FormulairePersonne compteId={user.id} orgId={orgId} lots={lotsRattachables} estBailleurDirect={role === "proprietaire_direct"} suiteBail={suiteBail} />}
       />

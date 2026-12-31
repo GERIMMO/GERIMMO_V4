@@ -22,7 +22,7 @@ import { InformationEnvoisProprietaire } from "@/components/information-envois-p
 import { lireEnvoisProposes } from "@/lib/envois-suspendus";
 import { piloteLimite } from "@/lib/perimetre-pilote";
 import { CarteTachesProprietaire } from "@/components/carte-taches-proprietaire";
-import { poidsDesActions, type TacheAccueil } from "@/lib/taches-accueil-proprietaire";
+import { poidsDesActions, trierParUrgence, urgenceTache, type TacheAccueil } from "@/lib/taches-accueil-proprietaire";
 import { autresTaches, compterTachesProprietaire, lirePreparationLocations, listerTachesAccueil } from "@/lib/compte-taches-proprietaire";
 import { ActionsRapidesIncident } from "@/components/actions-rapides-incident";
 import { chargerIncidentsVerifications } from "@/lib/incidents-verifications";
@@ -120,11 +120,11 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     contexte: null, lieu: null, echeance: null, href: `${base}/loyers`, geste: loyersAConfirmer > 0 ? "Vérifier les loyers" : "Voir les loyers", nature: "demande",
     poids: echeancesDues,
   });
-  const tachesAccueil = [...tachesPrioritaires, ...taches];
+  const tachesAccueil = [...tachesPrioritaires, ...trierParUrgence(taches, aujourdHui)];
   const clesAlertes = new Set([
     ...actions.map(action => action.cle),
     ...tachesPrioritaires.map(tache => tache.cle),
-    ...taches.filter(tache => tache.echeance && tache.echeance.slice(0, 10) < aujourdHui).map(tache => tache.cle),
+    ...taches.filter(tache => urgenceTache(tache, aujourdHui) !== "suite").map(tache => tache.cle),
   ]);
   // Le bien de chaque bail, pour situer un loyer : « Appartement 2 » existe dans plusieurs immeubles.
   const nomsBiens = !compteNeuf && rappels.dus.length > 0 ? new Map((await lireBiensAccueil(supabase, orgId) ?? []).map(b => [b.id, b.nom])) : new Map<string, string>();

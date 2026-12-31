@@ -47,7 +47,7 @@
 .quiet svg { flex-shrink:0; color:var(--texte-secondaire); }
 .directory { scroll-margin-top:20px; }
 .filters { display:flex; flex-wrap:wrap; gap:8px; padding:0 22px 12px; }
-.filters button { display:flex; align-items:center; gap:7px; padding:7px 12px; min-height:40px; border:1px solid var(--filet); border-radius:var(--rayon-bouton); background:var(--carte); color:var(--texte-secondaire); font-size:var(--pas-mention); cursor:pointer; }
+.filters button { display:flex; align-items:center; gap:7px; padding:7px 12px; min-height:var(--cible-tactile); border:1px solid var(--filet); border-radius:var(--rayon-bouton); background:var(--carte); color:var(--texte-secondaire); font-size:var(--pas-mention); cursor:pointer; }
 .filters button span { font-variant-numeric:tabular-nums; }
 .filters button[aria-pressed="true"] { background:var(--marque); border-color:var(--marque); color:var(--sur-marque); }
 .resultLine { display:flex; align-items:center; justify-content:space-between; padding:0 22px 12px; font-size:var(--pas-mention); color:var(--texte-secondaire); gap:10px; }
@@ -95,7 +95,7 @@
 .filters label { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:var(--pas-mention); color:var(--texte-secondaire); }
 .filters select { min-height:44px; max-width:100%; border:1px solid var(--filet-champ); border-radius:var(--rayon-champ); padding:8px 12px; background:var(--carte); color:var(--encre); font-size:var(--pas-appui); }
 .accountDetails { grid-column:1/-1; margin-left:51px; font-size:var(--pas-mention); color:var(--texte-secondaire); }
-.accountDetails summary { cursor:pointer; min-height:36px; padding-block:7px; width:fit-content; text-decoration:underline; text-underline-offset:3px; }
+.accountDetails summary { cursor:pointer; min-height:var(--cible-tactile); padding-block:7px; width:fit-content; text-decoration:underline; text-underline-offset:3px; }
 .accountDetails dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding-block:12px; }
 .accountDetails dt { font-weight:600; }
 .accountDetails dd { overflow-wrap:anywhere; margin-top:4px; }

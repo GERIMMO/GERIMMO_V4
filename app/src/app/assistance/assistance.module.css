@@ -64,7 +64,7 @@
 .reponse > p:first-child { font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .reponse > p:last-child { font-size: var(--pas-mention); line-height: 1.75; margin-top: 7px; white-space: pre-wrap; }
 .historique { margin-top: 13px; font-size: var(--pas-mention); }
-.historique summary { min-height: 40px; cursor: pointer; padding: 10px 0; }
+.historique summary { min-height: var(--cible-tactile); cursor: pointer; padding: 10px 0; }
 .historique li { border-left: 2px solid var(--filet); padding-left: 12px; margin-top: 12px; }
 .historique time { font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .historique p { margin-top: 6px; white-space: pre-wrap; line-height: 1.7; }
@@ -137,7 +137,7 @@
 @media (min-width: 1100px) {
  .pageIntegree .contenu[data-formulaire="true"], .pageIntegree .colonneSuivi, .pageIntegree .formulaire { grid-template-columns: minmax(0, 1fr); gap: 14px; }
  .pageIntegree .natures > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
- .pageIntegree .natures .nature { flex-direction: row; align-items: center; min-height: 40px; padding: 7px 10px; }
+ .pageIntegree .natures .nature { flex-direction: row; align-items: center; min-height: var(--cible-tactile); padding: 7px 10px; }
  .pageIntegree .nouvelle, .pageIntegree .suivi, .ideesIntegrees { padding: 15px 18px; }
  .pageIntegree .titreSection { margin-bottom: 12px; }
  .pageIntegree .titreSuivi { margin-bottom: 10px; }

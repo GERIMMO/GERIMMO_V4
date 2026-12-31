@@ -26,7 +26,7 @@
 .groupe > summary::-webkit-details-marker { display: none; }
 .groupe[open] > summary .geste svg { transform: rotate(180deg); }
 .lots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 16px; margin: 0 0 12px 46px; padding: 0; list-style: none; }
-.lots a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: 36px; padding-block: 6px; color: var(--marque); font-size: var(--pas-mention); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.lots a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: var(--cible-tactile); padding-block: 6px; color: var(--marque); font-size: var(--pas-mention); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .lots a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .lots small { color: var(--texte-secondaire); font-size: var(--pas-mention); font-weight: 400; }
 .carte [data-signal-alerte="true"] {
@@ -49,13 +49,13 @@
 /* Rouge : une priorité ou un retard. Ambre : une alerte ouverte. Bleu : le reste. */
 .carteAccueil :is(.liste > li > a.tache[data-signal-alerte="true"], .groupe:has(> summary[data-signal-alerte="true"])) { border-left-color: var(--palette-barre-attente); }
 .carteAccueil [data-signal-alerte="true"] > .icone { background: var(--warning-soft); color: var(--warning-soft-foreground); }
-.carteAccueil :is(.liste > li > a.tache, .groupe):has(.icone[data-type="prioritaire"], .icone[data-type="loyers"], [data-en-retard="true"]) { border-left-color: var(--destructive); }
+.carteAccueil :is(.liste > li > a.tache, .groupe):has(.icone[data-type="prioritaire"], .icone[data-type="loyers"], :is([data-en-retard="true"], [data-urgent])) { border-left-color: var(--destructive); }
 .carteAccueil :is(.icone[data-type="prioritaire"], .icone[data-type="loyers"]),
-.carteAccueil .tache:has([data-en-retard="true"]) > .icone { background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+.carteAccueil .tache:has(:is([data-en-retard="true"], [data-urgent])) > .icone { background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
 .carteAccueil .liste > li > a.tache .geste { justify-content: center; max-width: none; min-height: var(--cible-tactile); padding: 0 16px; border: 1px solid var(--filet-champ); border-radius: 11px; }
 .carteAccueil .liste > li > a.tache:hover .geste { border-color: var(--marque); }
 .carteAccueil .liste > li > a.tache .geste svg { display: none; }
-.carteAccueil .liste > li > a.tache:has(.icone[data-type="prioritaire"], .icone[data-type="loyers"], [data-en-retard="true"]) .geste { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
+.carteAccueil .liste > li > a.tache:has(.icone[data-type="prioritaire"], .icone[data-type="loyers"], :is([data-en-retard="true"], [data-urgent])) .geste { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
 .carteAccueil .contenu b { font-size: var(--pas-corps); font-weight: 700; line-height: 1.35; }
 .carteAccueil .contenu small { margin-top: 1px; }
 .carteAccueil .lots, .carteAccueil .detailGroupe { margin-inline: 14px; }
@@ -113,7 +113,7 @@
   .compteur { min-width: 0; }
 }
 
-.contenu small[data-en-retard="true"] { color:var(--destructive-soft-foreground); font-weight:600; }
+.contenu small:is([data-en-retard="true"], [data-urgent]) { color:var(--destructive-soft-foreground); font-weight:600; }
 
 /* Deuxième relecture de la M7 (03/12/2026) : dans un écran « texte-lisible » (accueil du propriétaire), aucun texte de la
    carte sous 16 px ; les titres gardent leur taille. */

@@ -7,7 +7,7 @@ const params = new URLSearchParams(location.search);
 const base = "/espace/fictif";
 const chambres = [{ id: "ambre" }, { id: "jade" }, { id: "azur" }];
 const bail = (id: string, locataire: string, ton: "bon" | "urgent" = "bon"): LotDuParc["baux"][number] => ({
-  id, personneId: `personne-${id}`, locataire, depuis: "15 juin 2025", type: "Location vide", loyer: 900, depot: 860, fin: "14 juin 2028",
+  id, personneId: `personne-${id}`, locataire, depuis: "15 juin 2025", type: "Location vide", loyer: 900, depot: 860, fin: "14 juin 2028", reconduit: true,
   loyerDuMois: ton === "bon" ? { texte: "Reçu", ton } : { texte: "Attendu", ton }, revision: { texte: "Le 15 juin 2027", ton: "neutre" },
 });
 const lot = (id: string, nom: string, etat: string, reste: Partial<LotDuParc> = {}): LotDuParc => ({

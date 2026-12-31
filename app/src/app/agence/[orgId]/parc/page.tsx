@@ -236,7 +236,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
       id: bienChoisi.id, nom: bienChoisi.nom, href: adresseDuBien,
       lots: bienChoisi.lotsVisibles.map(lot => {
         const baux = bauxDuBien.filter(bail => bail.lot_id === lot.id);
-        const fins = baux.map(bail => ({ id: bail.id, etat: bail.etat, fin: reperes.get(bail.id)?.fin ?? null }));
+        const fins = baux.map(bail => ({ id: bail.id, etat: bail.etat, fin: reperes.get(bail.id)?.fin ?? null, reconduit: reperes.get(bail.id)?.reconduit ?? true }));
         const prochaineFin = fins.flatMap(b => b.fin ? [b.fin] : []).sort()[0];
         const enPreparation = (brouillons ?? []).filter(bail => bail.lot_id === lot.id);
         return {
@@ -253,7 +253,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
               id: bail.id, personneId: bail.locataire_principal, locataire: [personne?.prenom, personne?.nom].filter(Boolean).join(" ") || "Locataire",
               depuis: bail.date_debut ? jourLu(bail.date_debut, "long") : null, type: libelleTypeBail(bail.type), loyer: totalLoyersDuParc([bail], idsLots),
               loyerDuMois: loyerDuMois(bail.id, lignesMois, retards), depot: bail.depot_garantie === null ? null : Number(bail.depot_garantie),
-              fin: repere?.fin ? jourLu(repere.fin) : null, revision: repere?.revision ?? null,
+              fin: repere?.fin ? jourLu(repere.fin) : null, reconduit: repere?.reconduit ?? true, revision: repere?.revision ?? null,
             };
           }),
         };

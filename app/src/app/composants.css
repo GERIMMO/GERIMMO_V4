@@ -154,7 +154,7 @@ body.theme-thira,
 .theme-thira .coquille-compte:hover { background: var(--nuit-menu-actif); }
 .theme-thira .coquille-compte > svg { flex: none; width: 18px; height: 18px; margin-left: auto; }
 .coquille-compte-initiales { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 1px solid var(--champagne-vif); border-radius: 50%; background: var(--nuit-menu); color: var(--palette-blanc); font-size: var(--pas-mention); font-weight: 700; }
-.theme-thira .coquille-essai { justify-content: center; margin-bottom: 10px; padding: 0 8px; min-height: var(--cible-tactile); background: transparent; color: var(--sur-nuit-doux); border-radius: var(--rayon-bouton); font-size: var(--pas-mention); }
+.theme-thira .coquille-essai { justify-content: center; margin-bottom: 10px; padding: 0 8px; min-height: var(--cible-tactile); background: color-mix(in srgb, var(--nuit-menu) 88%, transparent); color: var(--sur-nuit-doux); border-radius: var(--rayon-bouton); font-size: var(--pas-mention); }
 .theme-thira .coquille-essai b { color: var(--palette-blanc); }
 .theme-thira .coquille-essai.termine b { color: var(--palette-or-vif); }
 .theme-thira .coquille-essai:hover { background: var(--nuit-menu-survol); color: var(--palette-blanc); }
@@ -823,7 +823,7 @@ body:has(.espace-proprietaire) .tiroir:has(.coquille-menu) :is(a, button, select
 .patrimoine-pastille:hover { border-color: var(--encre); }
 .patrimoine-pastille[aria-current] { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
 @media print { .patrimoine-contexte { display: none; } }
-.patrimoine-indisponible { color: var(--warning-soft-foreground); text-decoration: underline; text-underline-offset: 3px; min-height: 36px; display: inline-flex; align-items: center; }
+.patrimoine-indisponible { color: var(--warning-soft-foreground); text-decoration: underline; text-underline-offset: 3px; min-height: var(--cible-tactile); display: inline-flex; align-items: center; }
 
 /* Cadre propriétaire : une carte respire (22 px), une barre de filtres un peu moins. */
 .espace-proprietaire :is(.loc-carte,[data-slot="card"],.dossier-panneau,.colonne-liste-split,.colonne-liste,.historique-carte,.carte-rubrique) { border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
@@ -1281,7 +1281,7 @@ body.theme-thira :is(input, select, textarea, button, a, summary, [tabindex]:not
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: var(--cible-tactile);
   padding: 6px 12px;
   border-radius: var(--rayon-bouton);
   background: var(--palette-blanc);
@@ -1334,7 +1334,7 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
   .theme-thira .loc-late :is(.loc-menu, .loc-menu > div) { display: flex; flex-direction: column; gap: 2px; }
   .theme-thira .coquille-late :is(.coquille-groupe, .coquille-groupe > div), .theme-thira .loc-late .loc-menu > div { flex: 0 1 auto; min-height: 0; }
   .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) { padding-block: 6px; min-height: 0; }
-  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a { flex: 0 1 42px; min-height: 26px; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a { flex: 0 1 max(42px, var(--cible-tactile)); min-height: 26px; }
   /* L'accent de « À faire » dépasse une ligne de hauteur 1. */
   .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) .lib { line-height: 1.35; }
   .theme-thira .coquille-late .coquille-groupe { margin-top: 6px; padding-top: 8px; }
@@ -1344,7 +1344,7 @@ html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top
   .theme-thira .coquille-late .coquille-marque { min-height: 0; padding: clamp(8px, 2dvh, 20px) 20px clamp(4px, 1dvh, 10px); }
   .theme-thira .coquille-late .coquille-marque .marque-gerimmo { width: clamp(76px, 15dvh, 132px); }
   .theme-thira .coquille-pied { padding: 0 14px clamp(8px, 1.6dvh, 16px); }
-  .theme-thira .coquille-late .coquille-essai { min-height: 28px; margin-bottom: 4px; }
+  .theme-thira .coquille-late .coquille-essai { margin-bottom: 4px; }
   .theme-thira .coquille-late .coquille-compte { min-height: clamp(42px, 6.4dvh, 54px); padding-block: 4px; }
   .theme-thira .coquille-late .coquille-compte-initiales { width: 34px; height: 34px; }
 }

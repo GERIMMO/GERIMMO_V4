@@ -11,7 +11,7 @@ import type { PersonneListe } from "./liste-personnes";
 import styles from "./annuaire-personnes.module.css";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 
-// Personnes du propriétaire, d'après la maquette validée le 30/12/2026 : le tableau à gauche (logement, loyer du mois, fin
+// Personnes du propriétaire, d'après la maquette validée le 30/12/2026 : le tableau à gauche (logement, loyer du mois, terme
 // du bail), la fiche en bref à droite. « Locataires » et « Autres » se partagent toutes les fiches : aucune ne
 // tombe entre deux filtres (audit #264, FL-09).
 const estLocataire = (p: PersonneListe) => p.roles.some(r => r.libelle === "Locataire");
@@ -44,6 +44,8 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible, rolesIl
     || correspond(recherche, p.nom, p.prenom, p.location?.lot, p.location?.bien));
   const visibles = correspondantes.filter(FILTRES.find(f => f.id === filtreCourant)!.garder);
   const lignes = tout ? visibles : visibles.filter((p, i) => i < LIGNES_VISIBLES || p.id === choisie);
+  // Une fiche hors de la liste affichée se referme : « Écrire » ne doit jamais viser quelqu'un que la liste ne montre pas.
+  const ficheHorsListe = choisie !== null && !enCours && !visibles.some(p => p.id === choisie);
   function reinitialiser() { setRecherche(""); setFiltre("toutes"); }
   /** À côté du tableau (grand écran), la ligne ouvre la fiche en bref ; ailleurs, le lien mène à la fiche entière. */
   function ouvrir(evenement: MouseEvent, id: string) {
@@ -78,8 +80,8 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible, rolesIl
       <div id={`${uid}-liste`}>
         {visibles.length === 0 ? <p className={commun.vide}>Aucune fiche dans cette sélection. <button type="button" onClick={reinitialiser}>Afficher toutes les fiches</button></p>
           : <table className={`${commun.tableau} ${styles.tableau}`} aria-busy={enCours}>
-            <caption className="sr-only">Vos fiches : logement, loyer du mois et fin du bail</caption>
-            <thead><tr><th scope="col">Personne</th><th scope="col">Logement</th><th scope="col">Loyer{moisCourt && ` ${moisCourt}`}</th><th scope="col">Fin de bail</th></tr></thead>
+            <caption className="sr-only">Vos fiches : logement, loyer du mois et terme du bail</caption>
+            <thead><tr><th scope="col">Personne</th><th scope="col">Logement</th><th scope="col">Loyer{moisCourt && ` ${moisCourt}`}</th><th scope="col">Terme du bail</th></tr></thead>
             <tbody>{lignes.map(p => {
               const nom = nomComplet(p), nonLus = p.messagesNonLus ?? 0;
               const role = p.location ? null : p.roles.map(r => r.libelle).join(", ") || "Sans bail en cours";
@@ -100,6 +102,9 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible, rolesIl
       {lignes.length < visibles.length && <button type="button" className={styles.toutes} onClick={() => montrerTout(true)}>Voir les {visibles.length} fiches</button>}
       <p className={styles.note}><Info size={16} aria-hidden="true" />« Locataires » compte les baux en cours. Un bail en préparation, un garant ou un propriétaire se trouve dans « Autres ».</p>
     </section>
-    <div className={styles.apercu} data-attente={enCours || undefined}>{apercu}</div>
+    <div className={styles.apercu} data-attente={enCours || undefined}>{!ficheHorsListe ? apercu : visibles.length > 0 && <section className={commun.carte} aria-label="Aucune fiche ouverte">
+      <p className={commun.vide}>Choisissez une personne dans la liste pour ouvrir sa fiche.</p>
+      <div className={commun.gestes}><Link href={`${base}/personnes/${visibles[0].id}`} onClick={e => ouvrir(e, visibles[0].id)}>Ouvrir {nomComplet(visibles[0])}</Link></div>
+    </section>}</div>
   </div></div>;
 }

@@ -20,7 +20,7 @@ import styles from "./parc-proprietaire.module.css";
 type Lecture = { texte: string; ton: Ton };
 export type BailDuLot = {
   id: string; personneId: string | null; locataire: string; depuis: string | null; type: string;
-  loyer: number | null; loyerDuMois: Lecture; depot: number | null; fin: string | null; revision: Lecture | null;
+  loyer: number | null; loyerDuMois: Lecture; depot: number | null; fin: string | null; reconduit: boolean; revision: Lecture | null;
 };
 export type LotDuParc = {
   id: string; nom: string; etat: string; type: string; href: string;
@@ -104,7 +104,8 @@ function LotsDeLImmeuble({ base, immeuble, moisNomme }: { base: string; immeuble
   const [choisi, choisir] = useState(() => (lots.find(l => l.lecture.ton === "urgent") ?? lots.find(l => l.lecture.ton === "attente") ?? lots[0])?.id ?? null);
   const fiche = useRef<HTMLElement>(null);
   const visibles = lots.filter(l => garder(filtre, l.etat));
-  const lot = lots.find(l => l.id === choisi) ?? null;
+  // La fiche montre toujours un lot de la liste affichée : filtrer sur « Libres » ne laisse pas la fiche d'un lot loué.
+  const lot = visibles.find(l => l.id === choisi) ?? visibles[0] ?? null;
   const ouvrir = (id: string) => {
     choisir(id);
     // Sous le tableau (téléphone, tablette), la fiche se choisit hors de vue : on y mène. À côté, le focus reste où il est.
@@ -125,9 +126,9 @@ function LotsDeLImmeuble({ base, immeuble, moisNomme }: { base: string; immeuble
           : visibles.length === 0 ? <p className={commun.vide}>{filtre === "libres" ? "Aucun lot libre dans cet immeuble." : "Aucun lot loué dans cet immeuble."}</p>
           : <table className={`${commun.tableau} ${styles.lots}`}>
             <caption className="sr-only">Lots : {immeuble.nom}. Choisir un lot affiche son détail.</caption>
-            <thead><tr><th scope="col">Lot</th><th scope="col">Locataire</th><th scope="col">Loyer</th><th scope="col">Fin de bail</th><th scope="col">État</th></tr></thead>
-            <tbody>{visibles.map(l => <tr key={l.id} data-choisi={l.id === choisi || undefined}>
-              <th scope="row"><button type="button" data-lot={l.id} aria-pressed={l.id === choisi} aria-controls="fiche-bien" onClick={() => ouvrir(l.id)}>{l.nom}</button>{l.type && <small>{l.type}</small>}<small className={commun.quiTelephone}>{nomsLocataires(l)}</small></th>
+            <thead><tr><th scope="col">Lot</th><th scope="col">Locataire</th><th scope="col">Loyer</th><th scope="col">Terme du bail</th><th scope="col">État</th></tr></thead>
+            <tbody>{visibles.map(l => <tr key={l.id} data-choisi={l.id === lot?.id || undefined}>
+              <th scope="row"><button type="button" data-lot={l.id} aria-pressed={l.id === lot?.id} aria-controls="fiche-bien" onClick={() => ouvrir(l.id)}>{l.nom}</button>{l.type && <small>{l.type}</small>}<small className={commun.quiTelephone}>{nomsLocataires(l)}</small></th>
               <td>{nomsLocataires(l)}</td>
               <td>{l.loyer === null ? "Non lu" : l.loyer > 0 ? eurCourt(l.loyer) : ""}</td>
               <td>{l.fin}</td>
@@ -163,7 +164,7 @@ function FicheLot({ base, lot, immeuble, moisNomme, idTitre }: { base: string; l
     </header>
     {lot.baux.map(bail => <div key={bail.id} className={styles.locataire}>
       <span aria-hidden="true">{initiales(bail.locataire)}</span>
-      <div><b>{bail.locataire}</b><small>{seul || !bail.fin ? (bail.depuis ? `Locataire depuis le ${bail.depuis}` : "Bail en cours") : `Jusqu’au ${bail.fin}`}</small></div>
+      <div><b>{bail.locataire}</b><small>{seul || !bail.fin ? (bail.depuis ? `Locataire depuis le ${bail.depuis}` : "Bail en cours") : `${bail.reconduit ? "Terme le" : "Jusqu’au"} ${bail.fin}`}</small></div>
       {bail.personneId && <Link href={`${base}/messages?personne=${bail.personneId}`} aria-label={`Écrire à ${bail.locataire}`}>Écrire</Link>}
     </div>)}
     {seul && <dl className={commun.reperes}>
@@ -171,7 +172,7 @@ function FicheLot({ base, lot, immeuble, moisNomme, idTitre }: { base: string; l
       <div><dt>Loyer {moisNomme}</dt><dd data-ton={seul.loyerDuMois.ton}>{seul.loyerDuMois.texte}</dd></div>
       <div><dt>Dépôt de garantie</dt><dd>{seul.depot === null ? "Non renseigné" : eurCourt(seul.depot)}</dd></div>
       <div><dt>Bail</dt><dd>{seul.type}</dd></div>
-      <div><dt>Fin de bail</dt><dd>{seul.fin ?? "Non calculée"}</dd></div>
+      <div><dt>{seul.reconduit ? "Terme du bail" : "Fin de bail"}</dt><dd>{!seul.fin ? "Non calculé" : seul.reconduit ? `${seul.fin}, reconduit sauf congé` : seul.fin}</dd></div>
       <div><dt>Révision du loyer</dt><dd data-ton={seul.revision?.ton}>{seul.revision?.texte ?? "Non lue"}</dd></div>
     </dl>}
     {lot.baux.length > 1 && <dl className={commun.reperes}>

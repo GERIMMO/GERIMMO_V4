@@ -71,7 +71,7 @@
 .textLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 .teamInbox { border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); overflow: hidden; }
 .teamFilters { display: flex; gap: 8px; padding: 10px 14px; background: var(--filet-leger); border-bottom: 1px solid var(--filet); }
-.teamFilters button { display: flex; align-items: center; gap: 7px; border-radius: var(--rayon-bouton); padding: 7px 10px; min-height: 40px; font-size: var(--pas-mention); color: var(--texte-secondaire); cursor: pointer; }
+.teamFilters button { display: flex; align-items: center; gap: 7px; border-radius: var(--rayon-bouton); padding: 7px 10px; min-height: var(--cible-tactile); font-size: var(--pas-mention); color: var(--texte-secondaire); cursor: pointer; }
 .teamFilters button span { font-size: var(--pas-mention); min-width: 20px; text-align: center; padding: 1px 5px; border-radius: 6px; background: color-mix(in srgb, var(--encre) 8%, transparent); font-variant-numeric: tabular-nums; }
 .teamFilters button[aria-pressed="true"] { color: var(--sur-marque); background: var(--marque); }
 .teamFilters button[aria-pressed="true"] span { background: color-mix(in srgb, var(--sur-marque) 18%, transparent); }

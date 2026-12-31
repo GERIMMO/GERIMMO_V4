@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { etatDuLot, etatRevision, immeubleEnRegle, jourLu, lireReperesDesBaux, loyerDuMois, typeDuLot, type BailDImmeuble } from "@/lib/fiche-immeuble";
+import { etatDuLot, etatRevision, immeubleEnRegle, jourLu, lireReperesDesBaux, loyerDuMois, seReconduit, typeDuLot, type BailDImmeuble } from "@/lib/fiche-immeuble";
 import type { TacheAccueil } from "@/lib/taches-accueil-proprietaire";
 
 // Biens et locations (maquette validée le 30/12/2026) : chaque mot de l'écran vient d'une règle déjà en service.
@@ -7,13 +7,25 @@ const JOUR = "2026-12-30";
 const bail = (reste: Partial<BailDImmeuble> = {}): BailDImmeuble => ({ id: "b", etat: "actif", type: "nu", date_debut: "2025-06-15", date_fin: null, revision_irl: true, ...reste });
 
 describe("l'état d'un lot en un mot", () => {
-  const lire = (reste: Partial<Parameters<typeof etatDuLot>[0]> = {}) => etatDuLot({ etat: "loue", baux: [{ id: "b", etat: "actif", fin: "2028-06-14" }], retards: new Map(), jour: JOUR, ...reste });
+  const lire = (reste: Partial<Parameters<typeof etatDuLot>[0]> = {}) => etatDuLot({ etat: "loue", baux: [{ id: "b", etat: "actif", fin: "2028-06-14", reconduit: true }], retards: new Map(), jour: JOUR, ...reste });
   it("l'impayé passe avant le départ, le départ avant la fin de bail", () => {
     expect(lire()).toEqual({ texte: "À jour", ton: "bon" });
     expect(lire({ etat: "preavis", retards: new Map([["b", 1]]) }).texte).toBe("Loyer attendu");
     expect(lire({ etat: "preavis" }).texte).toBe("Départ prévu");
-    expect(lire({ baux: [{ id: "b", etat: "actif", fin: "2027-01-12" }] }).texte).toBe("Fin de bail");
-    expect(lire({ baux: [{ id: "b", etat: "actif", fin: "2027-03-01" }] }).texte).toBe("À jour");
+    expect(lire({ baux: [{ id: "b", etat: "actif", fin: "2027-01-12", reconduit: false }] }).texte).toBe("Fin de bail");
+    expect(lire({ baux: [{ id: "b", etat: "actif", fin: "2027-03-01", reconduit: false }] }).texte).toBe("À jour");
+  });
+  it("un bail qui se reconduit n'est jamais « Fin de bail », même à douze jours de son terme (audit du 31/12/2026)", () => {
+    expect(lire({ baux: [{ id: "b", etat: "actif", fin: "2027-01-12", reconduit: true }] })).toEqual({ texte: "À jour", ton: "bon" });
+    expect(seReconduit(bail())).toBe(true);
+    expect(seReconduit(bail({ type: "meuble" }))).toBe(true);
+    expect(seReconduit(bail({ type: "colocation", meuble_etudiant: false }))).toBe(true);
+    // Il finit : congé enregistré, date de fin inscrite, bail étudiant de neuf mois.
+    expect(seReconduit(bail({ etat: "preavis" }))).toBe(false);
+    expect(seReconduit(bail({ date_fin: "2027-01-31" }))).toBe(false);
+    expect(seReconduit(bail({ type: "meuble", meuble_etudiant: true }))).toBe(false);
+    // La mention étudiante n'existe pas en location vide : elle n'y change rien.
+    expect(seReconduit(bail({ meuble_etudiant: true }))).toBe(true);
   });
   it("des loyers illisibles ne deviennent jamais « À jour », un lot sans bail n'est « Libre » que s'il est disponible", () => {
     expect(lire({ retards: null })).toEqual({ texte: "Loyers non lus", ton: "attente" });
@@ -58,7 +70,7 @@ describe("le terme de chaque bail", () => {
   });
   it("sans les révisions enregistrées, aucune révision n'est annoncée", async () => {
     const lus = await lireReperesDesBaux(base(() => ({ data: null, error: null }), { data: null, error: { message: "panne" }, count: null }), "org", [{ ...bail(), classeDpe: null }], JOUR);
-    expect(lus.get("b")).toEqual({ fin: null, revision: null });
+    expect(lus.get("b")).toEqual({ fin: null, reconduit: true, revision: null });
   });
 });
 

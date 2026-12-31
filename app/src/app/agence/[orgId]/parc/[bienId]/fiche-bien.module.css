@@ -11,7 +11,7 @@
 .locationResume strong { font-size:var(--pas-mention);font-weight:600;color:var(--encre); }
 .locationResume span { font-size:var(--pas-mention);color:var(--texte-secondaire);line-height:1.5; }
 .accesLocation { display:flex;flex-wrap:wrap;gap:4px 14px; }
-.accesLocation a { min-height:36px;display:inline-flex;align-items:center;color:var(--marque);font-size:var(--pas-mention);font-weight:600;text-decoration:underline;text-underline-offset:3px; }
+.accesLocation a { min-height:var(--cible-tactile);display:inline-flex;align-items:center;color:var(--marque);font-size:var(--pas-mention);font-weight:600;text-decoration:underline;text-underline-offset:3px; }
 .optionsLot { padding-left:8px; }
 .optionsLot > summary { width:fit-content;min-height:32px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:var(--pas-mention);color:var(--texte-secondaire); }
 .optionsLot > summary::after { content:'⌄'; }

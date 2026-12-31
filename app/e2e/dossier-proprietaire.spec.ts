@@ -282,6 +282,13 @@ test('propriétaire : fiches et liste des personnes d’un bail de chambre en pr
     await expect(filtre('Autres')).toHaveText('Autres, 1');
     await expect(ligne(`Coloc${suffixe}`)).toHaveCount(0);
     await expect(ligne(`Garant${suffixe}`)).toBeVisible();
+    // La fiche à droite ne reste pas sur une personne que la liste ne montre plus (audit du 31/12/2026).
+    if ((page.viewportSize()?.width ?? 0) >= 960) {
+      await expect(page.getByText('Choisissez une personne dans la liste pour ouvrir sa fiche.')).toBeVisible();
+      await expect(page.locator('#apercu-personne-titre')).toHaveCount(0);
+      await page.getByRole('link', { name: new RegExp(`^Ouvrir .*Garant${suffixe}`) }).click();
+      await expect(page.locator('#apercu-personne-titre')).toContainText(`Garant${suffixe}`);
+    }
     expect(await debordementHorizontal(page)).toBe(0);
   } finally {
     await db.query('delete from public.bail_personnes where bail_id=$1 and organization_id=$2', [bailId, ORG]);

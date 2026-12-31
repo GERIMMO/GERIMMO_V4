@@ -328,29 +328,24 @@ describe("rentabilité locative : rien de prérempli (Q123)", () => {
     }
   }
 
-  it("au départ : champs chiffrés vides, sans crédit sélectionné et aucun rendement affiché", async () => {
+  it("au départ : champs vides, financement non choisi, aucune rentabilité, et le message dit ce qui manque", async () => {
     const i = await demarrer(CalculateurRentabilite);
-    toutEstVide(i, []);
-    expect(segments(i, "rt-credit")?.props.valeur).toBe("aucun");
+    toutEstVide(i, ["rt-credit"]);
     expect(champ(i, "rt-prix")?.props.placeholder).toMatch(/^Ex\. 150\s000$/);
     expect(champ(i, "rt-loyer")?.props.placeholder).toBe("Ex. 750");
-    // Les champs du crédit restent masqués tant que le mode sans crédit est sélectionné.
+    // Les champs du crédit n'apparaissent qu'une fois le financement choisi.
     expect(champ(i, "rt-montant")).toBeUndefined();
     expect(pastille(i)).toBe("À compléter");
     expect(valeurDe(i, "rt-nette")).toBeUndefined();
     expect(texte(parTestId(i, "rt-manque")?.props.children)).toBe(
-      "Renseignez le prix d’achat, les frais d’acquisition, les travaux, le loyer mensuel, le nombre de mois sans locataire par an, les charges non récupérables, la taxe foncière, l’assurance propriétaire non occupant et les frais de gestion."
+      "Renseignez le prix d’achat, les frais d’acquisition, les travaux, le loyer mensuel, le nombre de mois sans locataire par an, les charges non récupérables, la taxe foncière, l’assurance propriétaire non occupant, les frais de gestion et le financement."
     );
   });
 
   it("saisi, l'exemple donne brute 5,29 %, nette 4,08 %, cash-flow −350,44 € ; le crédit attend ses trois champs", async () => {
     const i = await demarrer(CalculateurRentabilite);
     await saisirExemple(i);
-    expect(parTestId(i, "rt-manque")).toBeUndefined();
-    expect(pastille(i)).toBe("Sans crédit");
-    expect(valeurDe(i, "rt-brute")).toMatch(/^5,29\s%$/);
-    expect(valeurDe(i, "rt-nette")).toMatch(/^4,08\s%$/);
-    expect(valeurDe(i, "rt-cashflow")).toBeUndefined();
+    expect(texte(parTestId(i, "rt-manque")?.props.children)).toBe("Renseignez le financement.");
     await cocher(i, "rt-credit", "calcul");
     for (const id of ["rt-montant", "rt-taux", "rt-duree"]) expect(champ(i, id)?.props.valeur, id).toBe("");
     expect(champ(i, "rt-montant")?.props.placeholder).toMatch(/^Ex\. 160\s000$/);
@@ -364,7 +359,7 @@ describe("rentabilité locative : rien de prérempli (Q123)", () => {
     expect(valeurDe(i, "rt-cashflow")).toMatch(/^-350,44\s€$/);
   });
 
-  it("le groupe « Le financement » permet de remplacer le choix initial sans crédit", async () => {
+  it("le groupe s'intitule « Le financement » (le choix est requis : il n'est plus « facultatif »)", async () => {
     const i = await demarrer(CalculateurRentabilite);
     const legendes = tous(i)
       .filter((e) => e.type === Groupe)

@@ -53,9 +53,9 @@ function manquesMensualite(mensualite: string): string[] {
 
 export function CalculateurRentabilite() {
   // Décision du dirigeant du 25/11/2026 pour l'outil IRL (Q100), appliquée ici (Q123) : AUCUN champ ne démarre avec une
-  // valeur chiffrée. L’exemple (prix de 150 000 €, loyer de 750 €, crédit de 160 000 € à 3,5 % sur 20 ans…) était posé dans les
+  // valeur. L'exemple (prix de 150 000 €, loyer de 750 €, crédit de 160 000 € à 3,5 % sur 20 ans…) était posé dans les
   // champs, et les rentabilités s'affichaient sans rien saisir. Il n'est plus qu'un texte indicatif ; le résultat attend
-  // chaque champ chiffré (0 pour un montant nul).
+  // chaque champ (0 pour un montant nul) et le choix du financement, et un message dit ce qui manque.
   const e = EXEMPLE_RENTABILITE;
   const c = e.credit.mode === "calcul" ? e.credit : { montant: 0, tauxAnnuel: 0, dureeAnnees: 0 };
   const [prix, setPrix] = useState("");
@@ -67,7 +67,7 @@ export function CalculateurRentabilite() {
   const [pno, setPno] = useState("");
   const [gestion, setGestion] = useState("");
   const [vacance, setVacance] = useState("");
-  const [modeCredit, setModeCredit] = useState<Credit["mode"]>("aucun");
+  const [modeCredit, setModeCredit] = useState<Credit["mode"] | null>(null);
   const [montant, setMontant] = useState("");
   const [taux, setTaux] = useState("");
   const [duree, setDuree] = useState("");
@@ -85,6 +85,7 @@ export function CalculateurRentabilite() {
       [pno, "l’assurance propriétaire non occupant"],
       [gestion, "les frais de gestion"],
     ]),
+    ...(modeCredit ? [] : ["le financement"]),
     ...(modeCredit === "calcul" ? manquesCredit(montant, taux, duree) : []),
     ...(modeCredit === "mensualite" ? manquesMensualite(mensualite) : []),
   ];

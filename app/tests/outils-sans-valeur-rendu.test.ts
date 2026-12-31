@@ -44,7 +44,7 @@ const OUTILS = [
     // SP-01 (audit Codex du 02/12/2026) : 2 332,80 € au taux social de la location meublée (18,6 %), 2 265,60 € avant.
     absents: [/2 332,80/, /2 265,60/, /554,29/, /Micro-BIC, le détail/],
     // SP-01 : l'année des revenus n'est pas une donnée mais le jeu de paramètres fiscaux appliqué ; elle part sur la plus
-    // récente vérifiée (consigne de correction de l'audit).
+    // récente vérifiée (consigne de correction de l'audit), seule exception à « aucun bouton radio coché ».
     cochesAdmis: [{ nom: "lmnp-annee", valeur: "2026" }],
   },
   {
@@ -52,7 +52,6 @@ const OUTILS = [
     composant: CalculateurRentabilite,
     exemples: { "rt-prix": "Ex. 150 000", "rt-loyer": "Ex. 750", "rt-vacance": "Ex. 1" },
     absents: [/5,29/, /4,08/, /-350,44/],
-    cochesAdmis: [{ nom: "rt-credit", valeur: "aucun" }],
   },
 ];
 
@@ -60,7 +59,7 @@ describe.each(OUTILS)("$nom : la page arrive vide (Q123)", ({ composant, exemple
   const html = rendre(composant);
   const t = texte(html).replace(/[\u00a0\u202f]/g, " ");
 
-  it("les champs sont vides et seuls les boutons radio prévus sont cochés", () => {
+  it("aucun champ ne porte de valeur, aucun bouton radio n'est coché, aucune liste n'a de choix fait", () => {
     const champs = champsTexte(html);
     expect(champs.length).toBeGreaterThan(1);
     for (const balise of champs) expect(balise, idDe(balise)).toMatch(/\bvalue=""/);

@@ -11,7 +11,11 @@ alter table public.lots add column if not exists type_lot text
  check (type_lot in ('logement','cave','parking_garage','local','autre'));
 update public.lots l set type_lot=public.nature_lot_du_bien(b.type) from public.biens b
  where b.id=l.bien_id and b.organization_id=l.organization_id and l.type_lot is null;
+-- `lots_coherence_bail` est différé : sur une base qui a déjà des lots, ses contrôles en attente de la mise à jour ci-dessus
+-- interdiraient de modifier la table dans la même transaction. On les fait passer maintenant, puis on rend le différé.
+set constraints public.lots_coherence_bail immediate;
 alter table public.lots alter column type_lot set not null;
+set constraints public.lots_coherence_bail deferred;
 
 create or replace function public.garder_type_lot()
 returns trigger language plpgsql security invoker set search_path='' as $$

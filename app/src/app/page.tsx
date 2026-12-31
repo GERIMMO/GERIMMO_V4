@@ -124,7 +124,8 @@ export default async function PageVitrine() {
         <section id="fonctionnalites" className="public-section public-section-blanche">
           <div className="public-conteneur">
             <div className="public-titre-section"><div><p className="eyebrow">Votre gestion, au même endroit</p><h2>Moins de recherches.<br />Plus de clarté.</h2></div><p>Chaque information reste liée au bon logement. Vous savez où en est votre location et quelle est la prochaine action.</p></div>
-            <div className="public-fonctions">
+            {/* Sur téléphone, les quatre fonctions défilent de côté : tabIndex pour qui fait défiler au clavier. */}
+            <div className="public-fonctions" role="region" aria-label={`Les fonctions de ${MARQUE.nom}`} tabIndex={0}>
               {[
                 { Icone: House, titre: "Vos biens, en un regard", texte: "Adresse, caractéristiques, diagnostics : une fiche claire par lot, avec l’historique de sa location.", visuel: <ApercuBiens /> },
                 { Icone: FileText, titre: "Un bail, étape par étape", texte: "Retrouvez vos personnes et les informations du logement. Complétez le contrat, puis générez son PDF.", visuel: <ApercuBail /> },
@@ -196,13 +197,24 @@ export default async function PageVitrine() {
           </section>
         )}
 
-        {articles && articles.length > 0 && <section className="public-section public-section-blanche"><div className="public-conteneur"><div className="public-titre-section"><div><p className="eyebrow">Le journal {MARQUE.nom}</p><h2>Des repères pour<br />mieux gérer.</h2></div><Link href="/journal" className="public-lien">Tout le journal <ArrowRight size={17} aria-hidden /></Link></div><div className="public-journal-grille">{articles.map(a => <Link key={a.id} href={`/journal/${a.slug}`} className="public-article"><ImageJournal url={a.facebook_image_url} titre={a.titre} tailles="(max-width: 700px) 100vw, 360px" /><div><p className="eyebrow">{a.publie_le ? new Date(a.publie_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Journal"}</p><h3>{titreSansDoublon(a.titre)}</h3>{a.chapo && <p>{a.chapo}</p>}<span className="public-lien">Lire l’article <ArrowUpRight size={16} aria-hidden /></span></div></Link>)}</div></div></section>}
+        {articles && articles.length > 0 && <section className="public-section public-section-blanche"><div className="public-conteneur"><div className="public-titre-section"><div><p className="eyebrow">Le journal {MARQUE.nom}</p><h2>Des repères pour<br />mieux gérer.</h2></div><Link href="/journal" className="public-lien">Tout le journal <ArrowRight size={17} aria-hidden /></Link></div><div className="public-journal-grille public-journal-accueil">{articles.map(a => <Link key={a.id} href={`/journal/${a.slug}`} className="public-article"><ImageJournal url={a.facebook_image_url} titre={a.titre} tailles="(max-width: 700px) 100vw, 360px" /><div><p className="eyebrow">{a.publie_le ? new Date(a.publie_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Journal"}</p><h3>{titreSansDoublon(a.titre)}</h3>{a.chapo && <p>{a.chapo}</p>}<span className="public-lien">Lire l’article <ArrowUpRight size={16} aria-hidden /></span></div></Link>)}</div></div></section>}
 
-        {/* « Être rappelé » (20/11) : avant les questions fréquentes, pour qui préfère en parler de vive voix. */}
-        <div className="public-conteneur public-rappel"><DemandeRappel origine="/" titre="Vous préférez qu’on vous appelle ?" /></div>
         <section className="public-section public-conteneur public-faq"><div><p className="eyebrow">On vous répond</p><h2>Avant de<br />vous lancer.</h2><p className="public-description">Les réponses aux questions les plus fréquentes.</p></div><div>{faq(duree).map(([q, r]) => <details key={q}><summary>{q}<ChevronDown size={18} aria-hidden /></summary><p>{r}</p></details>)}</div></section>
         <AncreAuChargement />
-        <section id="contact" className="public-conteneur scroll-mt-28 public-contact"><div className="public-contact-interieur"><div><p className="eyebrow">Une question ?</p><h2>Écrivez-nous,<br />on vous répond.</h2><p>Une question sur {MARQUE.nom}, sur vos données ou sur votre compte ? Dites-nous en quelques mots de quoi il s’agit. Notre équipe vous répond par écrit.</p><ul className="public-liste"><li><Check aria-hidden /> Une réponse d’une personne, pas d’un robot.</li><li><Check aria-hidden /> Vos informations ne servent qu’à vous répondre.</li><li><Check aria-hidden /> Pour exercer vos droits sur vos données, indiquez-le dans votre message.</li></ul></div><FormulaireDevisVitrine /></div></section>
+        <section id="contact" className="public-conteneur scroll-mt-28 public-contact"><div className="public-contact-interieur"><div><p className="eyebrow">Une question ?</p><h2>Écrivez-nous,<br />on vous répond.</h2><p>Une question sur {MARQUE.nom}, sur vos données ou sur votre compte ? Dites-nous en quelques mots de quoi il s’agit. Notre équipe vous répond par écrit.</p><ul className="public-liste"><li><Check aria-hidden /> Une réponse d’une personne, pas d’un robot.</li><li><Check aria-hidden /> Vos informations ne servent qu’à vous répondre.</li><li><Check aria-hidden /> Pour exercer vos droits sur vos données, indiquez-le dans votre message.</li></ul></div>
+          {/* Un seul bloc pour écrire ou être rappelé (31/12/2026, le propriétaire trouvait la page longue). Deux boutons radio
+              et la feuille de style suffisent : le choix marche avant le chargement des scripts. « Écrire » s'ouvre d'abord,
+              car les pages légales renvoient ici pour le formulaire de contact. */}
+          <div className="public-contact-carte">
+            <fieldset className="public-contact-choix" data-appel-inscription>
+              <legend className="sr-only">Comment souhaitez-vous nous joindre ?</legend>
+              <label><input type="radio" name="voie-contact" id="voie-ecrire" defaultChecked /><span>Écrire</span></label>
+              <label><input type="radio" name="voie-contact" id="voie-rappel" /><span>Être rappelé</span></label>
+            </fieldset>
+            <div className="public-contact-ecrire"><FormulaireDevisVitrine /></div>
+            <div className="public-contact-rappel"><DemandeRappel origine="/" titre="Vous préférez qu’on vous appelle ?" /></div>
+          </div>
+        </div></section>
       </main>
       <PiedPublic />
     </div>

@@ -12,7 +12,7 @@ Attendre **VALIDÉ** de Claude Code sur cette proposition avant le premier déve
 - [x] 04 · preuves (1 j) — C4 et C6. Distinguer visa, contrat et acte. Tester dates, mentions attestées, rattachement, personne morale et exceptions étudiant ou apprenti.
 - [x] 05 · cumul (½ j) — C5. Tester chaque paire interdite dans les deux sens, borne ouverte et périodes adjacentes.
 - [x] 06 · solidarite (1 j) — C7 et C8. Rejouer les dates de 01, la résiliation, le terme plus court et la fin spéciale. Préserver les dettes antérieures.
-- [ ] 07 · activation (½ j) — C9. Simuler l’horloge de Paris avant et à la prise d’effet. Une seule intention locale à la première transition, aucune à la répétition.
+- [x] 07 · activation (½ j) — C9. Simuler l’horloge de Paris avant et à la prise d’effet. Une seule intention locale à la première transition, aucune à la répétition.
 - [ ] 08 · solde (1 j) — C10. Tester les révisions, deux échéances, le paiement partiel puis total et la couverture historique.
 - [ ] 09 · pieces (1 j) — C11. Vérifier deux listes contractuelles distinctes, un mandat facultatif, la preuve provisoire Visale, le délai inconnu et l’urgence malgré une pièce absente.
 - [ ] 10 · recapitulatif (½ j) — C10 et C11. Produire sur données fictives une chronologie et un inventaire exacts, sans justificatif étranger au dossier.

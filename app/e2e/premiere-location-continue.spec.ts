@@ -75,7 +75,7 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await expect(page.getByText("Étape 3 sur 6",{exact:true})).toBeVisible();
   await page.waitForLoadState("networkidle");
   await page.goto(espace+"/personnes");
-  await page.getByRole("link",{name:"Créer une fiche"}).click();
+  await page.getByRole("link",{name:"Ajouter une personne"}).click();
   await page.getByRole("button",{name:/Locataire /}).click();
   for (const [id,v] of Object.entries({nom:"Rivière",prenom:"Sam",date_naissance:"1990-04-02",commune_naissance:"Lyon"})) await page.locator("#p-"+id).fill(v);
   await suivant();
@@ -168,7 +168,7 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await page.getByRole("button",{name:"Générer l’échéancier",exact:true}).click();
   await expect(page.locator("#loyers")).toContainText("1 terme appelé");
   await page.goto(espace+"/loyers");
-  await page.locator("summary").filter({hasText:/^Voir le loyer /}).click();
+  await page.getByRole("link",{name:/^Envoyer les quittances d/}).click();
   await page.getByRole("button",{name:/^Encaisser 640/}).click();
   const lien=page.locator('a[href^="/quittance/"]:visible').first();
   const [document]=await Promise.all([context.waitForEvent("page"), lien.click()]);

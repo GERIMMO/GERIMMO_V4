@@ -1158,7 +1158,7 @@ function OngletDocuments({ orgId, fiche, fermer, depotDansEntete = false, estPro
                     {d.titre}
                   </Link>}
                   <span className="block truncate text-xs text-muted-foreground">
-                    {TYPES_DOCUMENT[d.type] ?? "Document"} · {d.rattachement} · déposé le{" "}
+                    {TYPES_DOCUMENT[d.type] ?? "Document"}, {d.rattachement}, déposé le{" "}
                     {formaterDate(d.depose_le)}
                   </span>
                 </span>

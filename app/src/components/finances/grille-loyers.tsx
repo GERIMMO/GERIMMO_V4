@@ -10,6 +10,13 @@ import styles from "./finances.module.css";
 const COURTS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
 const LIGNES_VISIBLES = 10;
 
+/** Le tableau du mois est dans des cartes repliées : Safari ne les ouvre pas toujours en suivant un lien d'ancre. */
+function ouvrirLoyersDuMois() {
+  for (let e = document.getElementById("loyers-du-mois")?.parentElement; e; e = e.parentElement) {
+    if (e instanceof HTMLDetailsElement) e.open = true;
+  }
+}
+
 /** Douze carrés par locataire (maquette du 30/12/2026). Un carré mène aux paiements du bail, où le loyer s'enregistre. */
 export function GrilleLoyers({ base, annee, lignes, illisibles, quittances = null }: {
   base: string; annee: number; lignes: LigneGrille[]; illisibles: number[];
@@ -36,6 +43,6 @@ export function GrilleLoyers({ base, annee, lignes, illisibles, quittances = nul
       </tr>)}</tbody>
     </table>}
     <footer>{visibles.length < lignes.length && <button type="button" onClick={() => montrerTout(true)}>Voir les {lignes.length} locataires</button>}
-      {quittances && <a href="#loyers-du-mois">{quittances}</a>}</footer>
+      {quittances && <a href="#loyers-du-mois" onClick={ouvrirLoyersDuMois}>{quittances}</a>}</footer>
   </section>;
 }

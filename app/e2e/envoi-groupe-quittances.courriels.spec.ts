@@ -51,9 +51,10 @@ test("l’aperçu exact précède l’envoi fictif et une adresse modifiée obli
     await page.locator("#mot-de-passe").fill(motDePasseFictif);
     await page.evaluate(() => sessionStorage.setItem("gerimmo-synthese-alertes-vue", "1"));
     await page.getByRole("button", { name: "Se connecter", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Loyers et charges" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Finances", exact: true })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/(?:espace|agence)/${org}/loyers$`));
-    await page.locator("summary").filter({ hasText: /^Voir les 2 loyers/ }).click();
+    // Maquette du 30/12/2026 : la grille des loyers mène au tableau du mois et ouvre les cartes repliées qui le contiennent.
+    await page.getByRole("link", { name: /^Envoyer les quittances d/ }).click();
     const preparer = page.getByRole("button", { name: /Préparer l’envoi.*1 quittance et 1 reçu/ });
     await preparer.click();
     const apercu = page.getByRole("region", { name: "Documents et destinataires" });

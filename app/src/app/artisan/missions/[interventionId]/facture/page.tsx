@@ -66,7 +66,7 @@ export default async function PageFacture(
       <Carte>
         <TitreSection>Montants de référence</TitreSection>
         <LigneInfo libelle="Devis retenu">
-          {mission.montant_ttc_cents !== null ? `${euros(mission.montant_ttc_cents)} TTC` : "—"}
+          {mission.montant_ttc_cents !== null ? `${euros(mission.montant_ttc_cents)} TTC` : "Aucun devis"}
         </LigneInfo>
         {avecAvenant && (
             <LigneInfo libelle="Avenant accepté">

@@ -385,9 +385,23 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
 }
 .rang-echeance.terme-impaye .montant-terme { color: var(--destructive-soft-foreground); }
 
+/* Bail du propriétaire : attendu, reçu et reste sur la ligne du mois, dès que la carte est assez large. Douze mois
+   tiennent alors sur un écran, et le statut garde sa colonne au lieu de s'étirer. */
+.actions-terme:empty { display: none; }
+.rang-echeance > .montants-terme { grid-column: 1 / -1; }
+@container (min-width: 46rem) {
+  .rang-echeance.avec-montants { grid-template-columns: 10rem minmax(0, 1fr) 7rem 13rem; padding-block: 6px; }
+  .rang-echeance.avec-montants > .montants-terme { grid-column: auto; }
+  .rang-echeance.avec-montants > .puce { justify-self: start; }
+}
+
 @container (max-width: 33rem) {
   .rang-echeance { grid-template-columns: minmax(0, 1fr) auto; }
   .rang-echeance > :first-child { grid-row: span 2; }
+  /* Le statut face au mois, les trois montants sur une ligne : un mois payé tient en deux rangées. */
+  .rang-echeance.avec-montants > :first-child { grid-row: 1; }
+  .rang-echeance.avec-montants > .puce { grid-row: 1; }
+  .rang-echeance.avec-montants > .montants-terme { grid-row: 2; }
   .rang-echeance .puce { grid-column: 2; justify-self: end; }
   .actions-terme {
     grid-column: 1 / -1;

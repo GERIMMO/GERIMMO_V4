@@ -11,7 +11,7 @@
 .etat[data-ton="ok"] { background:var(--success-soft); color:var(--success-soft-foreground); }
 .etat[data-ton="attention"] { background:var(--warning-soft); color:var(--warning-soft-foreground); }
 .actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; }
-.actions a, .actions button, .gerer { display:inline-flex; align-items:center; gap:5px; min-height:var(--cible-tactile); color:var(--encre); font-size:var(--pas-mention); cursor:pointer; }
+.actions a, .actions button:not(:global(.bouton-thira)), .gerer { display:inline-flex; align-items:center; gap:5px; min-height:var(--cible-tactile); color:var(--encre); font-size:var(--pas-mention); cursor:pointer; }
 .actions a, .gerer { text-decoration:underline; text-underline-offset:3px; }
 .actions button { background:none; border:0; padding:0; }
 .actions button:hover { text-decoration:underline; text-underline-offset:3px; }

@@ -1,4 +1,4 @@
-.annonce { margin-bottom: 22px; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); background: var(--filet-leger); color: var(--encre); }
+.annonce { margin-top: 18px; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); background: var(--filet-leger); color: var(--encre); }
 .annonce > summary { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 10px 14px; cursor: pointer; list-style: none; }
 .annonce > summary::-webkit-details-marker { display: none; }
 .annonce > summary strong { display: block; font-size: var(--pas-appui); font-weight: 650; }

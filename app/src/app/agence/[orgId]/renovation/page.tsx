@@ -42,15 +42,15 @@ export default async function PageRenovation({ params, searchParams }: {
   const c = (cents: number) => eur(cents / 100);
   const date = (iso: string) => formaterDateFr(iso);
 
-  const titre = <>
+  const titre = <header>
     <Link href={`${base}/loyers`} className="inline-flex min-h-11 items-center text-sm text-muted-foreground hover:underline">← Finances</Link>
-    <TitreEcran rubrique="finances">Rénovation et aides</TitreEcran>
+    <div className="entete-page"><TitreEcran rubrique="finances">Rénovation et aides</TitreEcran></div>
     <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
       À partir du diagnostic de performance énergétique (DPE) de chaque logement : ce qui change pour le louer, et les aides
       publiques à étudier avant des travaux. {MARQUE.nom} vous informe à partir des textes officiels lus le {date(SOURCES.decence.lu)} ;
       il ne dépose aucun dossier et ne promet aucun montant.
     </p>
-  </>;
+  </header>;
 
   if ("erreur" in parc) return <main className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:p-7">{titre}<p role="alert" className="err">{parc.erreur}</p></main>;
 

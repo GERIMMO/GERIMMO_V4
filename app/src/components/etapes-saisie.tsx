@@ -3,6 +3,7 @@
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { NavigationParcours, type EtapeParcours } from "./navigation-parcours";
 import { SuiviEnregistrement } from "@/lib/contexte-enregistrement";
+import { messageDuChamp } from "@/lib/message-champ";
 import styles from "./presentation-parcours.module.css";
 
 /** Les panneaux restent montés : changer d’étape ne réinitialise aucun champ.
@@ -107,7 +108,7 @@ export function EtapesSaisie({ titre, etapes, contenus, conclusion, activer = tr
     const cible = event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
     const premier = (cible.form ?? root.current)?.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input:invalid, select:invalid, textarea:invalid");
     const panneau = premier?.closest<HTMLElement>("[data-panneau]");
-    if (premier) setErreur(premier.validationMessage);
+    if (premier) setErreur(messageDuChamp(premier));
     if (panneau) { setEtape(Number(panneau.dataset.panneau)); requestAnimationFrame(() => { premier?.focus(); }); }
   }}>
     <NavigationParcours titre={titre} label={`Étapes : ${titre}`} etapes={etapes} etape={etape} changer={changer} />

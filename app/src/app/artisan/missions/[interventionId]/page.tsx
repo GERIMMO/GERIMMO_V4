@@ -158,12 +158,6 @@ export default async function PageMission(
       )}
 
       {demandesRdv.erreur && <Erreur>Les demandes de changement de rendez-vous n’ont pas pu être chargées. Rechargez la page avant de modifier les dates.</Erreur>}
-      {termine && mission.statut === "terminee" && mission.compte_rendu_depose && (
-        <Succes>
-          Compte rendu enregistré. L’intervention est terminée : vous pouvez
-          déposer votre facture.
-        </Succes>
-      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <MarqueAgence nom={mission.agence_nom} taille="grande" />
@@ -204,6 +198,12 @@ export default async function PageMission(
           </p>
         )}
       </EnteteSousPage>
+      {termine && mission.statut === "terminee" && mission.compte_rendu_depose && (
+        <Succes>
+          Compte rendu enregistré. L’intervention est terminée : vous pouvez
+          déposer votre facture.
+        </Succes>
+      )}
       <BandeauProchaineAction action={prochaineActionIncident(
         mission.statut === "terminee" ? "termine" : "affecte",
         {

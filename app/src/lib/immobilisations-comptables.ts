@@ -1,4 +1,5 @@
-import { chiffreComptable, type EcritureComptable } from "@/lib/comptabilite-generale";
+import { eur } from "@/lib/ged";
+import { type EcritureComptable } from "@/lib/comptabilite-generale";
 
 export type SortieComptable = {
   ecriture_id: string;
@@ -110,4 +111,5 @@ export function lignesCsvImmobilisations(etat: ReturnType<typeof etatImmobilisat
   ];
 }
 
-export const euroComptable = (v: bigint | number) => `${chiffreComptable(v)} €`;
+/** À l'écran, comme partout : « 7 420,00 € ». Les exports gardent `chiffreComptable`, sans espace. */
+export const euroComptable = (v: bigint | number) => eur(Number(v) / 100);

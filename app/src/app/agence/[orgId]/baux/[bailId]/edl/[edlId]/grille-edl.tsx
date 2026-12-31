@@ -539,8 +539,7 @@ export function GrilleEdl({
                   }`}
                 >
                   <span
-                    className="basis-full text-sm font-medium sm:w-40 sm:flex-none sm:basis-auto sm:truncate"
-                    title={l.libelle}
+                    className="basis-full text-sm font-medium sm:w-52 sm:flex-none sm:basis-auto"
                   >
                     {l.libelle}
                   </span>
@@ -577,7 +576,7 @@ export function GrilleEdl({
                       onChange={(e) =>
                         setEtats((prev) => ({ ...prev, [l.id]: e.target.value }))
                       }
-                      className="h-8 w-28 rounded-lg border border-input bg-transparent px-2 text-sm"
+                      className="h-8 w-40 rounded-lg border border-input bg-transparent px-2 text-sm"
                     >
                       <option value="">Choisir l’état</option>
                       {Object.entries(ETATS_ELEMENT).map(([v, lib]) => (
@@ -667,7 +666,7 @@ export function GrilleEdl({
                 preuve (EDL signé ou constat) avant de figer la grille. */}
             {zoneSignatureId ? zoneSignature && createPortal(<div className="space-y-4">
               <div className="rounded-xl border bg-muted/30 p-4"><h3 className="text-lg">Votre état des lieux</h3>
-                <p className="mt-2 text-sm">{lignes.length - manquantes}/{lignes.length} éléments renseignés · {groupes.length} pièces ou rubriques</p>
+                <p className="mt-2 text-sm">{lignes.length - manquantes}/{lignes.length} éléments renseignés · {groupes.length} {groupes.length > 1 ? "pièces ou rubriques" : "pièce ou rubrique"}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{grilleVide ? "La grille doit être générée avant de continuer." : manquantes ? `${manquantes} éléments restent à examiner dans l’étape Les pièces.` : "Tous les éléments de la grille sont renseignés."}</p>
                 <p className="mt-1 text-sm">{!enLigne ? "Hors connexion — attendez le retour du réseau." : attente ? "La saisie de la grille sera enregistrée avec la preuve de signature." : "Grille synchronisée."}</p>
               </div>

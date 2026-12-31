@@ -144,7 +144,7 @@ export function PhotoChantier({
         <img
           src={apercu}
           alt={`Aperçu de la photo ${titre.toLowerCase()}`}
-          className="h-auto w-full rounded-[var(--rayon-champ)] border border-[var(--filet)] object-cover"
+          className="mx-auto block h-auto max-h-64 w-auto max-w-full rounded-[var(--rayon-champ)] border border-[var(--filet)]"
         />
       )}
 

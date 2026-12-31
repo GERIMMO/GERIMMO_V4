@@ -70,7 +70,7 @@ export function VueParcProprietaire({ base, choix = "", biens, immeuble, moisNom
     <nav id={`${uid}-biens`} aria-label="Vos biens">
       {coupes.length > 0 ? <ul className={styles.immeubles}>{coupes.map(b => <li key={b.id}><CarteImmeuble href={`${base}/parc?${choix}sel=bien:${b.id}`} bien={b} choisi={b.id === immeuble?.id} /></li>)}</ul>
         : <p className={commun.vide}>Aucun bien ne correspond. <button type="button" onClick={() => chercher("")}>Afficher tous les biens</button></p>}
-      {coupes.length < trouves.length && <button type="button" className={styles.tousLesBiens} onClick={() => montrerTout(true)}>Voir les {trouves.length - coupes.length} autres biens</button>}
+      {coupes.length < trouves.length && <button type="button" className={styles.tousLesBiens} onClick={() => montrerTout(true)}>{trouves.length - coupes.length === 1 ? "Voir l’autre bien" : `Voir les ${trouves.length - coupes.length} autres biens`}</button>}
     </nav>
     {immeuble && <LotsDeLImmeuble key={immeuble.id} base={base} immeuble={immeuble} moisNomme={moisNomme} />}
   </div>;

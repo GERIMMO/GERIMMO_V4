@@ -59,3 +59,13 @@
   .grilleLoyers { gap: 6px 3px; }
   .grilleLoyers i { border-radius: 4px; }
 }
+/* Zoom à 200 % sur un téléphone : les extraits passent à la ligne au lieu de dépasser. */
+@media (max-width: 240px) {
+  .tache, .loyer { flex-wrap: wrap; }
+  .chiffres { grid-template-columns: minmax(0, 1fr); }
+  .etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .etapes > span::before { display: none; }
+  .grilleLoyers { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .grilleLoyers > span, .grilleLoyers small { display: none; }
+  .grilleLoyers b { grid-column: 1 / -1; }
+}

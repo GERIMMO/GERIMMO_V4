@@ -110,7 +110,7 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
 .public-fonction, .public-espace, .offre-publique, .public-article { background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
 .public-fonction { display: grid; grid-template-rows: auto 1fr; gap: 24px; min-width: 0; padding: 26px 28px 28px; background: var(--creme); box-shadow: none; }
 .public-fonction-visuel { display: grid; align-content: center; min-width: 0; padding: 20px 22px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); }
-.public-espace h3 { margin: 0; }
+.public-espace h3 { margin: 0; overflow-wrap: anywhere; }
 .public-espace p { margin-top: 12px; align-self: start; }
 .theme-thira .site-public .public-fonction h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: var(--titre-2); font-weight: 700; letter-spacing: -.01em; }
 .public-fonction h3 > svg { flex-shrink: 0; color: var(--prestige-champagne-texte); }
@@ -123,7 +123,7 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
 .public-parcours strong { font-size: var(--pas-appui); font-weight: 600; }
 .public-parcours li p { font-size: var(--pas-mention); line-height: 1.6; margin-top: 5px; color: var(--texte-secondaire); }
 /* L'icône et le nom sur une ligne : la carte tient en moitié moins de hauteur. */
-.public-espace { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; gap: 0 14px; align-items: center; padding: 22px 24px 14px; }
+.public-espace { display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0; grid-template-rows: auto 1fr; gap: 0 14px; align-items: center; padding: 22px 24px 14px; }
 .public-espace > :nth-child(n + 3) { grid-column: 1 / -1; }
 .public-espace .public-lien { margin-top: auto; padding-top: 14px; font-size: var(--pas-mention); }
 .public-reseau-note { margin-top: 22px; max-width: 900px; }
@@ -385,7 +385,7 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
   .public-titre-section { flex-direction: column; gap: 18px; margin-bottom: 25px; }
   .public-titre-section > p { max-width: none; font-size: var(--pas-appui); }
   .public-fonctions { gap: 14px; }
-  .public-espaces { grid-template-columns: 1fr; gap: 14px; }
+  .public-espaces { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .public-fonction { gap: 18px; padding: 20px; }
   .public-fonction-visuel { padding: 16px 14px; }
   .public-lancement { padding: 28px 22px; }
@@ -403,7 +403,7 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
   .public-faq summary { font-size: var(--pas-corps); gap: 15px; }
   .public-contact { padding-bottom: 38px; }
   .public-contact-interieur { padding: 27px 22px; gap: 32px; }
-  .public-pied-grille { grid-template-columns: 1fr 1fr; padding-block: 35px; gap: 25px 18px; }
+  .public-pied-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 35px; gap: 25px 18px; }
   .public-pied-marque { grid-column: 1 / -1; }
   .public-pied-grille nav:last-child { grid-column: 1 / -1; }
   .public-pied-bas { gap: 15px; }
@@ -411,6 +411,7 @@ a.public-essai:hover { text-decoration: underline; text-underline-offset: 5px; }
   .public-page-titre { gap: 12px; }
 }
 @media (max-width: 350px) { .public-actions { grid-template-columns: 1fr; } }
+@media (max-width: 240px) { .public-reperes, .public-outils-rapides ul { grid-template-columns: minmax(0, 1fr); } .public-pied-grille { grid-template-columns: minmax(0, 1fr); } .public-pied-bas { flex-wrap: wrap; } }
 @media (min-width: 640px) { .public-lecture { padding: 40px 28px; } }
 @media (prefers-reduced-motion: reduce) {
   .theme-thira .site-public :is(a.public-article, a.vitrine-carte, a.outil-lien-carte),

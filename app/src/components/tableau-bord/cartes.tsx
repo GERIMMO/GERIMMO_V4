@@ -80,9 +80,9 @@ export async function CarteImmeubles({ supabase, orgId, base, lots, occupes, ech
         <td>{montant(l.encaisse)}</td>
         <td data-ton={l.reste ? "attente" : undefined}>{montant(l.reste)}</td>
       </tr>)}</tbody>
-      {lignes.length > 1 && <tfoot><tr><th scope="row">Total</th><td>{somme("loues")} / {somme("lots")}</td><td>{echeances ? eurCourt(somme("encaisse")) : "—"}</td><td>{echeances ? eurCourt(somme("reste")) : "—"}</td></tr></tfoot>}
+      {lignes.length > 1 && <tfoot><tr><th scope="row">Tous les biens</th><td>{somme("loues")} / {somme("lots")}</td><td>{echeances ? eurCourt(somme("encaisse")) : "—"}</td><td>{echeances ? eurCourt(somme("reste")) : "—"}</td></tr></tfoot>}
     </table>
-    {lignes.length > visibles.length && <Link href={`${base}/parc`} className={styles.lienPied}>Voir les {lignes.length - visibles.length} autres biens</Link>}
+    {lignes.length > visibles.length && <Link href={`${base}/parc`} className={styles.lienPied}>{lignes.length - visibles.length === 1 ? "Voir l’autre bien" : `Voir les ${lignes.length - visibles.length} autres biens`}</Link>}
   </section>;
 }
 

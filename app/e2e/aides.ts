@@ -50,7 +50,12 @@ export async function debordementHorizontal(page: Page): Promise<number> {
 
 /** La liste propriétaire sélectionne d’abord le bâtiment, puis son logement. */
 export async function lienLotProprietaire(page: Page, lot: string | RegExp = /Appartement T2/) {
-  await page.getByRole("navigation", { name: "Vos biens", exact: true }).getByRole("link", { name: /Résidence des Lilas/ }).click();
+  const biens = page.getByRole("navigation", { name: "Vos biens", exact: true });
+  await expect(biens.getByRole("link").first()).toBeVisible();
+  // Au-delà de huit biens, la suite s'ouvre d'un clic, comme pour le propriétaire.
+  const suite = biens.getByRole("button", { name: /^Voir (?:l’autre bien|les \d+ autres biens)$/ });
+  if (await suite.isVisible()) await suite.click();
+  await biens.getByRole("link", { name: /Résidence des Lilas/ }).click();
   // Le tableau des lots de l'immeuble (maquette du 30/12/2026) : choisir un lot ouvre son détail, qui mène à sa fiche.
   const choix = page.getByRole("table").locator("button[data-lot]");
   await (typeof lot === "string" ? choix.and(page.locator(`[data-lot="${lot}"]`)) : choix.filter({ hasText: lot })).first().click();

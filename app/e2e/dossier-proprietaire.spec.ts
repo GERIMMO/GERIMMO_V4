@@ -253,6 +253,10 @@ test('propriétaire : fiches et liste des personnes d’un bail de chambre en pr
     await expect(page.locator('#rattachements')).toContainText(`Garant de Inès Coloc${suffixe}`);
     await page.goto(`/espace/${ORG}/personnes`);
     const ligne = (nom: string) => page.getByRole('row').filter({ hasText: nom }).first();
+    // Au-delà de onze fiches, la suite de la liste s'ouvre d'un clic, comme pour le propriétaire.
+    await expect(page.getByRole('row').nth(1)).toBeVisible();
+    const suite = page.getByRole('button', { name: /^Voir les \d+ fiches$/ });
+    if (await suite.isVisible()) await suite.click();
     await expect(ligne(`Coloc${suffixe}`)).toContainText('Locataire · Bail en préparation');
     await expect(ligne(`Garant${suffixe}`)).toContainText('Garant · Bail en préparation');
     await expect(ligne(`Coloc${suffixe}`)).not.toContainText('Sans bail en cours');

@@ -52,7 +52,11 @@ export async function calculerFactureExistante(supabase:SupabaseClient,orgId:str
     if (chambresR.error) return { erreur: "Les chambres n’ont pas pu être chargées." };
     const colocation = choixColoc ? { mode: choixColoc as "egales" | "surfaces", chambres: (chambresR.data ?? []) as ChambreRepartition[] } : undefined;
     if (colocation) motif += colocation.mode === "egales" ? " Colocation : parts égales par chambre, chambres vacantes comprises." : " Colocation : parts suivant les surfaces des chambres, vacance conservée au propriétaire.";
-    let parts = proposerPartsOccupation(lots.map(l => ({ ...l, poids: poids.get(l.id) ?? 0 })), baux, facture.periode_debut, facture.periode_fin, c.categorie, recuperable, colocation);
+    const lotsPonderes = lots.map(lot => ({ ...lot, poids: poids.get(lot.id) ?? 0 }));
+    const lotsPourLaCle = mode === "consommations" && cle && !regles.dediee
+      ? lotsPonderes.filter(lot => lot.poids !== 0)
+      : lotsPonderes;
+    let parts = proposerPartsOccupation(lotsPourLaCle, baux, facture.periode_debut, facture.periode_fin, c.categorie, recuperable, colocation);
     if (mode === "consommations") {
       const { data: compteursBien, error } = await lireCollectionConsommations((debut, fin) => supabase.from("compteurs_consommation").select("id,lot_id,contrat_id,type,date_index_initial,index_initial,unite,compteur_principal_id,remplacement:remplacements_compteur!ancien_id(ancien_id,nouveau_id,date_pose)", { count: "exact" }).eq("organization_id", orgId).eq("bien_id", c.bien_id).lte("date_index_initial", facture.periode_fin).order("id").range(debut, fin));
       if (error) return { erreur: "Les compteurs n’ont pas pu être chargés." };

@@ -1,3 +1,5 @@
+import { chargerSuiteAgenda } from "@/lib/agenda-a-venir";
+import { RappelDuJour } from "./rappel-du-jour";
 import { chargerAgendaPartage } from "@/socle/agenda-partage";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
@@ -145,7 +147,11 @@ export default async function PageAgenda({ params, searchParams }: {
     : [null, null];
 
   if (role === "proprietaire_direct") {
-    return <AgendaProprietaire datesPartagees={await chargerAgendaPartage({ role: "proprietaire_direct", orgId }, choisi ? await interventionsDuDetenteur(supabase, orgId, choisi) : undefined)} agenda={agenda} comptesVues={comptesVues} base={base} aujourdhui={aujourdhui} echeances={echeances} rappels={rappels} detenteur={choisi}
+    // « À venir » dépasse la fin du mois en cours ; sur un autre mois, il s'en tient au mois affiché.
+    const suite = agenda.vue === "mois" && !agenda.erreur && agenda.mois.mois === aujourdhui.slice(0, 7)
+      ? await chargerSuiteAgenda(supabase, orgId, user.id, agenda.mois.suivant, base, aujourdhui, choisi) : null;
+    return <AgendaProprietaire datesPartagees={await chargerAgendaPartage({ role: "proprietaire_direct", orgId }, choisi ? await interventionsDuDetenteur(supabase, orgId, choisi) : undefined)} agenda={agenda} comptesVues={comptesVues} base={base} aujourdhui={aujourdhui} echeances={echeances} rappels={rappels} detenteur={choisi} suite={suite}
+      ajout={!traverseeLectureSeule && agenda.vue === "mois" && agenda.jour >= aujourdhui && <RappelDuJour key={agenda.jour} orgId={orgId} compteId={user.id} jour={agenda.jour} />}
       filtre={perimetre && <FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(`${base}/agenda?${new URLSearchParams({ vue: agenda.vue, ...(agenda.vue === "mois" ? { mois: agenda.mois.mois, jour: agenda.jour } : {}) })}`, id ? { id } : null)} />} />;
   }
 

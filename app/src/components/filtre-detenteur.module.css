@@ -5,6 +5,8 @@
 @media (max-width: 640px) {
   /* Largeur nulle portée à 100 % : la rangée prend la place de l'en-tête sans jamais l'élargir. */
   .detenteurs { width: 0; min-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 2px; }
+  /* Sa rangée prend toute la largeur : un bouton d'en-tête passe dessous au lieu de la réduire à une pastille coupée. */
+  :global(.entete-page) > :has(> .detenteurs) { flex: 1 1 100%; }
   .detenteurs > a { flex-shrink: 0; white-space: nowrap; }
   .detenteurs > a[aria-current="true"] { order: -1; }
 }

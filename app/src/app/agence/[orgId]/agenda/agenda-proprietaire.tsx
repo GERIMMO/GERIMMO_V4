@@ -1,3 +1,4 @@
+import { listerAVenir, type SuiteAgenda } from "@/lib/agenda-a-venir";
 import { dossierLisible } from "@/lib/reperes-intervention";
 import { deElide } from "@/lib/elision";
 import Link from "next/link";
@@ -116,7 +117,7 @@ export function RappelsIllisibles() {
   return <p className={styles.echeancesIllisibles} role="status">Les rappels de ce mois n’ont pas pu être lus. Rechargez la page pour réessayer.</p>;
 }
 
-export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, aujourdhui, echeances = null, rappels = null, filtre, detenteur = null }: {
+export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, aujourdhui, echeances = null, rappels = null, suite = null, ajout, filtre, detenteur = null }: {
   datesPartagees?: React.ReactNode;
   /** Les pastilles de détenteur, et celui qui est choisi : chaque lien de l'agenda le garde. */
   filtre?: React.ReactNode; detenteur?: { id: string } | null;
@@ -124,6 +125,10 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
   /** Loyers, états des lieux, fins et termes des baux, congés et dates limites du mois affiché ; `null` hors du calendrier. */
   echeances?: { liste: EcheanceAgenda[]; erreur: boolean } | null;
   rappels?: LectureRappelsAgenda | null;
+  /** Le mois suivant, pour « À venir » ; `null` quand on regarde un autre mois que le mois en cours. */
+  suite?: SuiteAgenda | null;
+  /** « Ajouter un rappel ce jour » ; absent en consultation et pour un jour passé. */
+  ajout?: React.ReactNode;
 }) {
   const lien = (vue: string, extra: Record<string, string> = {}) => `${base}/agenda?${new URLSearchParams({ vue, ...extra, ...(detenteur ? { detenteur: detenteur.id } : {}) })}`;
   const lienMois = (mois: string, jour?: string) => lien("mois", { mois, ...(jour ? { jour } : {}) });
@@ -138,9 +143,9 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
   const compteEcheancesLisible = echeancesLues.length > 0 || (echeances && !echeances.erreur && !rappels?.erreur);
   const echeancesDuMois = echeancesParJour(echeancesLues);
   const echeancesDuJour = echeancesDuMois.get(agenda.jour) ?? [];
-  // Les prochaines échéances du mois affiché, une ligne par jour et par nature.
-  const aVenir = [...echeancesDuMois].filter(([jour]) => jour > aujourdhui && jour !== agenda.jour).sort(([a], [b]) => a.localeCompare(b))
-    .flatMap(([jour, liste]) => parNature(liste).map(([nature, nombre]) => ({ jour, nature, nombre, detail: nombre === 1 ? liste.find((e) => e.nature === nature)?.detail ?? null : null }))).slice(0, 6);
+  // Les prochaines dates : à partir d'aujourd'hui et jusqu'à la fin du mois prochain quand on regarde le mois en cours.
+  const aVenir = listerAVenir([...echeancesLues, ...(suite?.echeances ?? [])], [...(agenda.vue === "mois" ? agenda.lignes : []), ...(suite?.rendezVous ?? [])], aujourdhui)
+    .filter(({ jour }) => jour !== agenda.jour);
   const dateSelectionnee = new Date(`${agenda.jour}T12:00:00Z`);
   const joursFin = (7 - (agenda.mois.decalage + agenda.mois.jours.length) % 7) % 7;
   const moisAffiche = moisLong(agenda.mois.premier);
@@ -214,12 +219,13 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
           <h3>Aucun rendez-vous ce jour</h3>
           {aConfirmer > 0 && <Link className={styles.lienAction} href={lien("a-planifier")}>Confirmer une date<ArrowRight size={15} aria-hidden="true" /></Link>}
         </div>}
+        {ajout}
         {aVenir.length > 0 && <div className={styles.aVenir}>
-          <h3>À venir ce mois-ci</h3>
-          <ul>{aVenir.map(({ jour, nature, nombre, detail }) => <li key={`${jour}-${nature}`}>
-            <Link href={lienMois(agenda.mois.mois, jour)} scroll={false}>
-              <time dateTime={jour} data-ton={TON_ECHEANCE[nature]}>{new Date(`${jour}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" })}</time>
-              <span><strong>{nomEcheance(nature, nombre)}</strong>{detail && <small>{detail}</small>}</span>
+          <h3>{suite ? "À venir" : "À venir ce mois-ci"}</h3>
+          <ul>{aVenir.map(({ cle, jour, nature, nombre, detail }) => <li key={cle}>
+            <Link href={lienMois(jour.slice(0, 7), jour)} scroll={false}>
+              <time dateTime={jour} data-ton={nature === "rendez-vous" ? "rendez-vous" : TON_ECHEANCE[nature]}>{new Date(`${jour}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" })}</time>
+              <span><strong>{nature === "rendez-vous" ? nombre > 1 ? `${nombre} rendez-vous` : "Rendez-vous" : nomEcheance(nature, nombre)}</strong>{detail && <small>{detail}</small>}</span>
             </Link>
           </li>)}</ul>
         </div>}

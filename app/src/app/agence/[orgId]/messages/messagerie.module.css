@@ -113,6 +113,31 @@
 .messagerie[data-vide="true"] { border-radius: var(--rayon-carte); }
 
 .assistant { margin-top: 16px; }
+
+/* À droite de la conversation : l'incident du logement, le loyer du mois, les fiches utiles (maquette du 30/12/2026). */
+.contexte { min-width: 0; padding: 18px; border-left: 1px solid var(--filet); }
+.contexte h2 { font: 650 var(--pas-corps)/1.35 var(--font-interface), sans-serif; overflow-wrap: anywhere; }
+.contexte dl { display: grid; gap: 10px; margin: 12px 0 16px; padding-top: 12px; border-top: 1px solid var(--filet); }
+.contexte :is(dt, dd, p) { font-size: var(--pas-mention); line-height: 1.5; }
+.contexte dt { color: var(--texte-secondaire); }
+.contexte dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.contexte dd[data-ton="urgent"] { color: var(--destructive-soft-foreground); }
+.contexte dd[data-ton="attente"] { color: var(--warning-soft-foreground); }
+.contexte dd[data-ton="bon"] { color: var(--success-soft-foreground); }
+.gestesContexte { display: grid; gap: 8px; }
+.gestesContexte > a { justify-content: center; }
+@media (min-width: 1280px) { .messagerie[data-contexte="true"] { grid-template-columns: minmax(250px, 27%) minmax(0, 1fr) minmax(210px, 21%); } }
+/* Écran moyen : le contexte passe sous la conversation, sur toute sa largeur. */
+@media (max-width: 1279px) {
+  .contexte { grid-column: -2 / -1; border-left: 0; border-top: 1px solid var(--filet); }
+  .contexte dl { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .gestesContexte { display: flex; flex-wrap: wrap; }
+}
+.destinataires { max-height: 50dvh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.destinataires a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 7px 4px; border-bottom: 1px solid var(--filet-leger); }
+.destinataires a:hover { background: var(--survol); }
+.destinataires strong { display: block; font-size: var(--pas-appui); font-weight: 600; }
+.destinataires small { display: block; color: var(--texte-secondaire); font-size: var(--pas-mention); }
 /* Poste de travail, à la souris : une ligne par conversation, la messagerie dans la hauteur de l'écran (30/12/2026). */
 @media (min-width: 641px) and (hover: hover) and (pointer: fine) {
   .messagerie { min-height: min(560px, calc(100dvh - var(--hauteur-haut) - 190px)); }

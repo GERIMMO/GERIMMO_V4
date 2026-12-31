@@ -1,3 +1,7 @@
+import { Suspense } from "react";
+import { lireLogementsLocataires } from "@/lib/contexte-messages";
+import { aujourdhuiParis } from "@/lib/ged";
+import { ContexteConversation } from "./contexte-conversation";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { AssistantPrive } from "@/components/assistant-prive";
 import { lireContactsMessages } from "@/lib/contacts-messages";
@@ -65,7 +69,7 @@ export default async function PageMessages(props: PageProps<"/agence/[orgId]/mes
     const selection = recherche.personne;
     // La sélection doit appartenir à la liste autorisée par la RPC. Aucune
     // conversation n'est lue automatiquement en ouvrant la messagerie.
-    const contacts=await lireContactsMessages(supabase,orgId);
+    const [contacts,logements]=await Promise.all([lireContactsMessages(supabase,orgId),lireLogementsLocataires(supabase,orgId,aujourdhuiParis())]);
     const connus=new Set(fils.map(f=>f.person_id));
     const conversations=[...fils,...contacts.contacts.filter(p=>!connus.has(p.id)).sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).map(p=>({person_id:p.id,nom:p.nom,prenom:p.prenom,dernier:null,dernier_le:null,dernier_auteur:null,non_lus:0} satisfies FilConversation))]
       // Un détenteur choisi : les conversations des personnes de ses baux.
@@ -81,6 +85,9 @@ export default async function PageMessages(props: PageProps<"/agence/[orgId]/mes
       erreurContacts={contacts.erreur}
       fils={conversations.map((fil) => conversation?.person_id === fil.person_id && !erreurLecture ? { ...fil, non_lus: 0 } : fil)}
       selection={conversation?.person_id}
+      logements={Object.fromEntries([...logements].map(([id, l]) => [id, l.texte]))}
+      contexte={conversation ? <Suspense fallback={null}><ContexteConversation supabase={supabase} orgId={orgId} base={base}
+        logement={logements.get(conversation.person_id) ?? null} detenteur={choisi && { id: choisi.id }} aujourdHui={aujourdhuiParis()} /></Suspense> : undefined}
       conversation={conversation ? erreurLecture
         ? <EchecLecture quoi={["cette conversation"]} />
         : <ConversationProprietaire key={conversation.person_id} orgId={orgId} personId={conversation.person_id} prenom={conversation.prenom} messages={(messages ?? []) as MessagePersonne[]} />

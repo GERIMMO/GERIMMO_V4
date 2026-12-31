@@ -52,8 +52,6 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await profil.getByLabel("Nom de votre espace").fill("Parc d’Élise Morel");
   await profil.getByLabel("E-mail de contact").fill("elise.morel@example.invalid");
   await profil.getByLabel("Téléphone", { exact: true }).fill("04 65 71 02 14");
-  await profil.getByRole("button", { name: /^Suivant/ }).click();
-  await profil.getByRole("button", { name: /^Suivant/ }).click();
   await profil.getByRole("button", { name: "Enregistrer mon profil" }).click();
   await expect(profil.getByText("Vos modifications ont bien été sauvegardées.")).toBeVisible();
   await page.goto(espace+"/parc/nouveau");

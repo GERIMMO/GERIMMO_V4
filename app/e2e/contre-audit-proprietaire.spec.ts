@@ -146,7 +146,7 @@ test("les automatismes ouvrent directement les préférences du profil", async (
   await page.getByRole("link", { name: "Régler les envois", exact: true }).click();
   await expect(page).toHaveURL(`${base}/profil#envois`);
   await expect(page.locator("#envois")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Préférences", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "E-mails à vos locataires", exact: true })).toBeVisible();
 });
 
 for (const largeur of [390, 1440]) test(`incident : décider puis consulter l’historique à ${largeur}px`, async ({ page }, info) => {

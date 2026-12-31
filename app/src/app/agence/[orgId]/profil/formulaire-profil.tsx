@@ -1,6 +1,6 @@
 "use client";
 
-import { EtapesSaisie } from "@/components/etapes-saisie";
+import styles from "./compte-proprietaire.module.css";
 import { CHARTE_GERIMMO } from "@/lib/charte-gerimmo";
 import type { ReactNode } from "react";
 import { MarqueOrganisation } from "@/components/marque-organisation";
@@ -125,6 +125,24 @@ function Fonctionnement({ titre, children }: { titre: string; children: ReactNod
   </details>;
 }
 
+/**
+ * Les trois parties du profil. L'agence les lit à la suite, dans sa carte. Le propriétaire les a en cartes, toutes visibles
+ * (maquette du 30/12/2026) : trois étapes obligeaient à passer par l'identité et l'IBAN pour régler un seul envoi.
+ */
+function Assemblage({ proprietaire, conclusion, contenus: [identite, paiement, envois] }: { proprietaire: boolean; conclusion: ReactNode; contenus: ReactNode[] }) {
+  if (!proprietaire) return <>{identite}{paiement}{envois}<div className="flex min-w-0 flex-wrap items-center justify-end gap-3">{conclusion}</div></>;
+  return <div className={styles.pile}>
+    <div className={styles.colonnes}>
+      <div className={styles.pile}>
+        <section className={styles.carte} aria-labelledby="coordonnees"><h2 id="coordonnees">Vos coordonnées</h2><p>Elles figurent sur vos baux, quittances et états des lieux.</p><div>{identite}</div></section>
+        <section className={styles.carte} aria-labelledby="paiement"><h2 id="paiement">Recevoir les loyers</h2><div>{paiement}</div></section>
+      </div>
+      <section className={styles.carte} aria-labelledby="envois-locataires"><h2 id="envois-locataires">E-mails à vos locataires</h2><p>Ce qui part tout seul, et ce qui attend votre accord.</p><div>{envois}</div></section>
+    </div>
+    <div className={styles.enregistrer}>{conclusion}</div>
+  </div>;
+}
+
 function Formulaire({
   orgId,
   organisation,
@@ -179,11 +197,7 @@ function Formulaire({
     // Seule une saisie dans un champ du profil le marque modifié ; changer d'étape (sélecteur sans nom) ne compte pas.
     <form data-saisie-confirmee onSubmit={soumettre} onInput={(e) => { if (estChampDeDonnees(e.target)) setModifie(true); }} className="space-y-4" aria-busy={enCours}>
       <fieldset disabled={enCours} className="min-w-0">
-      <EtapesSaisie activer={estProprietaire} titre="Mon profil" etapes={[
-        {titre:"Identité", detail:"Ces informations sont nécessaires pour préparer vos documents."},
-        {titre:"Paiement", detail:"Vos coordonnées pour recevoir les loyers."},
-        {titre:"Préférences", detail:"Choisissez les e-mails à envoyer automatiquement."},
-      ]} conclusion={<div className="flex min-w-0 flex-wrap items-center justify-end gap-3">{retourEnregistrement}<BoutonEnvoi enCours={enCours} disabled={enregistre} enCoursTexte="Enregistrement…">{enregistre ? "Profil enregistré" : "Enregistrer mon profil"}</BoutonEnvoi></div>} contenus={[
+      <Assemblage proprietaire={estProprietaire} conclusion={<>{retourEnregistrement}<BoutonEnvoi enCours={enCours} disabled={enregistre} enCoursTexte="Enregistrement…">{enregistre ? "Profil enregistré" : "Enregistrer mon profil"}</BoutonEnvoi></>} contenus={[
       <div key="identite" className={estProprietaire ? "space-y-4" : "champs-deux-colonnes space-y-4"}>
       <LegendeChamps />
       <div className="space-y-2">

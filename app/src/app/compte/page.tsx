@@ -113,7 +113,7 @@ export default async function PageCompte() {
           </p>
         </div>
 
-        <div className="loc-carte">
+        <div id="mot-de-passe" className="loc-carte scroll-mt-24">
           <div className="entete-carte">
             <h2 className="titre-carte leading-[inherit]">Mot de passe</h2>
           </div>

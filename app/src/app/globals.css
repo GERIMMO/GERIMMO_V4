@@ -1227,7 +1227,7 @@ p a {
   .ligne-info small { display: block; font-size: var(--pas-mention); color: var(--texte-secondaire); }
   /* Sous-section d'un formulaire dans une carte : un filet dessus, un
      sur-titre en légende, pas de cadre emboîté (Profil, 24/09). */
-  .sous-section { border-top: 1px solid var(--filet); padding-top: 16px; }
+  .sous-section { border-top: 1px solid var(--filet); padding-top: 16px; scroll-margin-top: 80px; }
 
 /* Grille deux colonnes 1.4fr / 1fr (maquette .deux-col) */
 .deux-col {

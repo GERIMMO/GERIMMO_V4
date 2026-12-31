@@ -7,6 +7,7 @@ import { TitreEcran } from "@/components/titre-ecran";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initiales, correspond } from "@/lib/roles-personnes";
+import { avecDetenteur } from "@/lib/lien-detenteur";
 import { formaterDateHeure } from "@/lib/ged";
 import styles from "./messagerie.module.css";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
@@ -16,8 +17,10 @@ export type FilConversation = {
   dernier_le: string | null; dernier_auteur: "locataire" | "gerant" | null; non_lus: number;
 };
 
-export function MessagerieProprietaire({ orgId, fils, selection, conversation, assistant, erreurContacts = false }: {
+export function MessagerieProprietaire({ orgId, fils, selection, conversation, assistant, erreurContacts = false, filtre, detenteur = null }: {
   orgId: string; fils: FilConversation[]; selection?: string; conversation?: ReactNode; assistant?: ReactNode; erreurContacts?: boolean;
+  /** Les pastilles de détenteur, et celui qui est choisi : les liens de la page le gardent. */
+  filtre?: ReactNode; detenteur?: { id: string; nom: string } | null;
 }) {
   const [recherche, setRecherche] = useState("");
   const [nonLuesSeulement, setNonLuesSeulement] = useState(false);
@@ -30,11 +33,11 @@ export function MessagerieProprietaire({ orgId, fils, selection, conversation, a
   const ouverte = fils.find((fil) => fil.person_id === selection);
   return <main className={`mx-auto w-full p-4 sm:p-7 ${styles.page}`}>
     <header className={`entete-page ${styles.entete}`}>
-      <div><TitreEcran rubrique="messages">Messages</TitreEcran>{nonLus > 0 && <p>{nonLus} message{nonLus > 1 ? "s" : ""} non lu{nonLus > 1 ? "s" : ""}</p>}</div>
+      <div><TitreEcran rubrique="messages">Messages</TitreEcran>{nonLus > 0 && <p>{nonLus} message{nonLus > 1 ? "s" : ""} non lu{nonLus > 1 ? "s" : ""}</p>}{filtre}</div>
     </header>
 
     {erreurContacts && <p role="alert" className="mb-3 text-sm text-destructive">Certains contacts n’ont pas pu être chargés. Vos échanges existants restent disponibles.</p>}
-    <nav aria-label="Types de discussions" className="dossier-nav mb-4"><Link className="agenda-onglet-actif inline-flex items-center font-semibold" aria-current="page" href={`${base}/messages`}>Locataires</Link><Link className="inline-flex items-center font-semibold" href={`${base}/messages?vue=interventions`}>Interventions</Link></nav>
+    <nav aria-label="Types de discussions" className="dossier-nav mb-4"><Link className="agenda-onglet-actif inline-flex items-center font-semibold" aria-current="page" href={avecDetenteur(`${base}/messages`, detenteur)}>Locataires</Link><Link className="inline-flex items-center font-semibold" href={avecDetenteur(`${base}/messages?vue=interventions`, detenteur)}>Interventions</Link></nav>
 
     <div className={styles.messagerie} data-selection={Boolean(ouverte)} data-vide={fils.length === 0}>
       {fils.length > 0 && <section className={styles.annuaire} aria-label="Conversations">
@@ -51,7 +54,7 @@ export function MessagerieProprietaire({ orgId, fils, selection, conversation, a
         </div>
         <div id={idListe} className={styles.liste}>
           {visibles.length ? <ul>{visibles.map((fil) => <li key={fil.person_id}>
-            <Link href={`${base}/messages?personne=${encodeURIComponent(fil.person_id)}`} prefetch={false} scroll={false}
+            <Link href={avecDetenteur(`${base}/messages?personne=${encodeURIComponent(fil.person_id)}`, detenteur)} prefetch={false} scroll={false}
               aria-current={ouverte?.person_id === fil.person_id ? "page" : undefined} className={styles.fil} data-non-lu={fil.non_lus > 0}>
               <span className={styles.avatar} aria-hidden="true">{initiales(fil.nom, fil.prenom)}</span>
               <span className={styles.apercuFil}><strong>{[fil.prenom, fil.nom].filter(Boolean).join(" ")}</strong><span>{fil.dernier_auteur === "gerant" ? "Vous : " : ""}{fil.dernier || "Écrire un premier message"}</span>
@@ -71,7 +74,7 @@ export function MessagerieProprietaire({ orgId, fils, selection, conversation, a
       <section className={styles.conversation} aria-label={ouverte ? `Conversation avec ${[ouverte.prenom, ouverte.nom].filter(Boolean).join(" ")}` : "Vos échanges"}>
         {ouverte ? <>
           <header className={styles.enteteConversation}>
-            <Link href={`${base}/messages`} className={styles.retour} aria-label="Retour aux conversations"><ArrowLeft size={18} aria-hidden="true" /></Link>
+            <Link href={avecDetenteur(`${base}/messages`, detenteur)} className={styles.retour} aria-label="Retour aux conversations"><ArrowLeft size={18} aria-hidden="true" /></Link>
             <span className={styles.avatar} aria-hidden="true">{initiales(ouverte.nom, ouverte.prenom)}</span>
             <div><h2>{[ouverte.prenom, ouverte.nom].filter(Boolean).join(" ")}</h2></div>
             <Link href={`${base}/personnes/${ouverte.person_id}`} prefetch={false} className={styles.ficheLien}>Voir sa fiche<ArrowRight size={14} aria-hidden="true" /></Link>

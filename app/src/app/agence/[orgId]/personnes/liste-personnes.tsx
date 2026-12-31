@@ -38,7 +38,7 @@ export function ListePersonnes({
   // Espace propriétaire direct : ni mandat ni détention à déduire, seulement
   // des baux (24/09).
   estBailleurDirect = false,
-  apercu, choisie = null, moisCourt = "",
+  apercu, choisie = null, moisCourt = "", detenteur = null,
 }: {
   orgId: string;
   personnes: PersonneListe[];
@@ -46,14 +46,14 @@ export function ListePersonnes({
   rolesIllisibles?: boolean;
   estBailleurDirect?: boolean;
   /** Chez le propriétaire : la fiche ouverte à droite du tableau (`?fiche=…`). */
-  apercu?: ReactNode; choisie?: string | null; moisCourt?: string;
+  apercu?: ReactNode; choisie?: string | null; moisCourt?: string; detenteur?: { id: string; nom: string } | null;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
   const [recherche, setRecherche] = useState("");
   const idRecherche = useId();
   if (estBailleurDirect) {
-    return <AnnuaireProprietaire orgId={orgId} personnes={personnes} listeIllisible={listeIllisible} rolesIllisibles={rolesIllisibles} apercu={apercu} choisie={choisie} moisCourt={moisCourt} />;
+    return <AnnuaireProprietaire orgId={orgId} personnes={personnes} listeIllisible={listeIllisible} rolesIllisibles={rolesIllisibles} apercu={apercu} choisie={choisie} moisCourt={moisCourt} detenteur={detenteur} />;
   }
   // 24/09 : une fiche sans rôle n'avait AUCUNE puce — le rang ne disait ni ce
   // qu'était la personne ni ce qu'il lui manquait. Même libellé que la fiche.

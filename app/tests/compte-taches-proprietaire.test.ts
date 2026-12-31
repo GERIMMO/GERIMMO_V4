@@ -12,7 +12,7 @@ import type { ActionDuJour } from "@/lib/actions-du-jour";
 import type { RappelLoyer } from "@/lib/rappels-loyers";
 import { preparerVerificationsProprietaire } from "@/lib/verifications-proprietaire";
 import { construireTachesAccueil, poidsDesActions, type TacheAccueil } from "@/lib/taches-accueil-proprietaire";
-import { compterTachesProprietaire, detaillerCompteTaches } from "@/lib/compte-taches-proprietaire";
+import { compterTachesProprietaire, detaillerCompteTaches, lireTotalAFaire } from "@/lib/compte-taches-proprietaire";
 import { CarteTachesProprietaire } from "@/components/carte-taches-proprietaire";
 
 const m = vi.hoisted(() => ({ pilotage: vi.fn(), verifications: vi.fn(), consommations: vi.fn(), acces: vi.fn() }));
@@ -30,6 +30,8 @@ vi.mock("@/components/rappels-loyers", () => ({ RappelsLoyers: () => null }));
 vi.mock("@/app/agence/[orgId]/alertes/formulaire-alerte", () => ({ FormulaireAlerte: () => null }));
 vi.mock("@/app/agence/[orgId]/alertes/liste-alertes", () => ({ ListeAlertes: () => createElement("div", { "data-alertes": true }) }));
 import { AccueilProprietaire } from "@/app/agence/[orgId]/accueil-proprietaire";
+import { CompteAFaire } from "@/components/compte-a-faire";
+import type { PerimetreChoisi } from "@/lib/perimetre-detenteur";
 import PageAlertes from "@/app/agence/[orgId]/alertes/page";
 
 const org = "11111111-2222-4333-8444-555555555555";
@@ -186,5 +188,43 @@ describe("lot A de l’audit visuel (15/12/2026) : « À faire » dit le chiffre
     expect(page).not.toContain("tâches dans vos logements");
     expect(page).toContain("Saisir l’avis de taxe foncière 2026");
     expect(await accueil()).not.toContain("tâches dans vos logements");
+  });
+});
+
+describe("le nombre à côté de « À faire » dans le menu (maquette du 30/12/2026)", () => {
+  const lire = () => lireTotalAFaire(client() as never, org, { userId: "compte", base, aujourdHui: "2026-10-27" });
+  const pastille = async () => renderToStaticMarkup(createElement("span", null, await CompteAFaire({ supabase: client() as never, orgId: org, userId: "compte", base, aujourdHui: "2026-10-27" })));
+
+  it("est le total affiché en haut de la page", async () => {
+    m.verifications.mockResolvedValue(lecture([bail("dpe-1"), alerte("1", "i1", true), alerte("2", "i1")], [loyer({}), loyer({ appel_id: "autre", bail_id: "bail-2" })]));
+    const total = await lire();
+    expect(total).toBe(7);
+    expect(await aFaire()).toContain(`${total} à traiter`);
+    expect(await pastille()).toContain("7 à traiter");
+  });
+
+  it("se tait quand il n’y a rien, ou qu’une lecture manque : jamais un chiffre partiel", async () => {
+    m.verifications.mockResolvedValue({ ...lecture([bail("dpe-1")], []), erreurs: { baux: true, alertes: false, rapports: false } });
+    expect(await lire()).toBeNull();
+    expect(await pastille()).toBe("<span></span>");
+    m.verifications.mockRejectedValue(new Error("panne"));
+    expect(await pastille()).toBe("<span></span>");
+  });
+});
+
+describe("le tableau de bord d’un seul détenteur", () => {
+  it("lit chaque source avec son périmètre, et ses liens gardent le choix", async () => {
+    const id = "aaaaaaaa-0000-4000-8000-000000000001";
+    const choisi: PerimetreChoisi = { id, nom: "SCI TEST", lots: new Set(["lot-libre"]), biens: new Set(["bien"]), baux: new Set(), personnes: new Set([id]), incidents: new Set() };
+    m.verifications.mockResolvedValue(lecture([], [loyer({})]));
+    const html = renderToStaticMarkup(await AccueilProprietaire({ supabase: client() as never, orgId: org, userId: "compte",
+      organisation: { name: "SCI", status: "active", essai_fin: null }, perimetre: { detenteurs: [{ id, nom: "SCI TEST" }, { id: "autre", nom: "Claire" }], choisi, illisible: false } }));
+    expect(m.pilotage).toHaveBeenCalledWith(expect.anything(), org, expect.any(String), choisi);
+    expect(m.verifications).toHaveBeenCalledWith(expect.anything(), org, expect.objectContaining({ perimetre: choisi }));
+    expect(html).toContain("pour SCI TEST");
+    expect(html).toContain(`${base}/parc?detenteur=${id}`);
+    expect(html).toContain(`${base}/loyers?entite=${id}`);
+    // Un patrimoine inconnu de l'année en cours : des montants indisponibles, jamais ceux de tout le parc.
+    expect(html).toContain("Montants indisponibles");
   });
 });

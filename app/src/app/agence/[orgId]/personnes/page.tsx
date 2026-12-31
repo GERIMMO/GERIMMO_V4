@@ -12,6 +12,8 @@ import { MARQUE } from "@/lib/marque";
 import { situerDetention } from "@/lib/dates-detention";
 import { Suspense } from "react";
 import listeFiche from "@/components/liste-fiche.module.css";
+import { FiltreDetenteur } from "@/components/filtre-detenteur";
+import { avecDetenteur, detenteurDemande, lirePerimetreDetenteur } from "@/lib/perimetre-detenteur";
 import { finProche, jourLu, lireTermesDesBaux, loyerDuMois, seReconduit } from "@/lib/fiche-immeuble";
 import { totalLoyersDuParc } from "@/lib/locations-parc";
 import { chargerRetardsARelancer } from "@/lib/retards-a-relancer";
@@ -49,6 +51,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
     { data: lots, error: erreurLots },
     { data: biens, error: erreurBiens },
     { data: nonLusRows, error: erreurNonLus },
+    perimetre,
   ] = await Promise.all([
     // Audit du 02/12/2026 (PA-VOLUME-06) : une agence de quelques centaines de lots dépasse vite 1 000 personnes, baux ou
     // liens de bail — le plafond de lignes de l'API, qui coupe sans le dire. Le compte de fiches et les rôles déduits
@@ -95,6 +98,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
       (b) => b.id
     ),
     supabase.rpc("messages_non_lus_gerant", { p_org: orgId }),
+    estProprietaire ? lirePerimetreDetenteur(supabase, orgId, detenteurDemande(demande.detenteur)) : null,
   ]);
 
   const nonLusParPersonne = new Map(
@@ -161,7 +165,9 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
   // (maquette du 30/12/2026). Au-delà du plafond, les termes calculés par la base ne sont pas demandés un à un.
   const TERMES_MAX = 200;
   const mois = aujourdhui.slice(0, 7);
-  const bauxEnCours = estProprietaire && !erreurBaux ? (baux ?? []).filter(b => bauxVivants.has(b.id)) : [];
+  // Un détenteur choisi : les personnes de ses baux, et lui-même ; le logement affiché est l'un des siens.
+  const choisi = perimetre?.choisi ?? null;
+  const bauxEnCours = estProprietaire && !erreurBaux ? (baux ?? []).filter(b => bauxVivants.has(b.id) && (!choisi || choisi.baux.has(b.id))) : [];
   const [echeances, termes] = estProprietaire ? await Promise.all([
     lireEcheancesMensuelles(supabase, orgId, mois),
     bauxEnCours.length <= TERMES_MAX ? lireTermesDesBaux(supabase, bauxEnCours, aujourdhui) : new Map<string, string | null>(bauxEnCours.map(b => [b.id, b.date_fin?.slice(0, 10) ?? null])),
@@ -185,7 +191,7 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
 
   const fiches: PersonneListe[] = (
     (personnes ?? []) as Omit<PersonneListe, "roles">[]
-  ).map((p) => ({
+  ).filter(p => !choisi || choisi.personnes.has(p.id)).map((p) => ({
     ...p,
     roles: [
       ...rolesDePersonne(p.id, liens, role === "proprietaire_direct"),
@@ -244,7 +250,8 @@ export default async function PagePersonnes(props: PageProps<"/agence/[orgId]/pe
         estProprietaire={estProprietaire}
         resume={erreurPersonnes || erreurBaux || erreurBailPersonnes ? undefined : `${nbLocataires} locataire${nbLocataires > 1 ? "s" : ""}${echeances ? `, ${nbAttendus} loyer${nbAttendus > 1 ? "s" : ""} attendu${nbAttendus > 1 ? "s" : ""}` : ""}`}
         nombre={erreurPersonnes ? "nombre indisponible" : `${fiches.length} fiche${fiches.length > 1 ? "s" : ""}`}
-        liste={<ListePersonnes orgId={orgId} personnes={fiches} listeIllisible={Boolean(erreurPersonnes)} rolesIllisibles={rolesIllisibles} estBailleurDirect={estProprietaire}
+        filtre={perimetre && <FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(`${base}/personnes`, id ? { id } : null)} />}
+        liste={<ListePersonnes orgId={orgId} detenteur={choisi && { id: choisi.id, nom: choisi.nom }} personnes={fiches} listeIllisible={Boolean(erreurPersonnes)} rolesIllisibles={rolesIllisibles} estBailleurDirect={estProprietaire}
           moisCourt={MOIS_COURTS[Number(mois.slice(5, 7)) - 1]} choisie={choisie?.id ?? null}
           apercu={choisie && <Suspense key={choisie.id} fallback={<div className={listeFiche.carte} aria-hidden="true" style={{ minHeight: 420 }} />}>
             <ApercuPersonne supabase={supabase} orgId={orgId} base={base} personne={choisie} annee={Number(mois.slice(0, 4))}

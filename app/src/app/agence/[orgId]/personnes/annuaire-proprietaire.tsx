@@ -6,6 +6,7 @@ import { useId, useState, useTransition, type MouseEvent, type ReactNode } from 
 import { Info, Search, X } from "lucide-react";
 import commun from "@/components/liste-fiche.module.css";
 import { correspond, correspondFichePersonne, initiales, nomComplet } from "@/lib/roles-personnes";
+import { avecDetenteur } from "@/lib/lien-detenteur";
 import { EchecLecture } from "../documents/echec-lecture";
 import type { PersonneListe } from "./liste-personnes";
 import styles from "./annuaire-personnes.module.css";
@@ -25,9 +26,11 @@ const FILTRES = [
 type Filtre = (typeof FILTRES)[number]["id"];
 const LIGNES_VISIBLES = 11;
 
-export function AnnuaireProprietaire({ orgId, personnes, listeIllisible, rolesIllisibles = false, apercu, choisie = null, moisCourt = "" }: {
+export function AnnuaireProprietaire({ orgId, personnes, listeIllisible, rolesIllisibles = false, apercu, choisie = null, moisCourt = "", detenteur = null }: {
   orgId: string; personnes: PersonneListe[]; listeIllisible: boolean; rolesIllisibles?: boolean;
   apercu?: ReactNode; choisie?: string | null; moisCourt?: string;
+  /** Le détenteur choisi, gardé quand une fiche s'ouvre à côté de la liste. */
+  detenteur?: { id: string; nom: string } | null;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
@@ -52,10 +55,11 @@ export function AnnuaireProprietaire({ orgId, personnes, listeIllisible, rolesIl
     if (evenement.metaKey || evenement.ctrlKey || evenement.shiftKey || !window.matchMedia("(min-width: 960px)").matches) return;
     evenement.preventDefault();
     demander(id);
-    commencer(() => routeur.push(`${base}/personnes?fiche=${id}`, { scroll: false }));
+    commencer(() => routeur.push(avecDetenteur(`${base}/personnes?fiche=${id}`, detenteur), { scroll: false }));
   }
 
   if (listeIllisible) return <EchecLecture quoi={["vos fiches"]} />;
+  if (personnes.length === 0 && detenteur) return <p className={commun.vide}>Aucune fiche pour {detenteur.nom}.</p>;
   if (personnes.length === 0) return <div className="vide-guide">
     <p className="titre">Votre première fiche commence ici</p>
     <p className="explication">Créez une fiche pour un locataire ou un garant. Vous pourrez la retrouver lors de la préparation de vos baux.</p>

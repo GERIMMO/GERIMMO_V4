@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { ManquantsProprietaire } from "./manquants-proprietaire";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { titreDocumentProprietaire, presentationDocumentProprietaire } from "./presentation-proprietaire";
+import { FiltreDetenteur } from "@/components/filtre-detenteur";
+import { avecDetenteur, detenteurDemande, lirePerimetreDetenteur } from "@/lib/perimetre-detenteur";
 import { lireParIdentifiants } from "@/lib/lectures-fiscales";
 import { lireToutesLesPages } from "@/lib/lecture-complete";
 import { NavigationBiens } from "@/components/navigation-biens";
@@ -136,9 +138,13 @@ export default async function PageDocuments(
     // dépôt y revient. Celle de l'agence ne les liste pas : pas de retour forcé.
     retour: estProprietaire ? `${base}/parc/${lotLu.bien_id}/lots/${lotLu.id}#documents-lot` : undefined,
   } : undefined;
-  const lotsPerimetre = portefeuille ? Array.from(portefeuille) : null;
+  // Le détenteur choisi (nom propre, SCI) : les pièces de ses lots, et les documents généraux qui n'ont pas de bien.
+  const perimetre = estProprietaire ? await lirePerimetreDetenteur(supabase, orgId, detenteurDemande(brut.detenteur)) : null;
+  const choisi = perimetre?.choisi ?? null;
+  const lotsPerimetre = choisi ? Array.from(choisi.lots) : portefeuille ? Array.from(portefeuille) : null;
 
-  const {data:biens,error:erreurBiens}=estProprietaire?await supabase.from("biens").select("id,nom,archived_at").eq("organization_id",orgId).order("nom"): {data:[],error:null};
+  const {data:biensLus,error:erreurBiens}=estProprietaire?await supabase.from("biens").select("id,nom,archived_at").eq("organization_id",orgId).order("nom"): {data:[],error:null};
+  const biens=choisi?(biensLus??[]).filter(b=>choisi.biens.has(b.id)):biensLus;
   const bienChoisi=estProprietaire&&recherche.bien;
   const bienInvalide=Boolean(bienChoisi&&(!estUuid(bienChoisi)||!(biens??[]).some(b=>b.id===bienChoisi)));
   const rpcDocuments=bienChoisi?"documents_du_bien":"documents_courants";
@@ -182,8 +188,8 @@ export default async function PageDocuments(
     requete,
     // La vue d'ensemble se calcule sur TOUTES les pièces courantes, agrégées
     // EN SQL — jamais sur une fenêtre plafonnée (revue 26/08, passes 1 et 2)
-    // Chez le propriétaire, ce compte nourrit les onglets de types ; il est du parc entier, donc muet sous un bien choisi.
-    estProprietaire && (bienChoisi || sel)
+    // Chez le propriétaire, ce compte nourrit les onglets de types ; il est du parc entier, donc muet sous un bien ou un détenteur choisi.
+    estProprietaire && (bienChoisi || choisi || sel)
       ? Promise.resolve({ data: [], error: null })
       : supabase.rpc("documents_stats_par_type", { p_org: orgId, p_lots: lotsPerimetre }),
     bienChoisi ? supabase.rpc(rpcDocuments,argsDocuments).select("id,titre,expire_le").not("expire_le","is",null).is("purged_at",null).lte("expire_le",limiteRenouvellement()).order("expire_le").limit(100) : supabase.rpc("documents_a_renouveler", {
@@ -203,7 +209,7 @@ export default async function PageDocuments(
     // En HEAD, les arguments passent dans l'URL : un p_lots nul y devenait la
     // chaîne « null », illisible comme uuid[] (24/09). Hors portefeuille, on
     // l'omet — la fonction le prend nul par défaut.
-    filtresActifs
+    filtresActifs && !choisi
       ? supabase.rpc(
           rpcDocuments,
           argsDocuments,
@@ -220,7 +226,8 @@ export default async function PageDocuments(
 
   // Le typage de .rpc().select() hésite entre ligne et tableau : la fonction
   // renvoie toujours un setof, on fixe le tableau
-  const docs = ((documents ?? []) as unknown as DocRang[]);
+  let docs = ((documents ?? []) as unknown as DocRang[]);
+  const listePleine = docs.length >= PLAFOND_LISTE;
   // DOC-04 et DOC-N1 : les rapports de diagnostic de la liste disent leur échéance et le bien ou le lot qu'ils servent.
   const idsVivants = docs.filter(d => !d.purged_at).map(d => d.id);
   const { data: usagesBruts, error: erreurUsages } = idsVivants.length
@@ -231,6 +238,8 @@ export default async function PageDocuments(
   if(lectureLiens&&!lectureLiens.echec)for(const d of docs)d.liens=lectureLiens.lignes.filter(l=>l.document_id===d.id).map(l=>({entite:l.entite,entite_id:l.entite_id}));
   const nomsPersonnes = new Map((personnes ?? []).map((p) => [p.id, nomComplet(p)]));
   const nomsGroupes = new Map<string,string>();
+  /** Les immeubles auxquels une pièce se rattache, y compris par une facture ou un diagnostic que la base ne suit pas ici. */
+  const biensDesDocuments = new Map<string,Set<string>>();
   const lecturesClassement = estProprietaire ? await Promise.all([
     lireToutesLesPages<{id:string;nom:string;bien_id:string}>((debut,fin)=>supabase.from("lots").select("id,nom,bien_id",{count:"exact"}).eq("organization_id",orgId).order("id").range(debut,fin),l=>l.id),
     lireToutesLesPages<{id:string;lot_id:string}>((debut,fin)=>supabase.from("baux").select("id,lot_id",{count:"exact"}).eq("organization_id",orgId).order("id").range(debut,fin),b=>b.id),
@@ -252,30 +261,33 @@ export default async function PageDocuments(
   if(estProprietaire && !erreurClassement && lecturesClassement) {
     const lotsClasses=new Map((lecturesClassement[0].lignes ?? []).map(l=>[l.id,l as {id:string;nom:string;bien_id:string}]));
     const bauxClasses=new Map((lecturesClassement[1].lignes ?? []).map(b=>[b.id,b as {id:string;lot_id:string}]));
-    const nomsBiens=new Map((biens ?? []).map(b=>[b.id,b.nom]));
+    const nomsBiens=new Map((biensLus ?? []).map(b=>[b.id,b.nom]));
     for(const d of docs) {
-      const noms=new Set<string>();
+      const noms=new Set<string>(), biensDoc=new Set<string>();
       for(const dg of diagnosticsClasses.data??[])if(dg.document_id===d.id){
         const bien=dg.bien_id??(dg.lot_id?lotsClasses.get(dg.lot_id)?.bien_id:null);
-        if(bien&&nomsBiens.has(bien))noms.add(nomsBiens.get(bien)!);
+        if(bien&&nomsBiens.has(bien)){noms.add(nomsBiens.get(bien)!);biensDoc.add(bien);}
       }
       for(const f of facturesClassees.data??[])if(f.document_id===d.id){
         const bien=contratsClasses.data?.find(c=>c.id===f.contrat_id)?.bien_id;
-        if(bien&&nomsBiens.has(bien))noms.add(nomsBiens.get(bien)!);
+        if(bien&&nomsBiens.has(bien)){noms.add(nomsBiens.get(bien)!);biensDoc.add(bien);}
       }
       for(const l of d.liens ?? []) {
         const incidentId=l.entite==="incident"?l.entite_id:l.entite==="intervention"?interventionsDocs.data?.find(i=>i.id===l.entite_id)?.incident_id:null;
         const incident=incidentId?incidentsDocs.data?.find(i=>i.id===incidentId):null;
         const lotIncident=incident?.lot_id?lotsClasses.get(incident.lot_id):null;
         const bienIncident=incident?.bien_id??lotIncident?.bien_id;
-        if(bienIncident&&nomsBiens.has(bienIncident))noms.add(nomsBiens.get(bienIncident)!);
+        if(bienIncident&&nomsBiens.has(bienIncident)){noms.add(nomsBiens.get(bienIncident)!);biensDoc.add(bienIncident);}
         const lot=l.entite==="lot"?lotsClasses.get(l.entite_id):l.entite==="bail"?lotsClasses.get(bauxClasses.get(l.entite_id)?.lot_id ?? ""):null;
-        const nom=l.entite==="bien"?nomsBiens.get(l.entite_id):lot?nomsBiens.get(lot.bien_id):null;
-        if(nom)noms.add(nom);
+        const bienLien=l.entite==="bien"?l.entite_id:lot?.bien_id, nom=bienLien?nomsBiens.get(bienLien):null;
+        if(bienLien&&nom){noms.add(nom);biensDoc.add(bienLien);}
       }
+      biensDesDocuments.set(d.id,biensDoc);
       const personnesDoc=(d.liens??[]).filter(l=>l.entite==="personne").map(l=>nomsPersonnes.get(l.entite_id)).filter(Boolean);
       nomsGroupes.set(d.id,noms.size?[...noms].sort((a,b)=>a.localeCompare(b,"fr")).join(" · "):personnesDoc.length?`Dossier de ${personnesDoc.join(", ")}`:d.liens?.some(l=>l.entite!=="organisation")?"Rattachement à vérifier":"Documents généraux");
     }
+    // Une pièce dont tous les immeubles connus appartiennent à d'autres (facture d'un fournisseur) sort de la liste du détenteur choisi.
+    if(choisi)docs=docs.filter(d=>{const siens=biensDesDocuments.get(d.id);return !siens?.size||[...siens].some(b=>choisi.biens.has(b));});
     docs.sort((a,b)=>(nomsGroupes.get(a.id)??"").localeCompare(nomsGroupes.get(b.id)??"","fr")||b.created_at.localeCompare(a.created_at));
   }
   // Le montant affiché vient uniquement de la facture explicitement liée à ce document.
@@ -335,14 +347,15 @@ export default async function PageDocuments(
   // Au plafond sans compte, « 100+ » — jamais un chiffre plafonné qui se
   // lirait comme un total.
   const compteListe: number | null =
-    totalFiltre ?? (docs.length < PLAFOND_LISTE ? docs.length : null);
+    // Sous un détenteur, la liste est encore triée après lecture : seul son propre compte est vrai.
+    choisi ? (listePleine ? null : docs.length) : totalFiltre ?? (listePleine ? null : docs.length);
   const libelleCompte =
     compteListe === null
       ? `${PLAFOND_LISTE}+`
       : String(compteListe);
   const totalTronque =
     !erreurDocuments &&
-    docs.length >= PLAFOND_LISTE &&
+    listePleine &&
     (compteListe === null || docs.length < compteListe);
 
   // L'état vide « propre » : aucun document, aucun filtre, aucune fiche
@@ -364,6 +377,7 @@ export default async function PageDocuments(
     if (recherche.q) params.set("q", recherche.q);
     if (recherche.du) params.set("du", recherche.du);
     if (recherche.au) params.set("au", recherche.au);
+    if (choisi) params.set("detenteur", choisi.id);
     if (selCible) params.set("sel", selCible);
     const q = params.toString();
     return `${base}/documents${q ? `?${q}` : ""}`;
@@ -406,7 +420,7 @@ export default async function PageDocuments(
           sous le filet. */}
       <div className={estProprietaire ? styles.entetePage : "mb-6"}>
         <div className="entete-page">
-          {estProprietaire ? <div><TitreEcran rubrique="documents">Documents</TitreEcran><p>Classés par bien, les plus récents d’abord.</p></div>
+          {estProprietaire ? <div><TitreEcran rubrique="documents">Documents</TitreEcran><p>Classés par bien, les plus récents d’abord.</p>{perimetre && !sel && <FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(`${base}/documents`, id ? { id } : null)} />}</div>
             : <TitreEcran rubrique="documents">Documents</TitreEcran>}
           <div className={`flex flex-wrap items-center gap-3${estProprietaire ? ` ${styles.actionsPage}` : ""}`}>
             {!estProprietaire && <span className="mono-discret">
@@ -438,7 +452,7 @@ export default async function PageDocuments(
         </div>
       </div>
 
-      {estProprietaire && <NavigationBiens biens={biens ?? []} selection={recherche.bien} chemin={`${base}/documents`} />}
+      {estProprietaire && <NavigationBiens biens={biens ?? []} selection={recherche.bien} chemin={`${base}/documents`} parametres={choisi ? { detenteur: choisi.id } : {}} />}
       <EchecLecture quoi={lecturesManquees} />
 
       {/* Filtres — la recherche traite % et _ comme des caractères normaux.
@@ -465,7 +479,7 @@ export default async function PageDocuments(
             {entreesTypes.slice().sort(([, a], [, b]) => b - a).slice(0, 6).map(([type, nombre]) =>
               <Link key={type} href={lien(null, type)} aria-current={recherche.type === type ? "page" : undefined}>{type === "devis" ? "Devis" : TYPES_DOCUMENT[type] ?? type}<span>{nombre}</span></Link>)}
           </nav>}
-          {estProprietaire ? <FiltresProprietaire recherche={recherche} lienEffacer={`${base}/documents`} lienPersonnes={`${base}/personnes`} /> : <form method="get" className="barre-filtres mb-4 flex flex-wrap items-end gap-2">
+          {estProprietaire ? <FiltresProprietaire recherche={recherche} detenteur={choisi?.id} lienEffacer={`${base}/documents`} lienPersonnes={`${base}/personnes`} /> : <form method="get" className="barre-filtres mb-4 flex flex-wrap items-end gap-2">
             <div className="w-full sm:w-auto">
               <label htmlFor="type" className="libelle-champ mb-1 block">
                 Type
@@ -853,7 +867,7 @@ export default async function PageDocuments(
         </>
       )}
       </div>
-      {estProprietaire && !sel && <Suspense fallback={null}><ManquantsProprietaire supabase={supabase} orgId={orgId} userId={user.id} base={base} /></Suspense>}
+      {estProprietaire && !sel && <Suspense fallback={null}><ManquantsProprietaire supabase={supabase} orgId={orgId} userId={user.id} base={base} perimetre={choisi} /></Suspense>}
       </div>
     </main>
   );

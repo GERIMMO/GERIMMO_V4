@@ -4,7 +4,9 @@ import { lireEnvoisProposes } from "@/lib/envois-suspendus";
 import { lireToutesLesPages } from "@/lib/lecture-complete";
 import { SelecteurPatrimoine } from "@/components/selecteur-patrimoine";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Bell, MessageCircle } from "lucide-react";
+import { CompteAFaire } from "@/components/compte-a-faire";
 import { verifierAccesEspace } from "@/lib/espace";
 import { identiteDuCompte, initialesDe } from "@/lib/identite-compte";
 import { chargerSyntheseAlertes } from "@/lib/alertes";
@@ -194,6 +196,7 @@ export default async function LayoutAgence({
           // Rouge dès qu'un rang est critique — un impayé sur un bail compris.
           alertesCritiques: actionsDuJour.critiques,
           messages: messagesNonLus ?? 0,
+          ...(estProprietaire && !traverseeLectureSeule ? { aFaire: <Suspense fallback={null}><CompteAFaire supabase={supabase} orgId={orgId} userId={user.id} base={base} aujourdHui={aujourdhuiParis()} /></Suspense> } : {}),
         },
   });
   const espace = estProprietaire ? "Mon espace" : "Espace agence";

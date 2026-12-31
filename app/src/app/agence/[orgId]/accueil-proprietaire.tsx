@@ -15,7 +15,10 @@ import { ParcoursDemarrage } from "@/components/parcours-demarrage";
 import { RappelsLoyers } from "@/components/rappels-loyers";
 import { ActionsAccueilProprietaire } from "@/components/actions-accueil-proprietaire";
 import { ventilerLoyersMensuels } from "@/lib/loyers-parc-mois";
-import { lireEcheancesMensuelles } from "@/lib/suivi-mensuel-loyers";
+import { lireEcheancesMensuelles, lireSelectionLoyers, lireSuiviMensuelLoyers } from "@/lib/suivi-mensuel-loyers";
+import type { LigneQuittancement } from "@/app/agence/[orgId]/comptabilite/quittancement-mois";
+import { FiltreDetenteur } from "@/components/filtre-detenteur";
+import { avecDetenteur, tacheDansPerimetre, type PerimetreDetenteur } from "@/lib/perimetre-detenteur";
 import { AccueilBienvenue } from "@/components/accueil-bienvenue";
 import { pointReception } from "@/lib/paliers-reception-loyer";
 import { InformationEnvoisProprietaire } from "@/components/information-envois-proprietaire";
@@ -35,20 +38,30 @@ import { lireBiensAccueil } from "@/lib/tableau-bord-proprietaire";
 import tableau from "@/components/tableau-bord/tableau-bord.module.css";
 import styles from "./accueil-proprietaire.module.css";
 
-export async function AccueilProprietaire({ supabase, orgId, prenom = null, userId, lectureSeule = false }: {
+const TOUT_LE_PATRIMOINE: PerimetreDetenteur = { detenteurs: [], choisi: null, illisible: false };
+
+export async function AccueilProprietaire({ supabase, orgId, prenom = null, userId, lectureSeule = false, perimetre = TOUT_LE_PATRIMOINE }: {
   supabase: SupabaseClient; orgId: string;
   organisation: { name: string; status: string; essai_fin: string | null };
   userId: string; lectureSeule?: boolean; prenom?: string | null;
+  /** Le détenteur choisi (nom propre, SCI) : tout l'écran ne montre que ce qui lui revient. */
+  perimetre?: PerimetreDetenteur;
 }) {
+  const { choisi } = perimetre;
   const base = baseEspace(orgId, true);
   const aujourdHui = aujourdhuiParis();
   const mois = aujourdHui.slice(0, 7);
-  const [pilotage, lectureVerifications, lectureConsommations, echeances] = await Promise.all([
-    chargerPilotageProprietaire(supabase, orgId, aujourdHui),
-    chargerVerificationsProprietaire(supabase, orgId, { userId, portefeuille: null, avecPaliers: true }),
+  const [pilotage, lectureVerifications, lectureConsommations, lectureLoyersDuMois] = await Promise.all([
+    chargerPilotageProprietaire(supabase, orgId, aujourdHui, choisi),
+    chargerVerificationsProprietaire(supabase, orgId, { userId, portefeuille: null, avecPaliers: true, perimetre: choisi }),
     chargerTachesConsommations(supabase, orgId, base, aujourdHui),
-    lireEcheancesMensuelles(supabase, orgId, mois),
+    // Un détenteur choisi : la même attribution des loyers que l'écran Finances, à la date de chaque échéance.
+    choisi ? lireSuiviMensuelLoyers(supabase, orgId, lireSelectionLoyers({ entite: choisi.id }, aujourdHui)) : lireEcheancesMensuelles(supabase, orgId, mois),
   ]);
+  const suivi = lectureLoyersDuMois && !Array.isArray(lectureLoyersDuMois) ? lectureLoyersDuMois : null;
+  const echeances = suivi ? (suivi.totaux ? suivi.lignes : null) : lectureLoyersDuMois as LigneQuittancement[] | null;
+  /** Lots détenus à plusieurs, ou cédés dans le mois : leur loyer ne revient pas à un seul, il n'est pas compté. */
+  const loyersPartages = suivi?.incertaines.length ?? 0;
   const { erreurs, lectureLoyers, verifications } = lectureVerifications;
   const { actions, rappels } = verifications;
   const lectureIncidents = await chargerIncidentsVerifications(supabase, orgId, actions, aujourdHui);
@@ -64,8 +77,9 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
   const moisSansLoyer = loyersMois?.attendu === 0;
   const arrieresConnus = rappels.dus.some(ligne => ligne.periode.slice(0, 7) < mois && ligne.date_echeance.slice(0, 10) < aujourdHui);
   const encaissementsDuMois = pilotage.encaisse;
-  const afficherEncaissements = encaissementsDuMois !== null && (!moisSansLoyer || encaissementsDuMois > 0);
-  const hrefDetailLoyers = `${base}/loyers?detail=1#detail-total-loyers`;
+  const afficherEncaissements = encaissementsDuMois !== null && loyersPartages === 0 && (!moisSansLoyer || encaissementsDuMois > 0);
+  const hrefLoyers = avecDetenteur(`${base}/loyers`, choisi, "entite");
+  const hrefDetailLoyers = `${avecDetenteur(`${base}/loyers?detail=1`, choisi, "entite")}#detail-total-loyers`;
   const pourcentage = loyersMois && loyersMois.attendu > 0 ? Math.min(100, Math.round((1 - loyersMois.resteDu / loyersMois.attendu) * 100)) : null;
   const nomsLots = new Map(patrimoine?.lots.map(lot => [lot.id, lot.nom]) ?? []);
   const contexteAction = (action: ActionDuJour) => action.source === "alerte" && typeof action.alerte.details?.lot_id === "string"
@@ -90,7 +104,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
   const nomMois = moisEnFrancais(mois);
   // P-20 (audit des écrans du 05/12) : la même liste et le même chiffre que « À faire » (lib/compte-taches-proprietaire.ts).
   const preparation = await lirePreparationLocations(supabase, patrimoine?.lotsSansBail ?? []);
-  const taches = listerTachesAccueil({ base, actions, pilotage, consommations: lectureConsommations.taches, preparation });
+  const taches = listerTachesAccueil({ base, actions, pilotage, consommations: lectureConsommations.taches.filter(t => tacheDansPerimetre(t, choisi)), preparation });
   const compte = compterTachesProprietaire(verifications, autresTaches(taches, actions));
   const poids = poidsDesActions(actions);
   const points = rappels.dus.map(ligne => ligne.point === undefined ? pointReception(ligne, aujourdHui) : ligne.point);
@@ -99,7 +113,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
   // aucune relance ne suivra pendant le plan. « avant toute relance » ne se dit que si aucun bail compté n'est sous plan.
   const confirmationSousPlan = rappels.dus.some((ligne, i) => points[i]?.aConfirmer && ligne.plan_apurement_en_cours);
   const totalPrioritaire = critiques.length + loyersAConfirmer;
-  const compteNeuf = patrimoine !== null && patrimoine.biens === 0 && pilotage.encaisse === 0
+  const compteNeuf = !choisi && patrimoine !== null && patrimoine.biens === 0 && pilotage.encaisse === 0
     && loyersMois !== null && loyersMois.attendu === 0 && !incertain;
   // Une seule liste visible et un seul compteur, sans changer les calculs ni
   // les commandes existantes de traitement des loyers et incidents.
@@ -117,7 +131,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     detail: loyersAConfirmer >= echeancesDues ? `${loyersAConfirmer} échéance${loyersAConfirmer > 1 ? "s" : ""} à vérifier${avantRelance}`
       : loyersAConfirmer > 0 ? `${echeancesDues} échéances dues, dont ${loyersAConfirmer} à vérifier${avantRelance}`
       : `${echeancesDues} échéance${echeancesDues > 1 ? "s" : ""} due${echeancesDues > 1 ? "s" : ""}, suivi en cours`,
-    contexte: null, lieu: null, echeance: null, href: `${base}/loyers`, geste: loyersAConfirmer > 0 ? "Vérifier les loyers" : "Voir les loyers", nature: "demande",
+    contexte: null, lieu: null, echeance: null, href: hrefLoyers, geste: loyersAConfirmer > 0 ? "Vérifier les loyers" : "Voir les loyers", nature: "demande",
     poids: echeancesDues,
   });
   const tachesAccueil = [...tachesPrioritaires, ...trierParUrgence(taches, aujourdHui)];
@@ -139,19 +153,21 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
 
   // Les cartes du tableau de bord (maquette validée le 30/12/2026). Chaque lecture lente attend dans son propre cadre : le
   // titre, les chiffres et les tâches s'affichent sans elle.
-  const contexte = { supabase, orgId, base, aujourdHui };
+  const contexte = { supabase, orgId, base, aujourdHui, choisi };
   const attente = <div className={tableau.attente} aria-hidden="true" />;
   const occupation = patrimoine && patrimoine.lots.length > 0 ? Math.round((patrimoine.lotsOccupes / patrimoine.lots.length) * 100) : null;
-  const phrase = patrimoine === null ? null : `${patrimoine.biens} bien${patrimoine.biens > 1 ? "s" : ""}, ${patrimoine.lots.length} lot${patrimoine.lots.length > 1 ? "s" : ""}.`;
+  const phrase = patrimoine === null ? null : `${choisi ? `${choisi.nom} : ` : ""}${patrimoine.biens} bien${patrimoine.biens > 1 ? "s" : ""}, ${patrimoine.lots.length} lot${patrimoine.lots.length > 1 ? "s" : ""}.`;
   const termesDuMois = (echeances ?? []).filter(l => l.statut !== "non_du" && l.statut !== "au_decompte" && Number(l.montant_du) > 0);
   const termesRecus = termesDuMois.filter(l => Number(l.montant_couvert) >= Number(l.montant_du)).length;
   const LIMITE_LOYERS = 5;
 
   return <main className={`${styles.page} texte-lisible`}>
     <div className={`entete-page ${styles.bandeau}`}>
-      <AccueilBienvenue jourParis={aujourdHui} prenom={prenom} phrase={phrase} />
+      <AccueilBienvenue jourParis={aujourdHui} prenom={prenom} phrase={phrase}>
+        <FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(base, id ? { id } : null)} />
+      </AccueilBienvenue>
       {!compteNeuf && <section className={tableau.chiffres} aria-label="Votre patrimoine en bref">
-        <Link className={tableau.chiffre} href={loyersMois?.attendu ? hrefDetailLoyers : `${base}/loyers`}><Coins aria-hidden="true" /><span>
+        <Link className={tableau.chiffre} href={loyersMois?.attendu ? hrefDetailLoyers : hrefLoyers}><Coins aria-hidden="true" /><span>
           {loyersMois === null ? <><b>Indisponible</b><small>Montants indisponibles</small></>
             : moisSansLoyer ? <><b>Aucun loyer</b><small>Aucun loyer attendu en {nomMois}.</small></>
             : <><b>{eurCourt(loyersMois.recu)}</b><small>encaissés sur {eurCourt(loyersMois.attendu)}</small></>}
@@ -160,9 +176,9 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
           <b>{eurCourt(loyersMois.aEncaisser)}</b><small>à encaisser{termesDuMois.length > termesRecus && `, ${termesDuMois.length - termesRecus} loyer${termesDuMois.length - termesRecus > 1 ? "s" : ""}`}</small>
         </span></Link>}
         <Link className={tableau.chiffre} href={`${base}/comptabilite`}><TrendingUp aria-hidden="true" /><span>
-          <Suspense fallback={<><b>…</b><small>en poche ce mois</small></>}><NetDuMois supabase={supabase} orgId={orgId} aujourdHui={aujourdHui} /></Suspense>
+          <Suspense fallback={<><b>…</b><small>en poche ce mois</small></>}><NetDuMois {...{ supabase, orgId, aujourdHui, choisi }} /></Suspense>
         </span></Link>
-        <Link className={tableau.chiffre} href={`${base}/parc`}><KeyRound aria-hidden="true" /><span>
+        <Link className={tableau.chiffre} href={avecDetenteur(`${base}/parc`, choisi)}><KeyRound aria-hidden="true" /><span>
           {patrimoine === null ? <><b>Indisponible</b><small>Patrimoine indisponible, locations indisponibles</small></>
             : occupation === null ? <><b>0 lot</b><small>Aucun lot enregistré</small></>
             : <><b>{occupation} %</b><small>d’occupation, {patrimoine.lotsOccupes} lot{patrimoine.lotsOccupes > 1 ? "s" : ""} sur {patrimoine.lots.length}</small></>}
@@ -177,8 +193,8 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
     {!compteNeuf && <ActionsAccueilProprietaire base={base} lots={patrimoine?.lots ?? null} lectureSeule={lectureSeule}/>}
 
     <div className={compteNeuf ? undefined : tableau.duo}>
-      {(!compteNeuf || compte.total > 0) && <CarteTachesProprietaire titre="À faire maintenant" introduction={<p className={tableau.sous}>La plus urgente en premier, tous logements réunis</p>} limite={5} compteur={false} surAccueil
-        taches={tachesAccueil} base={base} indisponible={incertain || patrimoine === null || diagnostics === null} clesAlertes={clesAlertes}
+      {(!compteNeuf || compte.total > 0) && <CarteTachesProprietaire titre="À faire maintenant" introduction={<p className={tableau.sous}>La plus urgente en premier, {choisi ? `pour ${choisi.nom}` : "tous logements réunis"}</p>} limite={5} compteur={false} surAccueil
+        taches={tachesAccueil} base={base} indisponible={incertain || patrimoine === null || diagnostics === null} clesAlertes={clesAlertes} detenteur={choisi}
         prioritesPresentes={false} chambresSansBail={patrimoine?.chambresSansBail ?? 0} />}
       {!compteNeuf && <section className={tableau.carte} aria-labelledby="loyers-mois-titre">
         <header className={tableau.entete}><h2 id="loyers-mois-titre"><Coins size={24} aria-hidden="true" />Loyers du mois</h2></header>
@@ -190,8 +206,9 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
           {pourcentage !== null && <span className={tableau.jauge} role="progressbar" aria-label={`Part des échéances couvertes en ${nomMois}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pourcentage}><i style={{ width: `${pourcentage}%` }} /></span>}
           {loyersMois.reprisAuDecompte > 0 && <p className={tableau.sous}>{eurCourt(loyersMois.reprisAuDecompte)} repris au décompte de départ</p>}
         </>}
+        {loyersPartages > 0 && <p className={tableau.note}>{loyersPartages === 1 ? "Un loyer n’est pas compté" : `${loyersPartages} loyers ne sont pas comptés`} : le lot a plusieurs propriétaires, ou a changé de propriétaire ce mois-ci. <Link href={hrefLoyers}>Voir les finances</Link></p>}
         {rappels.dus.length > 0 && <LoyersARecevoir lignes={rappels.dus.slice(0, LIMITE_LOYERS)} biens={biensDesBaux} lectureSeule={lectureSeule}
-          suite={rappels.dus.length > LIMITE_LOYERS && <Link href={`${base}/loyers`} className={tableau.lienPied}>Voir les {rappels.dus.length - LIMITE_LOYERS} autres</Link>} />}
+          suite={rappels.dus.length > LIMITE_LOYERS && <Link href={hrefLoyers} className={tableau.lienPied}>Voir les {rappels.dus.length - LIMITE_LOYERS} autres</Link>} />}
         {encaissementsDuMois === null ? <p className={tableau.note}>Encaissements du mois indisponibles</p>
           : afficherEncaissements && <div className={`${tableau.note} flex items-center gap-x-1`}>
             <span className="min-w-0 flex-1">{eur(encaissementsDuMois)} reçus en {nomMois}, toutes échéances confondues.</span>
@@ -199,30 +216,30 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
               Ce total comprend les règlements dont la date de paiement est dans le mois, même s’ils concernent une autre échéance.
             </InfoContextuelle>
           </div>}
-        <Link href={loyersMois?.attendu ? hrefDetailLoyers : `${base}/loyers`} className={tableau.lienPied}>{loyersMois?.attendu ? "D’où vient ce total ?" : "Voir les finances"}</Link>
+        <Link href={loyersMois?.attendu ? hrefDetailLoyers : hrefLoyers} className={tableau.lienPied}>{loyersMois?.attendu ? "D’où vient ce total ?" : "Voir les finances"}</Link>
       </section>}
     </div>
     {(loyersMois === null || patrimoine === null) && <p className="err" role="alert">Certains chiffres n’ont pas pu être vérifiés. Rechargez la page.</p>}
 
     {/* Audit du 10/12 (ESP-04, P-34) : ouvert d'office. Entre le premier bien et le premier bail, c'est le moment où
         le bailleur a le plus besoin du guide ; le volet n'existe que tant qu'aucun bail n'est en cours. */}
-    {!compteNeuf && patrimoine?.contrats === 0 && <details className={styles.suiviPrioritaire} open>
+    {!compteNeuf && !choisi && patrimoine?.contrats === 0 && <details className={styles.suiviPrioritaire} open>
       <summary>Les étapes de ma première location</summary>
       <ParcoursDemarrage supabase={supabase} orgId={orgId} estProprietaire automatiqueProposeAilleurs />
     </details>}
 
-    <SuiviEcheanciersCharges org={orgId} proprietaire base={base} rappelsSeulement niveauTitre={2} />
+    <SuiviEcheanciersCharges org={orgId} proprietaire base={base} bauxIds={choisi ? [...choisi.baux] : undefined} rappelsSeulement niveauTitre={2} />
 
     {!compteNeuf && patrimoine && <>
       <div className={tableau.duo}>
-        <Suspense fallback={attente}><CarteReste {...{ supabase, orgId, aujourdHui }} aEncaisser={loyersMois?.aEncaisser ?? 0} /></Suspense>
-        <Suspense fallback={attente}><CarteIncidents {...{ supabase, orgId, base }} lots={patrimoine.lots} /></Suspense>
+        <Suspense fallback={attente}><CarteReste {...{ supabase, orgId, aujourdHui, choisi }} aEncaisser={loyersMois?.aEncaisser ?? 0} /></Suspense>
+        <Suspense fallback={attente}><CarteIncidents {...{ supabase, orgId, base, choisi }} lots={patrimoine.lots} /></Suspense>
       </div>
       <div className={tableau.duo}>
-        <Suspense fallback={attente}><CarteImmeubles {...{ supabase, orgId, base }} lots={patrimoine.lots} occupes={patrimoine.idsLotsOccupes ?? []} echeances={echeances} mois={nomMois.split(" ")[0]} /></Suspense>
+        <Suspense fallback={attente}><CarteImmeubles {...{ supabase, orgId, base, choisi }} lots={patrimoine.lots} occupes={patrimoine.idsLotsOccupes ?? []} echeances={echeances} mois={nomMois.split(" ")[0]} /></Suspense>
         <div className={tableau.pile}>
-          <Suspense fallback={attente}><CarteLotsLibres {...{ supabase, orgId, base }} libres={patrimoine.lotsSansBail} /></Suspense>
-          <Suspense fallback={attente}><CarteMessages {...{ supabase, orgId, base }} /></Suspense>
+          <Suspense fallback={attente}><CarteLotsLibres {...{ supabase, orgId, base, choisi }} libres={patrimoine.lotsSansBail} /></Suspense>
+          <Suspense fallback={attente}><CarteMessages {...{ supabase, orgId, base, choisi }} /></Suspense>
         </div>
       </div>
       <Suspense fallback={attente}><CarteEcheances {...contexte} /></Suspense>
@@ -239,7 +256,7 @@ export async function AccueilProprietaire({ supabase, orgId, prenom = null, user
         <RappelsLoyers supabase={supabase} orgId={orgId} lectureSeule={lectureSeule} rappelsLus={rappels} />
         {/* Audit du 10/12 (ESP-09) : le lien suit toute demande, même quand des loyers attendent une confirmation.
             Le propriétaire n'a pas d'entrée « Alertes » au menu : c'est son seul accès à la liste complète. */}
-        {actions.length > 0 && <Link className={styles.toutesDemandes} href={`${base}/alertes`}>Voir toutes les demandes<ArrowRight size={15} aria-hidden="true" /></Link>}
+        {actions.length > 0 && <Link className={styles.toutesDemandes} href={avecDetenteur(`${base}/alertes`, choisi)}>Voir toutes les demandes<ArrowRight size={15} aria-hidden="true" /></Link>}
       </div>
     </details>}
 

@@ -1,0 +1,10 @@
+/* Les pastilles de détenteur, sous le titre de chaque écran du propriétaire (maquette validée le 30/12/2026). */
+.detenteurs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) { .detenteurs { margin-top: 8px; } }
+/* Téléphone : une seule rangée qui défile, le choix en cours devant ; dix SCI ne repoussent pas la page. */
+@media (max-width: 640px) {
+  /* Largeur nulle portée à 100 % : la rangée prend la place de l'en-tête sans jamais l'élargir. */
+  .detenteurs { width: 0; min-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 2px; }
+  .detenteurs > a { flex-shrink: 0; white-space: nowrap; }
+  .detenteurs > a[aria-current="true"] { order: -1; }
+}

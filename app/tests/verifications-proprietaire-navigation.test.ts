@@ -173,7 +173,7 @@ describe("page À faire du propriétaire", () => {
       contexte: "Immeuble TEST", lieu: "Immeuble TEST", echeance: "2026-10-15", href: `/espace/${org}/parc/bien#consommations`, geste: "Saisir l’avis", nature: "document",
     }] }));
     const html = await rendre();
-    expect(m.sources).toHaveBeenCalledWith(expect.anything(), org, `/espace/${org}`, "2026-10-26");
+    expect(m.sources).toHaveBeenCalledWith(expect.anything(), org, `/espace/${org}`, "2026-10-26", null);
     expect(html).toContain("6 à traiter");
     expect(html).toContain("2 échéances de loyer · 1 sur les locations · 3 autres tâches.");
     // Rangées par urgence (maquette du 30/12/2026) : l’avis du 15/10 est dépassé le 26, le reste se prépare.

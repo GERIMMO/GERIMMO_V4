@@ -6,7 +6,7 @@ import styles from "./creation-personne.module.css";
 import { TitreEcran } from "@/components/titre-ecran";
 
 /** La liste et la saisie restent montées lors des allers-retours. */
-export function VuePersonnes({ titre, nombre, resume, liste, creation, estProprietaire = false }: { titre: string; nombre: string; resume?: string; liste: ReactNode; creation: ReactNode; estProprietaire?: boolean }) {
+export function VuePersonnes({ titre, nombre, resume, filtre, liste, creation, estProprietaire = false }: { titre: string; nombre: string; resume?: string; filtre?: ReactNode; liste: ReactNode; creation: ReactNode; estProprietaire?: boolean }) {
   const [ouverte, setOuverte] = useState(false);
   useEffect(() => {
     const sync = () => setOuverte(location.hash === "#creer-fiche");
@@ -25,6 +25,7 @@ export function VuePersonnes({ titre, nombre, resume, liste, creation, estPropri
         <div>
           <TitreEcran rubrique="personnes" id="annuaire-personnes-titre" tabIndex={-1}>{titre}</TitreEcran>
           {estProprietaire && resume && <p>{resume}</p>}
+          {filtre}
         </div>
         <div className="flex items-center gap-4">
           {!estProprietaire && <span className="mono-discret">{nombre}</span>}

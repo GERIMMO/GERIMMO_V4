@@ -56,7 +56,7 @@ function Entree({ e, active, onClick }: { e: EntreeNav; active: boolean; onClick
     >
       <Icone nom={e.icone} />
       <span className="lib">{e.libelle}</span>
-      <Badge e={e} />
+      {e.pastille ?? <Badge e={e} />}
       {nb > 0 && <span className="sr-only"> — {sensDuBadge(e)}</span>}
     </Link>
   );

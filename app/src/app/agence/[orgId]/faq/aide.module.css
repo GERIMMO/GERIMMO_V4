@@ -4,6 +4,12 @@
 .raccourcis a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); padding: 9px 14px; border: 1px solid var(--filet-champ); border-radius: var(--rayon-bouton); background: var(--carte); color: var(--encre); font-size: var(--pas-mention); font-weight: 600; transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease; }
 .raccourcis a > svg { flex-shrink: 0; color: var(--prestige-champagne-texte); }
 .raccourcis a:hover { border-color: var(--marque); background: var(--survol); }
+.danger { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: var(--rayon-carte); background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+.danger > svg { flex-shrink: 0; }
+.danger h2 { font: 700 var(--pas-corps)/1.35 var(--font-interface), sans-serif; color: inherit; }
+.danger p { color: var(--encre); font-size: var(--pas-corps); line-height: 1.5; }
+.danger a { display: inline-grid; place-items: center; min-width: var(--cible-tactile); min-height: var(--cible-tactile); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .danger a { display: inline; } }
 .faq { padding: 22px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
 .enteteQuestions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-bottom: 19px; }
 .titreQuestions { display: flex; align-items: center; gap: 12px; }

@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ActionDuJour } from "@/lib/actions-du-jour";
 import { chargerPilotageProprietaire, type LotPilotage } from "@/lib/pilotage-proprietaire";
 import { chargerTachesConsommations } from "@/lib/taches-consommations";
+import { tacheDansPerimetre, type PerimetreChoisi } from "@/lib/perimetre-detenteur";
+import { chargerVerificationsProprietaire } from "@/lib/lecture-verifications-proprietaire";
 import { construireTachesAccueil, type TacheAccueil } from "@/lib/taches-accueil-proprietaire";
 
 /**
@@ -47,11 +49,12 @@ export function autresTaches(taches: TacheAccueil[], actions: ActionDuJour[]) {
 }
 
 /** Pour « À faire » : les mêmes lectures que l'accueil, lancées en même temps que celles de la page. */
-export async function lireSourcesTachesProprietaire(supabase: SupabaseClient, orgId: string, base: string, aujourdHui: string) {
-  const [pilotage, consommations] = await Promise.all([
-    chargerPilotageProprietaire(supabase, orgId, aujourdHui),
+export async function lireSourcesTachesProprietaire(supabase: SupabaseClient, orgId: string, base: string, aujourdHui: string, perimetre: PerimetreChoisi | null = null) {
+  const [pilotage, consommationsLues] = await Promise.all([
+    chargerPilotageProprietaire(supabase, orgId, aujourdHui, perimetre),
     chargerTachesConsommations(supabase, orgId, base, aujourdHui),
   ]);
+  const consommations = { ...consommationsLues, taches: consommationsLues.taches.filter(t => tacheDansPerimetre(t, perimetre)) };
   const preparation = await lirePreparationLocations(supabase, pilotage.patrimoine?.lotsSansBail ?? []);
   return { pilotage, consommations, preparation };
 }
@@ -80,6 +83,20 @@ export function compterTachesProprietaire(
   const rapports = actions.filter(a => a.source === "rapport").length;
   const loyers = rappels.totalEcheancesDues;
   return { total: loyers + actions.length + autres.length, loyers, locations, rapports, alertes: actions.length - locations - rapports, autres: autres.length };
+}
+
+/**
+ * Le nombre à côté de « À faire » dans le menu : le total de cette page, tout le patrimoine réuni. `null` : une lecture
+ * manque, et un chiffre partiel passerait pour le bon.
+ */
+export async function lireTotalAFaire(supabase: SupabaseClient, orgId: string, { userId, base, aujourdHui }: { userId: string; base: string; aujourdHui: string }): Promise<number | null> {
+  const [{ verifications, lectureLoyers, erreurs }, sources] = await Promise.all([
+    chargerVerificationsProprietaire(supabase, orgId, { userId, portefeuille: null }),
+    lireSourcesTachesProprietaire(supabase, orgId, base, aujourdHui, null),
+  ]);
+  const { autres, indisponible } = autresTachesProprietaire(sources, base, verifications.actions);
+  if (indisponible || lectureLoyers.error || Object.values(erreurs).some(Boolean)) return null;
+  return compterTachesProprietaire(verifications, autres).total;
 }
 
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;

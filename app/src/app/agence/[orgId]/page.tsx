@@ -30,6 +30,7 @@ import { PhotoDecor } from "@/components/photo-decor";
 import { PHOTOS_ACCUEIL } from "@/lib/photos-decor";
 import { ValeurVivante } from "@/components/valeur-vivante";
 import { compterIncidentsOuverts } from "@/lib/incidents-verifications";
+import { detenteurDemande, lirePerimetreDetenteur } from "@/lib/perimetre-detenteur";
 import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: `Tableau de bord — ${MARQUE.nom}` };
@@ -64,6 +65,8 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   // « Moreau Claire » était salué « Bonjour » tout court), les métadonnées
   // ensuite.
   const { prenom } = await identiteDuCompte(supabase, orgId, user);
+  // Le détenteur choisi (nom propre, SCI) ne concerne que cet accueil-là.
+  const perimetre = estProprietaire && !traverseeLectureSeule ? await lirePerimetreDetenteur(supabase, orgId, detenteurDemande((await props.searchParams).detenteur)) : undefined;
   // Le propriétaire direct a son propre accueil (maquette PC v1 du 05/09) :
   // patrimoine, à-faire, veille DPE, abonnement — pas les KPI d'agence.
   if (estProprietaire) {
@@ -75,6 +78,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
         prenom={prenom}
         userId={user.id}
         lectureSeule={traverseeLectureSeule}
+        perimetre={perimetre}
       />
     );
   }

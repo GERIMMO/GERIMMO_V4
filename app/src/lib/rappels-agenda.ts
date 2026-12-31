@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { alerteDansPerimetre, type PerimetreChoisi } from "./perimetre-detenteur";
 import type { EcheanceAgenda } from "./echeances-agenda";
 import { chargerCiblesRappels, lierRattachementRappel, rattachementDeRappel, valeurRattachement } from "./rattachements-rappels";
 
@@ -14,6 +15,8 @@ export async function chargerRappelsAgenda(
   base: string,
   aujourdhui: string,
   avecRattachements = false,
+  /** Le détenteur choisi : un rappel rattaché à un autre bien se tait, un rappel libre reste. */
+  perimetre: PerimetreChoisi | null = null,
 ): Promise<LectureRappelsAgenda> {
   const { data, error } = await supabase.from("alerts")
     .select("id, titre, echeance, details")
@@ -32,7 +35,7 @@ export async function chargerRappelsAgenda(
     : [];
   const ciblesParChoix = new Map(cibles?.map((cible) => [valeurRattachement(cible), cible]));
   return {
-    liste: data.map(({ id, titre, echeance, details }) => ({
+    liste: data.filter(({ details }) => alerteDansPerimetre(details, perimetre)).map(({ id, titre, echeance, details }) => ({
       cle: `rappel-${id}`,
       jour: echeance,
       nature: "rappel",

@@ -161,7 +161,7 @@ test.skipIf(!url)("agendas • fausse organisation, rôle usurpé, droits retir�
 
 test("agendas • les trois points d’entrée conservent une lecture séparée et signalent une erreur", () => {
   const page = (chemin: string) => readFileSync("src/app/" + chemin + "/page.tsx","utf8");
-  expect(page("agence/[orgId]/agenda")).toContain('await chargerAgendaPartage({ role: "proprietaire_direct", orgId })');
+  expect(page("agence/[orgId]/agenda")).toContain('await chargerAgendaPartage({ role: "proprietaire_direct", orgId }, ');
   expect(page("locataire/[orgId]/demandes")).toContain('await chargerAgendaPartage({ role: "locataire", orgId })');
   expect(page("artisan/agenda")).toContain('await chargerAgendaPartage({ role: "artisan" })');
   expect(renderToStaticMarkup(<DatesPartagees dates={null} />)).toContain("Impossible de lire");

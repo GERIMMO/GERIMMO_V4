@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { libelleCategorieEcriture } from "@/lib/categories-ecriture";
+import { lireEntitesPatrimoine, livreDuTitulaire } from "@/lib/entites-patrimoine";
 import type { EcheanceAgenda } from "@/lib/echeances-agenda";
 import { lireLivreFinances, resumerLivre, type EcritureFinances } from "@/lib/finances";
 import { lireToutesLesPages } from "@/lib/lecture-complete";
@@ -32,7 +33,11 @@ function resumerPeriode(lignes: EcritureFinances[]): PeriodeFinances {
 }
 
 export function resumerFinancesAnnee(livre: EcritureFinances[], aujourdHui: string): FinancesAnnee {
-  const { lignes } = resumerLivre(livre, Number(aujourdHui.slice(0, 4)), null);
+  return resumerOperations(resumerLivre(livre, Number(aujourdHui.slice(0, 4)), null).lignes, aujourdHui);
+}
+
+/** Les opérations déjà retenues d'une année, réparties par mois. */
+export function resumerOperations(lignes: EcritureFinances[], aujourdHui: string): FinancesAnnee {
   const parMois = Map.groupBy(lignes, e => Number(e.date_imputation.slice(5, 7)));
   return {
     mois: resumerPeriode(parMois.get(Number(aujourdHui.slice(5, 7))) ?? []),
@@ -44,9 +49,20 @@ export function resumerFinancesAnnee(livre: EcritureFinances[], aujourdHui: stri
   };
 }
 
-export const lireFinancesAnnee = cache(async (db: SupabaseClient, orgId: string, aujourdHui: string): Promise<FinancesAnnee | null> => {
-  const { lignes, error } = await lireLivreFinances(db, orgId);
-  return error ? null : resumerFinancesAnnee(lignes, aujourdHui);
+export const lireFinancesAnnee = cache(async (db: SupabaseClient, orgId: string, aujourdHui: string, detenteur: string | null = null): Promise<FinancesAnnee | null> => {
+  if (!detenteur) {
+    const { lignes, error } = await lireLivreFinances(db, orgId);
+    return error ? null : resumerFinancesAnnee(lignes, aujourdHui);
+  }
+  // Un détenteur choisi : la même attribution que l'écran Finances, à la date de chaque opération.
+  const annee = Number(aujourdHui.slice(0, 4));
+  const [{ lignes, error }, patrimoine, lots] = await Promise.all([
+    lireLivreFinances(db, orgId), lireEntitesPatrimoine(db, orgId, annee),
+    lireToutesLesPages<{ id: string; bien_id: string }>((debut, fin) => db.from("lots").select("id,bien_id", { count: "exact" }).eq("organization_id", orgId).order("id").range(debut, fin), l => l.id),
+  ]);
+  const entite = patrimoine.entites.find(e => e.id === detenteur);
+  if (error || patrimoine.erreur || lots.echec || !entite) return null;
+  return resumerOperations(livreDuTitulaire(lignes, annee, entite, patrimoine.periodes, lots.lignes), aujourdHui);
 });
 
 export type BienAccueil = { id: string; nom: string; city: string | null };

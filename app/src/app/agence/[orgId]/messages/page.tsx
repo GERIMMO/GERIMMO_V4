@@ -4,6 +4,8 @@ import { lireContactsMessages } from "@/lib/contacts-messages";
 import { DiscussionsInterventions } from "@/components/discussions-interventions";
 import { TitreEcran } from "@/components/titre-ecran";
 import Link from "next/link";
+import { FiltreDetenteur } from "@/components/filtre-detenteur";
+import { avecDetenteur, detenteurDemande, lirePerimetreDetenteur } from "@/lib/perimetre-detenteur";
 import { verifierAccesEspace } from "@/lib/espace";
 import { formaterDateHeure } from "@/lib/ged";
 import { initiales } from "@/lib/roles-personnes";
@@ -29,9 +31,12 @@ export default async function PageMessages(props: PageProps<"/agence/[orgId]/mes
   const { orgId } = await props.params;
   const { supabase, role, user, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   const estProprietaire = role === "proprietaire_direct";
-  if(estProprietaire && (await props.searchParams).vue === "interventions") {
+  const recherche = await props.searchParams;
+  const perimetre = estProprietaire ? await lirePerimetreDetenteur(supabase, orgId, detenteurDemande(recherche.detenteur)) : null;
+  const choisi = perimetre?.choisi ?? null;
+  if(estProprietaire && recherche.vue === "interventions") {
     const base=baseEspace(orgId,estProprietaire);
-    return <main className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:p-7"><header className="entete-page"><TitreEcran rubrique="messages">Messages</TitreEcran></header><nav aria-label="Types de discussions" className="dossier-nav"><Link className="inline-flex items-center font-semibold" href={`${base}/messages`}>Locataires</Link><Link className="agenda-onglet-actif inline-flex items-center font-semibold" aria-current="page" href={`${base}/messages?vue=interventions`}>Interventions</Link></nav><DiscussionsInterventions org={orgId} base={base}/></main>;
+    return <main className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:p-7"><header className="entete-page"><div><TitreEcran rubrique="messages">Messages</TitreEcran>{perimetre && <FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(`${base}/messages?vue=interventions`, id ? { id } : null)} />}</div></header><nav aria-label="Types de discussions" className="dossier-nav"><Link className="inline-flex items-center font-semibold" href={avecDetenteur(`${base}/messages`, choisi)}>Locataires</Link><Link className="agenda-onglet-actif inline-flex items-center font-semibold" aria-current="page" href={avecDetenteur(`${base}/messages?vue=interventions`, choisi)}>Interventions</Link></nav><DiscussionsInterventions org={orgId} base={base} perimetre={choisi}/></main>;
   }
 
 
@@ -57,17 +62,20 @@ export default async function PageMessages(props: PageProps<"/agence/[orgId]/mes
   const base = baseEspace(orgId, estProprietaire);
 
   if (estProprietaire) {
-    const selection = (await props.searchParams).personne;
+    const selection = recherche.personne;
     // La sélection doit appartenir à la liste autorisée par la RPC. Aucune
     // conversation n'est lue automatiquement en ouvrant la messagerie.
     const contacts=await lireContactsMessages(supabase,orgId);
     const connus=new Set(fils.map(f=>f.person_id));
-    const conversations=[...fils,...contacts.contacts.filter(p=>!connus.has(p.id)).sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).map(p=>({person_id:p.id,nom:p.nom,prenom:p.prenom,dernier:null,dernier_le:null,dernier_auteur:null,non_lus:0} satisfies FilConversation))];
+    const conversations=[...fils,...contacts.contacts.filter(p=>!connus.has(p.id)).sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).map(p=>({person_id:p.id,nom:p.nom,prenom:p.prenom,dernier:null,dernier_le:null,dernier_auteur:null,non_lus:0} satisfies FilConversation))]
+      // Un détenteur choisi : les conversations des personnes de ses baux.
+      .filter(f=>!choisi||choisi.personnes.has(f.person_id));
     const conversation = conversations.find((fil) => fil.person_id === selection);
     const { data: messages, error: erreurLecture } = conversation
       ? await supabase.rpc("messages_personne", { p_org: orgId, p_person: conversation.person_id })
       : { data: null, error: null };
-    return <MessagerieProprietaire orgId={orgId}
+    return <MessagerieProprietaire orgId={orgId} detenteur={choisi && { id: choisi.id, nom: choisi.nom }}
+      filtre={perimetre && <FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(`${base}/messages`, id ? { id } : null)} />}
       assistant={<AssistantPrive key={`${orgId}:${user.id}`} orgId={orgId} compteId={user.id} lectureSeule={traverseeLectureSeule}
         aides={[{ href: `${base}/faq`, libelle: "Aide et questions fréquentes" }, { href: `${base}/regles`, libelle: "Les règles à connaître" }]} />}
       erreurContacts={contacts.erreur}

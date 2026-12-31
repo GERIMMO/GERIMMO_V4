@@ -1,5 +1,4 @@
 /* Biens et locations du propriétaire, d'après la maquette validée le 30/12/2026. Jetons uniquement. */
-.detenteurs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 /* Les immeubles. */
 .immeubles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .immeubles > li { min-width: 0; max-width: 460px; }

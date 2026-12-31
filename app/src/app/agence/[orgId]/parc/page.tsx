@@ -43,6 +43,7 @@ import { etatDuLot, immeubleEnRegle, jourLu, libelleTypeBail, lireReperesDesBaux
 import { chargerTachesConsommations } from "@/lib/taches-consommations";
 import { deElide } from "@/lib/elision";
 import { chargerRetardsARelancer } from "@/lib/retards-a-relancer";
+import { FiltreDetenteur } from "@/components/filtre-detenteur";
 import { detenteursDesLots, impayesParBien, listerDetenteurs, lotOccupe, type DetentionNommee } from "@/lib/resume-bien-proprietaire";
 import type { LigneQuittancement } from "../comptabilite/quittancement-mois";
 import { MARQUE } from "@/lib/marque";
@@ -315,10 +316,7 @@ export default async function PageParc(props: PageProps<"/agence/[orgId]/parc">)
         {estProprietaire ? <div>
           <TitreEcran rubrique="lots">Biens et locations</TitreEcran>
           {!erreurBiens && biensVisibles.length > 0 && <p>{biensDuChoix.length} bien{biensDuChoix.length > 1 ? "s" : ""}, {lotsDuChoix.length} lot{lotsDuChoix.length > 1 ? "s" : ""}, {louesDuChoix} loué{louesDuChoix > 1 ? "s" : ""}</p>}
-          {detenteurs.length > 1 && <nav className={parcProprietaire.detenteurs} aria-label="Filtrer par détenteur">
-            <Link href={`${base}/parc`} className="patrimoine-pastille" aria-current={detenteurChoisi ? undefined : "true"}>Tout le patrimoine</Link>
-            {detenteurs.map(d => <Link key={d.id} href={`${base}/parc?detenteur=${d.id}`} className="patrimoine-pastille" aria-current={d.id === detenteurChoisi?.id ? "true" : undefined}>{d.nom}</Link>)}
-          </nav>}
+          <FiltreDetenteur perimetre={{ detenteurs, choisi: detenteurChoisi, illisible: false }} lien={id => `${base}/parc${id ? `?detenteur=${id}` : ""}`} />
         </div> : <TitreEcran rubrique="parc">{role === "agent" ? "Mon portefeuille" : "Parc de l’agence"}</TitreEcran>}
         <div className="flex flex-wrap items-center gap-4">
           {/* Plus de préfixe « Mon portefeuille · » (24/09) : il répétait le

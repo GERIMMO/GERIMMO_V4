@@ -27,6 +27,8 @@ import { etiquetteNouveauxMessages, lireEchangesNonLus, nonLusPar } from "@/lib/
 import { lireToutEnReponse } from "@/lib/lecture-complete";
 import { lireDevisADecider } from "@/lib/incidents-verifications";
 import { MARQUE } from "@/lib/marque";
+import { FiltreDetenteur } from "@/components/filtre-detenteur";
+import { avecDetenteur, detenteurDemande, filtreIncidents, incidentDansPerimetre, lirePerimetreDetenteur } from "@/lib/perimetre-detenteur";
 import { dateParis } from "@/lib/heure-paris-calcul";
 
 export const metadata = { title: `Incidents — ${MARQUE.nom}` };
@@ -86,9 +88,10 @@ const ETAPES_TABLEAU: { nom: string; etats?: string[] }[] = [
 
 export default async function PageIncidents(props: PageProps<"/agence/[orgId]/incidents">) {
   const { orgId } = await props.params;
-  const { vue: vueBrute, sel: selBrut } = (await props.searchParams) as {
+  const { vue: vueBrute, sel: selBrut, detenteur } = (await props.searchParams) as {
     vue?: string;
     sel?: string;
+    detenteur?: string | string[];
   };
 
   const sel = typeof selBrut === "string" && selBrut ? selBrut : null;
@@ -116,6 +119,9 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
       </main>
     );
   }
+  // Le détenteur choisi (nom propre, SCI) : les dossiers de ses lots, et ceux des parties communes de ses immeubles.
+  const perimetre = estProprietaire ? await lirePerimetreDetenteur(supabase, orgId, detenteurDemande(detenteur)) : null;
+  const choisi = perimetre?.choisi ?? null;
   const colonnes =
     "id, lot_id, bien_id, titre, description, numero, categorie, urgence, etat, created_at, responsable_account_id, lot:lots(nom,bien:biens!lots_bien_id_fkey(address_line1)), bien:biens!incidents_bien_meme_org_fk(nom,address_line1), declarant:persons(nom, prenom)";
   // Audit du 02/12/2026 (PA-VOLUME-06) : « sans plafond » côté écran ne l'était pas côté API — PostgREST rend au plus
@@ -125,6 +131,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
     let q = supabase.from("incidents").select(colonnes, { count: "exact" })
       .eq("organization_id", orgId).neq("etat", "clos");
     if (portefeuille) q = q.in("lot_id", [...portefeuille]);
+    if (choisi) q = q.or(filtreIncidents(choisi));
     return q.order("created_at", { ascending: false }).order("id").range(debut, fin);
   };
   let closQuery = supabase.from("incidents").select(colonnes, { count: "exact" })
@@ -135,6 +142,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   if (portefeuille) {
     closQuery = closQuery.in("lot_id", [...portefeuille]);
   }
+  if (choisi) closQuery = closQuery.or(filtreIncidents(choisi));
   const [
     { data: vivantsBruts, error: erreurVivants },
     { data: closBruts, error: erreurClos, count: totalClosBrut },
@@ -169,14 +177,14 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
   const lignesLues = [
     ...((vivantsBruts ?? []) as unknown as Rang[]),
     ...((closBruts ?? []) as unknown as Rang[]),
-  ].filter(i => !portefeuille || portefeuille.has(i.lot_id));
+  ].filter(i => (!portefeuille || portefeuille.has(i.lot_id)) && incidentDansPerimetre(i, choisi));
   const incidentsParId = new Map(lignesLues.map(incident => [incident.id, incident]));
   const incidents = [...incidentsParId.values()];
   // Un changement de statut entre les lectures peut faire apparaître le même dossier dans les deux résultats.
   const lectureModifiee = lignesLues.length !== incidents.length;
   const membres = (donneesMembres ?? []) as MembreGerant[];
   // La fonction filtre déjà le portefeuille. Les dossiers clos hors de la liste récente restent à noter.
-  const aEvaluer = aEvaluerBrut ?? [];
+  const aEvaluer = (aEvaluerBrut ?? []).filter(i => !choisi || choisi.incidents.has(i.incident_id));
   const emails = new Map(membres.map((m) => [m.account_id, m.email.split("@")[0]]));
 
   const enCours = incidents.filter((i) => i.etat !== "clos");
@@ -230,6 +238,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
     const params = new URLSearchParams();
     if (vueCible !== vueDefaut) params.set("vue", vueCible);
     if (selCible) params.set("sel", selCible);
+    if (choisi) params.set("detenteur", choisi.id);
     const q = params.toString();
     return `${base}/incidents${q ? `?${q}` : ""}`;
   };
@@ -324,6 +333,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
             ) : "Incidents"}
           </TitreEcran>
           {estProprietaire && comptes["en-cours"] !== null && <p>{comptes["en-cours"] === 0 ? "Aucun incident en cours." : `${comptes["en-cours"]} en cours${urgents > 0 ? `, dont ${urgents} urgent${urgents > 1 ? "s" : ""}` : ""}.`}</p>}
+          {perimetre && <div className={sel ? "max-[1100px]:hidden" : undefined}><FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(vue === vueDefaut ? `${base}/incidents` : `${base}/incidents?vue=${vue}`, id ? { id } : null)} /></div>}
           {!estProprietaire && <p>Du signalement à la résolution, gardez le fil de chaque intervention.</p>}
         </div>
         <div className={`incidents-entete-actions${sel ? " max-[1100px]:hidden" : ""}`}>
@@ -397,7 +407,7 @@ export default async function PageIncidents(props: PageProps<"/agence/[orgId]/in
               <div className="vide-guide" data-ton="or">
                 {incidents.length === 0 ? (
                   <>
-                    <p className="titre">Aucun incident déclaré</p>
+                    <p className="titre">{choisi ? `Aucun incident pour ${choisi.nom}` : "Aucun incident déclaré"}</p>
                     {/* « À traiter », le mot du filtre et de la mention — pas
                         « à qualifier », un troisième nom pour le même état. */}
                     <p className="explication">

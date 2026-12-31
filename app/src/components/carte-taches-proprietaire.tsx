@@ -6,6 +6,7 @@ import { aujourdhuiParis, formaterDate } from "@/lib/ged";
 import { dateDeReference, echeanceDeTache } from "@/lib/echeances";
 import { lieuTache, regrouperTachesAccueil, type GroupeTaches, type TacheAccueil } from "@/lib/taches-accueil-proprietaire";
 import { BoutonPlusTaches } from "./bouton-plus-taches";
+import { avecDetenteur } from "@/lib/lien-detenteur";
 import styles from "./carte-taches-proprietaire.module.css";
 
 const icones = { incident: Wrench, document: FileText, location: KeyRound, demande: ClipboardList };
@@ -20,7 +21,7 @@ function presenterGroupeAccueil(groupe: GroupeTaches): { titre: string; detail: 
   return groupe;
 }
 
-export function CarteTachesProprietaire({ taches, base, indisponible, prioritesPresentes, chambresSansBail = 0, titre = "Mes tâches", introduction, limite = 5, total, lienToutes = true, surAccueil = false, compteur = true, regrouperReleves = false, id = "taches-proprietaire", seuil, clesAlertes }: {
+export function CarteTachesProprietaire({ taches, base, indisponible, prioritesPresentes, chambresSansBail = 0, titre = "Mes tâches", introduction, limite = 5, total, lienToutes = true, surAccueil = false, compteur = true, regrouperReleves = false, id = "taches-proprietaire", seuil, clesAlertes, detenteur = null }: {
   taches: TacheAccueil[]; base: string; indisponible: boolean; prioritesPresentes: boolean; chambresSansBail?: number;
   titre?: string; introduction?: ReactNode; limite?: number;
   /** Le chiffre de « À faire » (P-20, audit du 05/12) : le même nombre sur l'accueil et sur cette page. */
@@ -34,6 +35,8 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
   /** « À faire » pose une carte par urgence : chacune a son identifiant et réunit une même obligation dès deux lots. */
   id?: string; seuil?: number;
   clesAlertes?: ReadonlySet<string>;
+  /** Le détenteur choisi, gardé par le lien vers « À faire ». */
+  detenteur?: { id: string } | null;
 }) {
   // Grand parc : une ligne par obligation, dépliable sur ses lots ; le compteur reste le nombre de tâches.
   const entrees = regrouperTachesAccueil(taches, regrouperReleves, seuil);
@@ -91,7 +94,7 @@ export function CarteTachesProprietaire({ taches, base, indisponible, prioritesP
   return <section id={id} className={surAccueil ? `${styles.carte} ${styles.carteAccueil}` : styles.carte} aria-labelledby={`${id}-titre`} tabIndex={-1}>
     <header className={styles.entete}>
       <h2 id={`${id}-titre`}>{titre}{compteur && compte > 0 && <span className={styles.compteur}>{compte} tâche{compte > 1 ? "s" : ""} {indisponible ? compte > 1 ? "connues" : "connue" : "dans vos logements"}</span>}</h2>
-      {lienToutes && !surAccueil && <Link href={`${base}/alertes`}>Toutes les demandes<ArrowRight size={15} aria-hidden="true" /></Link>}
+      {lienToutes && !surAccueil && <Link href={avecDetenteur(`${base}/alertes`, detenteur)}>Toutes les demandes<ArrowRight size={15} aria-hidden="true" /></Link>}
     </header>
     {introduction}
     {indisponible && <p className={styles.incomplet} role="alert">Certaines tâches n’ont pas pu être vérifiées. La liste peut être incomplète.</p>}

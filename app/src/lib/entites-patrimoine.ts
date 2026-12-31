@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { lireToutesLesPages } from "./lecture-complete";
-import type { EcritureFinances } from "./finances";
+import { resumerLivre, type EcritureFinances } from "./finances";
 
 export type EntitePatrimoine = { id: string; nom: string; qualite: string | null; lots: string[] };
 type Detenteur = {id: string; nom: string; prenom: string | null; qualite: string | null};
@@ -41,6 +41,17 @@ export function titulaireDuLoyer(periodesDuLot: PeriodeDetention[], mois: string
   if (actifs.length !== 1 || Number(actifs[0].quote_part) !== 100) return null;
   return moisDuLot.every(p => p.titulaire === actifs[0].titulaire && Number(p.quote_part) === 100)
     ? actifs[0].titulaire : null;
+}
+
+/**
+ * Le livre d'une année pour un titulaire : seules ses opérations attribuables comptent, comme dans Finances et sur le
+ * tableau de bord. Une dépense commune d'un bâtiment mixte entre dans la lecture, la ventilation contrôle ensuite la
+ * détention de TOUS les lots à la date de l'écriture.
+ */
+export function livreDuTitulaire(livre: EcritureFinances[], annee: number, entite: EntitePatrimoine, periodes: PeriodeDetention[], lots: {id:string; bien_id:string}[], bien = ""): EcritureFinances[] {
+  const perimetre = new Set(lots.filter(l => (!bien || l.bien_id === bien) && entite.lots.includes(l.id)).map(l => l.id));
+  const biens = new Set(lots.filter(l => perimetre.has(l.id)).map(l => l.bien_id));
+  return ventilerParTitulaire(resumerLivre(livre, annee, perimetre, biens).lignes, periodes, lots).get(entite.id)?.ecritures ?? [];
 }
 
 /** Classe les flux déjà filtrés du livre une seule fois. Aucun calcul de quote-part ou d’impôt. */

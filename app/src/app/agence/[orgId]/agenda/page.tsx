@@ -11,6 +11,8 @@ import { jourParis, TAILLE_PAGE_AGENDA } from "@/lib/agenda-gestion";
 import { chargerEcheancesAgenda } from "@/lib/echeances-agenda-lecture";
 import { chargerRappelsAgenda } from "@/lib/rappels-agenda";
 import { compteEcheances, echeancesParJour } from "@/lib/echeances-agenda";
+import { FiltreDetenteur } from "@/components/filtre-detenteur";
+import { avecDetenteur, detenteurDemande, interventionsDuDetenteur, lirePerimetreDetenteur, type PerimetreChoisi } from "@/lib/perimetre-detenteur";
 import { premier } from "@/lib/postgrest";
 import { jourLong, creneauTexte, STATUTS_MISSION } from "@/app/artisan/libelles";
 import { EchecLecture } from "../documents/echec-lecture";
@@ -66,7 +68,7 @@ function CarteRendezVous({ r, base }: { r: RendezVousGestion; base: string }) {
 // quelque chose à faire. Mêmes filtres et même périmètre portefeuille que
 // `chargerAgendaGestion` (actions/agenda-gestion.ts) — une lecture en tête
 // seule par onglet. `null` : le compte n'a pas pu être lu, l'onglet se tait.
-async function compterVuesAgenda(orgId: string): Promise<Record<string, number> | null> {
+async function compterVuesAgenda(orgId: string, choisi: PerimetreChoisi | null = null): Promise<Record<string, number> | null> {
   const { supabase, user, role } = await verifierAccesEspace(orgId);
   const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
   if (portefeuille instanceof PortefeuilleIndisponible) return null;
@@ -79,6 +81,15 @@ async function compterVuesAgenda(orgId: string): Promise<Record<string, number> 
     if (portefeuille) q = q.in("incident.lot_id", [...portefeuille]);
     return q;
   };
+  if (choisi) {
+    // Un détenteur choisi : les lignes se lisent pour être triées ; au-delà du plafond, l'onglet se tait.
+    const lire = async (vue: "a-planifier" | "a-verifier") => {
+      const r = await chargerAgendaGestion(orgId, { vue, detenteur: choisi.id });
+      return r.erreur ? null : r.total;
+    };
+    const [planifier, verifier] = await Promise.all([lire("a-planifier"), lire("a-verifier")]);
+    return planifier === null || verifier === null ? null : { "a-planifier": planifier, "a-verifier": verifier };
+  }
   const [aPlanifier, aVerifier] = await Promise.all([
     compter().in("statut", ["proposee", "acceptee"]).is("debut_prevu", null),
     compter().in("statut", ["planifiee", "en_cours"]).lt("fin_prevue", new Date().toISOString()),
@@ -89,7 +100,7 @@ async function compterVuesAgenda(orgId: string): Promise<Record<string, number> 
 
 export default async function PageAgenda({ params, searchParams }: {
   params: Promise<{ orgId: string }>;
-  searchParams: Promise<{ vue?: string; mois?: string; jour?: string; page?: string }>;
+  searchParams: Promise<{ vue?: string; mois?: string; jour?: string; page?: string; detenteur?: string | string[] }>;
 }) {
   const { orgId } = await params;
   // cache() : même lecture que le layout et que l'action, pour la mention
@@ -98,9 +109,12 @@ export default async function PageAgenda({ params, searchParams }: {
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
   const sp = await searchParams;
+  // Le détenteur choisi (nom propre, SCI) : ses rendez-vous, ses échéances et ses rappels.
+  const perimetre = estProprietaire ? await lirePerimetreDetenteur(supabase, orgId, detenteurDemande(sp.detenteur)) : null;
+  const choisi = perimetre?.choisi ?? null;
   const [agenda, comptesVues] = await Promise.all([
-    chargerAgendaGestion(orgId, { ...sp, vue: sp.vue ?? "mois" }),
-    compterVuesAgenda(orgId),
+    chargerAgendaGestion(orgId, { vue: sp.vue ?? "mois", mois: sp.mois, jour: sp.jour, page: sp.page, ...(choisi ? { detenteur: choisi.id } : {}) }),
+    compterVuesAgenda(orgId, choisi),
   ]);
   const lien = (vue: string, extra: Record<string, string> = {}) => `${base}/agenda?${new URLSearchParams({ vue, ...extra })}`;
   const lienMois = (mois: string, jour?: string) => lien("mois", { mois, ...(jour ? { jour } : {}) });
@@ -123,15 +137,16 @@ export default async function PageAgenda({ params, searchParams }: {
   // échéance, et l'écran dit qu'elles n'ont pas pu être lues.
   const [echeances, rappels] = agenda.vue === "mois" && !agenda.erreur
     ? await Promise.all([
-        lotsDuPortefeuille(supabase, orgId, role, user.id).then((portefeuille) =>
+        lotsDuPortefeuille(supabase, orgId, role, user.id).then((portefeuille) => choisi?.lots ?? portefeuille).then((portefeuille) =>
           chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, portefeuille),
         ),
-        chargerRappelsAgenda(supabase, orgId, user.id, agenda.mois, base, aujourdhui, role === "proprietaire_direct" && !traverseeLectureSeule),
+        chargerRappelsAgenda(supabase, orgId, user.id, agenda.mois, base, aujourdhui, role === "proprietaire_direct" && !traverseeLectureSeule, choisi),
       ])
     : [null, null];
 
   if (role === "proprietaire_direct") {
-    return <AgendaProprietaire datesPartagees={await chargerAgendaPartage({ role: "proprietaire_direct", orgId })} agenda={agenda} comptesVues={comptesVues} base={base} aujourdhui={aujourdhui} echeances={echeances} rappels={rappels} />;
+    return <AgendaProprietaire datesPartagees={await chargerAgendaPartage({ role: "proprietaire_direct", orgId }, choisi ? await interventionsDuDetenteur(supabase, orgId, choisi) : undefined)} agenda={agenda} comptesVues={comptesVues} base={base} aujourdhui={aujourdhui} echeances={echeances} rappels={rappels} detenteur={choisi}
+      filtre={perimetre && <FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(`${base}/agenda?${new URLSearchParams({ vue: agenda.vue, ...(agenda.vue === "mois" ? { mois: agenda.mois.mois, jour: agenda.jour } : {}) })}`, id ? { id } : null)} />} />;
   }
 
   const echeancesLues = [...(echeances?.liste ?? []), ...(rappels?.liste ?? [])];

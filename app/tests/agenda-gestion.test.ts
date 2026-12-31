@@ -183,7 +183,7 @@ describe("échéances dans l’agenda de l’agence et de l’agent (audit du 10
     const rappel = { cle: "rappel-a", jour: JOUR, nature: "rappel", titre: "Rappeler le syndic", detail: "Rappel manuel", etat: null, aFaire: true, href: "/agence/org/alertes?traiter=a" };
     mocks.rappels.mockResolvedValue({ liste: [rappel], erreur: false });
     const html = await rendre("agent", new Set(["lot-a"]), { liste, erreur: false });
-    expect(mocks.rappels).toHaveBeenCalledWith(expect.anything(), "org", "compte", expect.objectContaining({ premier: "2026-11-01", suivant: "2026-12-01" }), "/agence/org", expect.any(String), false);
+    expect(mocks.rappels).toHaveBeenCalledWith(expect.anything(), "org", "compte", expect.objectContaining({ premier: "2026-11-01", suivant: "2026-12-01" }), "/agence/org", expect.any(String), false, null);
     expect(html).toContain('data-echeances-jour="3"');
     expect(html).toMatch(/data-echeance="rappel" data-a-faire="true" href="\/agence\/org\/alertes\?traiter=a"/);
     expect(html).toContain("Rappeler le syndic");

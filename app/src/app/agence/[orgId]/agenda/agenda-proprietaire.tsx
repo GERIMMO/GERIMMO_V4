@@ -1,6 +1,7 @@
 import { dossierLisible } from "@/lib/reperes-intervention";
 import { deElide } from "@/lib/elision";
 import Link from "next/link";
+import { avecDetenteur } from "@/lib/lien-detenteur";
 import { ArrowRight, Banknote, Bell, CalendarCheck2, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock3, Info, LogOut, MapPin, SearchCheck, Wrench } from "lucide-react";
 import { TitreEcran } from "@/components/titre-ecran";
 import { LienDecompteDepart } from "@/components/lien-decompte-depart";
@@ -115,14 +116,16 @@ export function RappelsIllisibles() {
   return <p className={styles.echeancesIllisibles} role="status">Les rappels de ce mois n’ont pas pu être lus. Rechargez la page pour réessayer.</p>;
 }
 
-export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, aujourdhui, echeances = null, rappels = null }: {
+export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, aujourdhui, echeances = null, rappels = null, filtre, detenteur = null }: {
   datesPartagees?: React.ReactNode;
+  /** Les pastilles de détenteur, et celui qui est choisi : chaque lien de l'agenda le garde. */
+  filtre?: React.ReactNode; detenteur?: { id: string } | null;
   agenda: Agenda; comptesVues: Record<string, number> | null; base: string; aujourdhui: string;
   /** Loyers, états des lieux, fins et termes des baux, congés et dates limites du mois affiché ; `null` hors du calendrier. */
   echeances?: { liste: EcheanceAgenda[]; erreur: boolean } | null;
   rappels?: LectureRappelsAgenda | null;
 }) {
-  const lien = (vue: string, extra: Record<string, string> = {}) => `${base}/agenda?${new URLSearchParams({ vue, ...extra })}`;
+  const lien = (vue: string, extra: Record<string, string> = {}) => `${base}/agenda?${new URLSearchParams({ vue, ...extra, ...(detenteur ? { detenteur: detenteur.id } : {}) })}`;
   const lienMois = (mois: string, jour?: string) => lien("mois", { mois, ...(jour ? { jour } : {}) });
   const parJour = new Map<string, RendezVousGestion[]>();
   if (agenda.vue === "mois") for (const r of agenda.lignes) {
@@ -148,8 +151,9 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
     <header className={`entete-page ${styles.entete}`}>
       <div><TitreEcran rubrique="agenda">Agenda</TitreEcran>
         <p>{echeances ? "Vos rendez-vous et vos échéances, au même endroit." : "Vos interventions, leurs dates et les rendez-vous à venir."}</p>
+        {filtre}
       </div>
-      <Link href={`${base}/incidents`} className="btn-secondaire"><Wrench size={16} aria-hidden="true" />Voir mes incidents</Link>
+      <Link href={avecDetenteur(`${base}/incidents`, detenteur)} className="btn-secondaire"><Wrench size={16} aria-hidden="true" />Voir mes incidents</Link>
     </header>
 
     {datesPartagees}
@@ -170,7 +174,7 @@ export function AgendaProprietaire({ datesPartagees, agenda, comptesVues, base, 
           <div><h2>{moisAffiche}</h2><p data-compte-mois>{agenda.total} rendez-vous ce mois-ci{compteEcheancesLisible ? ` · ${compteEcheances(echeancesLues.length)}` : ""}</p></div>
           <nav className={styles.navigationMois} aria-label="Changer de mois">
             <Link href={lienMois(agenda.mois.precedent.slice(0, 7))} aria-label="Mois précédent" scroll={false}><ChevronLeft size={18} aria-hidden="true" /></Link>
-            <Link href={`${base}/agenda`} className={styles.aujourdhuiLien}>Aujourd’hui</Link>
+            <Link href={avecDetenteur(`${base}/agenda`, detenteur)} className={styles.aujourdhuiLien}>Aujourd’hui</Link>
             <Link href={lienMois(agenda.mois.suivant.slice(0, 7))} aria-label="Mois suivant" scroll={false}><ChevronRight size={18} aria-hidden="true" /></Link>
           </nav>
         </header>

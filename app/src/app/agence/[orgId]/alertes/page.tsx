@@ -2,6 +2,8 @@ import { titreAlerteLisible } from "@/lib/reperes-intervention";
 import { TitreEcran } from "@/components/titre-ecran";
 import { aujourdhuiParis } from "@/lib/ged";
 import { verifierAccesEspace } from "@/lib/espace";
+import { FiltreDetenteur } from "@/components/filtre-detenteur";
+import { alerteDansPerimetre, avecDetenteur, detenteurDemande, lirePerimetreDetenteur } from "@/lib/perimetre-detenteur";
 import { CRITICITES, formaterDateHeure, ROLES_RESPONSABLES } from "@/lib/ged";
 import { estConfieeAMoi } from "@/lib/alertes";
 import { chargerActionsDuJour, type ActionDuJour } from "@/lib/actions-du-jour";
@@ -53,7 +55,7 @@ export default async function PageAlertes(
   const { orgId } = await props.params;
   // « Traiter » depuis le tableau de bord ou la cloche (recette 22/08) : la
   // pop-up de traitement de cette alerte s'ouvre à l'arrivée sur la page.
-  const { traiter, source_introuvable } = await props.searchParams;
+  const { traiter, source_introuvable, detenteur } = await props.searchParams;
   const traiterId = typeof traiter === "string" ? traiter : undefined;
   const { supabase, user, role, organisation, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   const estResponsable = !traverseeLectureSeule && ROLES_RESPONSABLES.includes(role);
@@ -69,6 +71,9 @@ export default async function PageAlertes(
   // Lectures indépendantes : en parallèle plutôt qu'en cascade
   const base = baseEspace(orgId, estProprietaire);
   const avecAutresTaches = estProprietaire && !traverseeLectureSeule;
+  // Le détenteur choisi (nom propre, SCI) : la liste, ses comptes et ses rappels ne gardent que ce qui le concerne.
+  const perimetre = estProprietaire && !traverseeLectureSeule ? await lirePerimetreDetenteur(supabase, orgId, detenteurDemande(detenteur)) : null;
+  const choisi = perimetre?.choisi ?? null;
   const [
     { data: ouvertes, error: erreurOuvertes },
     { data: fermees, error: erreurFermees },
@@ -104,10 +109,10 @@ export default async function PageAlertes(
         .limit(FERMEES_AFFICHEES),
       supabase.rpc("org_membres_gerants", { org: orgId }),
       estProprietaire && !traverseeLectureSeule
-        ? chargerVerificationsProprietaire(supabase, orgId, { userId: user.id, portefeuille, avecPaliers: true })
+        ? chargerVerificationsProprietaire(supabase, orgId, { userId: user.id, portefeuille, avecPaliers: true, perimetre: choisi })
         : chargerActionsDuJour(supabase, orgId, { userId: user.id, portefeuille, racine: racineEspace(estProprietaire) })
           .then(lecture => ({ ...lecture, verifications: null, lectureLoyers: null })),
-      avecAutresTaches ? lireSourcesTachesProprietaire(supabase, orgId, base, aujourdhuiParis()) : null,
+      avecAutresTaches ? lireSourcesTachesProprietaire(supabase, orgId, base, aujourdhuiParis(), choisi) : null,
       role === "proprietaire_direct" && !traverseeLectureSeule ? chargerCiblesRappels(supabase, orgId, base) : undefined,
     ]);
   const membres = (donneesMembres ?? []) as {
@@ -122,7 +127,7 @@ export default async function PageAlertes(
   const bauxAvecLoyer = new Set(verifications?.rappels.dus.map(loyer => loyer.bail_id) ?? []);
   const ciblesParChoix = new Map(ciblesRappel?.map((cible) => [valeurRattachement(cible), cible]));
   const rangs = sansAlertesDoublonnees(
-    (ouvertes ?? []) as (AlerteRang & { type: string })[],
+    ((ouvertes ?? []) as (AlerteRang & { type: string })[]).filter(a => alerteDansPerimetre(a.details, choisi)),
     attendues
   ).filter(alerte => alerte.type !== "loyer_impaye" || typeof alerte.details?.bail_id !== "string" || !verifications || verifications.alerteImpayeVisible(alerte.details.bail_id))
     .map(alerte => alerte.type === "manuelle" && ciblesParChoix.size > 0
@@ -270,6 +275,7 @@ export default async function PageAlertes(
           <div>
             <TitreEcran rubrique="alertes">{traverseeLectureSeule ? "Alertes du client" : estProprietaire ? "À faire" : "Alertes"}</TitreEcran>
             {estProprietaire && !compteIllisible && totalDemandes > 0 && <p>{detailCompte ? `${detailCompte}.` : "La plus urgente en premier."}</p>}
+            {perimetre && <FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(`${base}/alertes`, id ? { id } : null)} />}
           </div>
           <div className="flex flex-wrap items-center gap-4">
             {/* Le chiffre de la tuile « À faire » et de la pastille : ce que

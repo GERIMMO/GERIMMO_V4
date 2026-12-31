@@ -94,7 +94,12 @@ export default async function LayoutLocataire({
   // le badge ne réclame rien (audit 06/09 — badge figé à 1 pour un sortant).
   const bailActif = ((baux ?? []) as unknown[]).length > 0;
   const situation = situationLocataire({ adhesionActive, baux, erreurBaux: eBaux, depart, erreurDepart: eDepart });
-  const attenteActivation = situation.enAttente && !situation.historique;
+  const attenteSansHistorique = situation.enAttente && !situation.historique;
+  // Une réinvitation rouvre le dossier de préparation sans masquer le bail précédent.
+  const archive = attenteSansHistorique
+    ? await supabase.rpc("mon_bail_historique_consultable", { p_org: orgId })
+    : null;
+  const attenteActivation = attenteSansHistorique && archive?.data !== true;
   const qui = interlocuteurDeLIdentite(identite);
   // Le badge se déclenche à J-30, pas à l'expiration : c'est le seuil que
   // RM-0b.5.1 rend dû AU LOCATAIRE, et celui que l'accueil et la page

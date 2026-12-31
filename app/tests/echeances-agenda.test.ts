@@ -15,7 +15,11 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { compteEcheances, construireEcheances, echeancesParJour } from "@/lib/echeances-agenda";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { RepereEcheances } from "@/app/agence/[orgId]/agenda/agenda-proprietaire";
+import { compteEcheances, construireEcheances, echeancesParJour, type EcheanceAgenda } from "@/lib/echeances-agenda";
+import { releverTexteBrut } from "../e2e/local/texte-brut";
 import { chargerEcheancesAgenda, dansLePortefeuille, echeancesDuTerme } from "@/lib/echeances-agenda-lecture";
 import { chargerRappelsAgenda } from "@/lib/rappels-agenda";
 import { dateLimiteCongeBailleur } from "@/lib/delai-conge-bailleur";
@@ -596,5 +600,17 @@ describe("échéances : le calendrier du propriétaire", () => {
     // La lecture ne fait qu'interroger : aucune écriture, aucune action serveur.
     const lecture = readFileSync("src/lib/echeances-agenda-lecture.ts", "utf8");
     expect(lecture).not.toMatch(/\.(insert|update|delete|upsert)\(|use server/);
+  });
+});
+
+describe("case du calendrier : le nom d'une échéance ne se lit pas comme un montant", () => {
+  const natures = ["loyer", "edl", "conge", "fin_bail", "limite_revision", "terme_bail", "limite_conge_bailleur", "rappel"] as const;
+  it.each(natures.flatMap((nature) => [1, 2].map((n) => [nature, n] as const)))("%s × %i, suivi du numéro du jour d'après", (nature, n) => {
+    const echeances = Array.from({ length: n }, (_, i) => ({ cle: `${nature}-${i}`, jour: JOUR, nature }) as unknown as EcheanceAgenda);
+    const html = renderToStaticMarkup(createElement(RepereEcheances, { nombre: n, echeances }));
+    // À partir de 820 px la case montre les noms ; `nombreSeul` les remplace en dessous.
+    const nom = /data-ton="[^"]+">([^<]+)</.exec(html)?.[1];
+    expect(nom).toBeTruthy();
+    expect(releverTexteBrut(`15\n${nom}\n16`)).toEqual([]);
   });
 });

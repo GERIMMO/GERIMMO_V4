@@ -42,10 +42,11 @@ function RendezVous({ rendezVous: r, base }: { rendezVous: RendezVousGestion; ba
   </Link>;
 }
 
-/** Le nom court d'une échéance dans une case, au singulier et au pluriel. */
+/** Le nom court d'une échéance dans une case, au singulier et au pluriel. Aucun ne finit par « loyer » : suivi du numéro du
+    jour d'après, il se lirait comme un montant (« Loyer 16 »). */
 const NOMS_ECHEANCE: Record<NatureEcheance, [string, string]> = {
-  loyer: ["Loyer", "loyers"], edl: ["État des lieux", "états des lieux"], conge: ["Congé", "congés"], fin_bail: ["Fin de bail", "fins de bail"],
-  limite_revision: ["Révision du loyer", "révisions"], terme_bail: ["Terme du bail", "termes de bail"], limite_conge_bailleur: ["Limite de congé", "limites de congé"], rappel: ["Rappel", "rappels"],
+  loyer: ["Loyer appelé", "loyers"], edl: ["État des lieux", "états des lieux"], conge: ["Congé", "congés"], fin_bail: ["Fin de bail", "fins de bail"],
+  limite_revision: ["Révision", "révisions"], terme_bail: ["Terme du bail", "termes de bail"], limite_conge_bailleur: ["Limite de congé", "limites de congé"], rappel: ["Rappel", "rappels"],
 };
 const TON_ECHEANCE: Record<NatureEcheance, "argent" | "limite" | "rendez-vous" | "bail"> = {
   loyer: "argent", edl: "rendez-vous", rappel: "rendez-vous", limite_revision: "limite", limite_conge_bailleur: "limite", conge: "bail", fin_bail: "bail", terme_bail: "bail",

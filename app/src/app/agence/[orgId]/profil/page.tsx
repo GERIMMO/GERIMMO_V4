@@ -1,9 +1,12 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { verifierAccesEspace } from "@/lib/espace";
 import { ROLES_GERANTS, ROLES_RESPONSABLES } from "@/lib/ged";
 import { FormulaireProfilOrganisation } from "./formulaire-profil";
 import { lireEnvoisProposes } from "@/lib/envois-suspendus";
 import { FormulaireSignature } from "./formulaire-signature";
+import styles from "./compte-proprietaire.module.css";
+import { CeQueThiraSignale, EncartLancement, SecuriteEtDonnees, VosStructures } from "./reperes-compte";
 import { EncadreLectureImpossible, EnteteReglages } from "./famille-reglages";
 import { BoutonsLienParrainage } from "./bouton-copier-lien";
 import { signatureOrganisation } from "@/lib/documents/modeles/communs";
@@ -38,7 +41,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
   const responsable = !traverseeLectureSeule && ROLES_RESPONSABLES.includes(role);
-  const titre = estProprietaire ? (traverseeLectureSeule ? "Profil du propriétaire" : "Paramètres") : "Profil de l’agence";
+  const titre = estProprietaire ? (traverseeLectureSeule ? "Profil du propriétaire" : "Mon compte") : "Profil de l’agence";
   // 24/09 : côté agence, la barre latérale et la barre haute nomment déjà
   // l'organisation — la mention à droite du titre ne sert qu'au propriétaire.
   const mention = undefined;
@@ -53,7 +56,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
 
   if (erreurProfil || !profil) {
     return (
-      <main className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-7">
+      <main className={`mx-auto w-full space-y-4 p-4 sm:p-7 ${estProprietaire ? "max-w-5xl" : "max-w-3xl"}`}>
         <EnteteReglages titre={titre} mention={mention} />
         <EncadreLectureImpossible
           titre={erreurProfil ? "Lecture impossible" : "Fiche introuvable"}
@@ -125,9 +128,9 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
   ].filter(Boolean) as string[];
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-7">
+    <main className={`mx-auto w-full space-y-4 p-4 sm:p-7 ${estProprietaire ? "max-w-5xl" : "max-w-3xl"}`}>
       <EnteteReglages titre={titre} mention={mention}>
-        Vos coordonnées pour les baux, quittances et états des lieux.
+        {estProprietaire && !traverseeLectureSeule ? "Vos coordonnées, vos structures et ce qui part à vos locataires." : "Vos coordonnées pour les baux, quittances et états des lieux."}
       </EnteteReglages>
 
       {/* 24/09 : l'ordre « à compléter » ne s'adresse qu'à qui peut compléter.
@@ -153,7 +156,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         <Link href={`${base}/parc/nouveau`} className="mt-2 inline-flex min-h-11 items-center font-semibold underline">Reprendre la création du lot →</Link>
       </div>}
       {retourAuBail && <Link href={retourAuBail} className="inline-flex min-h-11 items-center font-semibold underline">Revenir au bail</Link>}
-      <div className={estProprietaire ? "space-y-4" : "loc-carte"}>
+      <div className={!estProprietaire ? "loc-carte" : responsable ? "min-w-0" : "loc-carte min-w-0"}>
         {!estProprietaire && <div className="entete-carte">
           <h2 className="titre-carte leading-[inherit]">Identité</h2>
           {!responsable && <span className="puce puce-grise">lecture seule</span>}
@@ -173,6 +176,14 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         />
       </div>
 
+      {/* Le propriétaire lit ses repères à la suite du formulaire ; l'agence garde ses deux volets. */}
+      <div className={estProprietaire ? styles.colonnes : "contents"}>
+      {estProprietaire && !traverseeLectureSeule && <div className={styles.pile}>
+        <Suspense fallback={null}><VosStructures supabase={supabase} orgId={orgId} base={base} /></Suspense>
+        <Suspense fallback={null}><SecuriteEtDonnees supabase={supabase} /></Suspense>
+      </div>}
+      <div className={estProprietaire ? styles.pile : "contents"}>
+      {estProprietaire && !traverseeLectureSeule && <><CeQueThiraSignale base={base} /><EncartLancement /></>}
       {/* Audit du 10/12 (ESP-16) : volet fermé pour tous. Ouvert d'office chez l'agence, il plaçait un message
           commercial au premier plan d'une page de réglages. Décision du dirigeant (10/12) : « cache le
           "parrainage" » à l'agent — le parrainage engage l'agence, c'est l'affaire de son administrateur. */}
@@ -255,7 +266,7 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
             {/* Le lien reste visible ; sur téléphone il se coupe au « ? »
                 plutôt qu'au milieu de « parrain » (24/09), et les gestes
                 « Copier » / « Partager » sont juste dessous. */}
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[length:var(--pas-mention)] text-muted-foreground">
               Lien à partager :{" "}
               <code className="text-[var(--corps)] [overflow-wrap:anywhere]">
                 {lienParrainage.split("?")[0]}
@@ -291,6 +302,8 @@ export default async function PageProfil(props: PageProps<"/agence/[orgId]/profi
         /> : <p className="rounded-lg bg-muted p-4 text-sm">La signature reste sous le contrôle du responsable de cette organisation. L’accès de supervision ne permet ni de la remplacer ni de l’apposer sur de nouveaux documents.</p>}
       </div>
       </details>
+      </div>
+      </div>
     </main>
   );
 }

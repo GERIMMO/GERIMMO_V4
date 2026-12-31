@@ -5,81 +5,83 @@
 /* --- En-tête : celui de toutes les listes (.entete-page), avec ses actions à droite ---------------------------------- */
 .incidents-entete { align-items: center; }
 .incidents-entete > div:first-child { min-width: 0; }
-.incidents-entete p { margin-top: 10px; font-size: 14px; line-height: 1.6; color: var(--texte-secondaire); }
+.incidents-entete p { margin-top: 10px; font-size: var(--pas-appui); line-height: 1.6; color: var(--texte-secondaire); }
 .incidents-entete-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .incidents-entete-actions a { gap: 8px; }
 
 /* --- Filtres : quatre cartes-liens. Le ton dit l'état compté (à traiter : attention ; clos : terminé) ---------------- */
 .incidents-filtres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
 .incidents-filtre { --ton: var(--texte-secondaire); --teinte: var(--filet-leger); display: flex; align-items: center; gap: 12px; min-height: var(--cible-tactile); padding: 13px 16px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); color: var(--texte-secondaire); box-shadow: var(--ombre-1); transition: border-color var(--duree-rapide) ease, background-color var(--duree-rapide) ease; }
-.incidents-filtre[data-vue="en-cours"] { --ton: var(--marque); --teinte: color-mix(in srgb, var(--marque) 8%, #fff); }
+.incidents-filtre[data-vue="en-cours"] { --ton: var(--marque); --teinte: color-mix(in srgb, var(--marque) 8%, var(--palette-blanc)); }
 .incidents-filtre[data-vue="a-traiter"] { --ton: var(--warning-soft-foreground); --teinte: var(--warning-soft); }
 .incidents-filtre[data-vue="clos"] { --ton: var(--success-soft-foreground); --teinte: var(--success-soft); }
 .incidents-filtre:hover { background: var(--survol); border-color: color-mix(in srgb, var(--marque) 28%, var(--filet)); }
 .incidents-filtre[aria-current="page"] { background: var(--teinte); border-color: var(--ton); box-shadow: inset 0 -2px var(--ton); color: var(--encre); }
 .incidents-filtre-icone { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: var(--rayon-bouton); color: var(--ton); background: var(--teinte); }
 .incidents-filtre[aria-current="page"] .incidents-filtre-icone { background: var(--carte); }
-.incidents-filtre > span:nth-child(2) { display: flex; flex: 1; min-width: 0; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; }
-.incidents-filtre strong { color: var(--ton); font-family: var(--font-titres), system-ui, sans-serif; font-size: 24px; font-variant-numeric: lining-nums tabular-nums; }
+.incidents-filtre > span:nth-child(2) { display: flex; flex: 1; min-width: 0; justify-content: space-between; align-items: center; gap: 12px; font-size: var(--pas-mention); font-weight: 600; }
+.incidents-filtre strong { color: var(--ton); font-family: var(--font-titres), system-ui, sans-serif; font-size: var(--pas-section); font-variant-numeric: lining-nums tabular-nums; }
 
 /* --- Liste ----------------------------------------------------------------------------------------------------------- */
 .incidents-page .split { grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 20px; }
 .incidents-page .split-sans-detail { grid-template-columns: minmax(0, 1fr); }
 .incidents-page .colonne-liste-split { top: 20px; max-height: calc(100vh - 120px); border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
 .incidents-liste-entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 17px 16px; border-bottom: 1px solid var(--filet); background: var(--filet-leger); }
-.gerimmo-prestige .incidents-liste-entete h2 { font-family: var(--font-interface), sans-serif; font-size: 14px; font-weight: 650; }
-.incidents-liste-entete > span { font-size: 12px; color: var(--texte-secondaire); }
+.theme-thira .incidents-liste-entete h2 { font-family: var(--font-interface), sans-serif; font-size: var(--pas-appui); font-weight: 650; }
+.incidents-liste-entete > span { font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .incidents-page .rang { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 17px 15px; border-left-width: 3px; }
-.incident-rang-reperes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; color: var(--texte-secondaire); font-size: 12px; letter-spacing: .025em; font-variant-numeric: tabular-nums; }
-.incident-rang-titre { font-size: 15px; line-height: 1.4; font-weight: 650; overflow-wrap: anywhere; }
-.incident-rang-lot { color: var(--texte-secondaire); font-size: 12px; overflow-wrap: anywhere; }
+.incident-rang-reperes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; color: var(--texte-secondaire); font-size: var(--pas-mention); letter-spacing: .025em; font-variant-numeric: tabular-nums; }
+.incident-rang-titre { font-size: var(--pas-corps); line-height: 1.4; font-weight: 650; overflow-wrap: anywhere; }
+.incident-rang-lot { color: var(--texte-secondaire); font-size: var(--pas-mention); overflow-wrap: anywhere; }
 .incident-rang-etats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .incident-rang-etats > svg:last-child { margin-left: auto; color: var(--texte-secondaire); }
-.incident-rang-suivi { font-size: 12px; line-height: 1.5; color: var(--texte-secondaire); overflow-wrap: anywhere; }
+.incident-rang-suivi { font-size: var(--pas-mention); line-height: 1.5; color: var(--texte-secondaire); overflow-wrap: anywhere; }
 
 /* --- Dossier : carte d'identité de l'incident -------------------------------------------------------------------------- */
 .incident-entete { overflow: hidden; background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
 .incident-entete-haut { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 22px 0; }
 .incident-entete-haut > div:first-child { min-width: 0; flex: 1 1 240px; }
-.incident-reference { color: var(--texte-secondaire); font-size: 12px; line-height: 1.6; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-.gerimmo-prestige .incident-entete h2 { line-height: 1.2; margin-top: 6px; overflow-wrap: anywhere; }
+.incident-reference { color: var(--texte-secondaire); font-size: var(--pas-mention); line-height: 1.6; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.theme-thira .incident-entete h2 { line-height: 1.2; margin-top: 6px; overflow-wrap: anywhere; }
 .incident-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .incident-reperes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px 22px 17px; }
 .incident-reperes > div { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
 .incident-reperes svg { flex-shrink: 0; margin-top: 2px; color: var(--texte-secondaire); }
 .incident-reperes > div > div { display: grid; gap: 3px; min-width: 0; }
-.incident-reperes span { font-size: 12px; color: var(--texte-secondaire); }
-.incident-reperes :is(a,strong) { font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
+.incident-reperes span { font-size: var(--pas-mention); color: var(--texte-secondaire); }
+.incident-reperes :is(a,strong) { font-size: var(--pas-mention); font-weight: 550; overflow-wrap: anywhere; }
 .incident-reperes a:hover { text-decoration: underline; }
-.incident-reperes small { font-size: 12px; color: var(--texte-secondaire); }
+/* Au doigt, appeler ou ouvrir une fiche demande une vraie cible. */
+@media (pointer: coarse) { .incident-reperes a { display: inline-flex; align-items: center; min-height: var(--cible-tactile); } }
+.incident-reperes small { font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .incident-reperes .incident-telephone { font-weight: 400; color: var(--marque-sombre); }
-.incident-attribution { padding: 0 22px; border-top: 1px solid var(--filet-leger); font-size: 12px; }
+.incident-attribution { padding: 0 22px; border-top: 1px solid var(--filet-leger); font-size: var(--pas-mention); }
 .incident-attribution summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--cible-tactile); cursor: pointer; list-style: none; }
 .incident-attribution summary::-webkit-details-marker { display: none; }
 .incident-attribution summary > span:first-child { min-width: 0; overflow-wrap: anywhere; color: var(--texte-secondaire); }
 .incident-attribution summary b { color: var(--encre); font-weight: 550; }
 .incident-attribution summary > span:last-child { color: var(--marque-sombre); text-decoration: underline; text-underline-offset: 3px; }
-.incident-suivi-lecture { border-top: 1px solid var(--filet-leger); padding: 13px 22px; font-size: 12px; color: var(--texte-secondaire); }
+.incident-suivi-lecture { border-top: 1px solid var(--filet-leger); padding: 13px 22px; font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .incident-attribution > div { padding-bottom: 16px; }
 
 /* Étapes du dossier : le champagne repère l'étape en cours, le vert ce qui est fait. */
 .incident-etapes { display: flex; flex-wrap: wrap; gap: 12px; padding: 13px 22px; border-top: 1px solid var(--filet-leger); background: var(--creme); }
-.incident-etapes li { display: flex; flex: 1 1 auto; align-items: center; gap: 7px; color: var(--texte-secondaire); font-size: 12px; }
-.incident-etapes li > span { display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border: 1px solid var(--filet-champ); border-radius: 50%; font-size: 12px; font-variant-numeric: tabular-nums; }
+.incident-etapes li { display: flex; flex: 1 1 auto; align-items: center; gap: 7px; color: var(--texte-secondaire); font-size: var(--pas-mention); }
+.incident-etapes li > span { display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border: 1px solid var(--filet-champ); border-radius: 50%; font-size: var(--pas-mention); font-variant-numeric: tabular-nums; }
 .incident-etapes li[data-etat="courant"] { color: var(--encre); font-weight: 650; }
 .incident-etapes li[data-etat="courant"] > span { color: var(--sur-marque); background: var(--marque); border-color: var(--marque); box-shadow: 0 0 0 2px var(--champagne-vif); }
 .incident-etapes li[data-etat="fait"] { color: var(--success-soft-foreground); }
-.incident-etapes li[data-etat="fait"] > span { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 35%, #fff); }
+.incident-etapes li[data-etat="fait"] > span { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 35%, var(--palette-blanc)); }
 
 /* Prochaine étape : un encart de conseil (filet champagne). Le bord gauche coloré ne reste que pour l'état « attention ». */
 .incident-prochaine-action { --ton: var(--prestige-champagne-texte); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 15px 19px; border: 1px solid var(--or-filet); border-radius: var(--rayon-carte); background: var(--or-clair); }
-.incident-prochaine-action[data-ton="attention"] { --ton: var(--warning-soft-foreground); border-color: color-mix(in srgb, var(--warning) 35%, #fff); border-left: 3px solid var(--warning); background: var(--warning-soft); }
-.incident-prochaine-action[data-ton="termine"] { --ton: var(--success-soft-foreground); border-color: color-mix(in srgb, var(--success) 30%, #fff); background: var(--success-soft); }
+.incident-prochaine-action[data-ton="attention"] { --ton: var(--warning-soft-foreground); border-color: color-mix(in srgb, var(--warning) 35%, var(--palette-blanc)); border-left: 3px solid var(--warning); background: var(--warning-soft); }
+.incident-prochaine-action[data-ton="termine"] { --ton: var(--success-soft-foreground); border-color: color-mix(in srgb, var(--success) 30%, var(--palette-blanc)); background: var(--success-soft); }
 .incident-prochaine-action > div { min-width: 0; flex: 1 1 260px; }
-.incident-prochaine-action span { display: block; margin-bottom: 4px; color: var(--ton); font-size: 12px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; }
-.incident-prochaine-action strong { font-size: 14px; color: var(--encre); }
-.incident-prochaine-action p { font-size: 13px; line-height: 1.5; color: var(--texte-secondaire); margin-top: 4px; }
-.incident-prochaine-action a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); font-size: 13px; font-weight: 650; color: var(--encre); text-decoration: underline; text-decoration-color: var(--prestige-champagne); text-underline-offset: 4px; }
+.incident-prochaine-action span { display: block; margin-bottom: 4px; color: var(--ton); font-size: var(--pas-mention); font-weight: 650; letter-spacing: .07em; text-transform: uppercase; }
+.incident-prochaine-action strong { font-size: var(--pas-appui); color: var(--encre); }
+.incident-prochaine-action p { font-size: var(--pas-mention); line-height: 1.5; color: var(--texte-secondaire); margin-top: 4px; }
+.incident-prochaine-action a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); font-size: var(--pas-mention); font-weight: 650; color: var(--encre); text-decoration: underline; text-decoration-color: var(--prestige-champagne); text-underline-offset: 4px; }
 .incident-prochaine-action a:hover { text-decoration-color: currentColor; }
 
 /* --- Dossier : contenu ------------------------------------------------------------------------------------------------- */
@@ -87,18 +89,18 @@
 .incident-contexte { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
 .incident-contexte .chrono { max-height: 250px; overflow-y: auto; padding-right: 10px; }
 .incident-photos:empty { display: none; }
-.gerimmo-prestige .incident-dossier [data-slot="card"] { gap: 14px; padding-block: 19px; }
-.gerimmo-prestige .incident-dossier :is([data-slot="card-header"],[data-slot="card-content"]) { padding-inline: 21px; }
-.gerimmo-prestige .incident-dossier [data-slot="card-title"] { display: flex; align-items: center; gap: 9px; font-family: var(--font-interface), sans-serif; font-size: var(--titre-3); font-weight: 600; letter-spacing: 0; }
+.theme-thira .incident-dossier [data-slot="card"] { gap: 14px; padding-block: 19px; }
+.theme-thira .incident-dossier :is([data-slot="card-header"],[data-slot="card-content"]) { padding-inline: 21px; }
+.theme-thira .incident-dossier [data-slot="card-title"] { display: flex; align-items: center; gap: 9px; font-family: var(--font-interface), sans-serif; font-size: var(--titre-3); font-weight: 600; letter-spacing: 0; }
 .incident-dossier [data-slot="card-title"] svg { color: var(--prestige-champagne-texte); flex-shrink: 0; }
-.gerimmo-prestige .incident-dossier [data-slot="card-description"] { font-size: 13px; line-height: 1.6; }
+.theme-thira .incident-dossier [data-slot="card-description"] { font-size: var(--pas-mention); line-height: 1.6; }
 /* La carte qui attend une décision : filet champagne, sans bord épais. */
-.gerimmo-prestige .incident-dossier .incident-qualification { border-color: var(--or-filet); }
+.theme-thira .incident-dossier .incident-qualification { border-color: var(--or-filet); }
 .incident-formulaire-qualification fieldset { display: grid; gap: 8px; }
 .incident-formulaire-qualification legend { margin-bottom: 10px; }
 .incident-dossier .incident-choix-charge { min-height: var(--cible-tactile); padding: 12px 14px; border: 1px solid var(--filet); border-radius: var(--rayon-champ); background: var(--carte); cursor: pointer; line-height: 1.4; transition: border-color var(--duree-rapide) ease, background-color var(--duree-rapide) ease; }
 .incident-dossier .incident-choix-charge:hover { border-color: var(--filet-champ); background: var(--survol); }
-.incident-dossier .incident-choix-charge:has(input:checked) { border-color: var(--marque); background: color-mix(in srgb, var(--marque) 7%, #fff); color: var(--encre); }
+.incident-dossier .incident-choix-charge:has(input:checked) { border-color: var(--marque); background: color-mix(in srgb, var(--marque) 7%, var(--palette-blanc)); color: var(--encre); }
 .incident-dossier .incident-choix-charge:has(input:focus-visible) { outline: 3px solid var(--prestige-champagne-texte); outline-offset: 2px; }
 .incident-dossier :is(#qualification,#intervention,#cloture,#chronologie) { scroll-margin-top: 100px; }
 .incident-dossier .chrono { overflow-wrap: anywhere; }
@@ -119,15 +121,15 @@
   .incidents-filtres { grid-template-columns: 1fr 1fr; gap: 9px; }
   .incidents-filtre { padding: 10px 12px; gap: 9px; }
   .incidents-filtre-icone { width: 30px; height: 30px; }
-  .incidents-filtre > span:nth-child(2) { font-size: 12px; gap: 6px; }
-  .incidents-filtre strong { font-size: 21px; }
+  .incidents-filtre > span:nth-child(2) { font-size: var(--pas-mention); gap: 6px; }
+  .incidents-filtre strong { font-size: var(--pas-section); }
   .incident-entete-haut { padding: 17px 16px 0; }
   .incident-reperes { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
   .incident-attribution { padding-inline: 16px; }
   .incident-etapes { padding-inline: 16px; gap: 10px; }
   .incident-prochaine-action { padding: 14px 16px; }
   .incident-contexte { grid-template-columns: 1fr; }
-  .gerimmo-prestige .incident-dossier :is([data-slot="card-header"],[data-slot="card-content"]) { padding-inline: 16px; }
+  .theme-thira .incident-dossier :is([data-slot="card-header"],[data-slot="card-content"]) { padding-inline: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .incidents-filtre, .incident-dossier .incident-choix-charge { transition: none; } }
 
@@ -139,21 +141,21 @@
 .incidents-page[data-proprietaire] .incidents-filtre { flex: 1; min-width: 0; min-height: var(--cible-tactile); justify-content: center; gap: 6px; padding: 8px 10px; border-radius: var(--rayon-bouton); box-shadow: none; color: var(--texte-secondaire); }
 .incidents-page[data-proprietaire] .incidents-filtre[aria-current="page"] { background: var(--or-clair); border-color: var(--prestige-champagne); box-shadow: inset 0 -2px var(--prestige-champagne); color: var(--encre); }
 .incidents-page[data-proprietaire] .incidents-filtre:hover:not([aria-current="page"]) { background: var(--survol); }
-.incidents-page[data-proprietaire] .incidents-filtre-libelle { display: inline-flex; justify-content: center; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; }
-.incidents-page[data-proprietaire] .incidents-filtre strong { min-width: 19px; padding: 2px 5px; border-radius: calc(var(--rayon-bouton) - 4px); background: var(--filet-leger); color: var(--texte-secondaire); font-family: inherit; font-size: 12px; font-weight: 600; text-align: center; }
+.incidents-page[data-proprietaire] .incidents-filtre-libelle { display: inline-flex; justify-content: center; align-items: center; gap: 7px; font-size: var(--pas-mention); font-weight: 600; }
+.incidents-page[data-proprietaire] .incidents-filtre strong { min-width: 19px; padding: 2px 5px; border-radius: calc(var(--rayon-bouton) - 4px); background: var(--filet-leger); color: var(--texte-secondaire); font-family: inherit; font-size: var(--pas-mention); font-weight: 600; text-align: center; }
 .incidents-page[data-proprietaire] .rang { gap: 6px; padding: 16px; }
 .incidents-page[data-proprietaire] .incident-rang-reperes { order: 4; margin-top: 3px; }
 .incident-dossier[data-proprietaire] .incident-contexte { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .incident-dossier[data-proprietaire] .incident-prochaine-action a { min-height: var(--cible-tactile); }
 .incident-dossier[data-proprietaire] .incident-historique { border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); }
-.incident-historique > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 18px; cursor: pointer; color: var(--texte-secondaire); font-size: 13px; }
-.incident-historique > summary::after { content: "+"; margin-left: auto; font-size: 19px; }
+.incident-historique > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 18px; cursor: pointer; color: var(--texte-secondaire); font-size: var(--pas-mention); }
+.incident-historique > summary::after { content: "+"; margin-left: auto; font-size: var(--pas-section); }
 .incident-historique[open] > summary::after { content: "−"; }
 .incident-historique > [data-slot="card"] { border: 0; border-top: 1px solid var(--filet); border-radius: 0 0 var(--rayon-carte) var(--rayon-carte); box-shadow: none; }
 @media (max-width: 640px) {
   .incidents-page[data-proprietaire] .incidents-filtres { gap: 6px; }
   .incidents-page[data-proprietaire] .incidents-filtre { padding-inline: 5px; }
-  .incidents-page[data-proprietaire] .incidents-filtre-libelle { flex-wrap: wrap; gap: 3px 5px; font-size: 12px; }
+  .incidents-page[data-proprietaire] .incidents-filtre-libelle { flex-wrap: wrap; gap: 3px 5px; font-size: var(--pas-mention); }
 }
 
 /* Parcours propriétaire : incident, déclaration, artisans et réseau.
@@ -161,37 +163,37 @@
 .espace-proprietaire [data-parcours-intervention] .split { grid-template-columns: minmax(240px,.85fr) minmax(0,2fr); gap: 14px; align-items: start; }
 .espace-proprietaire [data-parcours-intervention] .split-sans-detail { grid-template-columns: minmax(0,1fr); }
 .espace-proprietaire [data-parcours-intervention] .rang { padding: 13px 14px; gap: 5px; }
-.espace-proprietaire [data-parcours-intervention] .incident-rang-titre { font-size: 13px; line-height: 1.4; font-weight: 600; color: var(--encre); }
-.espace-proprietaire [data-parcours-intervention] .incident-rang-lot { font-size: 12px; }
+.espace-proprietaire [data-parcours-intervention] .incident-rang-titre { font-size: var(--pas-mention); line-height: 1.4; font-weight: 600; color: var(--encre); }
+.espace-proprietaire [data-parcours-intervention] .incident-rang-lot { font-size: var(--pas-mention); }
 .espace-proprietaire [data-parcours-intervention] .incident-rang-reperes { margin-top: 4px; }
-.espace-proprietaire [data-parcours-intervention] .incident-statut { font-size: 12px; font-weight: 600; }
+.espace-proprietaire [data-parcours-intervention] .incident-statut { font-size: var(--pas-mention); font-weight: 600; }
 .espace-proprietaire [data-parcours-intervention] .incident-dossier { display: grid; gap: 12px; }
 .espace-proprietaire [data-parcours-intervention] .incident-dossier > * { margin-block: 0; }
 .espace-proprietaire [data-parcours-intervention] .incident-entete-haut { padding: 14px 16px 0; gap: 10px; }
 .espace-proprietaire [data-parcours-intervention] .incident-entete h2 { line-height: 1.25; margin-top: 4px; }
-.espace-proprietaire [data-parcours-intervention] .incident-description-resume { padding: 10px 16px 0; margin: 0; font-size: 13px; line-height: 1.6; color: var(--texte-secondaire); white-space: pre-wrap; overflow-wrap: anywhere; }
+.espace-proprietaire [data-parcours-intervention] .incident-description-resume { padding: 10px 16px 0; margin: 0; font-size: var(--pas-mention); line-height: 1.6; color: var(--texte-secondaire); white-space: pre-wrap; overflow-wrap: anywhere; }
 .espace-proprietaire [data-parcours-intervention] .incident-reperes { padding: 12px 16px 14px; gap: 12px; }
-.espace-proprietaire [data-parcours-intervention] .incident-reperes :is(a,strong) { font-size: 13px; font-weight: 500; }
+.espace-proprietaire [data-parcours-intervention] .incident-reperes :is(a,strong) { font-size: var(--pas-mention); font-weight: 500; }
 .espace-proprietaire [data-parcours-intervention] .incident-reperes svg { width: 15px; height: 15px; }
-.espace-proprietaire [data-parcours-intervention] .incident-commun-lieu { display: flex; align-items: center; gap: 7px; padding: 12px 16px 14px; font-size: 12px; color: var(--texte-secondaire); }
+.espace-proprietaire [data-parcours-intervention] .incident-commun-lieu { display: flex; align-items: center; gap: 7px; padding: 12px 16px 14px; font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .espace-proprietaire [data-parcours-intervention] .incident-entete > .incident-description-resume:last-child { padding-bottom: 14px; }
 .espace-proprietaire [data-parcours-intervention] .incident-contexte:empty { display: none; }
 .espace-proprietaire [data-parcours-intervention] .incident-prochaine-action { gap: 8px; padding: 10px 14px; }
-.espace-proprietaire [data-parcours-intervention] .incident-prochaine-action strong { font-size: 13px; font-weight: 600; }
+.espace-proprietaire [data-parcours-intervention] .incident-prochaine-action strong { font-size: var(--pas-mention); font-weight: 600; }
 .espace-proprietaire [data-parcours-intervention] [data-slot="card"] { padding-block: 14px; gap: 10px; }
 .espace-proprietaire [data-parcours-intervention] :is([data-slot="card-header"],[data-slot="card-content"]) { padding-inline: 16px; }
 .espace-proprietaire [data-parcours-intervention] [data-slot="card-title"] { font-size: var(--titre-3); font-weight: 600; color: var(--encre); line-height: 1.4; }
-.espace-proprietaire [data-parcours-intervention] [data-slot="card-description"] { font-size: 13px; line-height: 1.55; color: var(--texte-secondaire); }
+.espace-proprietaire [data-parcours-intervention] [data-slot="card-description"] { font-size: var(--pas-mention); line-height: 1.55; color: var(--texte-secondaire); }
 .espace-proprietaire [data-parcours-intervention] [data-slot="card-title"] svg { width: 17px; height: 17px; }
-.espace-proprietaire [data-parcours-intervention] .incident-choix-charge { padding: 9px 11px; font-size: 13px; }
+.espace-proprietaire [data-parcours-intervention] .incident-choix-charge { padding: 9px 11px; font-size: var(--pas-mention); }
 .espace-proprietaire [data-parcours-intervention] .incident-formulaire-qualification fieldset { gap: 6px; }
 .espace-proprietaire [data-parcours-intervention] .incident-historique > summary { min-height: var(--cible-tactile); padding: 10px 16px; }
 .espace-proprietaire [data-parcours-intervention] .loc-carte h2 { font-size: var(--titre-2); }
 .espace-proprietaire .incident-creation-page .incident-creation-entete { margin-bottom: 16px; }
 .espace-proprietaire .incident-creation-page .incident-creation-entete > .entete-page { margin-block: 4px 10px; }
-.espace-proprietaire .incident-creation-page .incident-creation-entete > p { font-size: 13px; max-width: 70ch; line-height: 1.6; }
+.espace-proprietaire .incident-creation-page .incident-creation-entete > p { font-size: var(--pas-mention); max-width: 70ch; line-height: 1.6; }
 .espace-proprietaire .incident-creation-page .incident-creation-grille { gap: 16px; grid-template-columns: minmax(0,1fr) minmax(240px,.48fr); align-items: start; }
-.espace-proprietaire [data-parcours-intervention] .formulaire-reperes { font-size: 13px; }
+.espace-proprietaire [data-parcours-intervention] .formulaire-reperes { font-size: var(--pas-mention); }
 .espace-proprietaire [data-parcours-intervention] .incident-contenu .min-w-0:has(> .incident-contexte:empty) > .incident-contexte { display: none; }
 @media (max-width: 1100px) {
   .espace-proprietaire [data-parcours-intervention] .split { grid-template-columns: minmax(0,1fr); }
@@ -200,40 +202,40 @@
 }
 @media (max-width: 700px) {
   .espace-proprietaire [data-parcours-intervention] .incidents-entete-actions { gap: 7px; }
-  .espace-proprietaire [data-parcours-intervention] .incidents-filtre-libelle { font-size: 12px; gap: 4px; }
+  .espace-proprietaire [data-parcours-intervention] .incidents-filtre-libelle { font-size: var(--pas-mention); gap: 4px; }
   .espace-proprietaire [data-parcours-intervention] .rang { padding: 12px; }
   .espace-proprietaire [data-parcours-intervention] .incident-entete-haut { padding: 13px 14px 0; }
   .espace-proprietaire [data-parcours-intervention] .incident-reperes { grid-template-columns: minmax(0,1fr); padding: 12px 14px; gap: 10px; }
   .espace-proprietaire [data-parcours-intervention] :is([data-slot="card-header"],[data-slot="card-content"]) { padding-inline: 14px; }
-  .espace-proprietaire [data-parcours-intervention] :is(input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),select,textarea) { font-size: 16px; }
+  .espace-proprietaire [data-parcours-intervention] :is(input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),select,textarea) { font-size: var(--pas-corps); }
   .espace-proprietaire .incident-creation-page .incident-creation-grille { grid-template-columns: minmax(0,1fr); }
 }
-.espace-proprietaire [data-parcours-intervention] .incident-lien-depenses { display: inline-flex; align-items: center; justify-self: start; min-height: var(--cible-tactile); padding: 2px 0; color: var(--texte-secondaire); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.espace-proprietaire [data-parcours-intervention] .incident-lien-depenses { display: inline-flex; align-items: center; justify-self: start; min-height: var(--cible-tactile); padding: 2px 0; color: var(--texte-secondaire); font-size: var(--pas-mention); text-decoration: underline; text-underline-offset: 3px; }
 .espace-proprietaire [data-parcours-intervention] .incident-lien-depenses:hover { color: var(--encre); }
 .espace-proprietaire [data-parcours-intervention] .incident-decision-communs:not([open]) { padding-block: 0; }
 .espace-proprietaire [data-parcours-intervention] .incident-contenu > .min-w-0 { display: grid; gap: 12px; }
 .espace-proprietaire [data-parcours-intervention] .incident-contenu > .min-w-0 > * { margin-block: 0; }
 .espace-proprietaire [data-parcours-intervention] .incident-messages { border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
-.espace-proprietaire [data-parcours-intervention] .incident-messages > summary { min-height: var(--cible-tactile); padding: 11px 16px; color: var(--texte-secondaire); font-size: 13px; cursor: pointer; }
+.espace-proprietaire [data-parcours-intervention] .incident-messages > summary { min-height: var(--cible-tactile); padding: 11px 16px; color: var(--texte-secondaire); font-size: var(--pas-mention); cursor: pointer; }
 .espace-proprietaire [data-parcours-intervention] .incident-messages > section { border: 0; border-top: 1px solid var(--filet-leger); border-radius: 0 0 var(--rayon-carte) var(--rayon-carte); }
 
 /* Une fiche qui situe le dossier et nomme la prochaine action : encart de conseil au filet champagne.
    En attente (rien à faire) : encart neutre. */
 .espace-proprietaire [data-parcours-intervention] .incident-consigne { display: grid; gap: 5px; padding: 13px 15px; border: 1px solid var(--or-filet); border-radius: var(--rayon-carte); background: var(--or-clair); }
 .espace-proprietaire [data-parcours-intervention] .incident-consigne[data-attente="true"] { background: var(--carte); border-color: var(--filet); }
-.espace-proprietaire [data-parcours-intervention] .incident-consigne-repere { color: var(--prestige-champagne-texte); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.espace-proprietaire [data-parcours-intervention] .incident-consigne-repere { color: var(--prestige-champagne-texte); font-size: var(--pas-mention); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .espace-proprietaire [data-parcours-intervention] .incident-consigne[data-attente="true"] .incident-consigne-repere { color: var(--texte-secondaire); }
-.espace-proprietaire [data-parcours-intervention] .incident-consigne h3 { margin: 0; font: 600 15px/1.4 var(--font-interface), sans-serif; color: var(--encre); }
-.espace-proprietaire [data-parcours-intervention] .incident-consigne p { font-size: 13px; line-height: 1.6; color: var(--texte-secondaire); }
+.espace-proprietaire [data-parcours-intervention] .incident-consigne h3 { margin: 0; font: 600 var(--pas-corps)/1.4 var(--font-interface), sans-serif; color: var(--encre); }
+.espace-proprietaire [data-parcours-intervention] .incident-consigne p { font-size: var(--pas-mention); line-height: 1.6; color: var(--texte-secondaire); }
 .espace-proprietaire [data-parcours-intervention] .incident-consigne nav { display: flex; flex-wrap: wrap; gap: 5px 18px; }
-.espace-proprietaire [data-parcours-intervention] .incident-consigne nav a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); font-size: 13px; color: var(--encre); font-weight: 600; }
+.espace-proprietaire [data-parcours-intervention] .incident-consigne nav a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); font-size: var(--pas-mention); color: var(--encre); font-weight: 600; }
 .espace-proprietaire [data-parcours-intervention] .incident-consigne nav a + a { color: var(--texte-secondaire); font-weight: 500; }
 /* Le premier lien de la consigne est le geste attendu : il prend la forme d'un bouton secondaire. */
 .espace-proprietaire [data-parcours-intervention] .incident-consigne nav a:first-child { border: 1px solid var(--filet-champ); border-radius: var(--rayon-bouton); background: var(--carte); padding-inline: 14px; transition: border-color var(--duree-rapide) ease, background-color var(--duree-rapide) ease; }
 .espace-proprietaire [data-parcours-intervention] .incident-consigne nav a:first-child:hover { border-color: var(--marque); background: var(--survol); }
 .espace-proprietaire [data-parcours-intervention] .incident-decision-rangee { border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
-.espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > summary { display: flex; align-items: center; gap: 7px; min-height: var(--cible-tactile); padding: 10px 14px; font-size: 13px; color: var(--texte-secondaire); cursor: pointer; }
-.espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > summary::after { content: "+"; margin-left: auto; color: var(--texte-secondaire); font-size: 18px; }
+.espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > summary { display: flex; align-items: center; gap: 7px; min-height: var(--cible-tactile); padding: 10px 14px; font-size: var(--pas-mention); color: var(--texte-secondaire); cursor: pointer; }
+.espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > summary::after { content: "+"; margin-left: auto; color: var(--texte-secondaire); font-size: var(--pas-corps); }
 .espace-proprietaire [data-parcours-intervention] .incident-decision-rangee[open] > summary::after { content: "−"; }
 .espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > [data-slot="card"] { border: 0; border-top: 1px solid var(--filet-leger); border-radius: 0 0 var(--rayon-carte) var(--rayon-carte); box-shadow: none; }
 .espace-proprietaire [data-parcours-intervention] .incident-decision-rangee > [data-slot="card"] > [data-slot="card-header"] { display: none; }
@@ -245,8 +247,8 @@
 
 /* Les faits du signalement restent visibles, indépendamment de l'étape. */
 .espace-proprietaire [data-parcours-intervention] .incident-identite-signalement { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 20px; padding: 14px 16px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--creme); }
-.espace-proprietaire [data-parcours-intervention] .incident-identite-signalement dt { font-size: 12px; color: var(--texte-secondaire); margin-bottom: 3px; }
-.espace-proprietaire [data-parcours-intervention] .incident-identite-signalement dd { margin: 0; font-size: 13px; color: var(--encre); overflow-wrap: anywhere; }
+.espace-proprietaire [data-parcours-intervention] .incident-identite-signalement dt { font-size: var(--pas-mention); color: var(--texte-secondaire); margin-bottom: 3px; }
+.espace-proprietaire [data-parcours-intervention] .incident-identite-signalement dd { margin: 0; font-size: var(--pas-mention); color: var(--encre); overflow-wrap: anywhere; }
 @media (max-width: 450px) { .espace-proprietaire [data-parcours-intervention] .incident-identite-signalement { gap: 12px; padding: 12px 14px; } }
 
 /* Une fiche incident reprend les repères de la fiche bien : carte blanche, emblème champagne. */
@@ -255,23 +257,23 @@
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-embleme { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; color: var(--prestige-champagne-texte); background: var(--or-clair); border: 1px solid var(--or-filet); border-radius: var(--rayon-bouton); }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-titre > div:first-of-type { flex: 1; min-width: 0; }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-titre h2 { margin: 3px 0 0; line-height: 1.25; color: var(--encre); overflow-wrap: anywhere; }
-.espace-proprietaire [data-parcours-intervention] .incident-fiche-lieu { display: flex; align-items: flex-start; gap: 7px; padding: 12px 0; font-size: 13px; line-height: 1.5; color: var(--texte-secondaire); }
+.espace-proprietaire [data-parcours-intervention] .incident-fiche-lieu { display: flex; align-items: flex-start; gap: 7px; padding: 12px 0; font-size: var(--pas-mention); line-height: 1.5; color: var(--texte-secondaire); }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-lieu svg { flex-shrink: 0; margin-top: 2px; }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-lieu small { display: block; margin-top: 3px; }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-lieu a:hover { text-decoration: underline; }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-identite .incident-identite-signalement { margin: 0; padding: 10px 0; border: 0; border-top: 1px solid var(--filet-leger); border-radius: 0; background: none; gap: 12px 18px; }
 .espace-proprietaire [data-parcours-intervention] .incident-identite-signalement dd a:hover { text-decoration: underline; }
-.espace-proprietaire [data-parcours-intervention] .incident-contact-telephone { display: block; margin-top: 3px; color: var(--marque-sombre); font-size: 12px; }
-.espace-proprietaire [data-parcours-intervention] .incident-fiche-description { margin: 0; padding: 14px 0; font-size: 13px; line-height: 1.65; color: var(--encre); white-space: pre-wrap; overflow-wrap: anywhere; }
+.espace-proprietaire [data-parcours-intervention] .incident-contact-telephone { display: block; margin-top: 3px; color: var(--marque-sombre); font-size: var(--pas-mention); }
+.espace-proprietaire [data-parcours-intervention] .incident-fiche-description { margin: 0; padding: 14px 0; font-size: var(--pas-mention); line-height: 1.65; color: var(--encre); white-space: pre-wrap; overflow-wrap: anywhere; }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-identite > .incident-fiche-description { padding: 9px 0 12px; }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-photos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding-block: 7px; }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-description + .incident-fiche-photos,
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-identite > .incident-fiche-photos { border-top: 1px solid var(--filet-leger); }
-.espace-proprietaire [data-parcours-intervention] .incident-fiche-photos > span { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--texte-secondaire); }
+.espace-proprietaire [data-parcours-intervention] .incident-fiche-photos > span { display: flex; align-items: center; gap: 7px; font-size: var(--pas-mention); color: var(--texte-secondaire); }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-photos > div { order: 2; flex-basis: 100%; padding-block: 7px; }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-photos details { min-width: 0; }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-photos details[open] { flex-basis: 100%; }
-.espace-proprietaire [data-parcours-intervention] .incident-fiche-photos summary { align-content: center; min-height: var(--cible-tactile); font-size: 13px; color: var(--prestige-champagne-texte); cursor: pointer; }
+.espace-proprietaire [data-parcours-intervention] .incident-fiche-photos summary { align-content: center; min-height: var(--cible-tactile); font-size: var(--pas-mention); color: var(--prestige-champagne-texte); cursor: pointer; }
 .espace-proprietaire [data-parcours-intervention] .incident-fiche-photos form { padding-block: 10px; }
 /* La décision attendue du propriétaire : filet champagne, en-tête séparé. */
 .espace-proprietaire [data-parcours-intervention] .incident-qualification { border-color: var(--or-filet); background: var(--carte); }
@@ -279,11 +281,11 @@
 .espace-proprietaire [data-parcours-intervention] .incident-carte-intervention { overflow: hidden; padding-top: 0; }
 .espace-proprietaire [data-parcours-intervention] .incident-carte-intervention > [data-slot="card-header"] { padding-block: 12px; background: var(--filet-leger); border-bottom: 1px solid var(--filet); }
 /* Facture reçue : état métier « à régler / réglé », le vert reste. */
-.espace-proprietaire [data-parcours-intervention] .incident-facture { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 30%, #fff); border-left: 3px solid var(--success); }
+.espace-proprietaire [data-parcours-intervention] .incident-facture { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 30%, var(--palette-blanc)); border-left: 3px solid var(--success); }
 /* Audit palier 1 (P1-03) : une facture refusée n'a pas la teinte « réussite » de la facture en vigueur. */
 .espace-proprietaire [data-parcours-intervention] .incident-facture.incident-facture-refusee { background: var(--carte); border-color: var(--filet); border-left: 3px solid var(--filet-champ, var(--filet)); }
 .espace-proprietaire [data-parcours-intervention] :is(.incident-historique,.incident-messages) { overflow: hidden; }
-.espace-proprietaire [data-parcours-intervention] :is(.incident-historique,.incident-messages) > summary { background: var(--carte); color: var(--encre); font-size: 13px; font-weight: 500; }
+.espace-proprietaire [data-parcours-intervention] :is(.incident-historique,.incident-messages) > summary { background: var(--carte); color: var(--encre); font-size: var(--pas-mention); font-weight: 500; }
 .espace-proprietaire [data-parcours-intervention] .incident-historique .chrono > div + div { border-top: 1px solid var(--filet-leger); padding-top: 12px; margin-top: 12px; }
 .espace-proprietaire [data-parcours-intervention] .incident-dossier[data-proprietaire] .incident-fiche-identite { margin-block: 0; }
 @media (max-width: 700px) {
@@ -294,12 +296,36 @@
 }
 
 /* Vue propriétaire : un résumé et l'action courante ; le reste se consulte à la demande. */
-.espace-proprietaire [data-parcours-intervention] .incident-informations-complementaires > summary { min-height: var(--cible-tactile); align-content: center; cursor: pointer; color: var(--texte-secondaire); font-size: 13px; }
+.espace-proprietaire [data-parcours-intervention] .incident-informations-complementaires > summary { min-height: var(--cible-tactile); align-content: center; cursor: pointer; color: var(--texte-secondaire); font-size: var(--pas-mention); }
 .espace-proprietaire [data-parcours-intervention] .incident-informations-complementaires .incident-identite-signalement { border: 0; padding-block: 6px 12px; }
 .espace-proprietaire [data-parcours-intervention] .incident-recherche-artisan [data-slot="card-title"] { font-size: var(--titre-3); }
 .espace-proprietaire [data-parcours-intervention] .incident-options-recherche { border-top: 1px solid var(--filet-leger); }
-.espace-proprietaire [data-parcours-intervention] .incident-options-recherche > summary { min-height: var(--cible-tactile); align-content: center; cursor: pointer; color: var(--texte-secondaire); font-size: 13px; }
+.espace-proprietaire [data-parcours-intervention] .incident-options-recherche > summary { min-height: var(--cible-tactile); align-content: center; cursor: pointer; color: var(--texte-secondaire); font-size: var(--pas-mention); }
 .espace-proprietaire [data-parcours-intervention] .incident-options-recherche > p { padding-block: 4px 10px; }
 .espace-proprietaire [data-parcours-intervention] .incident-solution-alternative { margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--filet-leger); }
-.espace-proprietaire [data-parcours-intervention] .incident-solution-alternative a { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: 13px; color: var(--texte-secondaire); text-decoration: underline; text-underline-offset: 3px; }
+.espace-proprietaire [data-parcours-intervention] .incident-solution-alternative a { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-mention); color: var(--texte-secondaire); text-decoration: underline; text-underline-offset: 3px; }
 .espace-proprietaire [data-parcours-intervention] .incident-solution-alternative a:hover { color: var(--encre); }
+
+/* Tableau par étape du propriétaire (maquette du 30/12/2026). Sous 1100 px : une liste, les étapes vides se taisent. */
+.incidents-etapes h2 { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px; font-size: var(--pas-appui); font-weight: 700; }
+.incidents-etapes h2 > span { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--carte); color: var(--encre); font-size: var(--pas-mention); text-align: center; font-variant-numeric: tabular-nums; }
+@media (max-width: 1100px) { .incidents-etapes section[data-vide] { display: none; } .incidents-etapes h2 { background: var(--filet-leger); } }
+@media (min-width: 1101px) {
+  .incidents-page[data-proprietaire] .split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .incidents-page[data-proprietaire] .colonne-liste-split:has(> .incidents-etapes) { position: static; max-height: none; overflow: visible; border: 0; background: transparent; box-shadow: none; }
+  .incidents-etapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .incidents-etapes section { max-height: 340px; overflow-y: auto; padding: 0 9px 9px; border-radius: var(--rayon-carte); background: color-mix(in srgb, var(--filet-leger) 80%, var(--filet)); scrollbar-width: thin; }
+  .incidents-etapes h2 { position: sticky; top: 0; z-index: 1; padding: 9px 5px 7px; background: inherit; }
+  .incidents-page[data-proprietaire] .incidents-etapes .rang { gap: 4px; margin-bottom: 7px; padding: 9px 12px; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); background: var(--carte); box-shadow: var(--ombre-1); }
+  .incidents-page[data-proprietaire] .incidents-etapes .rang:hover { border-color: var(--filet-champ); }
+  .incidents-page[data-proprietaire] .incidents-etapes .rang.actif { border-color: var(--marque); box-shadow: inset 0 0 0 1px var(--marque); }
+}
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .theme-thira .incidents-page .incidents-filtre-icone { width: 18px; height: 18px; background: none; }
+  .theme-thira .incidents-page .incidents-filtre-icone > svg { width: 15px; height: 15px; }
+  .theme-thira .incidents-page .incidents-filtre strong { font-family: inherit; font-size: var(--pas-mention); }
+  .theme-thira .incidents-page .incidents-filtres { display: flex; width: fit-content; gap: 2px; margin-bottom: 12px; padding: 3px; border-radius: var(--rayon-bouton); background: var(--filet-leger); }
+  .theme-thira .incidents-page .incidents-filtre-libelle { flex-wrap: nowrap; white-space: nowrap; }
+  .theme-thira .incidents-page .incidents-filtre { display: inline-flex; border-radius: calc(var(--rayon-bouton) - 2px); flex: none; min-height: 28px; padding: 3px 12px; border: 0; background: transparent; }
+  .theme-thira .incidents-page .incidents-filtre[aria-current="page"] { background: var(--carte); box-shadow: var(--ombre-1); }
+}

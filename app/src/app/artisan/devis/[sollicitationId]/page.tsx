@@ -160,10 +160,10 @@ export default async function PageRepondreDevis(
       {enRevision && (
         <section className={styles.revision} aria-label="Révision demandée" data-revision-demandee>
           <h2>Le client demande une révision de votre devis</h2>
-          <p className="mt-2 whitespace-pre-wrap break-words text-[0.9375rem]">
+          <p className="mt-2 whitespace-pre-wrap break-words text-[length:var(--pas-corps)]">
             Ce qui est demandé : « {demande.revision_motif ?? "aucune précision transmise"} »
           </p>
-          <p className="mt-2 text-[0.9375rem]">
+          <p className="mt-2 text-[length:var(--pas-corps)]">
             {demande.revision_avant
               ? `Répondez avant le ${dateSimple(demande.revision_avant)} : envoyez la version ${versionSuivante} en disant ce qui change, ou renoncez. Sans réponse à cette date, la demande sera close.`
               : `Envoyez la version ${versionSuivante} en disant ce qui change, ou renoncez.`}
@@ -183,7 +183,7 @@ export default async function PageRepondreDevis(
           {demande.statut === "refusee" && (
             <div className={styles.constat} data-devis-refuse>
               <p className="font-semibold">Votre devis n’a pas été retenu : le client l’a refusé.</p>
-              <p className="mt-2 whitespace-pre-wrap break-words text-[0.9375rem]">
+              <p className="mt-2 whitespace-pre-wrap break-words text-[length:var(--pas-corps)]">
                 Motif transmis : « {demande.decision_motif ?? "aucun motif transmis"} »
               </p>
               <p className={`mt-2 ${CLASSE_AIDE}`}>Cette demande est close : vous n’avez rien d’autre à faire. Votre devis reste consultable ci-dessous.</p>
@@ -203,7 +203,7 @@ export default async function PageRepondreDevis(
               href={`/api/devis/${demande.sollicitation_id}/pdf`}
               target="_blank"
               rel="noreferrer"
-              className="mt-3 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
+              className="mt-3 inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-medium text-[var(--encre)] underline underline-offset-4"
             >
               Ouvrir mon devis PDF {MARQUE.nom}
             </a>

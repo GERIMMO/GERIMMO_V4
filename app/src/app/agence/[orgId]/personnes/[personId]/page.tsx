@@ -43,6 +43,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ConversationProprietaire } from "../../messages/conversation-proprietaire";
 import { GestionJustificatifsPersonne } from "./gestion-justificatifs";
 import { CartePiecesDemandees } from "./carte-pieces-demandees";
+import { situerDetention } from "@/lib/dates-detention";
 // Reprise T3R-2 : la même lecture que l'action qui enregistre la demande (locataire sorti, propriétaire mandant : nom libre).
 import { lireRegimePieces } from "@/lib/pieces-regime";
 import { EchecLecture, PageEchecLecture } from "../../documents/echec-lecture";
@@ -176,11 +177,10 @@ export default async function PagePersonne(
       .eq("organization_id", orgId)
       .eq("entite", "personne")
       .eq("entite_id", personId),
-    // Même règle que la liste des personnes : une détention dont la fin est
-    // encore à venir est une détention en cours (le rôle affiché en dépend).
+    // On garde aussi les détentions à venir dans les rattachements de la fiche.
     supabase
       .from("detentions")
-      .select("lot_id, quote_part, date_debut")
+      .select("id, lot_id, quote_part, date_debut, date_fin")
       .eq("organization_id", orgId)
       .eq("person_id", personId)
       .or(`date_fin.is.null,date_fin.gte.${aujourdhui}`),
@@ -238,7 +238,7 @@ export default async function PagePersonne(
   const idsBauxLies = [
     ...new Set(((liensBail ?? []) as { bail_id: string }[]).map((l) => l.bail_id)),
   ];
-  type LotAvecBien = { id: string; nom: string; bien_id: string; bien: UnOuPlusieurs<{ nom: string }> };
+  type LotAvecBien = { id: string; nom: string; bien_id: string; etat?: string; bien: UnOuPlusieurs<{ nom: string; archived_at?: string | null }> };
   const [
     { data: tousDocs, error: erreurDocs },
     { data: lots, error: erreurLots },
@@ -252,7 +252,7 @@ export default async function PagePersonne(
       lotIds.length
         ? supabase
             .from("lots")
-            .select("id, nom, bien_id, bien:biens!lots_bien_id_fkey(nom)")
+            .select("id, nom, bien_id, etat, bien:biens!lots_bien_id_fkey(nom, archived_at)")
             .eq("organization_id", orgId)
             .in("id", lotIds)
         : Promise.resolve({ data: [], error: null }),
@@ -326,6 +326,13 @@ export default async function PagePersonne(
   };
 
   const lotsDetenus = ((lots ?? []) as unknown as LotAvecBien[]);
+  const lotsEnActivite = new Set(lotsDetenus.filter((lot) => {
+    const bien = premier(lot.bien);
+    return bien && !bien.archived_at && lot.etat !== "archive";
+  }).map((lot) => lot.id));
+  const lotsDetenusActuellement = new Set((detentions ?? []).filter((detention) =>
+    lotsEnActivite.has(detention.lot_id) && situerDetention(detention, aujourdhui) === "actuelle",
+  ).map(d => d.lot_id));
   const lotsOptions = lotsDetenus.map((l) => ({
     id: l.id,
     libelle: `${premier(l.bien)?.nom ?? ""} · ${l.nom}`,
@@ -335,7 +342,7 @@ export default async function PagePersonne(
       .filter((l) => premier(l.mandat)?.etat !== "resilie")
       .map((l) => l.lot_id)
   );
-  const lotsProposables = lotsOptions.filter((o) => !lotsCouverts.has(o.id));
+  const lotsProposables = lotsOptions.filter((o) => lotsEnActivite.has(o.id) && !lotsCouverts.has(o.id));
 
   // Libellés des lots cités par les mandats — y compris ceux dont la détention
   // est close (un mandat résilié reste lisible : taux ET lots, recette 13/08).
@@ -379,7 +386,7 @@ export default async function PagePersonne(
   const roles = rolesDePersonne(
     personId,
     {
-      proprietaires: avecMoi((detentions ?? []).length > 0),
+      proprietaires: avecMoi(lotsDetenusActuellement.size > 0),
       mandants: avecMoi((mandats ?? []).some((m) => m.etat === "actif")),
       locataires: avecMoi(estLocataire),
       garants: avecMoi(estGarant),
@@ -555,20 +562,23 @@ export default async function PagePersonne(
         </Card>
       )}
 
-      {/* Détentions en cours : la fiche montre ce que la personne possède
+      {/* Détentions actuelles et à venir : la fiche montre à quels lots la personne est rattachée
           (recette 14/08 — l'assistant crée la détention, la fiche l'affiche) */}
       {(detentions ?? []).length > 0 && (
         <Card className={styles.carte}>
           <CardHeader>
-            <CardTitle className="text-base">Lots détenus</CardTitle>
+            <CardTitle className="text-base">Détentions</CardTitle>
             <CardDescription>
               Les quote-parts se règlent sur la fiche du lot.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="divide-y divide-border">
-              {(detentions ?? []).map((d) => (
-                <li key={d.lot_id}>
+              {(detentions ?? []).map((d) => {
+                const date = d.date_debut
+                  ? ` · ${d.date_debut > aujourdhui ? "à partir du" : "depuis le"} ${formaterDate(d.date_debut)}`
+                  : "";
+                return <li key={d.id}>
                   {cheminLot(d.lot_id) ? (
                     // Au téléphone, libellé puis faits l'un sous l'autre : côte à
                     // côte, chacun cassait en deux lignes (24/09).
@@ -578,7 +588,7 @@ export default async function PagePersonne(
                     >
                       <span>{libelleLot(d.lot_id)}</span>
                       <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">
-                        {d.quote_part == null ? "Quote-part non renseignée" : `${nombreAffiche(Number(d.quote_part))} %`}{d.date_debut ? ` · depuis le ${formaterDate(d.date_debut)}` : ""}{" "}
+                        {d.quote_part == null ? "Quote-part non renseignée" : `${nombreAffiche(Number(d.quote_part))} %`}{date}{" "}
                         <span aria-hidden>→</span>
                       </span>
                     </Link>
@@ -586,12 +596,12 @@ export default async function PagePersonne(
                     <div className="flex flex-col items-start gap-0.5 py-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                       <span>{libelleLot(d.lot_id)}</span>
                       <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">
-                        {d.quote_part == null ? "Quote-part non renseignée" : `${nombreAffiche(Number(d.quote_part))} %`}{d.date_debut ? ` · depuis le ${formaterDate(d.date_debut)}` : ""}
+                        {d.quote_part == null ? "Quote-part non renseignée" : `${nombreAffiche(Number(d.quote_part))} %`}{date}
                       </span>
                     </div>
                   )}
                 </li>
-              ))}
+              })}
             </ul>
           </CardContent>
         </Card>
@@ -972,7 +982,7 @@ export default async function PagePersonne(
           <dl>
             <div><dt>Baux en cours</dt><dd>{erreurBauxPrincipal || erreurBauxLies || erreurLiensBail ? "À vérifier" : locations.filter(b => b.etat !== "brouillon").length}</dd></div>
             {locations.some(b => b.etat === "brouillon") && <div><dt>Baux en préparation</dt><dd><a href="#rattachements">{locations.filter(b => b.etat === "brouillon").length}</a></dd></div>}
-            {(detentions ?? []).length > 0 && <div><dt>Lots détenus</dt><dd><a href="#rattachements">{(detentions ?? []).length}</a></dd></div>}
+            {(detentions ?? []).length > 0 && <div><dt>Lots détenus actuellement</dt><dd>{erreurLots ? "À vérifier" : <a href="#rattachements">{lotsDetenusActuellement.size}</a>}</dd></div>}
             <div><dt>Justificatifs</dt><dd>{erreurPieces ? "À vérifier" : <a href="#pieces">{(pieces ?? []).length} déposé{(pieces ?? []).length > 1 ? "s" : ""}</a>}</dd></div>
             {afficherAcces && <div><dt>Accès locataire</dt><dd>{erreurAcces ? "À vérifier" : accesLocataire?.role === "locataire" ? accesLocataire.status === "active" ? "Actif" : "Suspendu" : statutDerniereInvitation ? LIBELLES_INVITATION[statutDerniereInvitation] : "Non activé"}</dd></div>}
             {!estProprietaire && mandatCourant && <div><dt>Mandat</dt><dd><a href="#mandats">{ETATS_MANDAT[mandatCourant.etat] ?? mandatCourant.etat}</a></dd></div>}

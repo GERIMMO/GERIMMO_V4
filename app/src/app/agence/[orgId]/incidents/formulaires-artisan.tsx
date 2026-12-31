@@ -21,7 +21,7 @@ import { MessageReseau, InteretReseau, VoieDeSortieReseau } from "@/components/d
 import { CarnetNonSollicitable } from "@/components/carnet-non-sollicitable";
 import type { ArtisanCarnetBien } from "@/lib/invitations-artisan";
 import { voieDeSortieAffichee, type DisponibiliteReseau } from "@/lib/reseau";
-import { IMPUTATIONS_INCIDENT, MOTIF_DECISION_DEVIS } from "@/lib/incidents";
+import { categorieIncident, IMPUTATIONS_INCIDENT, MOTIF_DECISION_DEVIS, titreIncident } from "@/lib/incidents";
 import {
   decennaleRequise,
   METIERS_ARTISAN,
@@ -72,19 +72,11 @@ export function FormulaireDecisionAvenant({ orgId, avenantId }: { orgId: string;
   );
 }
 
-// Ouverture de la mise en concurrence.
-//
-// LE MÉTIER N'EST PAS PRÉ-SÉLECTIONNÉ, et c'est délibéré. RM-8.3 dit « métier
-// déduit de la catégorie de l'incident », mais aucune source ne donne la table
-// de correspondance, et « humidité / infiltration » n'a pas de métier évident
-// (couverture ? maçonnerie ? plomberie ?). Plutôt que d'inventer une
-// correspondance qui s'imposerait ensuite comme une règle, l'écran rappelle la
-// catégorie déclarée et laisse l'agent trancher — dans l'esprit de RM-7.2.1,
-// « la cause ne se déduit pas de la catégorie ».
+// La catégorie déclarée suggère un métier lorsqu'il est explicite. Le gestionnaire garde le choix du métier et de la nature.
 export function FormulaireConsultation({
   orgId,
   incidentId,
-  categorieLibelle,
+  categorie,
   bienId,
   disponibilites,
   communeSeuleManquante = false,
@@ -93,7 +85,7 @@ export function FormulaireConsultation({
 }: {
   orgId: string;
   incidentId: string;
-  categorieLibelle: string;
+  categorie: string;
   bienId: string | null;
   disponibilites: DisponibiliteReseau[] | null;
   /** L'adresse du bien est complète, seule sa commune reste à confirmer (voir `seuleLaCommuneManque`). */
@@ -110,7 +102,8 @@ export function FormulaireConsultation({
   const idNature = useId();
   const idValidite = useId();
   const idUnique = useId();
-  const [metier, choisirMetier] = useState("");
+  const categorieDeclaree = categorieIncident(categorie);
+  const [metier, choisirMetier] = useState(categorieDeclaree?.metierSuggere ?? "");
   const [nature, choisirNature] = useState("");
   const d = disponibilites?.find(x => x.metier === metier && x.nature === nature);
   const autorisee = Boolean(d && (d.etat === "ouverte" || d.nb_contacts > 0));
@@ -138,8 +131,8 @@ export function FormulaireConsultation({
             ))}
           </select>
           {!estProprietaire && <p className="text-sm text-muted-foreground">
-            Signalé comme « {categorieLibelle} ». Le métier n’en est pas déduit
-            automatiquement : à vous de dire qui doit intervenir.
+            Signalé comme « {categorieDeclaree?.libelle ?? titreIncident(categorie)} ».{" "}
+            {categorieDeclaree?.metierSuggere ? "Vous pouvez modifier le métier proposé." : "Choisissez le métier qui doit intervenir."}
           </p>}
         </div>
         <div className="space-y-1.5">
@@ -207,7 +200,7 @@ export function FormulaireConsultation({
       {estProprietaire && <p className="text-xs text-muted-foreground">Les assurances des artisans sont vérifiées selon la nature des travaux choisie.</p>}
       </ConteneurOptions>
       {disponibilites === null && <p role="alert" className="text-sm text-destructive">La disponibilité des artisans ne peut pas être vérifiée. Rechargez la page avant d’ouvrir une demande.</p>}
-      {d && bienId && <MessageReseau orgId={orgId} bienId={bienId} disponibilite={d} communeSeuleManquante={communeSeuleManquante} />}
+      {d && bienId && <MessageReseau orgId={orgId} bienId={bienId} disponibilite={d} communeSeuleManquante={communeSeuleManquante} artisanPropose={d.nb_contacts > 0} />}
       {d && voieDeSortieAffichee(d, estProprietaire) && <VoieDeSortieReseau orgId={orgId} interetEnregistre={d.interet_enregistre} />}
       {d && d.etat !== "ouverte" && d.nb_contacts > 0 && <p className="text-sm">Vous pouvez continuer avec {d.nb_contacts} artisan{d.nb_contacts > 1 ? "s" : ""} de votre carnet personnel correspondant à ces travaux.</p>}
       {/* Seconde relecture du 15/10 : pour ce bien et ces travaux, qui, dans le carnet du propriétaire, ne peut pas être
@@ -336,6 +329,7 @@ export function BoutonRetenirDevis({
           </dl>
           <p className="mt-3 text-sm">
             La mission est confiée à {raisonSociale}, prévenu par e-mail. Les autres devis de cet incident seront écartés.
+            {" "}Votre accord est daté et conservé dans l’historique de l’incident.
           </p>
         </Modale>
       )}

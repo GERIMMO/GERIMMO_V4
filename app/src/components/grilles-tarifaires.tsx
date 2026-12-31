@@ -21,7 +21,7 @@ export function TableauParticuliers() {
   return (
     <div>
       <div className="grille-tarifaire-defilante" role="region" aria-label="Tableau des tarifs" tabIndex={0}>
-      <table className="w-full text-left text-[14px]">
+      <table className="w-full text-left text-[length:var(--pas-appui)]">
         <caption className="sr-only">Abonnement des propriétaires et SCI{t}</caption>
         <thead><tr><th scope="col">Biens actifs</th><th scope="col">Par mois</th><th scope="col">Par an</th></tr></thead>
         <tbody>
@@ -30,7 +30,7 @@ export function TableauParticuliers() {
         </tbody>
       </table>
       </div>
-      <p className="mt-2 text-[13px] text-[var(--texte-secondaire)]">
+      <p className="mt-2 text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">
         Exemple : 25 biens = {euros(montantAbonnementUnique(25, "mensuel"))}{t} par mois, ou{" "}
         {euros(montantAbonnementUnique(25, "annuel"))}{t} par an prélevés en une fois. L’annuel équivaut à
         deux mois offerts.
@@ -45,7 +45,7 @@ export function TableauAgences() {
   return (
     <div>
       <div className="grille-tarifaire-defilante" role="region" aria-label="Tableau des tarifs" tabIndex={0}>
-      <table className="w-full text-left text-[14px]">
+      <table className="w-full text-left text-[length:var(--pas-appui)]">
         <caption className="sr-only">Tarif mensuel des agences par tranche de lots sous mandat actif{t ? `, prix${t}` : ""}</caption>
         <thead>
           <tr className="border-b border-[var(--filet)] text-[var(--texte-secondaire)]">
@@ -71,7 +71,7 @@ export function TableauAgences() {
         </tbody>
       </table>
       </div>
-      <p className="mt-2 text-[13px] text-[var(--texte-secondaire)]">
+      <p className="mt-2 text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">
         Tranches cumulatives : chaque lot est facturé au prix de sa tranche.{" "}
         {exemples.map((n, i) => (
           <span key={n}>

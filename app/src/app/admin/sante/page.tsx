@@ -201,8 +201,8 @@ export default async function PageSante() {
                 <details className={styles.detail}><summary>Détails techniques</summary>
                   {v.detail && <p>{v.detail}</p>}
                   {v.etat !== "ok" && <p>{v.commande ?? (v.etat === "attention" && !v.absente
-                      ? <>Posée. Pour passer en production : remplacer la valeur de <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[12px]">{v.cle}</code> dans les variables d’environnement du projet Vercel — valeur : {OU_OBTENIR[v.prestataire]}.</>
-                      : <>À poser : <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[12px]">{v.cle}</code> dans les variables d’environnement du projet Vercel — valeur : {OU_OBTENIR[v.prestataire]}.</>)}
+                      ? <>Posée. Pour passer en production : remplacer la valeur de <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[length:var(--pas-mention)]">{v.cle}</code> dans les variables d’environnement du projet Vercel — valeur : {OU_OBTENIR[v.prestataire]}.</>
+                      : <>À poser : <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[length:var(--pas-mention)]">{v.cle}</code> dans les variables d’environnement du projet Vercel — valeur : {OU_OBTENIR[v.prestataire]}.</>)}
                   </p>}
                 </details>
               </span>
@@ -279,9 +279,9 @@ export default async function PageSante() {
                   {cycle.etat === "retard" && (
                     <span className="mt-2 block text-sm text-[var(--encre)]">
                       Aucun passage depuis {cycle.joursDepuis} jours (seuil : 32). Les appels de loyer ne sont plus générés automatiquement tant que la tâche ne repart pas.
-                      <details className={styles.detail}><summary>Détails techniques</summary>Vérifier que la tâche planifiée « cycle-mensuel » existe dans la base de données et que les extensions <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[12px]">pg_cron</code> et{" "}
-                      <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[12px]">pg_net</code> sont actives ; sinon la recréer en suivant la procédure de
-                      reprise (<code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[12px]">app/docs/sauvegarde-et-restauration.md</code>). En attendant, « Générer l’échéancier » rattrape un bail à la fois (page du bail).</details>
+                      <details className={styles.detail}><summary>Détails techniques</summary>Vérifier que la tâche planifiée « cycle-mensuel » existe dans la base de données et que les extensions <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[length:var(--pas-mention)]">pg_cron</code> et{" "}
+                      <code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[length:var(--pas-mention)]">pg_net</code> sont actives ; sinon la recréer en suivant la procédure de
+                      reprise (<code className="rounded bg-[var(--filet-leger)] px-1 py-0.5 text-[length:var(--pas-mention)]">app/docs/sauvegarde-et-restauration.md</code>). En attendant, « Générer l’échéancier » rattrape un bail à la fois (page du bail).</details>
                     </span>
                   )}
                   {cycle.arretEnCours && (

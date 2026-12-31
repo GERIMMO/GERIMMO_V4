@@ -115,7 +115,7 @@ export function GroupeActions({
                 <span className="etiquette-alerte">{a.nature}</span>
               )}
               <div
-                className={`${etiquetteUtile ? "mt-1.5" : ""} text-[14.5px] font-semibold leading-snug`}
+                className={`${etiquetteUtile ? "mt-1.5" : ""} text-[length:var(--pas-appui)] font-semibold leading-snug`}
               >
                 {titreAlerteLisible(a.titre)}
               </div>
@@ -123,7 +123,7 @@ export function GroupeActions({
                   `truncate` réduisait « Doublon possible : un incident du même
                   type… » à « Doublon possible : un i… », qui n'apprend rien. */}
               {a.detail && !a.titre.includes(a.detail) && (
-                <div className="line-clamp-2 text-[13px] text-muted-foreground">
+                <div className="line-clamp-2 text-[length:var(--pas-mention)] text-muted-foreground">
                   {a.detail}
                 </div>
               )}

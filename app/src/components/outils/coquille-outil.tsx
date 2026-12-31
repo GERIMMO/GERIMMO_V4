@@ -144,10 +144,10 @@ export function AutresOutils({ sauf }: { sauf?: string }) {
             <Link href={o.chemin} className="outil-lien-carte group">
               <TuileOutil chemin={o.chemin} taille="sm" />
               <span className="min-w-0">
-                <span className="block text-[14px] font-semibold leading-snug text-[var(--encre)]">
+                <span className="block text-[length:var(--pas-appui)] font-semibold leading-snug text-[var(--encre)]">
                   {o.court}
                 </span>
-                <span className="mt-0.5 block text-[12.5px] leading-snug text-[var(--texte-secondaire)]">{o.accroche}</span>
+                <span className="mt-0.5 block text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">{o.accroche}</span>
               </span>
             </Link>
           </li>
@@ -175,14 +175,14 @@ export function AppelEssai({ chemin }: { chemin?: string }) {
         <div>
           <p className="eyebrow">Votre espace propriétaire</p>
           <p
-            className="mt-3 inline-flex rounded-full px-3 py-1 text-[12.5px] font-semibold bg-[var(--ivoire)] text-[var(--encre)]"
+            className="mt-3 inline-flex rounded-full px-3 py-1 text-[length:var(--pas-mention)] font-semibold bg-[var(--ivoire)] text-[var(--encre)]"
           >
             {badgeOffre()}
           </p>
           <h2 id="appel-essai" className="mt-3 max-w-[26ch]">
             Retrouvez vos locations et vos justificatifs
           </h2>
-          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--sur-marque)]/85">
+          <p className="mt-3 max-w-xl text-[length:var(--pas-corps)] leading-relaxed text-[var(--sur-marque)]/85">
             {outil?.suite ?? "Réunissez vos baux, vos loyers et les pièces de votre patrimoine dans votre espace propriétaire."} {LANCEMENT_GRATUIT ? PHRASES_LANCEMENT[0] : `Essai gratuit de ${duree}, sans carte bancaire.`}
           </p>
           <Link
@@ -193,7 +193,7 @@ export function AppelEssai({ chemin }: { chemin?: string }) {
             <span aria-hidden>→</span>
           </Link>
         </div>
-        <ul className="public-appel-liste space-y-3 p-5 text-[14px] leading-snug text-[var(--sur-marque)] sm:p-6">
+        <ul className="public-appel-liste space-y-3 p-5 text-[length:var(--pas-appui)] leading-snug text-[var(--sur-marque)] sm:p-6">
           {[
             "Quittances et reçus selon les montants encaissés",
             "Échéances visibles dans le tableau de bord",

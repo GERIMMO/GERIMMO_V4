@@ -20,6 +20,7 @@ import {
 } from "./modale-alerte";
 import { racineEspace } from "@/lib/racine-espace";
 import { MARQUE, nomActuel } from "@/lib/marque";
+import { relanceVerificationPiece } from "@/lib/relance-verification-piece";
 import { GroupeActions, type RangDuJour } from "./groupe-actions";
 
 export type { AlerteRang } from "./modale-alerte";
@@ -150,7 +151,15 @@ export function ListeAlertes({
 
   // Chez le propriétaire, les retards d'abord, du plus ancien au plus récent (audit des écrans du 05/12, P-30). L'agence
   // garde l'ordre du serveur (niveau, puis échéance).
-  const ordonnees = estProprietaire ? trierTachesParRetard(alertes, reference) : alertes;
+  const referenceParis = aujourdhui ? new Date(`${aujourdhui}T12:00:00Z`) : reference;
+  const relances = new Map(alertes.map((a) => [a.id, relanceVerificationPiece(a, referenceParis)]));
+  const ordonnees = estProprietaire
+    ? trierTachesParRetard(alertes.map((alerte) => ({
+      alerte,
+      criticite: alerte.criticite,
+      echeance: relances.get(alerte.id)?.echeance ?? alerte.echeance,
+    })), reference).map(({ alerte }) => alerte)
+    : alertes;
   const filtrees =
     filtre === "toutes" ? ordonnees : ordonnees.filter((a) => a.criticite === filtre);
   const miennes = lectureSeule ? filtrees : filtrees.filter((a) => estConfieeAMoi(a, monCompte));
@@ -203,8 +212,9 @@ export function ListeAlertes({
     // P-30 (05/12) : chez le propriétaire, « En retard de 39 jours » ou « À faire avant le 31/12/2026 » ; le retard se
     // lit dans les mots, la couleur ne fait que le redire (`en-retard`, rouge foncé lisible à 13 px).
     const tache = estProprietaire ? echeanceDeTache(a.echeance, reference) : null;
-    const echeance = estProprietaire ? tache?.texte : consequence(a, reference);
-    const enRetard = estProprietaire ? Boolean(tache?.enRetard) : Boolean(afficherEcheance(a.echeance, reference)?.depassee);
+    const relance = relances.get(a.id);
+    const echeance = relance?.texte ?? (estProprietaire ? tache?.texte : consequence(a, reference));
+    const enRetard = Boolean(relance) || (estProprietaire ? Boolean(tache?.enRetard) : Boolean(afficherEcheance(a.echeance, reference)?.depassee));
     const niveauUtile = !estProprietaire || a.criticite !== "normale";
     // Le contexte (`details.libelle`) est souvent déjà dans le titre — « État
     // des lieux d'entrée — Lot · Locataire » puis « Lot · Locataire » : il ne
@@ -228,17 +238,20 @@ export function ListeAlertes({
           {niveauUtile && <span className="etiquette-alerte">
             {CRITICITES[a.criticite] ?? a.criticite}
           </span>}
-          <div className={`${niveauUtile ? "mt-1.5 " : ""}text-[14.5px] font-semibold`}>{titreAlerteLisible(a.titre)}</div>
+          <div className={`${niveauUtile ? "mt-1.5 " : ""}text-[length:var(--pas-appui)] font-semibold`}>{titreAlerteLisible(a.titre)}</div>
           {/* Le contexte que l'alerte transporte (recette 21/08 : treize
               « État des lieux à réaliser » identiques, illisibles).
               Deux lignes plutôt qu'une coupe nette : sur un téléphone,
               `truncate` réduisait « Doublon possible : un incident du même
               type… » à « Doublon possible : un i… », qui n'apprend rien. */}
           {libelle && (
-            <div className="line-clamp-2 text-[13px] text-muted-foreground">
+            <div className="line-clamp-2 text-[length:var(--pas-mention)] text-muted-foreground">
               {libelle}
             </div>
           )}
+          {a.rattachementRappel && <Link href={a.rattachementRappel.href} className="lien-discret relative z-10 text-sm">
+            {a.rattachementRappel.libelle}
+          </Link>}
           {echeance && (
             <div className={`consequence-alerte${enRetard ? " en-retard" : ""}`}>{echeance}</div>
           )}

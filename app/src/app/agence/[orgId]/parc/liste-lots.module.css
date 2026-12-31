@@ -49,7 +49,7 @@
 .nom {
   flex: 1;
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--pas-corps);
   line-height: 1.45;
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -60,7 +60,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  font-size: 12px;
+  font-size: var(--pas-mention);
   line-height: 1.5;
   color: var(--texte-secondaire);
 }
@@ -69,7 +69,7 @@
   align-items: flex-start;
   gap: 5px;
   color: var(--texte-secondaire);
-  font-size: 12px;
+  font-size: var(--pas-mention);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -84,21 +84,21 @@
 .patrimoine { display:grid; gap:20px; }
 .chiffresParc { display:grid; grid-template-columns:1fr 1fr 2fr; gap:16px; border-bottom:1px solid var(--trait); padding:0 0 20px; }
 .chiffresParc > div { display:flex; flex-direction:column; gap:7px; }
-.chiffresParc dt { color:var(--texte-secondaire); font-size:13px; }
-.chiffresParc dd { font-size:26px; font-weight:650; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.chiffresParc dt { color:var(--texte-secondaire); font-size:var(--pas-mention); }
+.chiffresParc dd { font-size:var(--pas-titre); font-weight:650; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
 .outilsParc { display:flex; flex-wrap:wrap; gap:12px; }
 .rechercheParc { display:flex; align-items:center; flex:1; min-width:240px; border:1px solid var(--filet-champ); border-radius:var(--rayon-champ); background:var(--carte); padding-left:13px; }
 .rechercheParc > svg { flex-shrink:0; color:var(--texte-secondaire); }
-.rechercheParc input { width:100%; min-width:0; min-height:46px; background:transparent; border:0; padding:10px 12px; font-size:14px; }
+.rechercheParc input { width:100%; min-width:0; min-height:46px; background:transparent; border:0; padding:10px 12px; font-size:var(--pas-appui); }
 .rechercheParc input::-webkit-search-cancel-button { appearance:none; }
 .rechercheParc button { display:grid; place-items:center; width:44px; height:44px; flex-shrink:0; }
 .choixBien { max-width:320px; min-width:180px; }
-.choixBien select { width:100%; height:48px; padding:8px 34px 8px 12px; border:1px solid var(--filet-champ); border-radius:var(--rayon-champ); background:var(--carte); font-size:14px; }
+.choixBien select { width:100%; height:48px; padding:8px 34px 8px 12px; border:1px solid var(--filet-champ); border-radius:var(--rayon-champ); background:var(--carte); font-size:var(--pas-appui); }
 .filtresParc { display:flex; flex-wrap:wrap; gap:8px; flex-basis:100%; }
-.filtresParc button { min-height:44px; border:1px solid var(--trait); border-radius:var(--rayon-bouton); padding:9px 15px; background:var(--carte); font-size:13px; color:var(--texte-secondaire); }
+.filtresParc button { min-height:44px; border:1px solid var(--trait); border-radius:var(--rayon-bouton); padding:9px 15px; background:var(--carte); font-size:var(--pas-mention); color:var(--texte-secondaire); }
 .filtresParc button[aria-pressed="true"] { color:var(--ivoire); background:var(--marque); border-color:var(--marque); }
 .filtresParc button:disabled { opacity:.5; cursor:not-allowed; }
-.resultatsParc { display:flex; justify-content:space-between; align-items:center; min-height:32px; font-size:13px; color:var(--texte-secondaire); }
+.resultatsParc { display:flex; justify-content:space-between; align-items:center; min-height:32px; font-size:var(--pas-mention); color:var(--texte-secondaire); }
 .resultatsParc button { min-height:44px; text-decoration:underline; text-underline-offset:4px; }
 /* Deux piles indépendantes (audit #264, TRV-11) : en grille, chaque rangée prenait la hauteur du bien le plus long,
    et un immeuble de quatre lots à côté d'une maison laissait 24 % de la liste vide. L'ordre de lecture suit les colonnes. */
@@ -108,40 +108,40 @@
 .bienParc > header { display:flex; align-items:center; gap:12px; padding:18px; background:var(--creme); border-bottom:1px solid var(--trait); }
 .iconeBien { display:grid; place-items:center; width:40px; height:40px; flex-shrink:0; background:var(--filet-leger); color:var(--encre); border-radius:var(--rayon-bouton); }
 .bienParc > header > div { flex:1; min-width:0; }
-.bienParc > header h2 { font-family:var(--font-interface),sans-serif; font-size:16px; font-weight:650; overflow-wrap:anywhere; }
-.bienParc > header p { margin-top:5px; font-size:12px; line-height:1.6; color:var(--texte-secondaire); overflow-wrap:anywhere; }
+.bienParc > header h2 { font-family:var(--font-interface),sans-serif; font-size:var(--pas-sous-titre); font-weight:650; overflow-wrap:anywhere; }
+.bienParc > header p { margin-top:5px; font-size:var(--pas-mention); line-height:1.6; color:var(--texte-secondaire); overflow-wrap:anywhere; }
 .bienParc > header > a { display:grid; place-items:center; width:44px; height:44px; flex-shrink:0; border-radius:var(--rayon-bouton); }
 .bienParc > header > a:hover { background:var(--survol); }
 .bienParc > ul > li + li { border-top:1px solid var(--trait); }
 .dossierLot { display:block; padding:20px; color:var(--encre); }
 .dossierLot:hover { background:var(--survol); }
 .lotEntete { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-.lotEntete > strong { min-width:0; font-size:16px; line-height:1.5; font-weight:650; overflow-wrap:anywhere; }
+.lotEntete > strong { min-width:0; font-size:var(--pas-sous-titre); line-height:1.5; font-weight:650; overflow-wrap:anywhere; }
 .lotEntete > span { flex-shrink:0; }
-.lotCaracteristiques { margin-top:8px; font-size:12px; color:var(--texte-secondaire); }
+.lotCaracteristiques { margin-top:8px; font-size:var(--pas-mention); color:var(--texte-secondaire); }
 .lotLocation { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 16px; margin-top:20px; }
-.lotLocation > span { font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
-.lotLocation > strong { font-size:17px; font-weight:650; font-variant-numeric:tabular-nums; }
-.lotLocation small { font-size:12px; font-weight:400; color:var(--texte-secondaire); }
-.chambresParc { margin-top:7px; font-size:12px; color:var(--texte-secondaire); }
-.ouvrirDossier { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; font-size:13px; font-weight:600; }
-.completerLot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 20px; min-height:44px; border-top:1px solid var(--or-filet); background:var(--or-clair); color:var(--prestige-champagne-texte); font-size:12px; }
-.bienSansLot { padding:20px; font-size:14px; }
+.lotLocation > span { font-size:var(--pas-appui); line-height:1.6; overflow-wrap:anywhere; }
+.lotLocation > strong { font-size:var(--pas-sous-titre); font-weight:650; font-variant-numeric:tabular-nums; }
+.lotLocation small { font-size:var(--pas-mention); font-weight:400; color:var(--texte-secondaire); }
+.chambresParc { margin-top:7px; font-size:var(--pas-mention); color:var(--texte-secondaire); }
+.ouvrirDossier { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; font-size:var(--pas-mention); font-weight:600; }
+.completerLot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 20px; min-height:44px; border-top:1px solid var(--or-filet); background:var(--or-clair); color:var(--prestige-champagne-texte); font-size:var(--pas-mention); }
+.bienSansLot { padding:20px; font-size:var(--pas-appui); }
 .bienSansLot a { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:3px; }
 .archivesParc { border-top:1px solid var(--trait); padding-top:12px; }
-.archivesParc summary { min-height:44px; padding-block:12px; font-size:13px; cursor:pointer; color:var(--texte-secondaire); }
-.archivesParc a { display:flex; align-items:center; justify-content:space-between; min-height:44px; font-size:14px; }
+.archivesParc summary { min-height:44px; padding-block:12px; font-size:var(--pas-mention); cursor:pointer; color:var(--texte-secondaire); }
+.archivesParc a { display:flex; align-items:center; justify-content:space-between; min-height:44px; font-size:var(--pas-appui); }
 @media(max-width:1100px) { .groupesParc { columns:1; } }
 @media(max-width:640px) {
  .patrimoine { gap:16px; }
  .chiffresParc { gap:10px; }
- .chiffresParc dt { font-size:12px; line-height:1.5; }
- .chiffresParc dd { font-size:21px; }
+ .chiffresParc dt { font-size:var(--pas-mention); line-height:1.5; }
+ .chiffresParc dd { font-size:var(--pas-section); }
  .rechercheParc { min-width:0; flex-basis:100%; }
- .rechercheParc input,.choixBien select { font-size:16px; }
+ .rechercheParc input,.choixBien select { font-size:var(--pas-corps); }
  .choixBien { width:100%; max-width:none; }
  .filtresParc { gap:6px; }
- .filtresParc button { padding-inline:11px; font-size:12px; }
+ .filtresParc button { padding-inline:11px; font-size:var(--pas-mention); }
  .bienParc > header { padding:14px; gap:10px; }
  .dossierLot { padding:16px; }
  .lotEntete { flex-wrap:wrap; gap:8px; }
@@ -154,17 +154,17 @@
 .chiffresParc > div { min-width: 0; padding: 12px 16px; border: 1px solid var(--trait); border-radius: var(--rayon-carte); background: var(--carte); box-shadow:var(--ombre-1); gap: 6px; }
 .chiffresParc dt { display: flex; align-items: center; gap: 8px; line-height: 1.5; }
 .chiffresParc dt svg { flex-shrink: 0; color: var(--prestige-champagne-texte); }
-.chiffresParc dd { font-family: var(--font-titres), system-ui, sans-serif; font-size: 25px; line-height: 1.25; color: var(--encre); }
+.chiffresParc dd { font-family: var(--font-titres), system-ui, sans-serif; font-size: var(--pas-titre); line-height: 1.25; color: var(--encre); }
 .carteLoyers > dd { min-width: 0; }
-.chiffresParc .carteLoyers dl dd { font-family: var(--font-interface), system-ui, sans-serif; font-size: 1rem; letter-spacing: normal; }
-.precisionLoyers { margin-top: -5px; font-size: 12px; color: var(--texte-secondaire); }
-.messageLoyers { font-size: 14px; font-weight: 500; line-height: 1.6; letter-spacing: normal; color: var(--texte-secondaire); }
+.chiffresParc .carteLoyers dl dd { font-family: var(--font-interface), system-ui, sans-serif; font-size: var(--pas-corps); letter-spacing: normal; }
+.precisionLoyers { margin-top: -5px; font-size: var(--pas-mention); color: var(--texte-secondaire); }
+.messageLoyers { font-size: var(--pas-appui); font-weight: 500; line-height: 1.6; letter-spacing: normal; color: var(--texte-secondaire); }
 @media (max-width: 700px) {
  .chiffresParc { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
  .chiffresParc > div { padding: 11px 14px; gap: 5px; }
  .chiffresParc > .carteLoyers { grid-column: 1 / -1; }
- .chiffresParc dt { font-size: 12px; }
- .chiffresParc dd { font-size: 24px; }
+ .chiffresParc dt { font-size: var(--pas-mention); }
+ .chiffresParc dd { font-size: var(--pas-section); }
 }
 
 .divisionParc { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); align-items: start; gap: 20px; }
@@ -175,9 +175,9 @@
 .ligneBien > svg { flex-shrink: 0; color: var(--texte-secondaire); }
 .ligneBien:hover { background: var(--survol); }
 .identiteBien { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
-.identiteBien strong { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
-.identiteBien small { font-size: 12px; line-height: 1.5; color: var(--texte-secondaire); overflow-wrap: anywhere; }
-.identiteBien > span { font-size: 12px; color: var(--texte-secondaire); }
+.identiteBien strong { font-size: var(--pas-appui); line-height: 1.5; overflow-wrap: anywhere; }
+.identiteBien small { font-size: var(--pas-mention); line-height: 1.5; color: var(--texte-secondaire); overflow-wrap: anywhere; }
+.identiteBien > span { font-size: var(--pas-mention); color: var(--texte-secondaire); }
 /* Préavis et impayé du bien (audit des écrans du 05/12, P-08) : des pastilles qui se lisent en mots. */
 .identiteBien > .signauxBien { display: flex; flex-wrap: wrap; gap: 6px; }
 .panneauBien { min-width: 0; padding: 20px; border: 1px solid var(--trait); border-radius: var(--rayon-carte); background: var(--carte); scroll-margin-top: 90px; }
@@ -185,10 +185,10 @@
 .panneauBien:focus-visible, .listeBiens:focus-visible { outline: 3px solid var(--prestige-champagne-texte); outline-offset: 3px; }
 .attenteBien { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 280px; text-align: center; padding: 24px; }
 .attenteBien h2 { font-size: var(--titre-2); color: var(--encre); }
-.attenteBien p { color: var(--texte-secondaire); font-size: 13px; line-height: 1.6; }
+.attenteBien p { color: var(--texte-secondaire); font-size: var(--pas-mention); line-height: 1.6; }
 .attenteBien .iconeBien { width: 56px; height: 56px; border-radius: var(--rayon-carte); }
 .retourBiens { display: none; }
-.listeVide { padding: 20px; font-size: 13px; line-height: 1.6; }
+.listeVide { padding: 20px; font-size: var(--pas-mention); line-height: 1.6; }
 .listeVide button { display: block; min-height: 44px; color: var(--marque); text-decoration: underline; }
 .panneauBien :global(.bien-visuel-identite) h2 { font-size: var(--titre-2); line-height: 1.25; }
 .panneauBien :global(.bien-visuel) { max-width: 100%; }
@@ -199,7 +199,7 @@
  .divisionParc[data-selection='false'] .panneauBien { display: none; }
  .divisionParc[data-selection='true'] .listeBiens { display: none; }
  .panneauBien { padding: 16px; }
- .retourBiens { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 12px; color: var(--marque); font-size: 13px; font-weight: 600; }
+ .retourBiens { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 12px; color: var(--marque); font-size: var(--pas-mention); font-weight: 600; }
 }
 
 /* Sélection et panneau : le bien choisi porte le liseré champagne, comme l'entrée active d'un menu. */
@@ -216,8 +216,8 @@
 .panneauBien :global(.bien-visuel-chiffres) { gap: 10px; }
 .panneauBien :global(.bien-visuel-chiffres) > div { padding: 8px 8px 8px 0; }
 .panneauBien :global(.chambres-apercu) { border: 1px solid var(--filet); border-radius: var(--rayon-carte); padding: 14px; background: var(--creme); margin-bottom: 16px; }
-.panneauBien :global(.chambres-apercu) h3 { font-family: inherit; font-size: 14px; font-weight: 600; color: var(--encre); }
+.panneauBien :global(.chambres-apercu) h3 { font-family: inherit; font-size: var(--pas-appui); font-weight: 600; color: var(--encre); }
 .panneauBien :global(.chambres-apercu) ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 12px; }
-.panneauBien :global(.chambres-apercu) li { display: flex; flex-direction: column; gap: 5px; padding: 12px; border-radius: var(--rayon-bouton); background: var(--carte); font-size: 12px; min-width: 0; overflow-wrap: anywhere; }
+.panneauBien :global(.chambres-apercu) li { display: flex; flex-direction: column; gap: 5px; padding: 12px; border-radius: var(--rayon-bouton); background: var(--carte); font-size: var(--pas-mention); min-width: 0; overflow-wrap: anywhere; }
 .panneauBien :global(.chambres-apercu) li span { color: var(--texte-secondaire); }
 @media(max-width: 600px) { .panneauBien :global(.chambres-apercu) ul { grid-template-columns: minmax(0,1fr); gap: 6px; } .panneauBien :global(.chambres-apercu) li { flex-direction: row; justify-content: space-between; } }

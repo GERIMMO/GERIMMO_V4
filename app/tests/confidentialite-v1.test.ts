@@ -58,8 +58,12 @@ beforeEach(() => {
  * 07/12/2026 : relevées de nouveau ensemble après « La mesure de fréquentation du site » (compteur interne et Vercel Web
  * Analytics, mission Thira, phase 4) ; même date provisoire. La ligne Vercel du tableau des prestataires est inchangée :
  * elle figure aussi dans les conditions, versionnées.
+ * 29/12/2026 : relevées de nouveau ensemble après la mise à jour des informations sur la vérification des adresses.
  */
-const DATE_ET_EMPREINTE_CONFIDENTIALITE = { date: "15 décembre 2026", empreinte: "f69146e3af1148ffaa5eab5c8e5eac689d5093e91f0d0143fb79b5e52ad94e7b" };
+const DATE_ET_EMPREINTE_CONFIDENTIALITE = {
+  date: "29 décembre 2026",
+  empreinte: "c006d22e4ce6b056c67c802c9a190d9e1ef1239cc16c21ec89cd521f57a42cb3",
+};
 
 async function confidentialite() {
   return texte(renderToStaticMarkup(await Confidentialite()));
@@ -191,8 +195,10 @@ describe("/confidentialite (lot 4)", () => {
     expect(page).toContain("certificat de réalisation, commun à tous les signataires");
     // Rôle de Zoho Sign : la conservation des documents signés (la fermeture du compte en demande la suppression).
     expect(page).toContain("conservation des documents signés et de leur certificat jusqu'à leur suppression");
-    // La Base Adresse Nationale : service public appelé par le navigateur (plan, lot 4).
-    expect(page).toContain("Service public appelé directement par votre navigateur pour compléter l'adresse d'un bien ; il reçoit le texte tapé et l'adresse IP de votre connexion");
+    expect(page).toContain("Base Adresse Nationale (Géoplateforme IGN, data.geopf.fr)");
+    expect(page).toContain("votre navigateur envoie le texte saisi au service de géocodage de l'IGN, qui reçoit aussi l'adresse IP de votre connexion");
+    expect(page).toContain("Quand vous créez un bien ou modifiez son adresse, Thira transmet la voie, le code postal et la ville à ce même service pour vérifier leur correspondance");
+    expect(page).toContain("Pour vérifier une adresse nouvelle ou modifiée, Thira transmet la voie, le code postal et la ville");
     // L'ADEME : service public interrogé par le serveur pour lire un DPE par son numéro (décision du dirigeant du 29/11/2026).
     expect(page).toContain("ADEME (data.ademe.fr)");
     expect(page).toContain("Service public interrogé par Thira, à votre demande, pour retrouver un diagnostic de performance énergétique à partir de son numéro ; il reçoit ce seul numéro, jamais votre identité ni l'adresse de votre connexion");

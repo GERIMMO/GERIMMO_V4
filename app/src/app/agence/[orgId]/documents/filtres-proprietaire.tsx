@@ -2,17 +2,21 @@ import Link from "next/link";
 import Form from "next/form";
 import { CalendarDays, Search } from "lucide-react";
 import { TYPES_DOCUMENT } from "@/lib/ged";
+import { avecDetenteur } from "@/lib/lien-detenteur";
 import styles from "./documents-proprietaire.module.css";
 
-export function FiltresProprietaire({ recherche, lienEffacer, lienPersonnes }: {
+export function FiltresProprietaire({ recherche, lienEffacer, lienPersonnes, detenteur }: {
   recherche: { bien?: string; q?: string; type?: string; du?: string; au?: string };
   lienEffacer: string;
   lienPersonnes?: string;
+  /** Le détenteur choisi : une recherche reste dans son périmètre. */
+  detenteur?: string;
 }) {
   const periodeActive = Boolean(recherche.du || recherche.au);
   const actifs = Boolean(recherche.q || recherche.type || periodeActive);
   return <Form action={lienEffacer} className={styles.filtres} aria-label="Rechercher et filtrer les documents">
     {recherche.bien && <input type="hidden" name="bien" value={recherche.bien} />}
+    {detenteur && <input type="hidden" name="detenteur" value={detenteur} />}
     <div className={styles.recherche}>
       <label htmlFor="q" className="sr-only">Rechercher par titre d’origine ou référence</label>
       <Search size={17} aria-hidden="true" />
@@ -36,6 +40,6 @@ export function FiltresProprietaire({ recherche, lienEffacer, lienPersonnes }: {
     </details>
     {lienPersonnes && <Link href={lienPersonnes} className={styles.effacer}>Documents d’une personne</Link>}
     <button type="submit" className={styles.appliquer}>Filtrer</button>
-    {actifs && <Link href={recherche.bien?`${lienEffacer}?${new URLSearchParams({bien:recherche.bien})}`:lienEffacer} className={styles.effacer}>Effacer les filtres</Link>}
+    {actifs && <Link href={avecDetenteur(recherche.bien?`${lienEffacer}?${new URLSearchParams({bien:recherche.bien})}`:lienEffacer, detenteur ? { id: detenteur } : null)} className={styles.effacer}>Effacer les filtres</Link>}
   </Form>;
 }

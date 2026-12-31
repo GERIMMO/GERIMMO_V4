@@ -19,40 +19,6 @@
 
 import { CONDITION_GEL_DPE, VERIFICATION_BAIL_ANCIEN } from "@/lib/refus-revision-dpe";
 
-export const URL_API_ADRESSE = "https://api-adresse.data.gouv.fr/search/";
-
-export type SuggestionAdresse = {
-  /** « 12 Rue des Lilas 69003 Lyon » */
-  label: string;
-  /** « 12 Rue des Lilas » */
-  name: string;
-  postcode: string;
-  city: string;
-};
-
-/** L'adresse de recherche (5 suggestions, mode autocomplétion). */
-export function urlRechercheAdresse(saisie: string): string {
-  return `${URL_API_ADRESSE}?q=${encodeURIComponent(saisie.trim())}&limit=5&autocomplete=1`;
-}
-
-/** Les suggestions d'une réponse de la BAN ; liste vide si la réponse est inattendue. */
-export function lireSuggestionsAdresse(json: unknown): SuggestionAdresse[] {
-  const features = (json as { features?: unknown })?.features;
-  if (!Array.isArray(features)) return [];
-  const r: SuggestionAdresse[] = [];
-  for (const f of features) {
-    const p = (f as { properties?: Record<string, unknown> })?.properties;
-    if (!p || typeof p.label !== "string") continue;
-    r.push({
-      label: p.label,
-      name: typeof p.name === "string" ? p.name : p.label,
-      postcode: typeof p.postcode === "string" ? p.postcode : "",
-      city: typeof p.city === "string" ? p.city : "",
-    });
-  }
-  return r;
-}
-
 /** La série de l'IRL applicable au logement. */
 export type ZoneIrl = "metropole" | "corse" | "outre-mer";
 

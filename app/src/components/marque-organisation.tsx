@@ -13,6 +13,6 @@ export function MarqueOrganisation({ marque, tuile = false }: { marque?: Marque 
   if (logo && echec !== logo) return <Image src={logo} alt={nom || "Logo de l’agence"} width={180} height={44} unoptimized referrerPolicy="no-referrer" onError={() => setEchec(logo)} className="h-auto max-h-11 w-auto max-w-full object-contain" />;
   // `data-initiales` : dans la cellule de 48 px du rail de menu des tablettes, le nom se
   // lisait « Par… » ; la feuille de style y montre ces initiales à la place (DES-A-14).
-  if (nom) return <span title={nom} data-initiales={initialesMarque(nom) || undefined} className="block max-w-full truncate font-[family-name:var(--font-titres)] text-base font-bold tracking-wide text-[var(--encre)]">{nom}</span>;
+  if (nom) return <span title={nom} data-initiales={initialesMarque(nom) || undefined} className="marque-organisation-nom block max-w-full truncate font-bold tracking-wide text-[var(--encre)]">{nom}</span>;
   return <MarqueGerimmo tuile={tuile} />;
 }

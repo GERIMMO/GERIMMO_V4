@@ -195,7 +195,7 @@ export function CalculateurRentabilite() {
               </Pastille>
             }
           >
-            <p data-testid="rt-manque" className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-4 py-5 text-[14px] text-[var(--texte-secondaire)]">
+            <p data-testid="rt-manque" className="rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-4 py-5 text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">
               Renseignez {enumerer(manques)}.
             </p>
           </PanneauResultat>
@@ -249,7 +249,7 @@ export function CalculateurRentabilite() {
           },
         ]}
       />
-      <p className="-mt-2 text-[12px] text-[var(--texte-secondaire)]">Échelle : de 0 à {formaterPourcent(echelle)}.</p>
+      <p className="-mt-2 text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">Échelle : de 0 à {formaterPourcent(echelle)}.</p>
       {r.cashFlowMensuel != null && (
         <div className="grid grid-cols-2 gap-3">
           <Chiffre libelle="Trésorerie mensuelle" valeur={formaterEuros(r.cashFlowMensuel)} testId="rt-cashflow" accent />
@@ -262,7 +262,7 @@ export function CalculateurRentabilite() {
         <LigneDetail libelle="Charges et vacance" valeur={`− ${formaterEuros(r.loyerAnnuel - r.revenuNet)}`} />
         <LigneDetail libelle="Revenu net de l’année" valeur={formaterEuros(r.revenuNet)} fort />
       </ListeDetail>
-      <p className="text-[12.5px] leading-snug text-[var(--texte-secondaire)]">
+      <p className="text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">
         Avant impôt{modeCredit === "calcul" && " ; mensualité par la formule d’annuité, hors assurance emprunteur"}. Pour
         un meublé,{" "}
         <Link href="/outils/simulateur-lmnp" className="lien-texte">

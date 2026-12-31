@@ -47,7 +47,7 @@ for (const largeur of [390, 1440]) {
     await expect(page.getByRole('status').filter({ hasText: 'Document déposé et rattaché à « ' })).toBeVisible();
     await expect(page.locator('#documents-lot')).toBeVisible();
     await expect(autres.getByRole('button', { name: titre, exact: true })).toBeVisible();
-    await expect(autres.getByText(/ce lot · déposé le/).first()).toBeVisible();
+    await expect(autres.getByText(/ce lot, déposé le/).first()).toBeVisible();
     expect(await debordementHorizontal(page)).toBe(0);
     await page.screenshot({ path: info.outputPath(`depot-depuis-lot-${largeur}.png`), fullPage: true });
   });

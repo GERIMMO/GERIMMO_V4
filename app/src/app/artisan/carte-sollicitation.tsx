@@ -44,7 +44,7 @@ export function CarteSollicitation({ ligne }: { ligne: LigneSollicitation }) {
           </span>
         )}
       </p>
-      <p className="mt-1 text-[0.9375rem] text-[var(--texte-secondaire)]">
+      <p className="mt-1 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
         {libelle(NATURES_TRAVAUX, ligne.nature_travaux)}
         {ligne.decennale_requise ? " · décennale exigée" : ""}
         {ligne.ville ? ` · ${ligne.ville}` : ""}
@@ -53,31 +53,31 @@ export function CarteSollicitation({ ligne }: { ligne: LigneSollicitation }) {
       {ligne.description && (
         // Trois lignes dans la liste : la description entière est sur l'écran
         // de la demande, à un appui, pour une demande close comme ouverte.
-        <p className="mt-2 line-clamp-3 text-[0.9375rem] break-words text-[var(--corps)]">
+        <p className="mt-2 line-clamp-3 text-[length:var(--pas-corps)] break-words text-[var(--corps)]">
           {ligne.description}
         </p>
       )}
 
       {enRevision && (
-        <p className="mt-2.5 text-[0.9375rem] font-medium text-[var(--destructive-soft-foreground)]">
+        <p className="mt-2.5 text-[length:var(--pas-corps)] font-medium text-[var(--destructive-soft-foreground)]">
           Nouvelle version attendue
           {ligne.revision_avant ? ` avant le ${dateSimple(ligne.revision_avant)}` : ""}
           {ligne.version ? ` (votre version ${ligne.version} est en révision)` : ""}
         </p>
       )}
       {ligne.montant_ttc_cents !== null ? (
-        <p className="mt-2.5 text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="mt-2.5 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           Votre devis{ligne.version && ligne.version > 1 ? ` (version ${ligne.version})` : ""} : {euros(ligne.montant_ttc_cents)} TTC
           {ligne.valide_jusqu_au ? ` · Valable jusqu’au ${dateSimple(ligne.valide_jusqu_au)}` : ""}
         </p>
       ) : (
-        <p className="mt-2.5 text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="mt-2.5 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           Demande reçue le {dateSimple(ligne.envoyee_le)}
         </p>
       )}
 
       {aChiffrer && (
-        <p className="mt-2.5 flex items-center gap-1.5 text-[0.9375rem] font-medium text-[var(--or-texte)]">
+        <p className="mt-2.5 flex items-center gap-1.5 text-[length:var(--pas-corps)] font-medium text-[var(--or-texte)]">
           <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0 fill-none stroke-current stroke-2">
             <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -98,7 +98,7 @@ export function CarteSollicitation({ ligne }: { ligne: LigneSollicitation }) {
     >
       {contenu}
       {!aChiffrer && (
-        <p className="mt-2.5 flex items-center gap-1 text-[0.9375rem] font-medium text-[var(--encre)]">
+        <p className="mt-2.5 flex items-center gap-1 text-[length:var(--pas-corps)] font-medium text-[var(--encre)]">
           Revoir la demande
           <svg viewBox="0 0 24 24" aria-hidden className="size-4 shrink-0 fill-none stroke-current stroke-2">
             <path d="M9 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />

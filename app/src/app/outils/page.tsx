@@ -51,7 +51,7 @@ export default function PageOutils() {
                   <h2 className="mt-5">{o.titre}</h2>
                   {/* Audit visuel du 15/12/2026 (P10) : l'accroche courte puis le résumé disaient deux fois la même chose.
                       Une phrase par carte : le résumé, le plus complet. L'accroche reste celle des encarts « autres outils ». */}
-                  <p className="mt-2 flex-1 text-[13px] leading-relaxed text-[var(--texte-secondaire)]">{o.resume}</p>
+                  <p className="mt-2 flex-1 text-[length:var(--pas-mention)] leading-relaxed text-[var(--texte-secondaire)]">{o.resume}</p>
                   <span className="public-lien mt-3">
                     Ouvrir l’outil
                     <span aria-hidden className="transition-transform group-hover:translate-x-0.5">

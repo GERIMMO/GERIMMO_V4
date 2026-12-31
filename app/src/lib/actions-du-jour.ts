@@ -12,6 +12,7 @@ import { PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { premier, type UnOuPlusieurs } from "@/lib/postgrest";
 import { nomComplet } from "@/lib/roles-personnes";
 import { RACINE_AGENCE } from "@/lib/racine-espace";
+import { relanceVerificationPiece } from "@/lib/relance-verification-piece";
 
 // CE QUI M'ATTEND AUJOURD'HUI — un seul calcul pour trois écrans (relevé du
 // 24/09 : « on lit “2 à faire”, on clique, on n'en trouve qu'un »). La tuile
@@ -80,7 +81,7 @@ export type ActionDuJour =
 export type ActionSurBail = Extract<ActionDuJour, { source: "bail" }>;
 
 export type PlanDuJour = {
-  /** Les blocages que la fiche de chaque bail affiche — sans échéance. */
+  /** Les blocages que la fiche de chaque bail affiche ; seule la révision du loyer porte une date limite. */
   surLesBaux: ActionSurBail[];
   /** Alertes et rapports dont l'échéance est passée, les plus urgents d'abord. */
   enRetard: ActionDuJour[];
@@ -183,30 +184,33 @@ export function regrouperActionsDuJour({
     criticite: a.critique ? "critique" : "normale",
     titre: a.titre,
     detail: a.detail,
-    echeance: null,
+    echeance: a.echeance ?? null,
     href: a.href,
   }));
 
   // Une alerte qui répète un item calculé (EDL d'entrée posée à l'activation,
   // impayé, diagnostic ou pièce expirés reposés chaque nuit) ne s'affiche pas
   // deux fois : l'item calculé fait foi (25/09 : un impayé comptait pour deux).
-  const datees: ActionDuJour[] = sansAlertesDoublonnees(alertes, attendues).map((a) => ({
-    cle: `a-${a.id}`,
-    source: "alerte",
-    type: a.type,
-    nature: `Alerte ${(CRITICITES[a.criticite] ?? a.criticite).toLowerCase()}`,
-    criticite: niveau(a.criticite),
-    titre: a.titre,
-    detail: detailAlerte(a),
-    echeance: a.echeance,
-    alerte: a,
-    // Recette 24/08 : la pop-up s'ouvre SUR l'écran courant ; une alerte
-    // incident, elle, emmène au dossier dans l'onglet Incidents.
-    href:
-      typeof a.details?.incident_id === "string"
-        ? `${base}/incidents?sel=${a.details.incident_id}`
-        : null,
-  }));
+  const referenceParis = new Date(`${aujourdhui}T12:00:00Z`);
+  const datees: ActionDuJour[] = sansAlertesDoublonnees(alertes, attendues).map((a) => {
+    const relance = relanceVerificationPiece(a, referenceParis);
+    return {
+      cle: `a-${a.id}`,
+      source: "alerte",
+      type: a.type,
+      nature: `Alerte ${(CRITICITES[a.criticite] ?? a.criticite).toLowerCase()}`,
+      criticite: niveau(a.criticite),
+      titre: a.titre,
+      detail: relance?.texte ?? detailAlerte(a),
+      echeance: relance?.echeance ?? a.echeance,
+      alerte: a,
+      // Une alerte incident ouvre le dossier dans l'onglet Incidents.
+      href:
+        typeof a.details?.incident_id === "string"
+          ? `${base}/incidents?sel=${a.details.incident_id}`
+          : null,
+    };
+  });
 
   for (const r of rapports) {
     const m = premier(r.mandat);

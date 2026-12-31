@@ -12,18 +12,18 @@ button.carte:hover { border-color: color-mix(in srgb, var(--marque) 28%, var(--f
 /* Une même alerte pour toutes les actions importantes, avec un texte toujours lisible.
    Les deux rouges du repos sont écrits en clair ici et aux extrémités de la pulsation : tests/carte-verifications.test.ts
    les lit dans cette feuille pour vérifier que la pulsation part de la teinte fixe et y revient. Tout le reste est en jetons. */
-button.carte[data-importante='true'] { background: #9d343b; border-color: #8b2930; gap: 8px; }
+button.carte[data-importante='true'] { background: color-mix(in srgb, var(--palette-filet-champ) 10%, var(--palette-alerte)); border-color: color-mix(in srgb, var(--palette-encre) 15%, var(--palette-alerte)); gap: 8px; }
 button.carte[data-importante='true']:hover { background: color-mix(in srgb, var(--destructive-soft-foreground) 90%, var(--encre)); border-color: color-mix(in srgb, var(--destructive-soft-foreground) 78%, var(--encre)); }
 button.carte[data-importante='true'] > span,
 button.carte[data-importante='true'] > strong,
 button.carte[data-importante='true'] > small,
 button.carte[data-importante='true'] > svg { color: var(--sur-encre); }
-button.carte > strong.question { font-size: clamp(20px, 1.8vw, 25px); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+button.carte > strong.question { font-size: clamp(var(--pas-section), 1.8vw, var(--pas-titre)); line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
 /* Une pulsation lente : rouge clair puis soutenu, texte stable et contraste blanc supérieur à 4,5:1. Deux cycles, moins
    de cinq secondes au total, puis la carte reste fixe (WCAG 2.2.2, audit du 27/10, TRV-10) ; aucune avec « réduire les
    animations ». Elle part du rouge fixe de la carte et y revient : aucun saut de teinte au début ni à la fin. */
 @keyframes respirationAlerte {
-  0%, 100% { background-color: #9d343b; border-color: #8b2930; box-shadow: 0 0 0 0 transparent, 0 0 0 transparent; }
+  0%, 100% { background-color: color-mix(in srgb, var(--palette-filet-champ) 10%, var(--palette-alerte)); border-color: color-mix(in srgb, var(--palette-encre) 15%, var(--palette-alerte)); box-shadow: 0 0 0 0 transparent, 0 0 0 transparent; }
   50% { background-color: color-mix(in srgb, var(--destructive) 80%, var(--destructive-soft-foreground)); border-color: var(--destructive-soft-foreground); box-shadow: 0 0 0 7px color-mix(in srgb, var(--destructive) 22%, transparent), 0 8px 24px color-mix(in srgb, var(--destructive-soft-foreground) 13%, transparent); }
 }
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
@@ -35,10 +35,10 @@ button.carte > strong.question { font-size: clamp(20px, 1.8vw, 25px); line-heigh
 }
 @media (max-width: 600px) {
   button.carte[data-importante='true'] { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: flex-start; padding: 18px; gap: 8px; }
-  button.carte[data-importante='true'] > span { min-height: 0; font-size: 12px; }
+  button.carte[data-importante='true'] > span { min-height: 0; font-size: var(--pas-mention); }
   button.carte[data-importante='true'] > span svg { display: block; }
-  button.carte[data-importante='true'] > strong.question { font-size: 23px; text-align: left; text-wrap: initial; }
-  button.carte[data-importante='true'] > small { font-size: 12px; }
+  button.carte[data-importante='true'] > strong.question { font-size: var(--pas-section); text-align: left; text-wrap: initial; }
+  button.carte[data-importante='true'] > small { font-size: var(--pas-mention); }
   button.carte[data-importante='true'] > .fleche { top: 18px; right: 16px; transform: none; }
 }
 @media (max-width: 370px) {

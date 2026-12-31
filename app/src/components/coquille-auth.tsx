@@ -26,10 +26,9 @@ export function CoquilleAuth({
   promesse,
   sousPromesse,
   benefices,
-  mention,
   titre,
   chapo,
-  largeur = "340px",
+  largeur = "420px",
   texteLisible = false,
   children,
 }: {
@@ -37,8 +36,6 @@ export function CoquilleAuth({
   promesse: string;
   sousPromesse: string;
   benefices?: readonly string[];
-  /** Mention mono en bas de panneau. */
-  mention: string;
   /** Titre du formulaire (le h1 de la page). */
   titre: string;
   chapo?: ReactNode;
@@ -47,8 +44,8 @@ export function CoquilleAuth({
   children: ReactNode;
 }) {
   return (
-    <main className={`coquille-auth grid min-h-full flex-1 lg:grid-cols-[1.05fr_1fr] ${texteLisible ? "texte-lisible" : ""}`}>
-      <div className="panneau-marque hidden flex-col justify-between p-13 text-[var(--sur-marque)] lg:flex">
+    <main className={`coquille-auth grid min-h-full flex-1 lg:grid-cols-2 ${texteLisible ? "texte-lisible" : ""}`}>
+      <div className="panneau-marque hidden flex-col text-[var(--sur-marque)] lg:flex">
         {/* La marque ramène à la vitrine (24/09), comme sur la vitrine, le
             journal et les pages légales : c'était ici le seul logo inerte. */}
         <Link href="/" aria-label={`${MARQUE.nom} — accueil`} className="inline-flex min-h-11 items-center self-start">
@@ -59,14 +56,11 @@ export function CoquilleAuth({
               dans un même document se disputeraient la structure. */}
           <p className="auth-promesse">{promesse}</p>
           {benefices ? (
-            <ul className="mt-6 max-w-[26em] space-y-4 text-[15px] leading-relaxed text-[var(--sur-marque)]/90">
+            <ul className="mt-6 max-w-[26em] space-y-4 text-[length:var(--pas-corps)] leading-relaxed text-[var(--sur-marque)]/90">
               {benefices.map(benefice => <li key={benefice} className="flex gap-3"><span aria-hidden="true">✓</span><span>{benefice}</span></li>)}
             </ul>
-          ) : <p className="mt-3.5 max-w-[26em] text-[15px] leading-relaxed text-[var(--sur-marque)]/80">{sousPromesse}</p>}
+          ) : <p className="mt-4 max-w-[26em] text-[length:var(--pas-corps)] leading-relaxed text-[var(--sur-nuit-doux)]">{sousPromesse}</p>}
         </div>
-        {/* Pleine opacité (24/09) : à 70 %, sur la zone claire de la photo,
-            c'était le texte le moins lisible de la page. */}
-        <p className="mono-discret text-[var(--sur-marque)]">{mention}</p>
       </div>
 
       <div className="flex min-w-0 items-center justify-center p-4 min-[300px]:p-6 sm:p-8">
@@ -77,7 +71,6 @@ export function CoquilleAuth({
             <Link href="/" aria-label={`${MARQUE.nom} — accueil`} className="inline-flex min-h-11 items-center rounded-xl">
               <MarqueGerimmo tuile />
             </Link>
-            <span className="ambiance-repere" aria-hidden="true" />
           </div>
           <h1>{titre}</h1>
           {chapo && (

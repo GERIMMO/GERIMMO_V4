@@ -39,7 +39,9 @@ export async function verifierInscriptionReseau(pool: Pool) {
       (artisan_id,type,storage_path,mime_type,taille_octets,empreinte,expire_le)
       select $1::uuid,t::public.artisan_piece_type,'artisans/'||$1::text||'/'||gen_random_uuid()||'.pdf',
         'application/pdf',100,gen_random_uuid()::text,current_date+300
-      from unnest(array['rc_pro','decennale']) t`,[id]);
+      from unnest(array['rc_pro','decennale','kbis','urssaf']) t`,[id]);
+    await pool.query(`select public.consigner_siret_registre_artisan(id,siret,statut_plateforme)
+      from public.artisans where id=$1`, [id]);
   }
   for (const choix of [["publique",false],["publique",null],["privee",true],[null,false]]) {
     await expect(agir(a.locataire,inscrire,[numero,...choix])).rejects.toThrow("visibilité");

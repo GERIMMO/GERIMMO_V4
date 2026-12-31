@@ -1,4 +1,5 @@
-import { chiffreComptable, type ExerciceComptable } from "@/lib/comptabilite-generale";
+import { euroComptable } from "@/lib/immobilisations-comptables";
+import { type ExerciceComptable } from "@/lib/comptabilite-generale";
 import { calculerPassageFiscal, preparerEtats, reperesLiasseSimplifiee, type Retraitements } from "@/lib/etats-comptables";
 import type { preparerBilanSimplifie } from "@/lib/bilan-simplifie";
 import type { preparerCompteResultatSimplifie } from "@/lib/compte-resultat-simplifie";
@@ -8,7 +9,7 @@ import { noticeLiasse, type MillesimeLiasse } from "@/lib/millesimes-liasse";
 import { dureeFiscaleIS } from "@/lib/impot-societes";
 import { ImpotSocietes } from "./impot-societes";
 
-const argent = (v: bigint) => `${chiffreComptable(v)} €`;
+const argent = euroComptable;
 
 function LignesEtat({ lignes }: { lignes: { libelle: string; montant: bigint }[] }) {
   return <dl className="divide-y divide-border">{lignes.map(l => <div key={l.libelle} className="flex flex-wrap justify-between gap-2 py-2 text-sm">

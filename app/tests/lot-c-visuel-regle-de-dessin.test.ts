@@ -19,13 +19,14 @@ const lire = (chemin: string) => readFileSync(join(racine, chemin), "utf8");
 const trouver = (motif: RegExp) => ecrans.filter((f) => motif.test(f.texte)).map((f) => f.chemin);
 
 describe("Boutons : une famille", () => {
-  const systeme = lire("app/systeme.css");
+  const systeme = lire("app/composants.css");
 
   it("un seul texte et une seule hauteur de bouton, posés par la feuille commune", () => {
-    expect(systeme).toMatch(/--texte-bouton:\s*14px;/);
-    expect(systeme).toMatch(/--hauteur-bouton:\s*var\(--cible-tactile, 44px\);/);
+    const jetons = lire("app/jetons.css");
+    expect(jetons).toMatch(/--texte-bouton:\s*var\(--pas-appui\);/);
+    expect(jetons).toMatch(/--hauteur-bouton:\s*var\(--cible-tactile, 44px\);/);
     expect(systeme).toMatch(
-      /:is\(\.btn-or, \.btn-secondaire, \.bouton-gerimmo, \[data-slot="button"\]\)[^{]*\{\s*font-size: var\(--texte-bouton\);\s*min-height: var\(--hauteur-bouton\);/,
+      /:is\(\.btn-or, \.btn-secondaire, \.bouton-thira, \[data-slot="button"\]\)[^{]*\{\s*font-size: var\(--texte-bouton\);\s*min-height: var\(--hauteur-bouton\);/,
     );
     // Plus de bouton forcé à 13 px au bureau dans l'espace artisan.
     expect(lire("app/artisan/portail-artisan.module.css")).not.toMatch(/min-h-12\)[^{]*\{[^}]*font-size: 13px/);
@@ -37,7 +38,7 @@ describe("Boutons : une famille", () => {
   });
 
   it("une action qui retire a son dessin, partout", () => {
-    expect(systeme).toMatch(/\.gerimmo-prestige \.btn-retirer \{/);
+    expect(systeme).toMatch(/\.theme-thira \.btn-retirer \{/);
     const motif = /<(Button|BoutonEnvoi)\b([^>]*)>\s*(\{[^}]*\}\s*)?(Retirer|Supprimer)\b/g;
     const sansDessin = ecrans.flatMap((f) =>
       [...f.texte.matchAll(motif)]
@@ -60,7 +61,7 @@ describe("Boutons : une famille", () => {
   });
 
   it("à côté d'un bouton, un second geste est un bouton secondaire, pas un texte bleu", () => {
-    expect(lire("app/agence/[orgId]/documents/page.tsx")).toMatch(/className="btn-secondaire"[^>]*>\s*\{estProprietaire \? "Préparer"/);
+    expect(lire("app/agence/[orgId]/documents/page.tsx")).toMatch(/className="btn-secondaire"[^>]*>\s*\{estProprietaire \? "Créer un document"/);
     expect(lire("app/agence/[orgId]/parc/page.tsx")).toMatch(/href=\{`\$\{base\}\/parc\/import`\}\s*className="btn-secondaire"/);
     const compta = lire("app/agence/[orgId]/comptabilite/page.tsx");
     expect(compta).not.toMatch(/lien-discret[^>]*>\s*Rapprocher un relevé bancaire/);
@@ -77,14 +78,14 @@ describe("Titres : une seule échelle", () => {
   });
 
   it("au téléphone, les titres de section gardent la police de titre et les surtitres leurs capitales", () => {
-    const prestige = lire("app/prestige.css");
-    const telephone = prestige.slice(prestige.indexOf("--titre-2: 20px"));
-    expect(prestige).toMatch(/:is\(\.coquille-corps, \.loc-corps, \.artisan-corps, \.admin-corps\) \{ --titre-2: 20px; \}/);
+    const prestige = lire("app/composants.css");
+    const telephone = prestige.slice(prestige.indexOf("--titre-2: var(--pas-section)"));
+    expect(prestige).toMatch(/:is\(\.coquille-corps, \.loc-corps, \.artisan-corps, \.admin-corps\) \{ --titre-2: var\(--pas-section\); \}/);
     expect(telephone.slice(0, 600)).not.toMatch(/text-transform:\s*none/);
   });
 
   it("le titre d'une carte, dans une rubrique de dossier, reste plus petit que la rubrique", () => {
-    expect(lire("app/systeme.css")).toMatch(/\.dossier-rubrique-contenu \[data-slot="card-title"\] \{[^}]*font-size: var\(--titre-3\);/);
+    expect(lire("app/composants.css")).toMatch(/\.dossier-rubrique-contenu \[data-slot="card-title"\] \{[^}]*font-size: var\(--titre-3\);/);
   });
 });
 
@@ -96,7 +97,7 @@ describe("États vides : un seul dessin", () => {
   });
 
   it("la phrase seule « Aucun… » prend le cadre commun", () => {
-    expect(lire("app/systeme.css")).toMatch(/\.gerimmo-prestige \.vide \{[^}]*border: 1px dashed var\(--filet\);/);
+    expect(lire("app/composants.css")).toMatch(/\.theme-thira \.vide \{[^}]*border: 1px dashed var\(--filet\);/);
   });
 });
 

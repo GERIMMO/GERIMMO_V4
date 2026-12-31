@@ -41,7 +41,6 @@ export default async function PageNouveauMotDePasse({ searchParams }: { searchPa
     <CoquilleAuth
       promesse="Un mot de passe, et rien d’autre à retenir."
       sousPromesse="Douze caractères au moins. Il est vérifié contre les fuites de données connues : un mot de passe déjà exposé ailleurs est refusé ici."
-      mention="Un seul compte, tous vos espaces"
       titre={premiereActivation ? "Choisir mon mot de passe" : "Nouveau mot de passe"}
       chapo={
         apresInscription

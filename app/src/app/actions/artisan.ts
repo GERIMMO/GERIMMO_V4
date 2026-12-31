@@ -1,6 +1,7 @@
 "use server";
 import { adresseDuBanc } from "@/socle/interventions/banc";
 import { lireVisibiliteInscription } from "@/domaines/08-artisans/visibilite-inscription";
+import { estCleSiretValide } from "@/domaines/08-artisans/inscription";
 import { resoudreDepotsFormulaire, limiteFichierDepose } from "@/lib/depot-direct";
 
 
@@ -36,6 +37,7 @@ import {
   notifierReponseReportRdv,
 } from "@/lib/notifications";
 import type { DemandeRdvArtisan } from "@/lib/rendez-vous-locataire";
+import { creneauAConfirmer } from "@/lib/rendez-vous-anticipe";
 import { MARQUE } from "@/lib/marque";
 
 /**
@@ -64,6 +66,7 @@ export type EtatArtisanAction = {
   erreur?: string;
   succes?: string;
   avertissement?: string;
+  creneauAnticipe?: string;
   /** Saisie renvoyée en erreur pour que le formulaire la repose (recette 22/08). */
   valeurs?: Record<string, string>;
 };
@@ -204,6 +207,7 @@ export async function inscrireMonEntreprise(
   if (!/^\d{14}$/.test(siret)) {
     return { erreur: "Le SIRET compte quatorze chiffres.", valeurs };
   }
+  if (!estCleSiretValide(siret)) return { erreur: "La clé de contrôle de ce SIRET est incorrecte.", valeurs };
   if (!telephone) {
     return {
       erreur: "Votre mobile est obligatoire — c’est par lui qu’on vous joint sur le chantier.",
@@ -956,6 +960,14 @@ export async function deposerMonCompteRendu(
         "Expliquez ce que vous avez constaté : c’est votre constat qui permet à votre interlocuteur de trancher, pas la case cochée.",
       valeurs,
     };
+  }
+
+  // Le rendez-vous peut avoir été déplacé depuis l'ouverture du formulaire.
+  const mission = await maMission(supabase, interventionId);
+  if (!mission) return { erreur: "Le rendez-vous n’a pas pu être vérifié. Réessayez.", valeurs };
+  const creneauAnticipe = creneauAConfirmer(mission.debut_prevu);
+  if (creneauAnticipe && formData.get("confirmation_avant_creneau") !== creneauAnticipe) {
+    return { erreur: "Confirmez que l’intervention a eu lieu avant le créneau prévu.", creneauAnticipe, valeurs };
   }
 
   const { error } = await supabase.rpc("deposer_compte_rendu", {

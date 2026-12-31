@@ -219,7 +219,7 @@ function EnvoiImport({
       disabled={pending}
       // `.btn-secondaire` est en 14 px, `.btn-or` en 13 px : deux pixels de
       // hauteur d'écart entre deux boutons posés côte à côte. Même corps ici.
-      className={`${classe} text-[13px] disabled:pointer-events-none disabled:opacity-50`}
+      className={`${classe} text-[length:var(--pas-mention)] disabled:pointer-events-none disabled:opacity-50`}
       {...props}
     >
       {pending && <Spinner />}

@@ -1,32 +1,21 @@
-import { ambianceAccueil } from "@/lib/ambiance-accueil";
-import { PhotoAmbiance } from "@/components/photo-ambiance";
-import styles from "./accueil-bienvenue.module.css";
+import type { ReactNode } from "react";
+import { CalendarDays } from "lucide-react";
 
-/** Une scène propre à chaque fête ou saison, choisie depuis le jour civil de Paris. */
-export function AccueilBienvenue({ jourParis, prenom }: {
+/** Le haut du tableau de bord (maquette validée le 30/12/2026) : la date, « Bonjour », le patrimoine en une phrase. */
+export function AccueilBienvenue({ jourParis, prenom, phrase, children }: {
   jourParis: string;
   prenom: string | null;
-  base: string;
-  lectureSeule?: boolean;
+  phrase: ReactNode;
+  /** Sous la phrase : les pastilles de détenteur. */
+  children?: ReactNode;
 }) {
-  const ambiance = ambianceAccueil(jourParis);
   const date = new Date(`${jourParis}T12:00:00Z`).toLocaleDateString("fr-FR", {
     weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris",
   });
-
-  return <header className={styles.bienvenue} data-ambiance={ambiance.id}>
-    <div className={styles.texte}>
-      <p className={styles.date}><time dateTime={jourParis}>{date}</time></p>
-      <h1 className={styles.titre}>Bonjour{prenom ? ` ${prenom}` : ""}</h1>
-      <p className={styles.description}>Votre patrimoine, l’esprit tranquille.</p>
-    </div>
-    <div className={styles.visuel} aria-hidden="true">
-      <PhotoAmbiance
-        idInitial={ambiance.id}
-        sizes="(max-width: 1023px) 100vw, calc(100vw - 280px)"
-        priority
-        className={styles.image}
-      />
-    </div>
-  </header>;
+  return <div className="bienvenue">
+    <p className="bienvenue-date"><CalendarDays size={20} strokeWidth={1.8} aria-hidden="true" /><time dateTime={jourParis}>{date}</time></p>
+    <h1>Bonjour{prenom ? ` ${prenom}` : ""},</h1>
+    {phrase && <p className="bienvenue-phrase">{phrase}</p>}
+    {children}
+  </div>;
 }

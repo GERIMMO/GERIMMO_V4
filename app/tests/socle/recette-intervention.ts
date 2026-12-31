@@ -210,8 +210,15 @@ export async function interventionMobile(pool: Pool) {
       [org])).rows).toEqual([{ reference_id: facture }]);
     expect((await pool.query("select facture_id from socle.references_facture where organization_id=$1",[org])).rows)
       .toEqual([{ facture_id: facture }]);
-    expect((await pool.query("select etat from socle.livraisons where organization_id=$1 and evenement_id=$2 and domaine='05'",
-      [org,id])).rows).toEqual([{ etat: "attente" }]);
+    // Depuis le raccordement du livre, la décision humaine livre aussi la référence
+    // à 05. Même après deux validations, une seule trace aboutit à une seule pièce.
+    expect((await pool.query(`select etat from socle.journal
+      where organization_id=$1 and evenement_id=$2 and domaine='05' order by numero`,
+      [org,id])).rows).toEqual([{ etat: "attente" }, { etat: "succes" }]);
+    expect((await pool.query(`select l.etat,p.piece_id,p.dossier_id from socle.livraisons l
+      join socle.pieces_livre p using (organization_id,evenement_id)
+      where l.organization_id=$1 and l.evenement_id=$2 and l.domaine='05' and p.type='facture.validee'`,
+      [org,id])).rows).toEqual([{ etat: "succes", piece_id: facture, dossier_id: interventionId }]);
 
     session.compte = b.locataire;
     const suivi = await telephone();

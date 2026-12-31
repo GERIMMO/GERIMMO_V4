@@ -77,6 +77,7 @@ vi.mock("../src/app/artisan/missions/[interventionId]/compte-rendu/photo-chantie
 
 import {
   avantRendezVous,
+  creneauAConfirmer,
   ecartEnMots,
   MARGE_RENDEZ_VOUS_ANTICIPE_MS,
   mentionEcartChronologie,
@@ -126,10 +127,14 @@ describe("l'avertissement de l'artisan avant le geste", () => {
   const rendu = (debut: string | null, geste: "demarrer" | "terminer" | "facturer") =>
     renderToStaticMarkup(createElement(AvertissementRendezVousAnticipe, { debutPrevu: debut, finPrevue: debut ? dans(heures(80)) : null, geste }));
 
-  it.each(["demarrer", "terminer", "facturer"] as const)("s'affiche pour « %s » trois jours avant le rendez-vous, et dit que rien n'est bloqué", (geste) => {
+  it.each([
+    ["demarrer", "rien ne vous en empêche"],
+    ["terminer", "Le bilan vous demandera de confirmer"],
+    ["facturer", "rien ne vous en empêche"],
+  ] as const)("s'affiche pour « %s » trois jours avant le rendez-vous", (geste, phrase) => {
     const t = texte(rendu(dans(heures(72)), geste));
     expect(t).toContain("Rendez-vous confirmé avec le locataire");
-    expect(t).toContain("rien ne vous en empêche");
+    expect(t).toContain(phrase);
     expect(t).toContain("dossier de l’incident");
   });
 
@@ -146,6 +151,19 @@ describe("l'avertissement de l'artisan avant le geste", () => {
     for (const geste of ["demarrer", "terminer", "facturer"] as const) {
       expect(phraseAvantLeGeste(geste)).not.toMatch(/interdit|impossible|refus|bloqu/i);
     }
+  });
+});
+
+describe("creneauAConfirmer : la confirmation du bilan", () => {
+  const debut = "2026-10-19T09:00:00.000Z";
+  it("demande confirmation jusqu'au début du créneau", () => {
+    expect(creneauAConfirmer(debut, new Date("2026-10-19T08:59:59.000Z"))).toBe(debut);
+    expect(creneauAConfirmer(debut, new Date(debut))).toBeNull();
+    expect(creneauAConfirmer(debut, new Date("2026-10-19T09:01:00.000Z"))).toBeNull();
+  });
+  it("laisse soumettre le bilan sans rendez-vous confirmé", () => {
+    expect(creneauAConfirmer(null)).toBeNull();
+    expect(creneauAConfirmer("date invalide")).toBeNull();
   });
 });
 
@@ -185,7 +203,7 @@ describe("les écrans de l'artisan portent l'avertissement", () => {
   const CRENEAU = "lun. 19 oct. · 9 h – 11 h";
   const AVERTISSEMENT = `Rendez-vous confirmé avec le locataire : ${CRENEAU}.`;
   const PHRASE_DEMARRER = "Vous pouvez démarrer dès maintenant, rien ne vous en empêche";
-  const PHRASE_TERMINER = "Vous pouvez rendre compte dès maintenant, rien ne vous en empêche";
+  const PHRASE_TERMINER = "Le bilan vous demandera de confirmer que l’intervention a eu lieu avant le créneau prévu";
   const PHRASE_FACTURER = "Vous pouvez déposer votre facture dès maintenant, rien ne vous en empêche";
 
   const ligne = (statut: string, autres: Ligne = {}): Record<string, unknown> => ({

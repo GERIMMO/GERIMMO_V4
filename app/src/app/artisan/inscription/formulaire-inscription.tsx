@@ -96,7 +96,7 @@ export function FormulaireInscription({ invitationId, essaiReseau = false }: {
           defaultValue={etat.valeurs?.siret}
           className={CLASSE_CHAMP}
         />
-        <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           Quatorze chiffres. Il identifie votre entreprise sur toute la
           plateforme : si un gestionnaire a déjà créé votre fiche, elle vous est
           rattachée au lieu d’être dupliquée — à condition que votre
@@ -117,7 +117,7 @@ export function FormulaireInscription({ invitationId, essaiReseau = false }: {
           defaultValue={etat.valeurs?.telephone}
           className={CLASSE_CHAMP}
         />
-        <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           C’est par lui qu’on vous joint sur le chantier.
         </p>
       </div>
@@ -139,7 +139,7 @@ export function FormulaireInscription({ invitationId, essaiReseau = false }: {
 
       <fieldset>
         <legend className={CLASSE_LIBELLE}>Vos métiers</legend>
-        <p className="mb-2 text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="mb-2 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           Vous ne serez proposé que dans les métiers cochés.
         </p>
         <div className="space-y-1">
@@ -172,7 +172,7 @@ export function FormulaireInscription({ invitationId, essaiReseau = false }: {
         <label htmlFor={idZones} className={CLASSE_LIBELLE}>
           Votre zone d’intervention
         </label>
-        <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+        <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
           Des codes postaux (91300) ou des départements entiers (91, 94, 77),
           séparés par des virgules. C’est là que le réseau {MARQUE.nom} vous
           proposera, une fois votre inscription validée et votre profil rendu

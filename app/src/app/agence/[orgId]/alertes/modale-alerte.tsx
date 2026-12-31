@@ -19,6 +19,7 @@ import { Modale } from "@/components/ui/modale";
 import { afficherToast } from "@/components/ui/toast";
 import { useRacineEspace } from "@/components/racine-espace-contexte";
 import { MARQUE } from "@/lib/marque";
+import type { LienRattachementRappel } from "@/lib/rattachements-rappels";
 
 export type AlerteRang = {
   id: string;
@@ -31,6 +32,7 @@ export type AlerteRang = {
   assigned_all: boolean;
   escalades: unknown;
   details: Record<string, unknown> | null;
+  rattachementRappel?: LienRattachementRappel;
 };
 
 export type Membre = { account_id: string; email: string; role: string };
@@ -151,6 +153,9 @@ export function ModaleAlerte({
           <p>Sans échéance.</p>
         )}
         {nbEscalades > 0 && <p>Transmise {nbEscalades} fois.</p>}
+        {alerte.rattachementRappel && <Link href={alerte.rattachementRappel.href} className="lien-discret">
+          {alerte.rattachementRappel.libelle}
+        </Link>}
       </div>
 
       {/* LE GESTE, EN PREMIER ET EN GRAND. C'est la seule chose de cette modale
@@ -161,7 +166,7 @@ export function ModaleAlerte({
             {geste.libelle}
             <span aria-hidden> →</span>
           </Link>
-          <p className="mt-2 mb-0 text-[13px] text-muted-foreground">
+          <p className="mt-2 mb-0 text-[length:var(--pas-mention)] text-muted-foreground">
             {geste.seFermeSeule
               ? "Faites-le et l’alerte se refermera d’elle-même : c’est le geste lui-même qui la clôt, pas cette fenêtre."
               : "Vous reviendrez clore l’alerte ici une fois le geste fait."}
@@ -229,7 +234,7 @@ export function ModaleAlerte({
           <button
             type="button"
             onClick={() => setClotureOuverte(true)}
-            className="lien-discret text-[13px]"
+            className="lien-discret text-[length:var(--pas-mention)]"
           >
             Déjà réglé en dehors de {MARQUE.nom} ? Clore à la main
           </button>
@@ -243,7 +248,7 @@ export function ModaleAlerte({
             Marquer traitée — ce qui a été fait
           </label>
           {geste?.seFermeSeule && (
-            <p className="mt-0 mb-1 text-[13px] text-muted-foreground">
+            <p className="mt-0 mb-1 text-[length:var(--pas-mention)] text-muted-foreground">
               À n’employer que si le geste a eu lieu ailleurs : déposé dans{" "}
               {MARQUE.nom}, il aurait fermé l’alerte tout seul.
             </p>

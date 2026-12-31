@@ -344,7 +344,7 @@ function FenetreLot({
                 type="button"
                 aria-selected={onglet === o.cle}
                 onClick={() => setOnglet(o.cle)}
-                className={`min-h-11 shrink-0 border-b-2 px-3 text-[13.5px] transition-colors ${
+                className={`min-h-11 shrink-0 border-b-2 px-3 text-[length:var(--pas-appui)] transition-colors ${
                   onglet === o.cle
                     ? "border-b-[var(--or)] font-semibold text-[var(--encre)]"
                     : "border-b-transparent text-muted-foreground hover:text-foreground"
@@ -410,7 +410,7 @@ export function EnteteLot({
         </h3>
         {fiche && (
           <>
-            <p className="text-[12.5px] text-[var(--texte-secondaire)]">
+            <p className="text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">
               {[
                 fiche.surface_m2 !== null ? formaterSurface(fiche.surface_m2) : null,
                 fiche.pieces !== null ? `${fiche.pieces} pièce${fiche.pieces > 1 ? "s" : ""}` : null,
@@ -541,7 +541,7 @@ function BandeauAction({
         <span className="font-heading text-2xl leading-none font-semibold text-destructive">
           {eur(impaye)}
         </span>
-        <div className="min-w-[200px] flex-1 text-[13px] text-muted-foreground">
+        <div className="min-w-[200px] flex-1 text-[length:var(--pas-mention)] text-muted-foreground">
           <b className="text-foreground">
             {termesImpayes} terme{termesImpayes > 1 ? "s" : ""}{" "}
             {locataire ? "à régler" : termesImpayes > 1 ? "échus" : "échu"}
@@ -852,7 +852,7 @@ function OngletResume({
               </>
             ) : (
               <>
-                <p className="mt-1 text-[13px] text-muted-foreground">
+                <p className="mt-1 text-[length:var(--pas-mention)] text-muted-foreground">
                   Aucun mandat de gestion sur ce lot :{" "}
                   <b className="text-foreground">ni honoraires, ni rapport de gestion</b> pour
                   votre agence. Le suivi reste visible, les mouvements ne passent pas par un
@@ -1026,7 +1026,7 @@ function Carte({
   return (
     <div data-ton={titre.includes("location") ? "vert" : titre === "Locataires" || titre === "Garants" ? "violet" : titre === "Propriétaires" ? "or" : "bleu"} className="lot-resume-carte mb-3 min-w-0 break-inside-avoid rounded-xl border border-[var(--filet)] bg-[var(--carte)] p-3">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h4 className="text-[15px] font-semibold text-[var(--encre)]">{titre}</h4>
+        <h4 className="text-[length:var(--pas-corps)] font-semibold text-[var(--encre)]">{titre}</h4>
         {badge && <BadgeStatut ton={ton}>{badge}</BadgeStatut>}
       </div>
       {children}
@@ -1053,7 +1053,7 @@ function Personne({
     <div className="flex items-center gap-2">
       <span
         aria-hidden
-        className={`flex size-10 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold text-[var(--sur-encre)] ${
+        className={`flex size-10 shrink-0 items-center justify-center rounded-full text-[length:var(--pas-mention)] font-semibold text-[var(--sur-encre)] ${
           or ? "bg-[var(--or-texte)]" : "bg-[var(--encre)]"
         }`}
       >
@@ -1062,7 +1062,7 @@ function Personne({
       <span className="min-w-0">
         <b className="block break-words font-semibold">{nom}</b>
         {lignes.filter(Boolean).map((l) => (
-          <span key={l} className="block text-[12.5px] break-words text-muted-foreground">
+          <span key={l} className="block text-[length:var(--pas-mention)] break-words text-muted-foreground">
             {l}
           </span>
         ))}
@@ -1075,7 +1075,7 @@ function Personne({
 function Ligne({ libelle, valeur }: { libelle: string; valeur: ReactNode }) {
   if (valeur === null || valeur === undefined || valeur === "") return null;
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-border/50 py-1 text-[13px] last:border-0">
+    <div className="flex items-start justify-between gap-3 border-b border-border/50 py-1 text-[length:var(--pas-mention)] last:border-0">
       <span className="shrink-0 text-muted-foreground">{libelle}</span>
       <span className="min-w-0 text-right break-words">{valeur}</span>
     </div>
@@ -1147,18 +1147,18 @@ function OngletDocuments({ orgId, fiche, fermer, depotDansEntete = false, estPro
                     type="button"
                     aria-haspopup="dialog"
                     onClick={() => setApercu({ document_id: d.document_id, titre: d.titre })}
-                    className="block min-h-11 w-full truncate text-left text-[13.5px] font-semibold lien-discret"
+                    className="block min-h-11 w-full truncate text-left text-[length:var(--pas-appui)] font-semibold lien-discret"
                   >
                     {d.titre}
                   </button> : <Link
                     href={locataire ? `/locataire/${orgId}/documents` : `${base}/documents?sel=${d.document_id}`}
                     onNavigate={fermer}
-                    className="block truncate text-[13.5px] font-semibold lien-discret"
+                    className="block truncate text-[length:var(--pas-appui)] font-semibold lien-discret"
                   >
                     {d.titre}
                   </Link>}
                   <span className="block truncate text-xs text-muted-foreground">
-                    {TYPES_DOCUMENT[d.type] ?? "Document"} · {d.rattachement} · déposé le{" "}
+                    {TYPES_DOCUMENT[d.type] ?? "Document"}, {d.rattachement}, déposé le{" "}
                     {formaterDate(d.depose_le)}
                   </span>
                 </span>
@@ -1757,7 +1757,7 @@ function OngletHistorique({ lotId }: { lotId: string }) {
                 )}
               </div>
               {e.detail && (
-                <p className="mt-0.5 text-[12.5px] text-muted-foreground">{e.detail}</p>
+                <p className="mt-0.5 text-[length:var(--pas-mention)] text-muted-foreground">{e.detail}</p>
               )}
             </li>
           ))}

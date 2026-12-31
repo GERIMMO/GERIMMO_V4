@@ -9,6 +9,7 @@ import { referenceMission, type Mission } from "./confirmation-intervention";
 import { missionArtisan } from "./missions";
 import { verifierPhotoTravaux, type PhotoTravaux } from "./rapport-mission";
 import { dansTransaction } from "./transaction";
+import { traiterLivre } from "./livraison-livre";
 
 // Le montant provient du document vérifié par le service de dépôt de 00.
 // La preuve est fournie au serveur par le banc, jamais par le formulaire.
@@ -119,7 +120,7 @@ export async function examinerFacture(pool: Pool, mission: Mission, pieces: Just
 
 export async function traiterFacture(pool: Pool, mission: Mission, decision: DecisionFacture, pieces: Justificatifs) {
   const m = { ...mission }, d = { ...decision }, compte = await compteConnecte();
-  return dansTransaction(pool, async db => {
+  const statut = await dansTransaction(pool, async db => {
     const dossier = await dossierBailleur(db, m, compte);
     const { version, facture, fin } = dossier;
     const choix = deciderFacture(d, version, fin.montantFinal);
@@ -137,4 +138,6 @@ export async function traiterFacture(pool: Pool, mission: Mission, decision: Dec
       [m.organisationId,version.factureId,{ facture_id: version.factureId, intervention_id: m.interventionId }]);
     return choix.statut;
   });
+  if (statut === "validee") await traiterLivre(pool, m.organisationId);
+  return statut;
 }

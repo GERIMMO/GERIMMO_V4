@@ -71,7 +71,7 @@ export default async function PageReglesArtisan(props: PageProps<"/artisan/regle
               <p className="whitespace-pre-line text-base text-[var(--corps)]">{i.resume}</p>
               <div className="mt-4 rounded-[var(--rayon-champ)] bg-[var(--filet-leger)] p-4">
                 <p className="font-semibold text-[var(--encre)]">Ce que vous pouvez prévoir</p>
-                <p className="mt-2 whitespace-pre-line text-[0.9375rem] text-[var(--corps)]">
+                <p className="mt-2 whitespace-pre-line text-[length:var(--pas-corps)] text-[var(--corps)]">
                   {i.action_conseillee}
                 </p>
               </div>
@@ -82,7 +82,7 @@ export default async function PageReglesArtisan(props: PageProps<"/artisan/regle
               </p>
               {source && (
                 <a
-                  className="mt-1 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
+                  className="mt-1 inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-medium text-[var(--encre)] underline underline-offset-4"
                   href={source}
                   target="_blank"
                   rel="noreferrer"
@@ -104,7 +104,7 @@ export default async function PageReglesArtisan(props: PageProps<"/artisan/regle
           {page > 1 ? (
             <Link
               href={`/artisan/regles?page=${page - 1}`}
-              className="inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
+              className="inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-medium text-[var(--encre)] underline underline-offset-4"
             >
               Précédente
             </Link>
@@ -114,7 +114,7 @@ export default async function PageReglesArtisan(props: PageProps<"/artisan/regle
           {page * PAR_PAGE < (count ?? 0) && (
             <Link
               href={`/artisan/regles?page=${page + 1}`}
-              className="inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-[var(--encre)] underline underline-offset-4"
+              className="inline-flex min-h-11 items-center text-[length:var(--pas-corps)] font-medium text-[var(--encre)] underline underline-offset-4"
             >
               Suivante
             </Link>

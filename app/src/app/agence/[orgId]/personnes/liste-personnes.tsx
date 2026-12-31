@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EchecLecture } from "../documents/echec-lecture";
-import { correspond, initiales, sansRoleEnCours, type RolePersonne } from "@/lib/roles-personnes";
+import { correspondFichePersonne, initiales, roleEnPreparation, type RolePersonne } from "@/lib/roles-personnes";
+import type { Ton } from "@/lib/fiche-immeuble";
 import { AnnuaireProprietaire } from "./annuaire-proprietaire";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
 
@@ -16,8 +17,11 @@ export type PersonneListe = {
   email: string | null;
   telephone: string | null;
   roles: RolePersonne[];
+  bailEnPreparation?: boolean;
   // Messages du locataire pas encore lus par un gestionnaire (chantier D1)
   messagesNonLus?: number;
+  /** Chez le propriétaire : le logement loué, son loyer du mois et le terme du bail (`finProche` : il finit vraiment). Absent : pas locataire en ce moment. */
+  location?: { lot: string; bien: string | null; loyer: { texte: string; ton: Ton }; attendu: boolean; fin: string | null; finProche: boolean };
 };
 
 // Le champ FILTRE la liste déjà chargée : à l'échelle d'une agence (quelques
@@ -30,38 +34,31 @@ export function ListePersonnes({
   // La lecture des fiches a échoué : ni liste ni état vide — proposer « créez
   // la première fiche » à une agence qui en a trois cents serait un mensonge.
   listeIllisible = false,
+  rolesIllisibles = false,
   // Espace propriétaire direct : ni mandat ni détention à déduire, seulement
   // des baux (24/09).
   estBailleurDirect = false,
+  apercu, choisie = null, moisCourt = "", detenteur = null,
 }: {
   orgId: string;
   personnes: PersonneListe[];
   listeIllisible?: boolean;
+  rolesIllisibles?: boolean;
   estBailleurDirect?: boolean;
+  /** Chez le propriétaire : la fiche ouverte à droite du tableau (`?fiche=…`). */
+  apercu?: ReactNode; choisie?: string | null; moisCourt?: string; detenteur?: { id: string; nom: string } | null;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
   const [recherche, setRecherche] = useState("");
   const idRecherche = useId();
   if (estBailleurDirect) {
-    return <AnnuaireProprietaire orgId={orgId} personnes={personnes} listeIllisible={listeIllisible} />;
+    return <AnnuaireProprietaire orgId={orgId} personnes={personnes} listeIllisible={listeIllisible} rolesIllisibles={rolesIllisibles} apercu={apercu} choisie={choisie} moisCourt={moisCourt} detenteur={detenteur} />;
   }
   // 24/09 : une fiche sans rôle n'avait AUCUNE puce — le rang ne disait ni ce
   // qu'était la personne ni ce qu'il lui manquait. Même libellé que la fiche.
-  const sansRole = estBailleurDirect ? "Sans bail en cours" : "Sans rôle en cours";
-  const visibles = personnes.filter((p) =>
-    correspond(
-      recherche,
-      p.nom,
-      p.prenom,
-      p.email,
-      // Filtrer sur « garant » ou « propriétaire » liste les fiches de ce
-      // rôle ; « sans » trouve celles qui n'en ont aucun en cours (un bail
-      // seulement en préparation n'en fait pas un, audit #264, FL-09).
-      ...p.roles.map((r) => r.libelle),
-      ...(sansRoleEnCours(p.roles) ? [sansRole] : [])
-    )
-  );
+  const sansRole = "Sans rôle en cours";
+  const visibles = personnes.filter((p) => correspondFichePersonne(recherche, p, sansRole));
 
   return (
     <div className="space-y-3">
@@ -79,16 +76,17 @@ export function ListePersonnes({
           type="search"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          placeholder="Filtrer par nom, e-mail ou rôle…"
+          disabled={listeIllisible}
+          placeholder="Nom, e-mail, téléphone ou rôle…"
         />
       </div>
 
       <div className="colonne-liste">
         <div className="tete-liste">
           <span className="mono-discret">
-            {recherche ? "Fiches filtrées" : "Toutes les fiches"}
+            {recherche.trim() ? "Fiches filtrées" : "Toutes les fiches"}
           </span>
-          <span className="mono-discret">
+          <span className="mono-discret" role="status">
             {listeIllisible
               ? "—"
               : visibles.length === personnes.length
@@ -179,6 +177,7 @@ export function ListePersonnes({
                 ) : (
                   <span className="puce puce-grise">{sansRole}</span>
                 )}
+                {p.bailEnPreparation && !p.roles.some(roleEnPreparation) && <span className="puce puce-grise">Bail en préparation</span>}
               </span>
             </Link>
           ))

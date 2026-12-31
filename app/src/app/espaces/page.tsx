@@ -255,7 +255,7 @@ export default async function PageEspaces() {
           {estArtisan && (
             <Link href="/artisan">
               <span className="carte-espace">
-                <span className="pastille-marque flex size-9.5 shrink-0 items-center justify-center rounded-full text-[13px]">
+                <span className="pastille-marque flex size-9.5 shrink-0 items-center justify-center rounded-full text-[length:var(--pas-mention)]">
                   AR
                 </span>
                 <span className="min-w-0 flex-1">
@@ -283,7 +283,7 @@ export default async function PageEspaces() {
               <span
                 className={`carte-espace ${chemin ? "" : "indisponible"}`}
               >
-                <span className="pastille-marque flex size-9.5 shrink-0 items-center justify-center rounded-full text-[13px]">
+                <span className="pastille-marque flex size-9.5 shrink-0 items-center justify-center rounded-full text-[length:var(--pas-mention)]">
                   {initiales}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -313,7 +313,7 @@ export default async function PageEspaces() {
           {anciens.map((m) => (
             <Link key={m.id} href={`/locataire/${m.orgId}`}>
               <span className="flex w-full items-center gap-3.5 border border-border bg-card px-4.5 py-4 text-left opacity-80 transition-all hover:translate-x-[3px] hover:border-[var(--encre)]">
-                <span className="flex size-9.5 shrink-0 items-center justify-center rounded-full bg-muted text-[13px] text-[var(--encre)]">
+                <span className="flex size-9.5 shrink-0 items-center justify-center rounded-full bg-muted text-[length:var(--pas-mention)] text-[var(--encre)]">
                   {m.nom
                     .split(/\s+/)
                     .map((x) => x[0])

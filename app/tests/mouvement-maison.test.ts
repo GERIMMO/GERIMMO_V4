@@ -5,27 +5,27 @@ import { expect, it } from "vitest";
 const chrome = [process.env.GERIMMO_CHROME, process.env.PLAYWRIGHT_CHROMIUM, chromium.executablePath()]
   .find((chemin): chemin is string => Boolean(chemin && existsSync(chemin)));
 
-it("coupe aussi les transitions et animations hors des composants Maison", async () => {
+it("coupe les animations et transitions de la charte quand le mouvement est réduit", async () => {
   const navigateur = await chromium.launch({ executablePath: chrome });
   try {
     const page = await navigateur.newPage({ reducedMotion: "reduce" });
     await page.setContent(`
-      <button style="transition: opacity 1s; animation: attente 1s infinite">En cours…</button>
-      <style>
-        @keyframes attente { to { opacity: .5; } }
-        button::before { content: "…"; transition: color 1s; }
-      </style>
+      <body class="theme-thira">
+        <button class="btn-or">Continuer</button>
+        <div class="squelette" role="status" aria-label="Chargement"></div>
+      </body>
     `);
-    await page.addStyleTag({ content: readFileSync("src/app/systeme.css", "utf8") });
+    await page.addStyleTag({ content: readFileSync("src/app/jetons.css", "utf8") });
+    await page.addStyleTag({ content: readFileSync("src/app/globals.css", "utf8") });
+    await page.addStyleTag({ content: readFileSync("src/app/composants.css", "utf8") });
     const bouton = page.getByRole("button");
-    const mouvement = () => bouton.evaluate(element => ({
-      transition: getComputedStyle(element).transitionDuration,
-      animation: getComputedStyle(element).animationName,
-      pseudo: getComputedStyle(element, "::before").transitionDuration,
-    }));
-    expect(await mouvement()).toEqual({ transition: "0s", animation: "none", pseudo: "0s" });
+    const squelette = page.getByRole("status");
+    const durees = () => bouton.evaluate(element => getComputedStyle(element).transitionDuration.split(", "));
+    expect(new Set(await durees())).toEqual(new Set(["0s"]));
+    expect(await squelette.evaluate(element => getComputedStyle(element).animationName)).toBe("none");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    expect(await mouvement()).toEqual({ transition: "1s", animation: "attente", pseudo: "1s" });
+    expect(new Set(await durees())).toEqual(new Set(["0.12s"]));
+    expect(await squelette.evaluate(element => getComputedStyle(element).animationDuration)).toBe("0.24s");
   } finally {
     await navigateur.close();
   }

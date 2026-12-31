@@ -1,8 +1,10 @@
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { lireToutesLesPages } from "@/lib/lecture-complete";
 import { occupationLot } from "@/lib/occupation-lot";
 import { coordonneesCourrierIncompletes } from "@/lib/coordonnees-courrier";
 import type { ReglagesEnvoi } from "@/lib/envois-automatiques";
+import type { PerimetreChoisi } from "@/lib/perimetre-detenteur";
 import { totalEncaissements } from "@/lib/loyers-parc-mois";
 
 export type LotPilotage = { id: string; nom: string; etat: string; bien_id: string };
@@ -25,7 +27,7 @@ export function resumerPilotage(biens: { id: string; nom?: string }[], lots: Lot
   const engages = new Set(baux.filter(b => ["brouillon", "actif", "preavis"].includes(b.etat)).map(b => b.lot_id));
   const occupations = visibles.map(l => occupationLot(chambres.filter(c => c.lot_id === l.id), contrats.filter(b => b.lot_id === l.id)));
   return {
-    biens: biens.length, lots: visibles, contrats: contrats.length, lotsOccupes: occupes.size,
+    biens: biens.length, lots: visibles, contrats: contrats.length, lotsOccupes: occupes.size, idsLotsOccupes: [...occupes],
     chambresSansBail: occupations.reduce((n, o) => n + o.chambresSansBail, 0),
     lotsSansBail: visibles.filter(l => l.etat === "disponible" && !engages.has(l.id)),
     // Un bail commencé reste une tâche jusqu'à son activation (audit #264, CB-03).
@@ -45,23 +47,27 @@ export function diagnosticsASurveiller(diagnostics: DiagnosticPilotage[], lots: 
     .map(d => ({ ...d, lot: connus.get(d.lot_id!)! }));
 }
 
-export async function chargerPilotageProprietaire(db: SupabaseClient, orgId: string, aujourdHui: string) {
+/** Mémorisée par requête : le menu (« À faire ») et la page la demandent. Passer `null` pour tout le patrimoine. */
+export const chargerPilotageProprietaire = cache(async (db: SupabaseClient, orgId: string, aujourdHui: string, perimetre: PerimetreChoisi | null = null) => {
   const [biens, lots, baux, chambres, encaissements, diagnostics, reglages] = await Promise.all([
     lireToutesLesPages<{ id: string; nom: string }>((debut, fin) => db.from("biens").select("id,nom", { count: "exact" }).eq("organization_id", orgId).is("archived_at", null).order("id").range(debut, fin), l => l.id),
     lireToutesLesPages<LotPilotage>((debut, fin) => db.from("lots").select("id,nom,etat,bien_id", { count: "exact" }).eq("organization_id", orgId).neq("etat", "archive").order("id").range(debut, fin), l => l.id),
     lireToutesLesPages<BailPilotage>((debut, fin) => db.from("baux").select("id,lot_id,etat,chambre_id", { count: "exact" }).eq("organization_id", orgId).in("etat", ["brouillon", "actif", "preavis"]).order("id").range(debut, fin), l => l.id),
     lireToutesLesPages<ChambrePilotage>((debut, fin) => db.from("lot_chambres").select("id,lot_id", { count: "exact" }).eq("organization_id", orgId).order("id").range(debut, fin), l => l.id),
-    lireToutesLesPages<{ id: string; montant: number | string }>((debut, fin) => db.from("encaissements").select("id,montant", { count: "exact" }).eq("organization_id", orgId).gte("date_paiement", `${aujourdHui.slice(0, 7)}-01`).lte("date_paiement", aujourdHui).order("id").range(debut, fin), l => l.id),
+    lireToutesLesPages<{ id: string; montant: number | string; bail_id: string }>((debut, fin) => db.from("encaissements").select("id,montant,bail_id", { count: "exact" }).eq("organization_id", orgId).gte("date_paiement", `${aujourdHui.slice(0, 7)}-01`).lte("date_paiement", aujourdHui).order("id").range(debut, fin), l => l.id),
     lireToutesLesPages<DiagnosticPilotage>((debut, fin) => db.from("diagnostics").select("id,lot_id,classe_dpe,date_realisation,created_at", { count: "exact" }).eq("organization_id", orgId).eq("type", "dpe").is("archived_at", null).order("id").range(debut, fin), l => l.id),
     db.from("organizations").select("quittances_envoi_auto,appels_envoi_auto,relances_envoi_auto,address_line1,postal_code,city,email_contact").eq("id", orgId).maybeSingle(),
   ]);
   const patrimoineIllisible = Boolean(biens.echec || lots.echec || baux.echec || chambres.echec);
-  const lotsAffichables = lots.echec || biens.echec ? null : resumerPilotage(biens.lignes, lots.lignes, [], []).lots;
+  // Un détenteur choisi : ses lots, et les immeubles où il en a. Le reste du calcul suit.
+  const biensLus = (biens.lignes ?? []).filter(b => !perimetre || perimetre.biens.has(b.id));
+  const lotsLus = (lots.lignes ?? []).filter(l => !perimetre || perimetre.lots.has(l.id));
+  const lotsAffichables = lots.echec || biens.echec ? null : resumerPilotage(biensLus, lotsLus, [], []).lots;
   return {
-    patrimoine: patrimoineIllisible ? null : resumerPilotage(biens.lignes!, lots.lignes!, baux.lignes!, chambres.lignes!),
-    encaisse: encaissements.echec ? null : totalEncaissements(encaissements.lignes),
+    patrimoine: patrimoineIllisible ? null : resumerPilotage(biensLus, lotsLus, baux.lignes!, chambres.lignes!),
+    encaisse: encaissements.echec ? null : totalEncaissements(encaissements.lignes.filter(e => !perimetre || perimetre.baux.has(e.bail_id))),
     diagnostics: diagnostics.echec || lotsAffichables === null ? null : diagnosticsASurveiller(diagnostics.lignes, lotsAffichables),
     coordonneesACompleter: !reglages.error && !!reglages.data && coordonneesCourrierIncompletes(reglages.data),
     reglages: reglages.error ? null : reglages.data as ReglagesEnvoi | null,
   };
-}
+});

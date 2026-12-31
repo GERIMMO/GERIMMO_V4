@@ -108,12 +108,12 @@ export default async function PageCreneaux(
       <FormulaireCreneaux interventionId={interventionId} semaineType={semaineType} absences={absences} />
 
       <DetailsInformation titre="Et si aucun créneau ne convient ?">
-        <p className="mb-3 text-[0.9375rem] text-[var(--corps)]">
+        <p className="mb-3 text-[length:var(--pas-corps)] text-[var(--corps)]">
           Les propositions restent des alternatives : un chevauchement avec un
           rendez-vous déjà confirmé sera signalé au moment du choix. Votre
           interlocuteur peut arbitrer un maintien justifié.
         </p>
-        <p className="text-[0.9375rem] text-[var(--corps)]">
+        <p className="text-[length:var(--pas-corps)] text-[var(--corps)]">
           Le locataire peut refuser tous vos créneaux, mais il doit alors vous en
           proposer trois à son tour. Au sixième refus, le rendez-vous se règle
           avec votre interlocuteur, par téléphone : vous n’avez plus rien à proposer.

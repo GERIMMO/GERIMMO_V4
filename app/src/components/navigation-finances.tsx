@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode, type FormEvent } from "react";
+import styles from "@/components/finances/finances.module.css";
 
 const vues = [
   { id: "loyers", libelle: "Loyers" },
@@ -18,12 +19,14 @@ function suivreVue(changement: () => void) {
 }
 
 /** Présentation uniquement : les montants et droits restent calculés par le serveur. */
-export function NavigationFinances({ loyers, depenses, bilan, vide }: {
+export function NavigationFinances({ loyers, depenses, bilan, vide, outils }: {
+  /** Le choix du bien et de l'année, à côté des vues. */
+  outils?: ReactNode;
   loyers: ReactNode; depenses: ReactNode; bilan: ReactNode; vide?: ReactNode;
 }) {
   const vue = useSyncExternalStore(suivreVue, lireVue, () => "loyers");
   return <div className="finances-vues space-y-4">
-    <nav aria-label="Rubriques des finances" className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-muted/40 p-1">
+    <div className={styles.barre}><nav aria-label="Rubriques des finances" className={styles.onglets}>
       {vues.map(v => <a key={v.id} href={`#${v.id}`} onClick={e => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
@@ -31,9 +34,8 @@ export function NavigationFinances({ loyers, depenses, bilan, vide }: {
           window.history.pushState(null, "", `#${v.id}`);
           window.dispatchEvent(new HashChangeEvent("hashchange"));
         }
-      }} aria-current={vue === v.id ? "page" : undefined}
-        className={`flex min-h-12 items-center justify-center rounded-lg px-2 py-2 text-center text-sm font-medium transition-colors ${vue === v.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background hover:text-foreground"}`}>{v.libelle}</a>)}
-    </nav>
+      }} aria-current={vue === v.id ? "page" : undefined}>{v.libelle}</a>)}
+    </nav>{outils}</div>
     {vide || <>
       <div hidden={vue !== "loyers"}>{loyers}</div>
       <div hidden={vue !== "depenses"}>{depenses}</div>
@@ -52,8 +54,7 @@ export function FiltresFinances({ action, children }: { action: string; children
       e.currentTarget.requestSubmit();
     }
   }
-  return <form data-saisie-libre action={action} onChange={changer} onSubmit={e => preparer(e.currentTarget)}
-    className="barre-filtres grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+  return <form data-saisie-libre action={action} onChange={changer} onSubmit={e => preparer(e.currentTarget)}>
     {children}
   </form>;
 }

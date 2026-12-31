@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { eur, moisEnFrancais } from "@/lib/ged";
 import { useBaseEspace } from "@/components/racine-espace-contexte";
+import { CATEGORIES_DEPENSE_SAISIE, categorieDepenseDeSaisie } from "@/lib/fiscal";
 
 // Le dernier mois RÉVOLU, à partir d'un « AAAA-MM ». C'est le mois que la base
 // accepte de clôturer (RM-4.4.1) et donc le seul dont un rapport de gestion
@@ -255,6 +256,39 @@ function FormVersement({ orgId, rapportId }: { orgId: string; rapportId: string 
   );
 }
 
+function attributsErreur(id: string, erreur?: string) {
+  return erreur ? { "aria-invalid": true, "aria-describedby": `${id}-erreur` } : {};
+}
+
+function ErreurChamp({ champ, erreur }: { champ: string; erreur?: string }) {
+  return erreur && <p id={`${champ}-erreur`} role="alert" className="text-sm text-destructive">{erreur}</p>;
+}
+
+function ChampCategorie({ id, recette = false, valeur, erreur }: {
+  id: string;
+  recette?: boolean;
+  valeur?: string;
+  erreur?: string;
+}) {
+  return (
+    <div className="w-full space-y-1 sm:w-72">
+      <Label htmlFor={id} className="text-sm">Catégorie <span aria-hidden="true">*</span></Label>
+      {recette ? (
+        <Input id={id} name="categorie" required defaultValue={valeur} {...attributsErreur(id, erreur)} className="h-9 w-full" />
+      ) : (
+        // Reposer le choix renvoyé par le serveur après la réinitialisation du formulaire.
+        <select key={valeur} id={id} name="categorie" required defaultValue={valeur && categorieDepenseDeSaisie(valeur) ? valeur : ""} {...attributsErreur(id, erreur)} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm">
+          <option value="">Choisir une catégorie</option>
+          {CATEGORIES_DEPENSE_SAISIE.map(({ valeur, libelle }) => (
+            <option key={valeur} value={valeur}>{libelle}</option>
+          ))}
+        </select>
+      )}
+      <ErreurChamp champ={id} erreur={erreur} />
+    </div>
+  );
+}
+
 export function FormulaireEcriture({
   orgId,
   lots,
@@ -272,8 +306,12 @@ export function FormulaireEcriture({
     ajouterEcriture.bind(null, orgId),
     {}
   );
+  const [sens, setSens] = useState("depense");
+  const erreurLot = etat.champErreur === "lot_id" ? etat.erreur : undefined;
+  const erreurMontant = etat.champErreur === "montant" ? etat.erreur : undefined;
+  const erreurTeom = etat.champErreur === "teom" ? etat.erreur : undefined;
   return (
-    <form data-saisie-confirmee action={action} className="formulaire-finances flex flex-wrap items-end gap-2">
+    <form data-saisie-confirmee action={action} noValidate className="formulaire-finances flex flex-wrap items-end gap-2">
       {/* D05 : la clé de CET envoi, rejouée telle quelle tant que le serveur n'a pas confirmé l'enregistrement. */}
       <CleEnvoi etat={etat} />
       {/* En erreur, la saisie est reposée via etat.valeurs (recette 22/08).
@@ -282,15 +320,15 @@ export function FormulaireEcriture({
       {/* « Sens » et « Imputation » parlaient comptable : l'étiquette dit
           ce qu'on choisit (24/09). */}
       <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="ec-sens" className="text-sm">Recette ou dépense</Label>
-        <select id="ec-sens" name="sens" defaultValue={etat.valeurs?.sens ?? "depense"} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto">
+        <Label htmlFor="ec-sens" className="text-sm">Recette ou dépense <span aria-hidden="true">*</span></Label>
+        <select id="ec-sens" name="sens" required value={sens} onChange={(e) => setSens(e.target.value)} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto">
           <option value="recette">Recette</option>
           <option value="depense">Dépense</option>
         </select>
       </div>
       <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="ec-lot" className="text-sm">{estAgent ? "Lot" : "Lot (recommandé)"}</Label>
-        <select id="ec-lot" name="lot_id" required={estAgent} defaultValue={etat.valeurs?.lot_id ?? ""} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto sm:max-w-48">
+        <Label htmlFor="ec-lot" className="text-sm">{estAgent ? <>Lot <span aria-hidden="true">*</span></> : "Lot (recommandé)"}</Label>
+        <select key={etat.valeurs?.lot_id} id="ec-lot" name="lot_id" required={estAgent} defaultValue={etat.valeurs?.lot_id ?? ""} {...attributsErreur("ec-lot", erreurLot)} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto sm:max-w-48">
           {estAgent ? (
             <option value="" disabled>
               Choisir un lot
@@ -302,27 +340,33 @@ export function FormulaireEcriture({
             <option key={l.id} value={l.id}>{l.nom}</option>
           ))}
         </select>
+        <ErreurChamp champ="ec-lot" erreur={erreurLot} />
       </div>
+      <ChampCategorie
+        key={sens}
+        id="ec-cat"
+        recette={sens === "recette"}
+        valeur={etat.valeurs?.sens === sens ? etat.valeurs?.categorie : undefined}
+        erreur={etat.champErreur === "categorie" && etat.valeurs?.sens === sens ? etat.erreur : undefined}
+      />
       <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="ec-cat" className="text-sm">Catégorie</Label>
-        <Input id="ec-cat" name="categorie" placeholder="travaux, charges…" defaultValue={etat.valeurs?.categorie} className="h-9 w-full sm:w-36" />
-      </div>
-      <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="ec-montant" className="text-sm">Montant (€)</Label>
-        <Input id="ec-montant" name="montant" type="text" inputMode="decimal" defaultValue={etat.valeurs?.montant} className="h-9 w-full sm:w-28" />
+        <Label htmlFor="ec-montant" className="text-sm">Montant (€) <span aria-hidden="true">*</span></Label>
+        <Input id="ec-montant" name="montant" required type="text" inputMode="decimal" defaultValue={etat.valeurs?.montant} {...attributsErreur("ec-montant", erreurMontant)} className="h-9 w-full sm:w-28" />
+        <ErreurChamp champ="ec-montant" erreur={erreurMontant} />
       </div>
       {estProprietaire && <div className="w-full space-y-1">
         <Label htmlFor="ec-teom">Taxe foncière : dont enlèvement des ordures ménagères (€)</Label>
-        <Input id="ec-teom" name="teom" type="text" inputMode="decimal" defaultValue={etat.valeurs?.teom ?? "0"} className="h-9 sm:max-w-48" aria-describedby="ec-teom-aide" />
+        <Input id="ec-teom" name="teom" type="text" inputMode="decimal" defaultValue={etat.valeurs?.teom ?? "0"} className="h-9 sm:max-w-48" aria-invalid={Boolean(erreurTeom)} aria-describedby={erreurTeom ? "ec-teom-erreur ec-teom-aide" : "ec-teom-aide"} />
+        <ErreurChamp champ="ec-teom" erreur={erreurTeom} />
         <p id="ec-teom-aide" className="text-sm text-muted-foreground">Pour une taxe foncière, saisissez le total dans « Montant », puis la part de TEOM ici : les deux parts seront enregistrées séparément. Pour toute autre dépense, laissez zéro.</p>
       </div>}
       <div className="w-full space-y-1 sm:w-auto">
         <Label htmlFor="ec-piece" className="text-sm">Date pièce</Label>
-        <InputDateJour id="ec-piece"   className="h-9 w-full sm:w-auto" name="date_piece" />
+        <InputDateJour id="ec-piece" className="h-9 w-full sm:w-auto" name="date_piece" valeurSoumise={etat.valeurs?.date_piece} />
       </div>
       <div className="w-full space-y-1 sm:w-auto">
         <Label htmlFor="ec-imput" className="text-sm">Date d’imputation</Label>
-        <InputDateJour id="ec-imput"   className="h-9 w-full sm:w-auto" name="date_imputation" />
+        <InputDateJour id="ec-imput" className="h-9 w-full sm:w-auto" name="date_imputation" valeurSoumise={etat.valeurs?.date_imputation} />
       </div>
       {/* Seul champ du formulaire à n'avoir eu qu'un placeholder : il porte
           désormais la même étiquette que ses six voisins. */}
@@ -342,7 +386,7 @@ export function FormulaireEcriture({
             ? "Le lot est obligatoire : sans lot, l’écriture n’apparaîtrait ni dans votre journal ni dans aucun rapport de gestion."
             : "Sans lot, l’écriture n’entre dans aucun rapport de gestion ni dans le portefeuille d’un agent."}
       </p>
-      {etat.erreur && <p className="w-full text-sm text-destructive">{etat.erreur}</p>}
+      {etat.erreur && !etat.champErreur && <p role="alert" className="w-full text-sm text-destructive">{etat.erreur}</p>}
       {/* « Écriture enregistrée. » ou « … est déjà enregistrée » (D05) : l'écran le dit, au lieu de se taire. */}
       {!etat.erreur && etat.succes && (
         <p role="status" className="w-full text-sm text-success-soft-foreground">{etat.succes}</p>
@@ -362,37 +406,38 @@ export function FormulaireVentilation({
     ventilerDepense.bind(null, orgId),
     {}
   );
+  const erreurBien = etat.champErreur === "bien_id" ? etat.erreur : undefined;
+  const erreurMontant = etat.champErreur === "montant" ? etat.erreur : undefined;
   return (
-    <form data-saisie-confirmee action={action} className="formulaire-finances flex flex-wrap items-end gap-2">
+    <form data-saisie-confirmee action={action} noValidate className="formulaire-finances flex flex-wrap items-end gap-2">
       {/* En erreur, la saisie est reposée via etat.valeurs (recette 22/08).
           Même recette que la saisie d'une écriture, juste au-dessus (24/09) :
           sous sm, chaque champ prend sa pleine largeur — une colonne lisible
           plutôt que des rangées irrégulières. */}
       <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="v-bien" className="text-sm">Bien</Label>
+        <Label htmlFor="v-bien" className="text-sm">Bien <span aria-hidden="true">*</span></Label>
         {/* max-w : un nom de bien long ne doit pas élargir la page (le select
             natif prend sinon la largeur de sa plus longue option) */}
-        <select id="v-bien" name="bien_id" defaultValue={etat.valeurs?.bien_id ?? ""} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto sm:max-w-48">
+        <select key={etat.valeurs?.bien_id} id="v-bien" name="bien_id" required defaultValue={etat.valeurs?.bien_id ?? ""} {...attributsErreur("v-bien", erreurBien)} className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-auto sm:max-w-48">
           <option value="" disabled>Choisir</option>
           {biens.map((b) => (
             <option key={b.id} value={b.id}>{b.nom}</option>
           ))}
         </select>
+        <ErreurChamp champ="v-bien" erreur={erreurBien} />
       </div>
       {/* Trois champs sur cinq n'avaient qu'un placeholder — qui disparaît dès
           la première frappe et n'est pas une étiquette. Le formulaire de
           ventilation étiquette maintenant comme celui de l'écriture. */}
+      <ChampCategorie id="v-cat" valeur={etat.valeurs?.categorie} erreur={etat.champErreur === "categorie" ? etat.erreur : undefined} />
       <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="v-cat" className="text-sm">Catégorie</Label>
-        <Input id="v-cat" name="categorie" placeholder="travaux…" defaultValue={etat.valeurs?.categorie} className="h-9 w-full sm:w-36" />
-      </div>
-      <div className="w-full space-y-1 sm:w-auto">
-        <Label htmlFor="v-montant" className="text-sm">Montant (€)</Label>
-        <Input id="v-montant" name="montant" type="text" inputMode="decimal" defaultValue={etat.valeurs?.montant} className="h-9 w-full sm:w-28" />
+        <Label htmlFor="v-montant" className="text-sm">Montant (€) <span aria-hidden="true">*</span></Label>
+        <Input id="v-montant" name="montant" required type="text" inputMode="decimal" defaultValue={etat.valeurs?.montant} {...attributsErreur("v-montant", erreurMontant)} className="h-9 w-full sm:w-28" />
+        <ErreurChamp champ="v-montant" erreur={erreurMontant} />
       </div>
       <div className="w-full space-y-1 sm:w-auto">
         <Label htmlFor="v-piece" className="text-sm">Date pièce</Label>
-        <InputDateJour id="v-piece" className="h-9 w-full sm:w-auto" name="date_piece" />
+        <InputDateJour id="v-piece" className="h-9 w-full sm:w-auto" name="date_piece" valeurSoumise={etat.valeurs?.date_piece} />
       </div>
       <div className="w-full space-y-1 sm:w-auto">
         <Label htmlFor="v-libelle" className="text-sm">Libellé (facultatif)</Label>
@@ -402,7 +447,7 @@ export function FormulaireVentilation({
       <BoutonEnvoi size="sm">
         Répartir la dépense
       </BoutonEnvoi>
-      {etat.erreur && <p className="w-full text-sm text-destructive">{etat.erreur}</p>}
+      {etat.erreur && !etat.champErreur && <p role="alert" className="w-full text-sm text-destructive">{etat.erreur}</p>}
       {etat.succes && <p className="w-full text-sm text-success-soft-foreground">{etat.succes}</p>}
     </form>
   );

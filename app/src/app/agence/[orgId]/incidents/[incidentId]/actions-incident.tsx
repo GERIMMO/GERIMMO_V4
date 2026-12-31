@@ -18,6 +18,7 @@ import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
 import { Input } from "@/components/ui/input";
 import { ChampFichier } from "@/components/champ-fichier";
 import { Label } from "@/components/ui/label";
+import { afficherToast } from "@/components/ui/toast";
 
 // min-w-0 : en flex, un select natif refuse sinon de descendre sous sa plus
 // longue option et fait déborder la ligne (audit mobile 09/09)
@@ -142,7 +143,11 @@ export function FormulaireCloture({
   const actionLiee = cloturerIncident.bind(null, orgId, incidentId);
   const idMotif = useId();
   const idCommentaire = useId();
-  const [etat, action] = useActionState<EtatIncidentAction, FormData>(actionLiee, {});
+  const [etat, action] = useActionState<EtatIncidentAction, FormData>(async (avant, donnees) => {
+    const resultat = await actionLiee(avant, donnees);
+    if (resultat.succes) afficherToast(resultat.succes);
+    return resultat;
+  }, {});
   useEffect(() => {
     if (etat.succes) apresSucces?.();
   }, [etat.succes, apresSucces]);

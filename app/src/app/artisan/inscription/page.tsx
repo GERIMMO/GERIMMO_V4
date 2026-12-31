@@ -54,10 +54,10 @@ export default async function PageInscriptionArtisan(props: PageProps<"/artisan/
 
       <Carte>
         <TitreSection>Ce qui vient ensuite</TitreSection>
-        <ol className="space-y-2 text-[0.9375rem] text-[var(--corps)]">
+        <ol className="space-y-2 text-[length:var(--pas-corps)] text-[var(--corps)]">
           <li>
-            <b className="font-medium">1.</b> Vous déposez vos attestations —
-            décennale et responsabilité civile professionnelle d’abord.
+            <b className="font-medium">1.</b> Déposez votre extrait Kbis, votre attestation
+            de vigilance URSSAF et vos assurances décennale et responsabilité civile professionnelle.
           </li>
           <li>
             <b className="font-medium">2.</b> {MARQUE.nom} vérifie votre SIRET et
@@ -76,7 +76,7 @@ export default async function PageInscriptionArtisan(props: PageProps<"/artisan/
 
       <FormulaireInscription invitationId={invitationId} essaiReseau={essaiReseau} />
 
-      <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+      <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
         Sans document déposé dans les six mois, votre inscription est supprimée.
       </p>
     </div>
@@ -100,7 +100,7 @@ function PremiereMarche({ invitationId }: { invitationId?: string }) {
         <FormulaireCompteArtisan invitationId={invitationId} />
       </Carte>
 
-      <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+      <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
         Ensuite : votre SIRET, vos métiers et votre mobile, puis vos
         attestations. {MARQUE.nom} valide votre inscription avant que l’on
         puisse vous solliciter.

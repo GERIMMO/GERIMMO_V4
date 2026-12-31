@@ -19,6 +19,20 @@ export function detenteursDesLots(lots: readonly string[], detentions: readonly 
   return noms;
 }
 
+/** Chaque détenteur en cours, avec ses lots : les pastilles « Tout le patrimoine, nom propre, SCI » de Biens et locations. */
+export function listerDetenteurs(lots: readonly string[], detentions: readonly (DetentionNommee & { person_id: string })[]): { id: string; nom: string; lots: Set<string> }[] {
+  const connus = new Set(lots), parPersonne = new Map<string, { id: string; nom: string; lots: Set<string> }>();
+  for (const d of detentions) {
+    if (!connus.has(d.lot_id)) continue;
+    const p = Array.isArray(d.person) ? d.person[0] : d.person;
+    const nom = p ? [p.prenom, p.nom].filter(Boolean).join(" ").trim() : "";
+    if (!nom) continue;
+    const suivi = parPersonne.get(d.person_id) ?? { id: d.person_id, nom, lots: new Set<string>() };
+    suivi.lots.add(d.lot_id); parPersonne.set(d.person_id, suivi);
+  }
+  return [...parPersonne.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+}
+
 /** « Détenu par SCI Les Tilleuls », « Détenu par Karim Benali et SCI Les Tilleuls » ; rien si personne n'est connu. */
 export function texteDetenteurs(noms: readonly string[]): string | null {
   if (!noms.length) return null;

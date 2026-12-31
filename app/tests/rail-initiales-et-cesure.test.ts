@@ -5,9 +5,11 @@ import { readFileSync } from "node:fs";
 const css = readFileSync("src/app/globals.css", "utf8");
 describe("rail tablette", () => {
   it("la règle des initiales du rail locataire bat la classe utilitaire text-base du span (VUI-02)", () => {
-    expect(css).toMatch(/\.loc-logo \[data-initiales\] \{ font-size: 0 !important; \}/);
+    // La charte interdit `!important` : la règle gagne parce que le composant ne pose plus de taille utilitaire (rendu mesuré : 0 px).
+    expect(css).toMatch(/\.loc-logo \[data-initiales\] \{ font-size: 0; \}/);
     const marque = readFileSync("src/components/marque-organisation.tsx", "utf8");
     expect(marque).toContain("data-initiales");
+    expect(marque).not.toMatch(/\btext-(?:xs|sm|base|lg|xl|\[length:)/);
   });
   it("les libellés du rail de l'agence se coupent par césure, pas au milieu d'un mot (VUI-03)", () => {
     const bloc = css.slice(css.indexOf(".coquille-late .coquille-menu a .lib {"));

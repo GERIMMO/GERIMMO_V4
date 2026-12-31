@@ -1,4 +1,5 @@
 "use server";
+import { isDeepStrictEqual } from "node:util";
 import { resoudreDepotsFormulaire } from "@/lib/depot-direct";
 
 
@@ -13,7 +14,8 @@ import { piecesHabituelles } from "@/lib/pieces";
 import { valeursDuFormulaire } from "@/lib/formulaires";
 import { normaliserNumeroDpe } from "@/lib/renovation/ademe";
 import { estUuid } from "@/lib/identifiants";
-import { verifierAnneeConstruction, verifierCodePostalBien, verifierSurface } from "@/lib/validation-fiches";
+import { verifierAnneeConstruction, verifierSurface } from "@/lib/validation-fiches";
+import { erreurSaisieAdresseBien, verifierAdresseBien, type ChampErreurAdresseBien } from "@/lib/validation-adresse-bien";
 import { erreurDuChamp, lireDecimal, lireDecimalFacultatif } from "@/lib/saisie-montant";
 import {
   TYPES_BIEN,
@@ -23,10 +25,15 @@ import {
 } from "@/lib/parc";
 import { baseEspace } from "@/lib/racine-espace";
 import { erreurEcheanceDpe } from "@/lib/documents-bail";
-import { QUALITES_BAILLEUR, estBailleurSociete, estQualiteBailleur, normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
+import { QUALITES_BAILLEUR, estBailleurSociete, estQualiteBailleur, lireSirenSociete, normaliserQualiteBailleur } from "@/lib/qualite-bailleur";
+import { estCleSirenValide, MESSAGE_CLE_SIREN_INVALIDE } from "@/lib/identifiants-entreprise";
+import { lireIdentifiantFiscalLogement } from "@/lib/identifiant-fiscal-logement";
+import { deduireZoneTendueBien } from "@/lib/zone-tendue-commune";
+import { nomCommuneNormalise } from "@/lib/reseau";
 
 export type EtatParc = {
   erreur?: string;
+  champErreur?: "surface_m2" | "surface_carrez" | "identifiant_fiscal" | ChampErreurAdresseBien;
   succes?: string;
   repriseHref?: string;
   doublonBien?: string;
@@ -43,19 +50,39 @@ export type EtatParc = {
   pieceExistante?: { id: string; titre: string | null; type?: string };
 };
 
-// Zone tendue saisie : « oui », « non » ou non vérifiée (NULL). Un ancien
-// formulaire à case à cocher envoie « on » (audit gestion du 29/09).
-function zoneTendueSaisie(formData: FormData): boolean | null {
-  const v = String(formData.get("zone_tendue") ?? "");
-  if (v === "oui" || v === "on") return true;
-  if (v === "non") return false;
-  return null;
-}
-
 // Code INSEE choisi dans le formulaire du bien, ou rien.
 function communeSaisie(formData: FormData): string | null {
   const v = String(formData.get("commune_insee") ?? "").trim();
   return /^[0-9AB]{5}$/.test(v) ? v : null;
+}
+
+type ResultatCreationBien = { bien_id: string; lot_unique_id: string | null; saisie_differente: boolean };
+
+/** Une demande déjà enregistrée se reprend en lecture ; elle ne peut pas recréer le bien. */
+async function lireRepriseCreationBien(
+  supabase: Awaited<ReturnType<typeof verifierGerant>>["supabase"],
+  orgId: string,
+  compte: string,
+  creation: string,
+  saisie: Record<string, unknown>,
+): Promise<ResultatCreationBien | null> {
+  const { data: bien, error } = await supabase.from("biens")
+    .select("id, creation_requete").eq("organization_id", orgId).eq("created_by", compte)
+    .eq("creation_cle", creation).maybeSingle();
+  if (error) throw error;
+  if (!bien) return null;
+
+  const { data: lots, error: erreurLots } = await supabase.from("lots").select("id")
+    .eq("organization_id", orgId).eq("bien_id", bien.id).neq("etat", "archive").limit(2);
+  if (erreurLots) throw erreurLots;
+  // Le zonage enregistré est issu du référentiel, pas de la saisie du gérant.
+  const saisieEnregistree = { ...bien.creation_requete };
+  delete saisieEnregistree.zone_tendue;
+  return {
+    bien_id: bien.id,
+    lot_unique_id: lots?.length === 1 ? lots[0].id : null,
+    saisie_differente: !isDeepStrictEqual(saisieEnregistree, saisie),
+  };
 }
 
 export async function creerBien(
@@ -73,6 +100,7 @@ export async function creerBien(
   const adresse2 = String(formData.get("address_line2") ?? "").trim();
   const codePostal = String(formData.get("postal_code") ?? "").trim();
   const ville = String(formData.get("city") ?? "").trim();
+  const adresse = { address_line1: adresse1, postal_code: codePostal, city: ville };
   const annee = String(formData.get("annee_construction") ?? "").trim();
   const surface = String(formData.get("surface_m2") ?? "").trim();
   const pieces = String(formData.get("pieces") ?? "").trim();
@@ -81,15 +109,12 @@ export async function creerBien(
 
   if (!nom) return { erreur: "La référence du bien est obligatoire.", valeurs };
   if (!(type in TYPES_BIEN)) return { erreur: "Type de bien invalide.", valeurs };
-  if (!adresse1 || !codePostal || !ville) {
-    return { erreur: "L’adresse (voie, code postal, ville) est obligatoire.", valeurs };
-  }
+  const erreurAdresse = erreurSaisieAdresseBien(adresse);
+  if (erreurAdresse) return { ...erreurAdresse, valeurs };
   if (!annee || !Number.isInteger(Number(annee)) || Number(annee) < 1000 || Number(annee) > 2100) {
     return { erreur: "L’année de construction est obligatoire pour déterminer les mentions et diagnostics du logement.", valeurs };
   }
-  const refusBien =
-    verifierCodePostalBien(codePostal) ??
-    verifierAnneeConstruction(Number(annee), new Date().getFullYear());
+  const refusBien = verifierAnneeConstruction(Number(annee), new Date().getFullYear());
   if (refusBien) return { erreur: refusBien, valeurs };
   if (!partiesCommunes || !accesTic) {
     return { erreur: "Les parties communes et l’accès aux technologies sont obligatoires. Indiquez « Néant » si nécessaire.", valeurs };
@@ -133,31 +158,40 @@ export async function creerBien(
   if (surfaceTropGrande) return { erreur: surfaceTropGrande, valeurs };
 
   const creation = String(formData.get("creation_id") ?? _etat.valeurs?.creation_id ?? "");
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(creation)) {
+  if (!estUuid(creation)) {
     return { erreur: "La référence de cette demande manque. Rechargez le formulaire avant de créer le bien.", valeurs };
   }
   valeurs.creation_id = creation;
-  let resultat: { bien_id: string; lot_unique_id: string | null; saisie_differente: boolean };
+  const commune = communeSaisie(formData);
+  const saisie = {
+    nom, type, ...adresse, address_line2: adresse2 || null, annee_construction: Number(annee),
+    copropriete: formData.get("copropriete") === "on",
+    parties_communes: partiesCommunes, acces_tic: accesTic, commune_insee: commune,
+    lots: lotsAValider.map((l, i) => ({ nom: l.nom?.trim() || null, surface_m2: surfaces[i], pieces: Number(l.pieces) })),
+  };
+  let resultat: ResultatCreationBien;
   try {
-    const { data, error } = await supabase.rpc("creer_bien_verifie", {
-      p_distinct_de: formData.get("distinct_de") || null,
-      p_org: orgId, p_creation: creation,
-      p_saisie: {
-        nom, type, address_line1: adresse1, address_line2: adresse2 || null,
-        postal_code: codePostal, city: ville, annee_construction: Number(annee),
-        copropriete: formData.get("copropriete") === "on", zone_tendue: zoneTendueSaisie(formData),
-        parties_communes: partiesCommunes, acces_tic: accesTic, commune_insee: communeSaisie(formData),
-        lots: lotsAValider.map((l, i) => ({ nom: l.nom?.trim() || null, surface_m2: surfaces[i], pieces: Number(l.pieces) })),
-      },
-    });
-    if (!error && data?.doublon_id) {
-      return { erreur: "Un bien de même nom existe déjà à cette adresse dans votre espace.", valeurs,
-        repriseHref: `${base}/parc/${data.doublon_id}`, doublonBien: data.doublon_id };
+    const reprise = await lireRepriseCreationBien(supabase, orgId, user.id, creation, saisie);
+    if (reprise) {
+      resultat = reprise;
+    } else {
+      const refusAdresse = await verifierAdresseBien(adresse);
+      if (refusAdresse) return { ...refusAdresse, valeurs };
+
+      const zoneTendue = await deduireZoneTendueBien(supabase, codePostal, ville, commune);
+      const { data, error } = await supabase.rpc("creer_bien_verifie", {
+        p_distinct_de: formData.get("distinct_de") || null,
+        p_org: orgId, p_creation: creation, p_saisie: { ...saisie, zone_tendue: zoneTendue },
+      });
+      if (!error && data?.doublon_id) {
+        return { erreur: "Un bien de même nom existe déjà à cette adresse dans votre espace.", valeurs,
+          repriseHref: `${base}/parc/${data.doublon_id}`, doublonBien: data.doublon_id };
+      }
+      if (error || !data?.bien_id) {
+        return { erreur: `La création n’a pas pu être confirmée : ${sansJargon(error?.message ?? "réponse indisponible")}. Vos saisies sont conservées. Réessayez pour reprendre la même demande.`, valeurs };
+      }
+      resultat = data;
     }
-    if (error || !data?.bien_id) {
-      return { erreur: `La création n’a pas pu être confirmée : ${sansJargon(error?.message ?? "réponse indisponible")}. Vos saisies sont conservées. Réessayez pour reprendre la même demande.`, valeurs };
-    }
-    resultat = data;
   } catch {
     return { erreur: "La confirmation est indisponible. Vos saisies sont conservées. Réessayez pour reprendre la même demande.", valeurs };
   }
@@ -193,42 +227,53 @@ export async function modifierBien(
   const adresse1 = String(formData.get("address_line1") ?? "").trim();
   const codePostal = String(formData.get("postal_code") ?? "").trim();
   const ville = String(formData.get("city") ?? "").trim();
+  const adresse = { address_line1: adresse1, postal_code: codePostal, city: ville };
   if (!nom) return { erreur: "La référence du bien est obligatoire.", valeurs };
-  if (!adresse1 || !codePostal || !ville) return { erreur: "L’adresse complète du bien est obligatoire.", valeurs };
   if (!annee || !Number.isInteger(Number(annee)) || Number(annee) < 1000 || Number(annee) > 2100) {
     return { erreur: "L’année de construction est obligatoire.", valeurs };
   }
-  const refusBien =
-    verifierCodePostalBien(codePostal) ??
-    verifierAnneeConstruction(Number(annee), new Date().getFullYear());
+  const refusBien = verifierAnneeConstruction(Number(annee), new Date().getFullYear());
   if (refusBien) return { erreur: refusBien, valeurs };
+
+  const { data: actuel, error: erreurLecture } = await supabase.from("biens")
+    .select("address_line1, postal_code, city, zone_tendue, updated_at").eq("id", bienId).eq("organization_id", orgId).maybeSingle();
+  if (erreurLecture) return { erreur: "L’adresse enregistrée n’a pas pu être lue. Réessayez.", valeurs };
+  if (!actuel) return { erreur: "Ce bien n’a pas pu être modifié : il est introuvable dans cet espace. Rechargez la page.", valeurs };
+
+  const adresseModifiee = adresse1 !== actuel.address_line1.trim()
+    || codePostal !== actuel.postal_code.trim() || ville !== actuel.city.trim();
+  if (adresseModifiee) {
+    const refusAdresse = erreurSaisieAdresseBien(adresse) ?? await verifierAdresseBien(adresse);
+    if (refusAdresse) return { ...refusAdresse, valeurs };
+  }
+  const commune = communeSaisie(formData);
+  const zonage = await deduireZoneTendueBien(supabase, codePostal, ville, commune);
+  const memeCommune = actuel.postal_code.trim() === codePostal && nomCommuneNormalise(actuel.city) === nomCommuneNormalise(ville);
+  const zoneTendue = zonage ?? (memeCommune ? actuel.zone_tendue : null);
 
   // L'adresse est verrouillée en base si un lot est loué (trigger RM-0.5.1)
   const { data: modifies, error } = await supabase
     .from("biens")
     .update({
       nom,
-      address_line1: adresse1,
+      ...(adresseModifiee ? adresse : {}),
       address_line2: String(formData.get("address_line2") ?? "").trim() || null,
-      postal_code: codePostal,
-      city: ville,
       annee_construction: Number(annee),
       copropriete: formData.get("copropriete") === "on",
-      zone_tendue: zoneTendueSaisie(formData),
+      zone_tendue: zoneTendue,
       // Commune du réseau : posée si choisie ; sinon la base garde celle déjà
       // confirmée tant qu'elle reste cohérente avec l'adresse (audit 29/09).
-      ...(communeSaisie(formData) ? { commune_insee: communeSaisie(formData) } : {}),
+      ...(commune ? { commune_insee: commune } : {}),
       // Désignation du bail (art. 3 loi 89-462) — saisis en édition seulement
       parties_communes: String(formData.get("parties_communes") ?? "").trim() || null,
       acces_tic: String(formData.get("acces_tic") ?? "").trim() || null,
     })
     .eq("id", bienId)
     .eq("organization_id", orgId)
+    .eq("updated_at", actuel.updated_at)
     .select("id");
   if (error) return { erreur: sansJargon(error.message), valeurs };
-  // Audit des gestes du 30/11 (P-3) : un identifiant qui n'est pas (ou plus) de cet espace ne modifie rien, sans erreur
-  // de la base. On relit la ligne écrite : rien de modifié, pas de « Bien mis à jour. ».
-  if (!modifies?.length) return { erreur: "Ce bien n’a pas pu être modifié : il est introuvable dans cet espace. Rechargez la page.", valeurs };
+  if (!modifies?.length) return { erreur: "Le bien a changé entre-temps. Rechargez la page avant de réessayer.", valeurs };
 
   revalidatePath(`/agence/${orgId}/parc`);
   revalidatePath(`/agence/${orgId}/parc/${bienId}`);
@@ -252,13 +297,29 @@ export async function modifierLot(
   const tantiemeLu = lireDecimalFacultatif(formData.get("tantieme"));
   if ("erreur" in tantiemeLu) return { erreur: erreurDuChamp("Tantième", tantiemeLu.erreur), valeurs };
   if (!nom) return { erreur: "Le nom du lot est obligatoire.", valeurs };
-  for (const champ of ["identifiant_fiscal", "description", "chauffage", "eau_chaude", "locaux_privatifs"]) {
+
+  const fiscalSaisi = String(formData.get("identifiant_fiscal") ?? "");
+  const fiscalLu = lireIdentifiantFiscalLogement(fiscalSaisi);
+  let conserverFiscal = false;
+  if (fiscalSaisi.trim() && ("erreur" in fiscalLu || fiscalLu.valeur !== fiscalSaisi)) {
+    // Une ancienne valeur identique à la base ne bloque pas la modification d'un autre champ.
+    const { data: lotActuel, error } = await supabase.from("lots").select("identifiant_fiscal")
+      .eq("id", lotId).eq("organization_id", orgId).maybeSingle();
+    if (error) return { erreur: sansJargon(error.message), valeurs };
+    conserverFiscal = lotActuel?.identifiant_fiscal?.trim() === fiscalSaisi.trim();
+  }
+  if ("erreur" in fiscalLu && !conserverFiscal) return { erreur: fiscalLu.erreur, champErreur: "identifiant_fiscal", valeurs };
+
+  for (const champ of ["description", "chauffage", "eau_chaude", "locaux_privatifs"]) {
     if (!String(formData.get(champ) ?? "").trim()) {
       return { erreur: "Renseignez tous les champs du logement destinés au bail. Indiquez « Néant » lorsqu’un élément ne s’applique pas.", valeurs };
     }
   }
-  if (["surface_m2", "pieces"].some((champ) => formData.has(champ) && !String(formData.get(champ) ?? "").trim())) {
-    return { erreur: "La surface habitable et le nombre de pièces sont obligatoires.", valeurs };
+  if (formData.has("surface_m2") && !String(formData.get("surface_m2") ?? "").trim()) {
+    return { erreur: "La surface habitable est obligatoire.", champErreur: "surface_m2", valeurs };
+  }
+  if (formData.has("pieces") && !String(formData.get("pieces") ?? "").trim()) {
+    return { erreur: "Le nombre de pièces est obligatoire.", valeurs };
   }
 
   // Surface, Carrez et pièces sont verrouillées en base si le lot est loué
@@ -271,13 +332,13 @@ export async function modifierLot(
     etage: String(formData.get("etage") ?? "").trim() || null,
     description: String(formData.get("description") ?? "").trim() || null,
     tantieme: tantiemeLu.valeur,
-    identifiant_fiscal: String(formData.get("identifiant_fiscal") ?? "").trim() || null,
     // Désignation du bail (art. 3 loi 89-462) : chauffage, eau chaude, accessoires
     chauffage: String(formData.get("chauffage") ?? "").trim() || null,
     eau_chaude: String(formData.get("eau_chaude") ?? "").trim() || null,
     locaux_privatifs: String(formData.get("locaux_privatifs") ?? "").trim() || null,
   };
-  for (const champ of ["surface_m2", "surface_carrez", "pieces"]) {
+  if (!conserverFiscal && "valeur" in fiscalLu) maj.identifiant_fiscal = fiscalLu.valeur;
+  for (const champ of ["surface_m2", "surface_carrez", "pieces"] as const) {
     if (!formData.has(champ)) continue;
     if (champ === "pieces") {
       const valeur = String(formData.get(champ) ?? "").trim();
@@ -286,15 +347,20 @@ export async function modifierLot(
     }
     // Les surfaces se lisent sur le texte tel que tapé (« 45,5 » vaut 45,5) : champs en `type="text"`, jamais
     // `type="number"` qui donne 455 à un navigateur non francophone (VER-TS-02).
-    const nomSurface = champ === "surface_carrez" ? "Surface Carrez" : "Surface habitable";
-    const lue = lireDecimalFacultatif(formData.get(champ));
-    if ("erreur" in lue) return { erreur: erreurDuChamp(nomSurface, lue.erreur), valeurs };
+    const estCarrez = champ === "surface_carrez";
+    const nomSurface = estCarrez ? "Surface Carrez" : "Surface habitable";
+    const saisie = String(formData.get(champ) ?? "").trim();
+    const negative = saisie.startsWith("-");
+    const lue = negative ? lireDecimal(saisie.slice(1)) : lireDecimalFacultatif(saisie);
+    if ("erreur" in lue) return { erreur: erreurDuChamp(nomSurface, lue.erreur), champErreur: champ, valeurs };
     maj[champ] = lue.valeur;
     if (lue.valeur !== null) {
       // Le minimum que le champ numérique portait (min 0,01) : le serveur le dit, la base le garde aussi.
-      if (lue.valeur <= 0) return { erreur: `La ${nomSurface.charAt(0).toLowerCase()}${nomSurface.slice(1)} doit être supérieure à zéro.`, valeurs };
-      const refus = verifierSurface(lue.valeur, champ === "surface_carrez" ? "La surface Carrez" : "La surface habitable");
-      if (refus) return { erreur: refus, valeurs };
+      if (negative || lue.valeur === 0) {
+        return { erreur: estCarrez ? "La surface Carrez doit être positive." : "La surface doit être positive.", champErreur: champ, valeurs };
+      }
+      const refus = verifierSurface(lue.valeur, estCarrez ? "La surface Carrez" : "La surface habitable");
+      if (refus) return { erreur: refus, champErreur: champ, valeurs };
     }
   }
   const { error } = await supabase
@@ -444,6 +510,12 @@ export async function ajouterDetention(
     if (!email) return { erreur: "L’adresse e-mail du propriétaire est obligatoire.", valeurs };
     if (!adresse || !codePostal || !ville) return { erreur: "L’adresse complète du propriétaire est obligatoire.", valeurs };
     if (prenom && (!dateNaissance || !communeNaissance)) return { erreur: "La date et la commune de naissance du propriétaire sont obligatoires.", valeurs };
+    let siren: string | null = null;
+    if (estBailleurSociete(qualiteLue)) {
+      try { siren = lireSirenSociete(formData.get("nouveau_siren")); }
+      catch { return { erreur: "Le SIREN doit comporter neuf chiffres.", valeurs }; }
+      if (siren && !estCleSirenValide(siren)) return { erreur: MESSAGE_CLE_SIREN_INVALIDE, valeurs };
+    }
     // Même règle que l'annuaire et l'index de la base (SCI-2, 19/11) : une société peut porter l'adresse de la
     // personne physique qui la gère ; deux fiches de même nature, jamais.
     const { data: memeEmail } = await supabase
@@ -461,7 +533,7 @@ export async function ajouterDetention(
     }
     const { data: personne, error: erreurPersonne } = await supabase
       .from("persons")
-      .insert({ organization_id: orgId, nom, prenom: prenom || null, email, date_naissance: dateNaissance || null, commune_naissance: communeNaissance || null, address_line1: adresse, postal_code: codePostal, city: ville, qualite: qualiteLue })
+      .insert({ organization_id: orgId, nom, prenom: prenom || null, email, date_naissance: dateNaissance || null, commune_naissance: communeNaissance || null, address_line1: adresse, postal_code: codePostal, city: ville, qualite: qualiteLue, ...(siren ? { siren } : {}) })
       .select("id, nom, prenom")
       .single();
     if (erreurPersonne) return { erreur: sansJargon(erreurPersonne.message), valeurs };

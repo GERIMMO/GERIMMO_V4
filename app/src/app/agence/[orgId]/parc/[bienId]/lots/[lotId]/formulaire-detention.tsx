@@ -17,10 +17,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Modale } from "@/components/ui/modale";
 import { nomComplet } from "@/lib/roles-personnes";
-import { AIDE_QUALITE, QUALITES_BAILLEUR } from "@/lib/qualite-bailleur";
+import { AIDE_QUALITE, QUALITES_BAILLEUR, estBailleurSociete } from "@/lib/qualite-bailleur";
 
 type Personne = { id: string; nom: string; prenom: string | null };
-const FICHE_VIDE = { nom: "", qualite: "", prenom: "", email: "", dateNaissance: "", communeNaissance: "", adresse: "", codePostal: "", ville: "" };
+const FICHE_VIDE = { nom: "", qualite: "", siren: "", prenom: "", email: "", dateNaissance: "", communeNaissance: "", adresse: "", codePostal: "", ville: "" };
 
 export function FormulaireDetention({
   orgId,
@@ -99,6 +99,7 @@ export function FormulaireDetention({
   // La qualité se choisit, elle ne se déduit pas d'un prénom vide : la durée du bail nu
   // en dépend (lib/qualite-bailleur.ts). Seule une personne physique porte un prénom (audit #264, FL-04).
   const personnePhysique = nouveau.qualite === "Personne physique";
+  const personneMorale = estBailleurSociete(nouveau.qualite);
 
   useEffect(() => {
     if (!etat.succes) return;
@@ -193,6 +194,7 @@ export function FormulaireDetention({
             {/* Valeurs saisies dans la pop-up, reportées ici pour l'envoi */}
             <input type="hidden" name="nouveau_nom" value={nouveau.nom} />
             <input type="hidden" name="nouveau_qualite" value={nouveau.qualite} />
+            {personneMorale && <input type="hidden" name="nouveau_siren" value={nouveau.siren} />}
             <input type="hidden" name="nouveau_prenom" value={personnePhysique ? nouveau.prenom : ""} />
             <input type="hidden" name="nouveau_email" value={nouveau.email} />
             <input type="hidden" name="nouveau_date_naissance" value={personnePhysique ? nouveau.dateNaissance : ""} />
@@ -285,6 +287,10 @@ export function FormulaireDetention({
                 </select>
               </div>
 
+              {personneMorale && <div className="space-y-1.5">
+                <Label htmlFor="detention-siren">SIREN (facultatif)</Label>
+                <Input id="detention-siren" inputMode="numeric" maxLength={16} value={nouveau.siren} onChange={(e) => setNouveau({ ...nouveau, siren: e.target.value })} />
+              </div>}
               <div className="space-y-1.5"><Label htmlFor="detention-adresse">Adresse *</Label><Input id="detention-adresse" required value={nouveau.adresse} onChange={(e) => setNouveau({ ...nouveau, adresse: e.target.value })} /></div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5"><Label htmlFor="detention-cp">Code postal *</Label><Input id="detention-cp" required value={nouveau.codePostal} onChange={(e) => setNouveau({ ...nouveau, codePostal: e.target.value })} /></div>

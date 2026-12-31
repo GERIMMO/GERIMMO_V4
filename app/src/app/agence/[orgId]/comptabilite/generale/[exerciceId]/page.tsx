@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TitreEcran } from "@/components/titre-ecran";
-import { calculerBalance, calculerResultatComptable, chiffreComptable, JOURNAUX_COMPTABLES, REGIMES_COMPTABLES } from "@/lib/comptabilite-generale";
+import { calculerBalance, calculerResultatComptable, JOURNAUX_COMPTABLES, REGIMES_COMPTABLES } from "@/lib/comptabilite-generale";
 import { verifierAccesEspace } from "@/lib/espace";
 import { aujourdhuiParis, formaterDate } from "@/lib/ged";
 import { estUuid } from "@/lib/identifiants";
 import { lireExerciceComptable, lireRetraitements, lireSortiesComptables } from "@/lib/lecture-comptabilite-generale";
-import { etatImmobilisations } from "@/lib/immobilisations-comptables";
+import { etatImmobilisations, euroComptable } from "@/lib/immobilisations-comptables";
 import { preparerBilanSimplifie } from "@/lib/bilan-simplifie";
 import { preparerCompteResultatSimplifie } from "@/lib/compte-resultat-simplifie";
 import { preparerProvisionsSimplifiees } from "@/lib/provisions-comptables";
@@ -22,7 +22,7 @@ import { EtatImmobilisations, EtatProvisions } from "../etat-immobilisations";
 import { QualificationCessions } from "../qualification-cessions";
 
 type Document = { id: string; titre: string | null };
-const argent = (v: bigint | number) => `${chiffreComptable(v)} €`;
+const argent = euroComptable;
 const TAILLE_PAGE = 20;
 
 export default async function PageExercice({ params, searchParams }: {

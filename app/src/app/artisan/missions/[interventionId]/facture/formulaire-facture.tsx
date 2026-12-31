@@ -118,10 +118,11 @@ export function FormulaireFacture({
           onChange={(e) => setMontant(e.target.value)}
           className={CLASSE_CHAMP}
         />
-        <p className={CLASSE_AIDE}>
+        {/* Sans devis retenu, il n'y a ni montant repris ni écart à expliquer. */}
+        {plafondCents !== null && <p className={CLASSE_AIDE}>
           Pré-rempli avec le montant engagé. Un autre montant reste possible :
           expliquez alors l’écart, votre interlocuteur le tranchera.
-        </p>
+        </p>}
       </div>}
 
       {!creation && ecart !== 0 && (

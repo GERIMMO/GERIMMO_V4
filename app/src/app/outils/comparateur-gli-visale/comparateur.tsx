@@ -32,7 +32,7 @@ import { enumerer } from "@/lib/outils/saisie";
 
 const TMI = TRANCHES_TMI.map((t) => ({ valeur: String(t), libelle: formaterPourcent(t) }));
 
-const MESSAGE_A_COMPLETER = "rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-4 py-4 text-[14px] text-[var(--texte-secondaire)]";
+const MESSAGE_A_COMPLETER = "rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-4 py-4 text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]";
 
 export function ComparateurGliVisale() {
   // Décision du dirigeant du 25/11/2026 pour l'outil IRL (Q100), appliquée ici (Q123) : AUCUN champ ne démarre avec une
@@ -158,7 +158,7 @@ export function ComparateurGliVisale() {
       }
     >
       <section aria-labelledby="cmp-visale" className="space-y-3">
-        <h3 id="cmp-visale" className="text-[13.5px] font-medium text-[var(--texte-secondaire)]">
+        <h3 id="cmp-visale" className="text-[length:var(--pas-appui)] font-medium text-[var(--texte-secondaire)]">
           Visale (Action Logement)
         </h3>
         {visale ? (
@@ -176,17 +176,17 @@ export function ComparateurGliVisale() {
                 {m}
               </Alerte>
             ))}
-            <p className="text-[13.5px] text-[var(--texte-secondaire)]">
+            <p className="text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">
               Plafond de loyer charges comprises retenu :{" "}
               <b className="montant text-[var(--encre)]">{formaterEuros(visale.plafond)}</b>. Coût pour le bailleur : aucun.
             </p>
             {visale.eligible && !etudiant && (age !== "plus-de-30" || situation !== "saisonnier") && (
-              <p className="text-[13.5px] text-[var(--texte-secondaire)]">
+              <p className="text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">
                 En règle générale, le loyer charges comprises ne doit pas dépasser 50 % des ressources retenues par Action Logement.
               </p>
             )}
             {visale.eligible && age === "plus-de-30" && situation === "bail-mobilite" && (
-              <p className="text-[13.5px] text-[var(--texte-secondaire)]">
+              <p className="text-[length:var(--pas-appui)] text-[var(--texte-secondaire)]">
                 Faites valider le cautionnement avant la signature du bail. Visale ne couvre pas un bail déjà signé sans cette validation.{" "}
                 <a className="lien-texte" href={SOURCE_SIGNATURE_BAIL_VISALE}>Vérifier l’ordre des démarches</a>.
               </p>
@@ -214,7 +214,7 @@ export function ComparateurGliVisale() {
       </section>
 
       <section aria-labelledby="cmp-gli" className="space-y-4 border-t border-[var(--filet-leger)] pt-5">
-        <h3 id="cmp-gli" className="text-[13.5px] font-medium text-[var(--texte-secondaire)]">
+        <h3 id="cmp-gli" className="text-[length:var(--pas-appui)] font-medium text-[var(--texte-secondaire)]">
           Assurance loyers impayés (GLI)
         </h3>
         {gli ? (
@@ -258,7 +258,7 @@ export function ComparateurGliVisale() {
         </h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {COUVERTURE_VISALE.map((c) => (
-            <li key={c} className="flex gap-3 rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-4 py-3 text-[14px] leading-snug text-[var(--corps)]">
+            <li key={c} className="flex gap-3 rounded-[var(--rayon-bouton)] bg-[var(--filet-leger)] px-4 py-3 text-[length:var(--pas-appui)] leading-snug text-[var(--corps)]">
               <svg viewBox="0 0 20 20" aria-hidden className="mt-0.5 size-4 shrink-0 fill-none stroke-[var(--prestige-champagne-texte)] stroke-[2.2]">
                 <path d="m4.5 10.5 3.5 3.5 7.5-8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>

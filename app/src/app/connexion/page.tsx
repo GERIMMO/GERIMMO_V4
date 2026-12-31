@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { CoquilleAuth } from "@/components/coquille-auth";
-import { Card } from "@/components/ui/card";
 import { FormulaireConnexion } from "./formulaire-connexion";
 import { PurgerCopiesALaDeconnexion } from "@/components/purger-copies-a-la-deconnexion";
 import { metadonneesPubliques } from "@/lib/metadonnees-publiques";
@@ -20,16 +19,15 @@ export const metadata = metadonneesPubliques({
  * une hauteur minimale de 472 px pour conserver la place avec le texte courant à 16 px.
  */
 function PlaceDuFormulaire() {
-  return <Card aria-hidden="true" data-squelette-connexion className="min-h-[29.5rem]" />;
+  return <div aria-hidden="true" data-squelette-connexion className="min-h-[29.5rem]" />;
 }
 
 export default function PageConnexion() {
   return (
     <CoquilleAuth
       texteLisible
-      promesse="La gestion locative, tenue au carré."
-      sousPromesse="Baux, quittances, régularisations et interventions — pour les propriétaires bailleurs, leurs locataires et les artisans."
-      mention="Un seul compte, tous vos espaces"
+      promesse="Vos loyers, vos locataires et vos travaux au même endroit."
+      sousPromesse="Pour les propriétaires bailleurs, leurs locataires et les artisans."
       titre="Connexion"
       // 24/09 : le chapo répétait mot pour mot la mention du panneau.
       chapo="Propriétaire, locataire ou artisan : la même adresse e-mail ouvre votre espace."

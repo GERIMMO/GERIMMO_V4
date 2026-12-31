@@ -1,3 +1,5 @@
+import { chargerSuiteAgenda } from "@/lib/agenda-a-venir";
+import { RappelDuJour } from "./rappel-du-jour";
 import { chargerAgendaPartage } from "@/socle/agenda-partage";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
@@ -9,11 +11,14 @@ import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille
 import { chargerAgendaGestion, type RendezVousGestion } from "@/app/actions/agenda-gestion";
 import { jourParis, TAILLE_PAGE_AGENDA } from "@/lib/agenda-gestion";
 import { chargerEcheancesAgenda } from "@/lib/echeances-agenda-lecture";
+import { chargerRappelsAgenda } from "@/lib/rappels-agenda";
 import { compteEcheances, echeancesParJour } from "@/lib/echeances-agenda";
+import { FiltreDetenteur } from "@/components/filtre-detenteur";
+import { avecDetenteur, detenteurDemande, interventionsDuDetenteur, lirePerimetreDetenteur, type PerimetreChoisi } from "@/lib/perimetre-detenteur";
 import { premier } from "@/lib/postgrest";
 import { jourLong, creneauTexte, STATUTS_MISSION } from "@/app/artisan/libelles";
 import { EchecLecture } from "../documents/echec-lecture";
-import { AgendaProprietaire, EcheancesDuJour, EcheancesIllisibles, RepereEcheances } from "./agenda-proprietaire";
+import { AgendaProprietaire, EcheancesDuJour, EcheancesIllisibles, RappelsIllisibles, RepereEcheances } from "./agenda-proprietaire";
 import { baseEspace } from "@/lib/racine-espace";
 import { MARQUE } from "@/lib/marque";
 
@@ -65,7 +70,7 @@ function CarteRendezVous({ r, base }: { r: RendezVousGestion; base: string }) {
 // quelque chose à faire. Mêmes filtres et même périmètre portefeuille que
 // `chargerAgendaGestion` (actions/agenda-gestion.ts) — une lecture en tête
 // seule par onglet. `null` : le compte n'a pas pu être lu, l'onglet se tait.
-async function compterVuesAgenda(orgId: string): Promise<Record<string, number> | null> {
+async function compterVuesAgenda(orgId: string, choisi: PerimetreChoisi | null = null): Promise<Record<string, number> | null> {
   const { supabase, user, role } = await verifierAccesEspace(orgId);
   const portefeuille = await lotsDuPortefeuille(supabase, orgId, role, user.id);
   if (portefeuille instanceof PortefeuilleIndisponible) return null;
@@ -78,6 +83,15 @@ async function compterVuesAgenda(orgId: string): Promise<Record<string, number> 
     if (portefeuille) q = q.in("incident.lot_id", [...portefeuille]);
     return q;
   };
+  if (choisi) {
+    // Un détenteur choisi : les lignes se lisent pour être triées ; au-delà du plafond, l'onglet se tait.
+    const lire = async (vue: "a-planifier" | "a-verifier") => {
+      const r = await chargerAgendaGestion(orgId, { vue, detenteur: choisi.id });
+      return r.erreur ? null : r.total;
+    };
+    const [planifier, verifier] = await Promise.all([lire("a-planifier"), lire("a-verifier")]);
+    return planifier === null || verifier === null ? null : { "a-planifier": planifier, "a-verifier": verifier };
+  }
   const [aPlanifier, aVerifier] = await Promise.all([
     compter().in("statut", ["proposee", "acceptee"]).is("debut_prevu", null),
     compter().in("statut", ["planifiee", "en_cours"]).lt("fin_prevue", new Date().toISOString()),
@@ -88,18 +102,21 @@ async function compterVuesAgenda(orgId: string): Promise<Record<string, number> 
 
 export default async function PageAgenda({ params, searchParams }: {
   params: Promise<{ orgId: string }>;
-  searchParams: Promise<{ vue?: string; mois?: string; jour?: string; page?: string }>;
+  searchParams: Promise<{ vue?: string; mois?: string; jour?: string; page?: string; detenteur?: string | string[] }>;
 }) {
   const { orgId } = await params;
   // cache() : même lecture que le layout et que l'action, pour la mention
   // « Mon portefeuille » de l'agent (comme Loyers, Statistiques, Messages).
-  const { supabase, user, role, estProprietaire } = await verifierAccesEspace(orgId);
+  const { supabase, user, role, estProprietaire, traverseeLectureSeule } = await verifierAccesEspace(orgId);
   // Décision D27 : les écrans du propriétaire direct vivent sous /espace/<id>, ceux des agences sous /agence/<id>.
   const base = baseEspace(orgId, estProprietaire);
   const sp = await searchParams;
+  // Le détenteur choisi (nom propre, SCI) : ses rendez-vous, ses échéances et ses rappels.
+  const perimetre = estProprietaire ? await lirePerimetreDetenteur(supabase, orgId, detenteurDemande(sp.detenteur)) : null;
+  const choisi = perimetre?.choisi ?? null;
   const [agenda, comptesVues] = await Promise.all([
-    chargerAgendaGestion(orgId, { ...sp, vue: sp.vue ?? "mois" }),
-    compterVuesAgenda(orgId),
+    chargerAgendaGestion(orgId, { vue: sp.vue ?? "mois", mois: sp.mois, jour: sp.jour, page: sp.page, ...(choisi ? { detenteur: choisi.id } : {}) }),
+    compterVuesAgenda(orgId, choisi),
   ]);
   const lien = (vue: string, extra: Record<string, string> = {}) => `${base}/agenda?${new URLSearchParams({ vue, ...extra })}`;
   const lienMois = (mois: string, jour?: string) => lien("mois", { mois, ...(jour ? { jour } : {}) });
@@ -120,15 +137,26 @@ export default async function PageAgenda({ params, searchParams }: {
   // Audit du 10/12 (ADM-04) : celui de l'agence et de l'agent aussi — seul le propriétaire direct les recevait. Celles
   // d'un agent sont bornées à son portefeuille (même périmètre que ses rendez-vous) ; portefeuille illisible : aucune
   // échéance, et l'écran dit qu'elles n'ont pas pu être lues.
-  const echeances = agenda.vue === "mois" && !agenda.erreur
-    ? await chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, await lotsDuPortefeuille(supabase, orgId, role, user.id))
-    : null;
+  const [echeances, rappels] = agenda.vue === "mois" && !agenda.erreur
+    ? await Promise.all([
+        lotsDuPortefeuille(supabase, orgId, role, user.id).then((portefeuille) => choisi?.lots ?? portefeuille).then((portefeuille) =>
+          chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, portefeuille),
+        ),
+        chargerRappelsAgenda(supabase, orgId, user.id, agenda.mois, base, aujourdhui, role === "proprietaire_direct" && !traverseeLectureSeule, choisi),
+      ])
+    : [null, null];
 
   if (role === "proprietaire_direct") {
-    return <AgendaProprietaire datesPartagees={await chargerAgendaPartage({ role: "proprietaire_direct", orgId })} agenda={agenda} comptesVues={comptesVues} base={base} aujourdhui={aujourdhui} echeances={echeances} />;
+    // « À venir » dépasse la fin du mois en cours ; sur un autre mois, il s'en tient au mois affiché.
+    const suite = agenda.vue === "mois" && !agenda.erreur && agenda.mois.mois === aujourdhui.slice(0, 7)
+      ? await chargerSuiteAgenda(supabase, orgId, user.id, agenda.mois.suivant, base, aujourdhui, choisi) : null;
+    return <AgendaProprietaire datesPartagees={await chargerAgendaPartage({ role: "proprietaire_direct", orgId }, choisi ? await interventionsDuDetenteur(supabase, orgId, choisi) : undefined)} agenda={agenda} comptesVues={comptesVues} base={base} aujourdhui={aujourdhui} echeances={echeances} rappels={rappels} detenteur={choisi} suite={suite}
+      ajout={!traverseeLectureSeule && agenda.vue === "mois" && agenda.jour >= aujourdhui && <RappelDuJour key={agenda.jour} orgId={orgId} compteId={user.id} jour={agenda.jour} />}
+      filtre={perimetre && <FiltreDetenteur perimetre={perimetre} lien={id => avecDetenteur(`${base}/agenda?${new URLSearchParams({ vue: agenda.vue, ...(agenda.vue === "mois" ? { mois: agenda.mois.mois, jour: agenda.jour } : {}) })}`, id ? { id } : null)} />} />;
   }
 
-  const echeancesLues = echeances && !echeances.erreur ? echeances.liste : [];
+  const echeancesLues = [...(echeances?.liste ?? []), ...(rappels?.liste ?? [])];
+  const compteEcheancesLisible = echeancesLues.length > 0 || (echeances && !echeances.erreur && !rappels?.erreur);
   const echeancesDuMois = echeancesParJour(echeancesLues);
 
   return <main className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
@@ -145,7 +173,7 @@ export default async function PageAgenda({ params, searchParams }: {
             {agenda.vue === "mois" ? moisLong(agenda.mois.premier) : `${agenda.total} intervention${agenda.total > 1 ? "s" : ""}`}
           </span>
           <InfoContextuelle libelle="Quels rendez-vous sont affichés ?">
-            L’agenda rassemble les rendez-vous de vos dossiers. Ouvrez une intervention pour retrouver son adresse et les personnes concernées. Le calendrier porte aussi les échéances des baux : loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer.
+            L’agenda rassemble les rendez-vous de vos dossiers. Ouvrez une intervention pour retrouver son adresse et les personnes concernées. Le calendrier porte aussi les échéances des baux et vos rappels datés créés dans Alertes.
           </InfoContextuelle>
         </div>
       </div>
@@ -165,7 +193,7 @@ export default async function PageAgenda({ params, searchParams }: {
           cible de 44 px, et la rangée se distingue des onglets de vue
           (.agenda-nav-mois). */}
       <section className="agenda-periode" aria-label={`Mois affiché : ${moisLong(agenda.mois.premier)}`}>
-        <p className="text-xs text-muted-foreground" data-compte-mois>{agenda.total} rendez-vous ce mois-ci{echeances && !echeances.erreur ? ` · ${compteEcheances(echeancesLues.length)}` : ""} · Heure de Paris</p>
+        <p className="text-xs text-muted-foreground" data-compte-mois>{agenda.total} rendez-vous ce mois-ci{compteEcheancesLisible ? ` · ${compteEcheances(echeancesLues.length)}` : ""} · Heure de Paris</p>
         <nav className="dossier-nav agenda-nav-mois" aria-label="Changer de mois">
           <Link href={lienMois(agenda.mois.precedent.slice(0, 7))} aria-label="Mois précédent" className="inline-flex min-w-11 items-center justify-center"><ChevronLeft className="size-4" aria-hidden="true" /></Link>
           <Link href={`${base}/agenda`} className="inline-flex items-center">Ce mois-ci</Link>
@@ -202,6 +230,7 @@ export default async function PageAgenda({ params, searchParams }: {
         })}
       </div>
       {echeances?.erreur && <EcheancesIllisibles />}
+      {rappels?.erreur && <RappelsIllisibles />}
 
       <section aria-live="polite" className="space-y-3">
         <h2 className="text-lg">{jourLong(`${agenda.jour}T12:00:00Z`)}</h2>

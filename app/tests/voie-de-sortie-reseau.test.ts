@@ -21,8 +21,11 @@ vi.mock("@/app/actions/reseau", () => ({
   signalerInteretReseau: vi.fn(),
 }));
 
-import { VoieDeSortieReseau } from "@/components/disponibilite-reseau";
-import { voieDeSortieAffichee, type DisponibiliteReseau } from "@/lib/reseau";
+import { FormulaireConsultation } from "@/app/agence/[orgId]/incidents/formulaires-artisan";
+import { METIERS_ARTISAN } from "@/app/agence/[orgId]/artisans/referentiel";
+import { MessageReseau, VoieDeSortieReseau } from "@/components/disponibilite-reseau";
+import { CATEGORIES_INCIDENT } from "@/lib/incidents";
+import { RESEAU_SANS_ARTISAN, voieDeSortieAffichee, type DisponibiliteReseau } from "@/lib/reseau";
 
 const dispo = (partiel: Partial<DisponibiliteReseau>): DisponibiliteReseau => ({
   metier: "plomberie",
@@ -34,6 +37,39 @@ const dispo = (partiel: Partial<DisponibiliteReseau>): DisponibiliteReseau => ({
   nb_contacts: 0,
   interet_enregistre: false,
   ...partiel,
+});
+
+describe("recherche d’un artisan pour un incident", () => {
+  const formulaire = (categorie: string) => renderToStaticMarkup(createElement(FormulaireConsultation, {
+    categorie, orgId: "org-1", incidentId: "incident-1", bienId: "bien-1", disponibilites: [dispo({})], estProprietaire: true,
+  }));
+  const bandeau = (disponibilite: DisponibiliteReseau, artisanPropose = false) => renderToStaticMarkup(createElement(MessageReseau, {
+    disponibilite, artisanPropose, orgId: "org-1", bienId: "bien-1", communeSeuleManquante: true,
+  }));
+
+  it("chaque métier suggéré est proposé dans la liste des métiers", () => {
+    for (const { metierSuggere } of CATEGORIES_INCIDENT) {
+      if (metierSuggere) expect(Object.hasOwn(METIERS_ARTISAN, metierSuggere)).toBe(true);
+    }
+  });
+
+  it("propose la plomberie, laisse les autres métiers disponibles et attend le choix des travaux", () => {
+    const html = formulaire("plomberie_canalisation");
+    expect(html).toContain('<option value="plomberie" selected="">Plomberie</option>');
+    expect(html).toContain('<option value="electricite">Électricité</option>');
+    expect(html.match(/<option value="" disabled="" selected="">Choisir<\/option>/g)).toHaveLength(1);
+  });
+
+  it.each(["humidite_infiltration", "autre", "ancien_code"])("laisse le choix du métier pour %s", categorie => {
+    expect(formulaire(categorie).match(/<option value="" disabled="" selected="">Choisir<\/option>/g)).toHaveLength(2);
+  });
+
+  it("efface le bandeau d’absence d’artisan si le carnet offre un candidat, en conservant les autres états", () => {
+    expect(bandeau(dispo({}))).toContain(RESEAU_SANS_ARTISAN);
+    expect(bandeau(dispo({ nb_contacts: 1 }), true)).toBe("");
+    expect(bandeau(dispo({ etat: "adresse_incomplete", nb_contacts: 1 }), true)).toContain("Confirmez la commune du bien");
+    expect(bandeau(dispo({ etat: "ouverte", nb_artisans: 1 }), true)).toContain("1 artisan du réseau disponible");
+  });
 });
 
 describe("quand la voie de sortie s'affiche", () => {

@@ -1,8 +1,8 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ActionDuJour } from "@/lib/actions-du-jour";
-import { construireTachesAccueil, lieuTache, regrouperTachesAccueil, SEUIL_REGROUPEMENT_TACHES, type GroupeTaches } from "@/lib/taches-accueil-proprietaire";
+import { construireTachesAccueil, lieuTache, regrouperTachesAccueil, SEUIL_REGROUPEMENT_TACHES, trierParUrgence, urgenceTache, type GroupeTaches } from "@/lib/taches-accueil-proprietaire";
 import { CarteTachesProprietaire } from "@/components/carte-taches-proprietaire";
 
 // Décision du 27/10 (audit #264, TRV-09) : au-delà du seuil, les tâches d'une même obligation se présentent en une
@@ -97,6 +97,21 @@ describe("regroupement des tâches d’un grand parc", () => {
     expect(regrouperTachesAccueil(petitParc(SEUIL_REGROUPEMENT_TACHES + 1))).toHaveLength(1);
   });
 
+  it("réunit les relevés attendus et à venir dans une seule ligne sur À faire, y compris pour un petit parc", () => {
+    const [location] = petitParc(1);
+    const eau = { ...location, cle: "releve-1", type: "releve_attendu", titre: "Eau · Relevé manquant", lieu: null, echeance: "2026-12-29", href: `${base}/parc/bien-1#consommations` };
+    const electricite = { ...eau, cle: "releve-2", type: "releve_prevu", titre: "Électricité · Relevé à venir", echeance: "2027-01-03", href: `${base}/parc/bien-2#consommations` };
+    const destinataire = { ...eau, cle: "destinataire", type: "releve_destinataire", titre: "Désigner le nouvel occupant" };
+    const taches = [location, electricite, destinataire, eau];
+
+    expect(regrouperTachesAccueil(taches)).toBe(taches);
+    expect(regrouperTachesAccueil(taches, true)).toEqual([
+      location,
+      expect.objectContaining({ titre: "2 relevés de compteurs", unite: "relevés", echeance: "2026-12-29", taches: [eau, electricite] }),
+      destinataire,
+    ]);
+  });
+
   it("distingue deux obligations de même type mais de titres différents, et deux types de même titre", () => {
     const taches = construireTachesAccueil({ base, lots, lotsSansBail: [], preparation: [], diagnostics: [], actions: [
       ...Array.from({ length: 13 }, (_, i) => attendue(`dpe-${i}`, `DPE absent ou expiré — Lot ${i}`, `${base}/parc/b/lots/${i}#diagnostics`)),
@@ -164,5 +179,31 @@ describe("carte des tâches d’un grand parc", () => {
     expect(html).not.toContain("lots :");
     expect(html.match(/<details/g)).toHaveLength(1);
     expect(html).toContain(`Voir les ${SEUIL_REGROUPEMENT_TACHES - 5} autres tâches`);
+  });
+});
+
+describe("la plus urgente en premier (audit du 31/12/2026)", () => {
+  const JOUR = "2026-12-31";
+  const datee = (cle: string, echeance: string | null) => ({ cle, echeance });
+  const ordre = (...taches: ReturnType<typeof datee>[]) => trierParUrgence(taches, JOUR).map(t => t.cle);
+  it("ce qui se perd aujourd'hui ou demain, puis les retards, puis les dates proches ; le reste garde son ordre", () => {
+    expect(ordre(datee("dpe", null), datee("dans-12-jours", "2027-01-12"), datee("retard-court", "2026-12-20"), datee("assurance", null),
+      datee("demain", "2027-01-01"), datee("aujourdhui", "2026-12-31"), datee("retard-long", "2026-10-15"), datee("lointaine", "2027-06-30")))
+      .toEqual(["aujourdhui", "demain", "retard-long", "retard-court", "dans-12-jours", "dpe", "assurance", "lointaine"]);
+  });
+  it("trente jours comptent comme proches, trente et un non", () => {
+    expect(ordre(datee("dpe", null), datee("j31", "2027-01-31"), datee("j30", "2027-01-30"))).toEqual(["j30", "dpe", "j31"]);
+  });
+  it("la révision du dernier jour se range dans « Aujourd'hui et demain » et le dit en toutes lettres", () => {
+    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(`${JOUR}T09:00:00Z`));
+    try {
+      const revision = (n: number) => ({ ...attendue(`revision-limite-${n}`, `Révision annuelle du loyer : date limite le 31/12/2026 — ${lots[n].nom}`, `${base}/baux/${n}#revision-loyer`), echeance: JOUR });
+      const taches = construireTachesAccueil({ base, lots, lotsSansBail: [], preparation: [], diagnostics: [], actions: [revision(0), revision(1)] });
+      expect(taches.map(t => urgenceTache(t, JOUR))).toEqual(["urgent", "urgent"]);
+      const html = renderToStaticMarkup(createElement(CarteTachesProprietaire, { taches, base, indisponible: false, prioritesPresentes: true, surAccueil: true, seuil: 1 }));
+      expect(html).toContain("À faire aujourd’hui");
+      expect(html).toContain('data-urgent="true"');
+      expect(html).not.toContain("Prochaine échéance");
+    } finally { vi.useRealTimers(); }
   });
 });

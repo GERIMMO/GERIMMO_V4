@@ -10,7 +10,7 @@
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fauxClient, table, type BancFaux, type Ligne } from "./faux-postgrest";
+import { fauxClient, table, type BancFaux, type Ligne, type RetourFaux } from "./faux-postgrest";
 
 const etat = vi.hoisted(() => ({ supabase: null as unknown, proprietaire: false }));
 
@@ -222,6 +222,76 @@ describe("sans échec de lecture", () => {
     expect(compte(html, "a-traiter")).toBe("0");
     expect(texte(html)).toContain("Rien dans cette vue");
     expect(html).not.toContain('role="alert"');
+  });
+});
+
+describe("compteurs exacts et ancienneté des incidents", () => {
+  it("annonce le total exact des dossiers clos malgré la fenêtre des 200 derniers", async () => {
+    donnees.incidents = table("incidents", [
+      ...Array.from({ length: 205 }, (_, i) => ({
+        ...incident(i + 1, "clos"), created_at: "2026-10-12T08:00:00Z",
+      })),
+      { ...incident(206, "affecte"), created_at: "2026-10-12T08:00:00Z" },
+      { ...incident(207, "clos"), organization_id: AUTRE_ORG },
+    ]);
+    const html = await afficher("tous");
+    expect(compte(html, "clos")).toBe("205");
+    expect(compte(html, "en-cours")).toBe("1");
+    expect(compte(html, "tous")).toBe("206");
+    expect(rangs(html)).toHaveLength(201);
+    expect(texte(html)).toContain("201 dossiers affichés sur 206.");
+  });
+
+  it("garde les dossiers lisibles et tait le total des clos si l’API omet son compte exact", async () => {
+    const client = fauxClient(donnees, {
+      org_membres_gerants: () => ({ data: [] }),
+      interventions_a_evaluer: () => ({ data: [] }),
+    });
+    const depuis = client.from.bind(client);
+    vi.spyOn(client, "from").mockImplementation(nom => {
+      const requete = depuis(nom);
+      if (nom === "incidents") {
+        const limiter = requete.limit.bind(requete);
+        vi.spyOn(requete, "limit").mockImplementation(limite => {
+          const bornee = limiter(limite);
+          const executer = bornee.then.bind(bornee);
+          return Object.assign(bornee, {
+            then: (rendre: (retour: RetourFaux) => unknown) => executer(retour => rendre({ ...retour, count: null })),
+          });
+        });
+      }
+      return requete;
+    });
+    etat.supabase = client;
+    const html = await afficher("tous");
+    expect(rangs(html)).toHaveLength(10);
+    expect(compte(html, "en-cours")).toBe("9");
+    expect(compte(html, "clos")).toBe("—");
+    expect(compte(html, "tous")).toBe("—");
+    expect(texte(html)).toContain("le nombre d’incidents clos");
+    expect(texte(html)).not.toContain("dossiers affichés sur");
+  });
+
+  it("affiche une seule fois le dossier clôturé entre les deux lectures et signale le compte incertain", async () => {
+    donnees.incidents = table("incidents", [incident(1, "declare"), incident(1, "clos"), incident(2, "affecte")]);
+    const html = await afficher("tous");
+    expect(rangs(html).map(([numero]) => numero).sort()).toEqual(["INC-0001", "INC-0002"]);
+    for (const vue of ["en-cours", "a-traiter", "clos", "tous"]) expect(compte(html, vue)).toBe("—");
+    expect(texte(html)).toContain("les compteurs après un changement de statut");
+  });
+
+  it("signale les dossiers ouverts depuis une semaine sur le calendrier de Paris", async () => {
+    donnees.incidents = table("incidents", [
+      { ...incident(1, "declare"), created_at: "2026-10-08T09:00:00Z" },
+      { ...incident(2, "en_cours"), created_at: "2026-10-08T22:30:00Z" },
+      { ...incident(3, "clos"), created_at: "2026-10-01T08:00:00Z" },
+      { ...incident(4, "qualifie"), created_at: "2026-10-01T08:00:00Z" },
+    ]);
+    const lignes = Object.fromEntries(rangs(await afficher("tous")));
+    expect(lignes["INC-0001"]).toContain("Ouvert depuis 7 jours");
+    expect(lignes["INC-0002"]).not.toContain("Ouvert depuis");
+    expect(lignes["INC-0003"]).not.toContain("Ouvert depuis");
+    expect(lignes["INC-0004"]).toContain("Ouvert depuis 14 jours");
   });
 });
 

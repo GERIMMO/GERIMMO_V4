@@ -166,8 +166,8 @@ describe("la fiche de l'incident", () => {
     expect(html).not.toContain("<textarea");
     expect(t).not.toContain("Valider cette facture");
     expect(t).not.toContain("Refuser cette facture");
-    // La pièce refusée reste consultable.
-    expect(html).toContain("/documents/d-f1/fichier");
+    // La pièce refusée reste consultable dans le lecteur du dossier.
+    expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>[^]*?Consulter la facture refusée<\/button>/);
   });
 
   it("facture refusée puis remplacée : la facture en vigueur d'abord, la refusée dessous, chacune son état", async () => {
@@ -192,6 +192,7 @@ describe("la fiche de l'incident", () => {
     expect(html).not.toContain("data-refus-facture");
     expect(html).not.toContain('name="motif_refus"');
     expect(texte(html)).toContain("Validée le 21/11/2026");
+    expect(texte(html)).toContain("Consulter la facture");
   });
 });
 

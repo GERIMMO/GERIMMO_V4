@@ -42,6 +42,22 @@ for (const chemin of ["/", "/tarifs"]) {
   });
 }
 
+test("accueil : un seul bloc pour écrire ou être rappelé", async ({ page }) => {
+  await page.goto("/#contact");
+  const contact = page.locator("#contact");
+  // « Écrire » d'abord : les pages légales renvoient ici pour le formulaire de contact.
+  await expect(contact.getByLabel("Votre message")).toBeVisible();
+  await expect(contact.getByLabel("Quand vous appeler ?")).toBeHidden();
+  await contact.getByRole("radio", { name: "Être rappelé" }).check();
+  await expect(contact.getByLabel("Quand vous appeler ?")).toBeVisible();
+  await expect(contact.getByLabel("Votre message")).toBeHidden();
+  await expect(contact.getByRole("button", { name: "Être rappelé" })).toBeVisible();
+  // Au clavier, la flèche revient à « Écrire ».
+  await contact.getByRole("radio", { name: "Être rappelé" }).press("ArrowLeft");
+  await expect(contact.getByLabel("Votre message")).toBeVisible();
+  expect(await debordementHorizontal(page)).toBe(0);
+});
+
 test("vitrine mobile : navigation, fermeture du menu et questions fréquentes", async ({ page }) => {
   await page.goto("/");
   const menu = page.locator(".public-menu-mobile");

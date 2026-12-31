@@ -1,0 +1,27 @@
+/* Carnet du propriétaire (maquette du 30/12/2026) : la liste à gauche, la fiche de l'artisan choisi à droite. */
+.colonnes { display: grid; gap: 14px; align-items: start; }
+.cote { display: grid; gap: 14px; min-width: 0; }
+.colonnes section { margin: 0; }
+.nom { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--filet-champ); }
+.nom:hover { text-decoration-color: currentColor; }
+.liste > li[data-choisi="true"] { margin-inline: -10px; padding-inline: 10px; border-radius: var(--rayon-bouton); background: var(--filet-leger); }
+.fiche { min-width: 0; padding: 16px 18px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); scroll-margin-top: 80px; }
+.fiche h2 { overflow-wrap: anywhere; }
+.fiche p { margin-top: 3px; color: var(--texte-secondaire); font-size: var(--pas-mention); line-height: 1.5; }
+.fiche h3 { margin-top: 16px; font-size: var(--pas-corps); font-weight: 700; }
+.gestes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.gestes a { display: inline-flex; align-items: center; gap: 7px; }
+.fiche dl { margin-top: 12px; }
+.fiche dl > div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid var(--filet-leger); font-size: var(--pas-appui); }
+.fiche dt { flex-shrink: 0; color: var(--texte-secondaire); }
+.fiche dd { min-width: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.fiche .assurances { padding-top: 8px; border-top: 1px solid var(--filet-leger); }
+.fiche ul { margin-top: 4px; }
+.fiche li { border-top: 1px solid var(--filet-leger); }
+.fiche li > a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: var(--cible-tactile); padding: 8px 0; font-size: var(--pas-appui); }
+.fiche li > a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.fiche li strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.fiche li small { display: block; color: var(--texte-secondaire); font-size: var(--pas-mention); }
+.fiche li > a > span:first-child { flex: 1 1 190px; min-width: 0; }
+.fiche li > a > span:last-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; max-width: 100%; font-variant-numeric: tabular-nums; }
+@media (min-width: 1000px) { .colonnes { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } }

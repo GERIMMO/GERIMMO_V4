@@ -29,7 +29,8 @@ import { IconeTrait } from "@/components/icone-trait";
 import { PhotoDecor } from "@/components/photo-decor";
 import { PHOTOS_ACCUEIL } from "@/lib/photos-decor";
 import { ValeurVivante } from "@/components/valeur-vivante";
-import { ETATS_A_QUALIFIER } from "@/lib/incidents";
+import { compterIncidentsOuverts } from "@/lib/incidents-verifications";
+import { detenteurDemande, lirePerimetreDetenteur } from "@/lib/perimetre-detenteur";
 import { MARQUE } from "@/lib/marque";
 
 export const metadata = { title: `Tableau de bord — ${MARQUE.nom}` };
@@ -64,6 +65,8 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   // « Moreau Claire » était salué « Bonjour » tout court), les métadonnées
   // ensuite.
   const { prenom } = await identiteDuCompte(supabase, orgId, user);
+  // Le détenteur choisi (nom propre, SCI) ne concerne que cet accueil-là.
+  const perimetre = estProprietaire && !traverseeLectureSeule ? await lirePerimetreDetenteur(supabase, orgId, detenteurDemande((await props.searchParams).detenteur)) : undefined;
   // Le propriétaire direct a son propre accueil (maquette PC v1 du 05/09) :
   // patrimoine, à-faire, veille DPE, abonnement — pas les KPI d'agence.
   if (estProprietaire) {
@@ -75,6 +78,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
         prenom={prenom}
         userId={user.id}
         lectureSeule={traverseeLectureSeule}
+        perimetre={perimetre}
       />
     );
   }
@@ -103,7 +107,8 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
     quittancement,
     { data: ecrituresSixMois, error: erreurEcritures },
     { data: blocagesParc, error: erreurBlocages },
-    { data: incidentsEnCours, error: erreurIncidents },
+    incidentsEnCours,
+    incidentsAQualifier,
     { data: donneesMembres, error: erreurMembres },
     messagesNonLus,
     // Le plan du jour — baux bloqués (même source que la fiche du bail, audit
@@ -124,12 +129,8 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
       .gte("date_imputation", moisSixMoisAvant),
     // Ce qui bloque chaque lot en préparation — un seul aller-retour (perf 30/08)
     supabase.rpc("lots_blocages_location", { p_org: orgId }),
-    // Tuile Incidents : les dossiers en cours et leur état
-    supabase
-      .from("incidents")
-      .select("etat, lot_id")
-      .eq("organization_id", orgId)
-      .neq("etat", "clos"),
+    compterIncidentsOuverts(supabase, orgId, portefeuille),
+    compterIncidentsOuverts(supabase, orgId, portefeuille, true),
     // La pop-up « Traiter » s'ouvre sur place (recette 24/08) : il lui faut
     // la liste des gérants pour « Confier à »
     supabase.rpc("org_membres_gerants", { org: orgId }),
@@ -152,6 +153,9 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   // chaque bloc concerné le répète là où le vide se verrait.
   const loyers = quittancement.error || portefeuille instanceof PortefeuilleIndisponible
     ? null : ventilerLoyersMensuels(quittancement.lignes);
+  const dossiersIncidents = incidentsEnCours ?? 0;
+  const aQualifier = incidentsAQualifier ?? 0;
+  const erreurIncidents = incidentsEnCours === null || incidentsAQualifier === null || aQualifier > dossiersIncidents;
   const lecturesEnEchec = [
     erreurLots && "le parc",
     portefeuille instanceof PortefeuilleIndisponible && "votre portefeuille",
@@ -192,15 +196,6 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   }
   const historiqueVide = historique.every((m) => m.a === 0 && m.b === 0);
 
-  // Tuile Incidents : la file d'attente de qualification, comptée sur l'ÉTAT que
-  // les puces de la liste affichent (« À qualifier », « Rouvert — à
-  // requalifier »). Lot A de l'audit visuel (15/12/2026) : elle se comptait sur
-  // l'imputation et disait « Tous qualifiés » au-dessus d'un dossier dont la
-  // puce disait « En cours ».
-  const dossiersIncidents = (
-    (incidentsEnCours ?? []) as { etat: string; lot_id: string }[]
-  ).filter((i) => dansPortefeuille(i.lot_id));
-  const aQualifier = dossiersIncidents.filter((i) => ETATS_A_QUALIFIER.includes(i.etat)).length;
   // (La jauge par payeur a quitté la tuile Incidents avec la v4 : le détail
   //  de l'imputation se lit sur l'écran Incidents, pas sur l'accueil.)
 
@@ -330,7 +325,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
   // attend un geste ; le reste — activité, préparation, statistiques — vient
   // après, et les statistiques sont repliées.
   const elementsEnAttente = nbActions + (messagesNonLus && messagesNonLus > 0 ? 1 : 0);
-  const toutEnOrdre = !planIllisible && elementsEnAttente === 0 && aQualifier === 0;
+  const toutEnOrdre = !planIllisible && !erreurIncidents && elementsEnAttente === 0 && aQualifier === 0;
   // Au-delà de SEUIL_PLAN_OUVERT, les groupes restent REPLIÉS à l'arrivée
   // (demande du 12/09 : « des listes déroulantes par défaut repliées ») : la
   // phrase d'accueil et l'en-tête de l'assistant disent déjà combien.
@@ -382,7 +377,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
       <div className="entete-page accueil-bandeau items-end">
         <PhotoDecor sources={PHOTOS_ACCUEIL} sizes="(max-width: 640px) 100vw, 60vw" priority className="accueil-photo" />
         <div>
-          <p className="text-[12.5px] text-[var(--texte-3)]">
+          <p className="text-[length:var(--pas-mention)] text-[var(--texte-3)]">
             {portefeuille ? "Mon portefeuille · " : "Tableau de bord · "}
             {new Date().toLocaleDateString("fr-FR", {
               weekday: "long",
@@ -393,7 +388,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
           </p>
           <h1 className="mt-0.5">Bonjour{prenom ? ` ${prenom}` : ""}</h1>
           <p className={`accueil-phrase${toutEnOrdre ? " ok" : ""}`}>
-            {planIllisible ? (
+            {planIllisible || (erreurIncidents && elementsEnAttente === 0) ? (
               "Une partie de vos informations n’a pas pu être lue."
             ) : toutEnOrdre ? (
               "Aucune alerte en attente."
@@ -440,7 +435,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
           <span className="val">
             {erreurLots ? "—" : <ValeurVivante valeur={nbLoues}>{nbLoues}</ValeurVivante>}
             {!erreurLots && lotsActifs.length > 0 && (
-              <span className="text-[0.62em] font-medium text-[var(--texte-3)]"> / {lotsActifs.length}</span>
+              <span className="text-[length:var(--pas-mention)] font-medium text-[var(--texte-3)]"> / {lotsActifs.length}</span>
             )}
           </span>
           <span className="sous">
@@ -473,19 +468,19 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
 
         <Link
           href={`/agence/${orgId}/incidents${aQualifier > 0 ? "?vue=a-traiter" : ""}`}
-          className={`tuile ${erreurIncidents ? "" : aQualifier > 0 ? "probleme" : dossiersIncidents.length > 0 ? "attention" : "ok"}`}
+          className={`tuile ${erreurIncidents ? "" : aQualifier > 0 ? "probleme" : dossiersIncidents > 0 ? "attention" : "ok"}`}
         >
           <span className="ico"><IconeTrait nom="outil" /></span>
           <span className="lib">Incidents en cours</span>
           <span className="val">
-            {erreurIncidents ? "—" : <ValeurVivante valeur={dossiersIncidents.length}>{dossiersIncidents.length}</ValeurVivante>}
+            {erreurIncidents ? "—" : <ValeurVivante valeur={dossiersIncidents}>{dossiersIncidents}</ValeurVivante>}
           </span>
           <span className="sous">
             {erreurIncidents
               ? "Lecture impossible"
               : aQualifier > 0
                 ? `${aQualifier} à qualifier — votre décision lance la suite`
-                : dossiersIncidents.length > 0
+                : dossiersIncidents > 0
                   ? "Aucun à qualifier"
                   : "Aucun dossier ouvert"}
           </span>
@@ -724,7 +719,7 @@ export default async function PageTableauDeBord(props: PageProps<"/agence/[orgId
           <span className="whitespace-nowrap">Statistiques du mois</span>
           {/* Sur téléphone, le sous-titre forme sa propre ligne, sans le « · »
               orphelin qui l'ouvrait (24/09) ; en ligne, le séparateur revient. */}
-          <span className="basis-full pl-[22px] text-[12.5px] font-normal text-[var(--texte-3)] sm:basis-auto sm:pl-0">
+          <span className="basis-full pl-[22px] text-[length:var(--pas-mention)] font-normal text-[var(--texte-3)] sm:basis-auto sm:pl-0">
             <span className="hidden sm:inline">· </span>répartition du parc, encaissements et dépenses sur 6 mois
           </span>
         </summary>

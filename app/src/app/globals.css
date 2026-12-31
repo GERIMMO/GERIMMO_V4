@@ -9,7 +9,18 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-interface);
   --font-mono: var(--font-libelles);
-  --font-heading: var(--font-titres);
+  --font-heading: var(--font-display);
+  --text-xs: var(--pas-mention);
+  --text-sm: var(--pas-appui);
+  --text-base: var(--pas-corps);
+  --text-lg: var(--pas-section);
+  --text-xl: var(--pas-section);
+  --text-2xl: var(--pas-titre);
+  --text-3xl: var(--pas-titre);
+  --text-4xl: var(--pas-affiche);
+  --text-5xl: var(--pas-affiche);
+  --text-6xl: var(--pas-affiche);
+  --text-7xl: var(--pas-affiche);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -56,128 +67,6 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  /* ------------------------------------------------------------------ */
-  /* Charte graphique GERIMMO v3 — bleu (décision du 17/09/2026)         */
-  /* Trois familles : un BLEU de marque, une MARINE, des gris perle.      */
-  /* Le bleu est l'accent unique — bouton, entrée active, liseré, lien ; */
-  /* la marine porte les titres et les rares surfaces sombres ; le gris   */
-  /* perle est le fond de page, les cartes sont blanches. Plus de crème,  */
-  /* plus de laiton, plus d'empattements.                                 */
-  /*                                                                     */
-  /* Les jetons HISTORIQUES (--or, --encre, --creme…) sont conservés et   */
-  /* redéfinis : 330 usages dans les composants les lisent, et la marque  */
-  /* blanche (module 17) veut qu'une agence change SA couleur en un seul  */
-  /* endroit — celui-ci. Aucune couleur en dur dans les composants.       */
-  /* ------------------------------------------------------------------ */
-
-  /* Le bleu de marque — l'accent unique */
-  --marque: #2457f5;
-  --marque-sombre: #1a44cf;     /* survol de l'accent, liens, texte bleu */
-  --marque-clair: #dfe9ff;      /* fond de sélection, pastille douce */
-  --sur-marque: #ffffff;        /* texte posé sur le bleu */
-
-  /* Jetons « or » (ex-laiton) : ils désignent désormais l'accent bleu */
-  --or-clair: var(--marque-clair);
-  --or: var(--marque);          /* liseré actif, pastille, bouton d'action */
-  --or-texte: var(--marque-sombre);
-  --or-filet: #cfdbff;
-  --sur-or: var(--sur-marque);
-
-  /* Marine — titres, surfaces sombres */
-  --encre: #0f2352;
-  --graphite: #17306b;          /* survol des aplats marine */
-  --sur-encre: #ffffff;         /* texte posé sur la marine */
-  --corps: #151b2b;             /* corps de texte */
-  --texte-secondaire: #4b5870;
-  /* #6b7386 jusqu'au 19/09, et il tombait SOUS le seuil AA : 4,44 contre le
-     fond de page #f6f7fb, pour un minimum de 4,5 (WCAG 1.4.3). Toutes les
-     surtitres, libellés de champ et en-têtes de tableau du produit portent
-     cette couleur — axe-core en relevait douze, sur huit écrans. Assombri d'un
-     cran : 5,06 sur le fond de page, 5,42 sur une carte, 4,97 sur un rang
-     survolé. L'œil ne voit pas la différence ; la norme, si. */
-  --libelle: #53617a;
-
-  /* Nuances dérivées (promues en jetons le 2026-09-11) */
-  --survol: #edf2ff;            /* fond d'un rang survolé ou actif */
-  --survol-critique: #fbe3e3;   /* le même, sur un rang critique */
-  --encre-profond: #0a1735;
-  --or-sombre: var(--marque-sombre);
-
-  /* Gris perle et fonds */
-  --creme: #f2f5fb;             /* fond de page (le nom reste, la crème part) */
-  --ivoire: #ffffff;            /* fond des cartes */
-  --carte: #ffffff;
-  --filet: #d9e1ef;
-  --filet-leger: #e9eef7;
-  --ardoise: var(--marque-clair); /* fond de sélection, rangs actifs */
-  --bleu: var(--marque-sombre); /* liens */
-
-  /* Les libellés partagent la police de l'interface : plus de monospace */
-  --font-libelles: var(--font-interface);
-
-  /* Correspondance avec les jetons de l'interface */
-  --background: var(--creme);
-  --foreground: var(--corps);
-  --card: var(--carte);
-  --card-foreground: var(--corps);
-  --popover: var(--carte);
-  --popover-foreground: var(--corps);
-  --primary: var(--marque);
-  --primary-foreground: var(--sur-marque);
-  --secondary: var(--filet-leger);
-  --secondary-foreground: var(--encre);
-  --muted: var(--filet-leger);
-  --muted-foreground: var(--texte-secondaire);
-  --accent: var(--ardoise);
-  --accent-foreground: var(--encre);
-
-  /* États — trois couleurs de statut ; les fonds -soft servent aux
-     encadrés d'alerte et aux puces de statut (maquette : puce fond doux
-     + texte foncé de la même famille). */
-  --success: #0f7a55;              /* à jour, encaissé, loué */
-  --success-soft: #e3f6ec;
-  --success-soft-foreground: #0b5c40;
-  --warning: #b26d12;              /* en attente, en préparation */
-  --warning-soft: #fff1dc;
-  --warning-soft-foreground: #7a4a08;
-  --destructive: #d13c3c;          /* critique, retard, impayé */
-  --destructive-soft: #fdeaea;
-  --destructive-soft-foreground: #a12a2a;
-
-  --border: var(--filet);
-  --input: var(--filet);
-  --ring: var(--or);
-
-  --chart-1: var(--or);
-  --chart-2: var(--encre);
-  --chart-3: var(--bleu);
-  --chart-4: var(--warning);
-  --chart-5: var(--success);
-
-  /* Géométrie v3 : contrôles à 10 px, cartes à 14–16 px */
-  --radius: 0.625rem;
-
-  /* Cible tactile minimale : tout ce qui se touche au doigt. */
-  --cible-tactile: 44px;
-
-  /* Mouvement : trois durées, une courbe. Tout mouvement décoratif s'éteint
-     sous prefers-reduced-motion ; aucun rebond, aucune rotation décorative. */
-  --duree-rapide: 0.15s;   /* survol, pression, couleur */
-  --duree: 0.24s;          /* ouverture, dépliage, pastille */
-  --duree-lente: 0.36s;    /* arrivée d'un écran */
-  --courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
-
-  --sidebar: var(--creme);
-  --sidebar-foreground: var(--corps);
-  --sidebar-primary: var(--encre);
-  --sidebar-primary-foreground: var(--sur-encre);
-  --sidebar-accent: var(--filet-leger);
-  --sidebar-accent-foreground: var(--encre);
-  --sidebar-border: var(--filet);
-  --sidebar-ring: var(--or);
-}
-
 
 /* Pas de mode sombre : le bloc `.dark` de shadcn n'avait ni basculeur ni
    jetons de marque (supprimé le 24/09). `@custom-variant dark` reste déclaré
@@ -201,8 +90,7 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* Charte v3 : corps 14 px en Figtree */
-    font-size: 14px;
+    font-size: var(--pas-corps);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
@@ -223,28 +111,26 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* Charte v3 — titres en Manrope, gras, resserrés, couleur marine. Les
-     tailles Tailwind des composants restent respectées ; seules la police,
-     la graisse et la couleur sont imposées ici. */
+  /* Les styles de composants peuvent choisir une autre taille de la même échelle. */
   h1,
   h2,
   h3 {
-    font-family: var(--font-titres), system-ui, sans-serif; font-variant-numeric: lining-nums tabular-nums;
+    font-family: var(--font-display); font-variant-numeric: lining-nums tabular-nums;
     color: var(--encre);
     font-weight: 700;
     letter-spacing: -0.015em;
   }
   h1 {
-    font-size: 1.75rem; /* 28 px */
+    font-size: var(--pas-titre); /* 28 px */
     line-height: 1.2;
   }
   h2 {
-    font-size: 1.25rem; /* 20 px */
+    font-size: var(--pas-section); /* 20 px */
     line-height: 1.25;
     font-weight: 600;
   }
   h3 {
-    font-size: 1rem; /* 16 px */
+    font-size: var(--pas-corps); /* 16 px */
     font-weight: 600;
   }
 
@@ -264,7 +150,7 @@ a:hover > [data-slot="card"] {
   box-shadow: 0 7px 22px color-mix(in srgb, var(--encre) 10%, transparent);
 }
 [data-slot="card"] {
-  transition: transform 0.17s ease, box-shadow 0.17s ease;
+  transition: transform var(--duree) ease, box-shadow var(--duree) ease;
   border-radius: 14px;
   box-shadow: var(--ombre-portee);
 }
@@ -302,7 +188,7 @@ a:hover > [data-slot="card"] {
 .mono-discret,
 .tableau th {
   font-family: var(--font-libelles), system-ui, sans-serif;
-  font-size: 11px;
+  font-size: var(--pas-mention);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -345,7 +231,7 @@ a:hover > [data-slot="card"] {
   border-left: 3px solid var(--libelle);
   border-radius: 12px;
   padding: 14px 16px;
-  transition: transform 0.17s ease, border-color 0.17s ease, box-shadow 0.17s ease;
+  transition: transform var(--duree) ease, border-color var(--duree) ease, box-shadow var(--duree) ease;
 }
 .kpi .eyebrow { display: block; overflow-wrap: anywhere; }
 /* LA COULEUR DIT CE QU'ON COMPTE, elle ne décore pas. Une tuile porte le ton
@@ -369,7 +255,7 @@ a:hover > [data-slot="card"] {
 .kpi .chiffre {
   overflow-wrap: anywhere;
   font-family: var(--font-titres), system-ui, sans-serif; font-variant-numeric: lining-nums tabular-nums;
-  font-size: clamp(21px, 15cqi, 29px);
+  font-size: clamp(var(--pas-section), 15cqi, var(--pas-titre));
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -394,8 +280,8 @@ a.kpi::after {
   top: 12px;
   right: 14px;
   color: var(--libelle);
-  font-size: 16px;
-  transition: transform 0.18s, color 0.18s;
+  font-size: var(--pas-corps);
+  transition: transform var(--duree), color var(--duree);
 }
 a.kpi:hover { transform: translateY(-2px); border-color: var(--marque); box-shadow: var(--ombre-portee); }
 a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
@@ -407,7 +293,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   align-items: center;
   gap: 6px;
   font-family: var(--font-libelles), system-ui, sans-serif;
-  font-size: 12px;
+  font-size: var(--pas-mention);
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 20px;
@@ -465,7 +351,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
 }
 .rang-echeance .detail-terme {
   display: block;
-  font-size: 12px;
+  font-size: var(--pas-mention);
   color: var(--texte-secondaire);
 }
 .rang-echeance .montant-terme {
@@ -485,7 +371,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   padding-left: 12px;
   border-left: 1px solid var(--filet-leger);
 }
-.actions-terme > * { font-size: 12px; }
+.actions-terme > * { font-size: var(--pas-mention); }
 
 /* Le statut se lit au liseré avant de se lire à la puce. */
 .rang-echeance.terme-paye { border-left-color: var(--success); }
@@ -499,9 +385,23 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
 }
 .rang-echeance.terme-impaye .montant-terme { color: var(--destructive-soft-foreground); }
 
+/* Bail du propriétaire : attendu, reçu et reste sur la ligne du mois, dès que la carte est assez large. Douze mois
+   tiennent alors sur un écran, et le statut garde sa colonne au lieu de s'étirer. */
+.actions-terme:empty { display: none; }
+.rang-echeance > .montants-terme { grid-column: 1 / -1; }
+@container (min-width: 46rem) {
+  .rang-echeance.avec-montants { grid-template-columns: 10rem minmax(0, 1fr) 7rem 13rem; padding-block: 6px; }
+  .rang-echeance.avec-montants > .montants-terme { grid-column: auto; }
+  .rang-echeance.avec-montants > .puce { justify-self: start; }
+}
+
 @container (max-width: 33rem) {
   .rang-echeance { grid-template-columns: minmax(0, 1fr) auto; }
   .rang-echeance > :first-child { grid-row: span 2; }
+  /* Le statut face au mois, les trois montants sur une ligne : un mois payé tient en deux rangées. */
+  .rang-echeance.avec-montants > :first-child { grid-row: 1; }
+  .rang-echeance.avec-montants > .puce { grid-row: 1; }
+  .rang-echeance.avec-montants > .montants-terme { grid-row: 2; }
   .rang-echeance .puce { grid-column: 2; justify-self: end; }
   .actions-terme {
     grid-column: 1 / -1;
@@ -538,7 +438,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   padding: 14px 16px;
   border-left: 4px solid var(--libelle);
   border-bottom: 1px solid var(--filet);
-  transition: background 0.15s;
+  transition: background var(--duree);
 }
 .rang-alerte:last-child { border-bottom: none; }
 .rang-alerte:hover { background: var(--survol); }
@@ -558,7 +458,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
 .etiquette-alerte {
   display: inline-block;
   font-family: var(--font-libelles), system-ui, sans-serif;
-  font-size: 10.5px;
+  font-size: var(--pas-mention);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -579,7 +479,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
 /* La conséquence : ce qui arrive si personne ne fait rien. Colorée par le
    niveau, parce que c'est elle qui doit décider de l'ordre des gestes. */
 .consequence-alerte {
-  font-size: 13px;
+  font-size: var(--pas-mention);
   font-weight: 500;
   color: var(--texte-secondaire);
   margin-top: 3px;
@@ -602,7 +502,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
 
 /* Filtre en pastille (maquette .filtre) */
 .filtre {
-  font-size: 12px;
+  font-size: var(--pas-mention);
   padding: 5px 13px;
   border: 1px solid var(--filet);
   border-radius: 20px;
@@ -652,13 +552,13 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   gap: 6px;
   background: var(--or);
   color: var(--sur-or);
-  font-size: 13px;
+  font-size: var(--pas-mention);
   font-weight: 600;
   padding: 9px 16px;
   border-radius: 10px;
   border: 1px solid transparent;
   box-shadow: 0 1px 2px color-mix(in srgb, var(--marque) 30%, transparent);
-  transition: transform 0.17s ease, background 0.17s ease, box-shadow 0.17s ease;
+  transition: transform var(--duree) ease, background var(--duree) ease, box-shadow var(--duree) ease;
 }
 .btn-or:hover { transform: translateY(-1px); background: var(--marque-sombre); box-shadow: 0 6px 16px color-mix(in srgb, var(--marque) 28%, transparent); }
 /* Bouton secondaire : filet, fond blanc, texte marine */
@@ -668,12 +568,12 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   gap: 6px;
   background: var(--ivoire);
   color: var(--encre);
-  font-size: 14px;
+  font-size: var(--pas-appui);
   font-weight: 600;
   padding: 9px 16px;
   border-radius: 10px;
   border: 1px solid var(--filet);
-  transition: transform 0.17s ease, border-color 0.17s ease, background 0.17s ease;
+  transition: transform var(--duree) ease, border-color var(--duree) ease, background var(--duree) ease;
 }
 .btn-secondaire:hover { transform: translateY(-1px); border-color: var(--marque); background: var(--survol); }
 
@@ -693,12 +593,12 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   padding: 13px 16px;
   border-left: 3px solid transparent;
   border-bottom: 1px solid var(--filet);
-  transition: background 0.15s, border-color 0.15s;
+  transition: background var(--duree), border-color var(--duree);
 }
 .rang:last-child { border-bottom: none; }
 .rang:hover { background: var(--survol); border-left-color: var(--marque); }
-.rang b { font-size: 13.5px; font-weight: 500; }
-.rang small { font-size: 11.5px; color: var(--texte-secondaire); }
+.rang b { font-size: var(--pas-appui); font-weight: 500; }
+.rang small { font-size: var(--pas-mention); color: var(--texte-secondaire); }
 
 /* Avatar à initiales (maquette .avatar) */
 .avatar {
@@ -712,7 +612,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   background: var(--marque-clair);
   color: var(--marque-sombre);
   font-family: var(--font-libelles), system-ui, sans-serif;
-  font-size: 12px;
+  font-size: var(--pas-mention);
   font-weight: 600;
 }
 
@@ -741,7 +641,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
 .chevron-groupe {
   display: inline-flex;
   color: var(--libelle);
-  transition: transform 0.15s ease;
+  transition: transform var(--duree) ease;
 }
 .groupe-plan[open] > summary .chevron-groupe { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) {
@@ -759,7 +659,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   border-bottom: 1px solid var(--filet-leger);
   border-left: 3px solid transparent;
   position: relative;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background var(--duree), border-color var(--duree);
 }
 .rang-lot::before {
   content: "";
@@ -807,10 +707,10 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   padding: 10px 13px;
   border-radius: 10px;
   color: var(--texte-secondaire);
-  font-size: 13.5px;
+  font-size: var(--pas-appui);
   font-weight: 500;
   position: relative;
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--duree), color var(--duree);
 }
 .loc-menu a:hover { background: var(--survol); color: var(--encre); }
 .loc-menu a.actif {
@@ -825,7 +725,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
      attend » ; le rouge reste réservé au critique (24/09). */
   background: var(--marque);
   color: var(--sur-marque);
-  font-size: 10.5px;
+  font-size: var(--pas-mention);
   font-weight: 600;
   min-width: 18px;
   height: 18px;
@@ -863,7 +763,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   border-radius: 999px;
 }
 .menu-compte-nom {
-  font-size: 13px;
+  font-size: var(--pas-mention);
   color: var(--texte-secondaire);
   max-width: 15rem;
   overflow: hidden;
@@ -895,7 +795,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   padding: 8px 10px 9px;
   border-bottom: 1px solid var(--filet);
   margin-bottom: 4px;
-  font-size: 13px;
+  font-size: var(--pas-mention);
 }
 .menu-compte-volet a,
 .menu-compte-volet button {
@@ -903,9 +803,9 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   width: 100%;
   text-align: left;
   padding: 9px 10px;
-  font-size: 13.5px;
+  font-size: var(--pas-appui);
   color: var(--corps);
-  min-height: 40px;
+  min-height: var(--cible-tactile);
   border-radius: var(--radius-md);
 }
 .menu-compte-volet a:hover,
@@ -923,7 +823,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   width: max-content;
   max-width: min(20rem, calc(100vw - 2rem));
   padding: 9px 12px;
-  font-size: 13px;
+  font-size: var(--pas-mention);
   line-height: 1.4;
   text-align: left;
   white-space: normal;
@@ -944,7 +844,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: var(--pas-mention);
   font-weight: 700;
 }
 /* La pastille du gestionnaire (carte « Mon gestionnaire » de l'espace
@@ -965,12 +865,12 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   padding: 20px;
 }
 .loc-grille { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
-.loc-kpi .v { font-family: var(--font-titres), system-ui, sans-serif; font-variant-numeric: lining-nums tabular-nums; font-weight: 700; letter-spacing: -0.02em; font-size: 27px; color: var(--encre); margin-top: 6px; }
+.loc-kpi .v { font-family: var(--font-titres), system-ui, sans-serif; font-variant-numeric: lining-nums tabular-nums; font-weight: 700; letter-spacing: -0.02em; font-size: var(--pas-titre); color: var(--encre); margin-top: 6px; }
 .loc-tag {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: var(--pas-mention);
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 999px;
@@ -1011,13 +911,13 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   justify-content: center;
   font-family: var(--font-titres), system-ui, sans-serif; font-variant-numeric: lining-nums;
   font-weight: 800;
-  font-size: 30px;
+  font-size: var(--pas-titre);
 }
 .loc-citation {
   margin-left: auto;
   font-family: var(--font-titres), system-ui, sans-serif; font-variant-numeric: lining-nums;
   font-weight: 600;
-  font-size: 16px;
+  font-size: var(--pas-corps);
   color: var(--encre);
   max-width: 200px;
   text-align: right;
@@ -1031,7 +931,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
 .loc-pts i.a { background: transparent; border-color: var(--or); }
 .loc-pts i.r { background: var(--destructive-soft); border-color: var(--destructive); }
 /* Étapes du suivi (congé, incident) */
-.loc-etape { display: flex; gap: 11px; padding: 5px 0; font-size: 13.5px; }
+.loc-etape { display: flex; gap: 11px; padding: 5px 0; font-size: var(--pas-appui); }
 .loc-etape .pt { width: 9px; height: 9px; border-radius: 50%; background: var(--filet); margin-top: 6px; flex: none; }
 .loc-etape.f .pt { background: var(--or); }
 .loc-etape:not(.f) { color: var(--libelle); }
@@ -1066,7 +966,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   background: color-mix(in srgb, var(--encre) 4.5%, transparent);
   border-left: 3px solid color-mix(in srgb, var(--encre) 18%, transparent);
   padding: 8px 12px;
-  font-size: 12.5px;
+  font-size: var(--pas-mention);
   color: var(--texte-secondaire);
   line-height: 1.5;
 }
@@ -1077,7 +977,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   color: var(--sur-encre);
   border-radius: 8px;
   padding: 6px 9px;
-  font-size: 11.5px;
+  font-size: var(--pas-mention);
   line-height: 1.5;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--encre) 20%, transparent);
 }
@@ -1096,7 +996,7 @@ a.kpi:hover::after { transform: translateX(3px); color: var(--marque); }
   padding: 40px 20px;
   text-align: center;
   color: var(--texte-secondaire);
-  font-size: 13.5px;
+  font-size: var(--pas-appui);
 }
 
 /* En-tête de carte (maquette .entete-carte) : titre + mention/lien à droite */
@@ -1135,7 +1035,7 @@ p a {
 
 /* Lien discret bleu (maquette .lien-discret) */
 .lien-discret {
-  font-size: 12px;
+  font-size: var(--pas-mention);
   color: var(--bleu);
 }
 /* Un lien AU MILIEU d'une phrase (pages légales, case CGU — 24/09) : la
@@ -1181,21 +1081,27 @@ p a {
   padding: 11px 20px;
   border-radius: 12px;
   z-index: 60;
-  font-size: 13px;
+  font-size: var(--pas-mention);
   display: flex;
   gap: 9px;
   align-items: center;
-  /* Cycle de vie complet en CSS : entrée, plateau, sortie — le JS n'a plus
-     qu'à démonter à 6 s (Toasteur) */
-  animation: toast-vie 6s ease forwards;
+  animation: var(--animations-reduites, toast-arrive var(--duree) ease-out both);
   width: max-content;
   max-width: min(560px, calc(100vw - 32px));
   overflow-wrap: anywhere;
 }
-@keyframes toast-vie {
-  0% { opacity: 0; transform: translate(-50%, 10px); }
-  4%, 95% { opacity: 1; transform: translateX(-50%); }
-  100% { opacity: 0; transform: translate(-50%, 10px); }
+@keyframes toast-arrive {
+  from { opacity: 0; transform: translate(-50%, 4px); }
+  to { opacity: 1; transform: translateX(-50%); }
+}
+.toast-coche {
+  flex-shrink: 0;
+  color: var(--sauge-fond);
+  animation: var(--animations-reduites, confirmation-coche var(--duree) var(--courbe) both);
+}
+@keyframes confirmation-coche {
+  from { transform: scale(.75); }
+  to { transform: scale(1); }
 }
 
 /* ——— Fluidité de navigation (recette 24/08 : « rien ne se passe au clic ») ——— */
@@ -1215,8 +1121,8 @@ p a {
   border-radius: 50%;
   vertical-align: middle;
 }
-.indic-rond.attente {
-  animation: indic-tourne 0.7s linear 0.15s infinite;
+.indic-rond.attente, .icone-chargement {
+  animation: var(--animations-reduites, indic-tourne var(--duree-lente) ease-out both);
 }
 @keyframes indic-tourne {
   from { opacity: 1; transform: rotate(0deg); }
@@ -1230,7 +1136,7 @@ p a {
   background: linear-gradient(90deg, var(--filet-leger) 0%, var(--survol) 40%, var(--filet-leger) 80%);
   background-size: 200% 100%;
   border-radius: 8px;
-  animation: squelette-vague 1.3s ease-in-out infinite;
+  animation: var(--animations-reduites, squelette-vague var(--duree-lente) ease-out both);
 }
 @keyframes squelette-vague {
   from { background-position: 120% 0; }
@@ -1244,7 +1150,7 @@ p a {
   border: 2px solid var(--filet);
   border-top-color: var(--marque);
   border-radius: 50%;
-  animation: rond-tourne 0.7s linear infinite;
+  animation: var(--animations-reduites, rond-tourne var(--duree-lente) ease-out both);
 }
 @keyframes rond-tourne {
   to { transform: rotate(360deg); }
@@ -1264,7 +1170,7 @@ p a {
   border-left: 3px solid var(--destructive);
   padding: 10px 12px;
   margin-bottom: 14px;
-  font-size: 13px;
+  font-size: var(--pas-mention);
   color: var(--destructive-soft-foreground);
 }
 
@@ -1312,16 +1218,16 @@ p a {
   gap: 16px;
   padding: 9px 0;
   border-bottom: 1px solid var(--filet);
-  font-size: 13px;
+  font-size: var(--pas-mention);
 }
 .ligne-info > span:first-child { color: var(--texte-secondaire); }
   .ligne-info > span:last-child { white-space: nowrap; flex: none; }
   /* Les précisions sous une rangée (« 8 lots × 2,00 € ») : 11,5 px comme
      `.rang small`, pas les 83 % par défaut de <small> (24/09). */
-  .ligne-info small { display: block; font-size: 11.5px; color: var(--texte-secondaire); }
+  .ligne-info small { display: block; font-size: var(--pas-mention); color: var(--texte-secondaire); }
   /* Sous-section d'un formulaire dans une carte : un filet dessus, un
      sur-titre en légende, pas de cadre emboîté (Profil, 24/09). */
-  .sous-section { border-top: 1px solid var(--filet); padding-top: 16px; }
+  .sous-section { border-top: 1px solid var(--filet); padding-top: 16px; scroll-margin-top: 80px; }
 
 /* Grille deux colonnes 1.4fr / 1fr (maquette .deux-col) */
 .deux-col {
@@ -1369,7 +1275,7 @@ p a {
   input:not([type="checkbox"]):not([type="radio"]),
   select,
   textarea {
-    font-size: 16px !important;
+    font-size: var(--pas-corps);
   }
 }
 
@@ -1433,7 +1339,7 @@ p a {
   }
   .loc-menu .lib {
     display: block;
-    font-size: 10px;
+    font-size: var(--pas-mention);
     letter-spacing: 0.01em;
   }
   .loc-menu { scrollbar-width: thin; }
@@ -1453,8 +1359,8 @@ p a {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 40px;
-    font-size: 13px;
+    min-height: var(--cible-tactile);
+    font-size: var(--pas-mention);
     color: var(--bleu);
   }
 }
@@ -1469,23 +1375,20 @@ p a {
   .tete-liste { position: static; }
 }
 
-/* Badges de statut : jamais sous la métrique commune des libellés (11 px). */
+/* Badges de statut : taille commune des mentions. */
 @media (max-width: 640px) {
-  .badge-statut { font-size: 0.6875rem; }
+  .badge-statut { font-size: var(--pas-mention); }
 }
 
 /* Bande tablette 641-860 px : le rail vertical passait en icônes seules —
-   on l'élargit un peu et on garde les libellés sous les icônes. 10,5 px, comme
-   la barre basse du téléphone et le rail du propriétaire (audit du 13/10,
-   DES-A-05) : 9,5 px passait sous la métrique commune des libellés. La
-   largeur de 76 px est celle qu'impose `prestige.css` ; « Mon gestionnaire »
-   et « Les règles à connaître » y tiennent, sur deux lignes au besoin. */
+   les libellés restent sous les icônes. « Mon gestionnaire » et
+   « Les règles à connaître » passent sur plusieurs lignes dans le rail. */
 @media (min-width: 641px) and (max-width: 860px) {
   .loc-app { grid-template-columns: 76px minmax(0, 1fr); }
   .loc-menu a { flex-direction: column; gap: 3px; padding: 9px 2px; }
   .loc-menu .lib {
     display: block;
-    font-size: 10.5px;
+    font-size: var(--pas-mention);
     line-height: 1.15;
     letter-spacing: 0.01em;
     text-align: center;
@@ -1494,11 +1397,10 @@ p a {
   /* Le nom de l'espace (« Parc de Claire Moreau ») ne tient pas dans la
      cellule de 48 px et s'y lisait « Par… » (DES-A-14) : les initiales, avec
      le nom entier en infobulle. Même rendu que le rail du propriétaire. */
-  /* !important : le span porte la classe utilitaire `text-base` (couche utilities, plus forte que cette couche components) —
-     sans lui la tuile affichait « PDP… » au lieu des initiales (audit du 14/10, VUI-02). */
-  .loc-logo [data-initiales] { font-size: 0 !important; }
-  .loc-logo [data-initiales]::before { content: attr(data-initiales); font-size: 1rem; }
+  .loc-logo [data-initiales] { font-size: 0; }
+  .loc-logo [data-initiales]::before { content: attr(data-initiales); font-size: var(--pas-sous-titre); }
 }
+.marque-organisation-nom { font-family: var(--font-interface), sans-serif; font-size: var(--pas-corps); }
 
 /* Demandes transverses des correcteurs de zone (10/09) : les LIENS stylés en
    bouton (buttonVariants pose la classe littérale group/button, la vitrine
@@ -1523,36 +1425,6 @@ p a {
 /* primitives que chaque écran refaisait à sa façon (tableau, état      */
 /* vide, section). Marque blanche (module 17) : aucune couleur en dur.  */
 /* ==================================================================== */
-
-:root {
-  /* --- Échelle typographique -------------------------------------- */
-  /* Sept degrés, un seul par intention. Les tailles existantes de la
-     maquette sont conservées à l'identique (29 px pour le chiffre clé,
-     11 px pour l'eyebrow) : l'échelle les NOMME au lieu de les répéter
-     en dur d'un écran à l'autre. */
-  --pas-affiche: 2.75rem;   /* 44 px — héros de la vitrine, une fois par page */
-  --pas-titre: 1.8125rem;   /* 29 px — titre de page, chiffre clé */
-  --pas-section: 1.25rem;   /* 20 px — titre de section */
-  --pas-sous-titre: 1rem;   /* 16 px — titre de carte */
-  --pas-corps: 0.875rem;    /* 14 px — corps de texte de l'application */
-  --pas-appui: 0.8125rem;   /* 13 px — mention secondaire */
-  --pas-mention: 0.6875rem; /* 11 px — sur-titre, mention discrète */
-
-  /* --- Rythme vertical --------------------------------------------- */
-  /* Une seule suite, multiples de 4. Les écrans piochent dedans au lieu
-     d'inventer un py-11 isolé. */
-  --rythme-1: 0.25rem;  /* 4 px  — dans un rang */
-  --rythme-2: 0.5rem;   /* 8 px  — entre libellé et valeur */
-  --rythme-3: 0.875rem; /* 14 px — dans une carte (padding maquette) */
-  --rythme-4: 1.5rem;   /* 24 px — entre cartes */
-  --rythme-5: 2.5rem;   /* 40 px — entre sections d'un écran */
-  --rythme-6: 4.5rem;   /* 72 px — entre sections de la vitrine */
-
-  /* --- Surfaces ----------------------------------------------------- */
-  /* Deux élévations : la carte posée, la fenêtre qui flotte. */
-  --ombre-portee: 0 1px 2px color-mix(in srgb, var(--encre) 4%, transparent), 0 4px 16px color-mix(in srgb, var(--encre) 6%, transparent);
-  --ombre-flottante: 0 12px 40px color-mix(in srgb, var(--encre) 14%, transparent);
-}
 
 /* --- Focus : une seule façon d'être visible au clavier -------------- */
 /* Un anneau de marque décollé de l'élément, identique partout. Il ne
@@ -1633,7 +1505,7 @@ p a {
 .vide-guide .titre {
   font-family: var(--font-titres), system-ui, sans-serif; font-variant-numeric: lining-nums;
   font-weight: 600;
-  font-size: var(--pas-sous-titre);
+  font-size: var(--pas-corps);
   color: var(--encre);
   margin-bottom: var(--rythme-2);
 }
@@ -1667,7 +1539,7 @@ p a {
 }
 .loc-carte { padding: 24px; border-radius: 16px; }
 .loc-hero { padding: 28px; }
-.loc-kpi .v { font-size: 34px; }
+.loc-kpi .v { font-size: var(--pas-titre); }
 .artisan-bandeau { border-bottom: 1px solid var(--filet); }
 .artisan-carte {
   background: var(--carte);
@@ -1676,7 +1548,7 @@ p a {
   padding: 24px;
   box-shadow: 0 3px 14px color-mix(in srgb, var(--encre) 7%, transparent);
 }
-.artisan-carte h2 { font-family: var(--font-titres), system-ui, sans-serif; font-size: 20px; }
+.artisan-carte h2 { font-family: var(--font-titres), system-ui, sans-serif; font-size: var(--pas-section); }
 .artisan-navigation { box-shadow: 0 -4px 20px color-mix(in srgb, var(--encre) 8%, transparent); }
 /* Même défaut et même remède que pour la barre basse de l'espace agence
    (DES-B-02) : la barre d'onglets de l'artisan (64 px + zone de sécurité) est
@@ -1691,8 +1563,8 @@ p a {
   border-radius: 20px;
   padding: 28px;
 }
-.portail-hero h1 { color: var(--sur-marque); font-size: 36px; line-height: 1.12; margin-top: 8px; letter-spacing: -0.02em; }
-.portail-surtitre { color: color-mix(in srgb, var(--sur-marque) 80%, transparent); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.portail-hero h1 { color: var(--sur-marque); font-size: var(--pas-affiche); line-height: 1.12; margin-top: 8px; letter-spacing: -0.02em; }
+.portail-surtitre { color: color-mix(in srgb, var(--sur-marque) 80%, transparent); font-size: var(--pas-mention); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 /* Panneau de marque des portes d'entrée (connexion, inscription…) */
 .panneau-marque { background: linear-gradient(160deg, var(--marque) 0%, var(--marque-sombre) 55%, var(--encre) 100%); }
 .portail-introduction { max-width: 52ch; margin-top: 12px; line-height: 1.6; }
@@ -1700,54 +1572,54 @@ p a {
   .loc-corps { padding-top: 20px; }
   .loc-carte, .artisan-carte { padding: 18px; }
   .loc-hero, .portail-hero { padding: 22px; }
-  .portail-hero h1 { font-size: 32px; }
+  .portail-hero h1 { font-size: var(--pas-titre); }
 }
 }
 
 @layer components {
 .information-depliable > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; cursor: pointer; list-style: none; font-weight: 500; color: var(--encre); }
 .information-depliable > summary::-webkit-details-marker { display: none; }
-.information-chevron { font-size: 22px; transition: transform .15s ease; }
+.information-chevron { font-size: var(--pas-section); transition: transform var(--duree) ease; }
 .information-depliable[open] .information-chevron { transform: rotate(180deg); }
 }
 @media (prefers-reduced-motion: reduce) { .information-chevron { transition: none; } }
 
 /* Recherche transversale : les mêmes couleurs, un accès discret et constant. */
-.recherche-ouvrir { margin-right:auto; min-width:0; display:flex; align-items:center; gap:10px; min-height:42px; padding:8px 12px; border:1px solid var(--filet); border-radius:10px; background:var(--ivoire); color:var(--encre); font-size:13px; text-align:left; }
+.recherche-ouvrir { margin-right:auto; min-width:0; display:flex; align-items:center; gap:10px; min-height:42px; padding:8px 12px; border:1px solid var(--filet); border-radius:10px; background:var(--ivoire); color:var(--encre); font-size:var(--pas-mention); text-align:left; }
 .recherche-ouvrir:hover { border-color:var(--or); }
-.recherche-ouvrir kbd { margin-left:12px; font-size:10px; white-space:nowrap; }
+.recherche-ouvrir kbd { margin-left:12px; font-size:var(--pas-mention); white-space:nowrap; }
 .recherche-dialog { padding:0; border:1px solid var(--filet); width:min(640px,calc(100vw - 24px)); max-width:none; max-height:calc(100dvh - 32px); margin:8vh auto auto; color:var(--encre); background:var(--ivoire); box-shadow:0 24px 90px color-mix(in srgb,var(--encre) 20%,transparent); border-radius:12px; overflow:hidden; }
 .recherche-dialog::backdrop { background:color-mix(in srgb,var(--encre) 50%,transparent); backdrop-filter:blur(3px); }
 /* La page derrière la recherche ne défile plus (audit #264, TRV-02) : même verrou que les fenêtres de la charte. */
 body:has(.recherche-dialog[open]) { overflow:hidden; }
 .recherche-corps { display:flex; flex-direction:column; max-height:calc(84dvh - 32px); }
 .recherche-entete { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:22px 24px; background:var(--ivoire); color:var(--encre); border-bottom:1px solid var(--filet); }
-.recherche-entete h2 { color:inherit; font-size:27px; }
+.recherche-entete h2 { color:inherit; font-size:var(--pas-titre); }
 .recherche-entete .eyebrow { color:var(--marque-sombre); }
 .recherche-fermer { min-width:44px; min-height:44px; display:grid; place-items:center; border-radius:6px; }
 .recherche-fermer:hover { background:var(--survol); }
 .recherche-champ { display:flex; align-items:center; gap:12px; padding:12px 20px; border-bottom:1px solid var(--filet); background:var(--carte); }
-.recherche-champ input { min-width:0; width:100%; min-height:44px; font-size:16px; outline:none; }
+.recherche-champ input { min-width:0; width:100%; min-height:44px; font-size:var(--pas-corps); outline:none; }
 .recherche-champ:focus-within { box-shadow:inset 0 -2px var(--or); }
 .recherche-resultats { padding:18px 20px; overflow:auto; min-height:0; }
 .recherche-resultat { display:flex; align-items:center; gap:14px; padding:12px; border-radius:8px; min-height:64px; }
 .recherche-resultat:hover,.recherche-resultat:focus-visible { background:var(--ardoise); outline:2px solid var(--or); outline-offset:-2px; }
 .recherche-icone { display:grid; place-items:center; width:42px; height:42px; flex:none; border:1px solid var(--filet); border-radius:9px; background:var(--carte); }
 .recherche-raccourcis { margin-top:14px; display:grid; gap:5px; }
-.recherche-pied { border-top:1px solid var(--filet); padding:12px 20px; font-size:11px; color:var(--texte-secondaire); }
-@media (max-width:600px) { .recherche-ouvrir { gap:7px; padding:8px; } .recherche-entete { padding:14px 16px; } .recherche-entete h2 { font-size:24px; } .recherche-resultats { padding:14px 12px; } .recherche-pied { display:none; } }
+.recherche-pied { border-top:1px solid var(--filet); padding:12px 20px; font-size:var(--pas-mention); color:var(--texte-secondaire); }
+@media (max-width:600px) { .recherche-ouvrir { gap:7px; padding:8px; } .recherche-entete { padding:14px 16px; } .recherche-entete h2 { font-size:var(--pas-section); } .recherche-resultats { padding:14px 12px; } .recherche-pied { display:none; } }
 
 /* Le dossier suit trois temps : préparer, gérer, terminer. */
 .dossier-nav { display:flex; flex-wrap:wrap; gap:8px; }
-.dossier-nav a { padding:10px 13px; min-height:44px; border:1px solid var(--filet); border-radius:10px; background:var(--carte); color:var(--encre); font-size:12px; }
+.dossier-nav a { padding:10px 13px; min-height:44px; border:1px solid var(--filet); border-radius:10px; background:var(--carte); color:var(--encre); font-size:var(--pas-mention); }
 .dossier-nav a:hover,.dossier-nav a:focus-visible { background:var(--ardoise); border-color:var(--or); }
 .dossier-rubrique { border:1px solid var(--filet); border-radius:14px; background:var(--carte); scroll-margin-top:90px; }
 .dossier-rubrique > summary { display:flex; align-items:center; justify-content:space-between; gap:15px; list-style:none; padding:18px 20px; cursor:pointer; border-radius:10px; min-height:72px; }
 .dossier-rubrique > summary::-webkit-details-marker { display:none; }
 .dossier-rubrique > summary:hover { background:var(--survol); }
 .dossier-rubrique > summary:focus-visible { outline:2px solid var(--or); outline-offset:2px; }
-.dossier-rubrique-titre { display:block; font-family:var(--font-titres), system-ui, sans-serif; font-weight:600; letter-spacing:-0.01em; color:var(--encre); font-size:20px; line-height:1.2; }
-.dossier-rubrique-resume { display:block; margin-top:5px; color:var(--texte-secondaire); font-size:12px; }
+.dossier-rubrique-titre { display:block; font-family:var(--font-titres), system-ui, sans-serif; font-weight:600; letter-spacing:-0.01em; color:var(--encre); font-size:var(--pas-section); line-height:1.2; }
+.dossier-rubrique-resume { display:block; margin-top:5px; color:var(--texte-secondaire); font-size:var(--pas-mention); }
 .dossier-rubrique[open] > summary { border-bottom:1px solid var(--filet); border-radius:10px 10px 0 0; background:var(--survol); }
 .dossier-rubrique[open] .dossier-chevron { transform:rotate(180deg); }
 .dossier-rubrique-contenu { padding:16px; }
@@ -1758,14 +1630,14 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
 /* Les chevrons de mois ne sont pas des onglets : pas de pilule blanche. */
 .agenda-nav-mois a { display:inline-flex; align-items:center; justify-content:center; min-width:44px; background:transparent; }
 .agenda-periode { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
-.agenda-periode h2 { font-size:22px; margin:4px 0; }
+.agenda-periode h2 { font-size:var(--pas-section); margin:4px 0; }
 .agenda-rendezvous { display:flex; gap:24px; padding:22px; border:1px solid var(--filet); border-left:3px solid var(--or); border-radius:14px; background:var(--carte); }
 /* La carte est un lien entier (24/09) : un retour au survol et au clavier. */
 .agenda-rendezvous { transition: background var(--duree-rapide) ease, border-color var(--duree-rapide) ease; }
 .agenda-rendezvous:hover { background: var(--survol); }
 .agenda-rendezvous:focus-visible { outline: 2px solid var(--marque); outline-offset: 2px; }
-.agenda-rendezvous h2, .agenda-rendezvous h3 { font-size:18px; overflow-wrap:anywhere; }
-.agenda-horaire { flex:0 0 190px; display:flex; align-items:flex-start; gap:8px; font-size:13px; color:var(--encre); }
+.agenda-rendezvous h2, .agenda-rendezvous h3 { font-size:var(--pas-sous-titre); overflow-wrap:anywhere; }
+.agenda-horaire { flex:0 0 190px; display:flex; align-items:flex-start; gap:8px; font-size:var(--pas-mention); color:var(--encre); }
 .agenda-horaire svg { flex-shrink:0; margin-top:2px; }
 /* .agenda-vide retiré (lot C du visuel, 17/12) : l'agenda prend l'état vide commun, .vide-guide. */
 @media (max-width:700px) { .agenda-rendezvous { flex-direction:column; gap:14px; padding:18px; } .agenda-horaire { flex-basis:auto; } }
@@ -1773,7 +1645,7 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
    chiffre dit combien de rendez-vous commencent ce jour-là ; la case ouverte
    est en bleu plein, aujourd'hui porte un filet bleu. */
 .agenda-calendrier { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; }
-.agenda-nom-jour { padding:4px 0 6px; text-align:center; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--libelle); }
+.agenda-nom-jour { padding:4px 0 6px; text-align:center; font-size:var(--pas-mention); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--libelle); }
 .agenda-jour {
   position:relative; display:flex; flex-direction:column; justify-content:space-between; min-height:64px; padding:8px 10px;
   border:1px solid var(--filet); border-radius:12px; background:var(--carte); color:var(--corps);
@@ -1785,10 +1657,10 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
 .agenda-jour.occupe { background:var(--marque-clair); }
 .agenda-jour.actif, .agenda-jour.actif:hover { background:var(--marque); border-color:var(--marque); color:var(--sur-marque); box-shadow:0 6px 16px color-mix(in srgb, var(--marque) 30%, transparent); }
 .agenda-jour.actif .agenda-jour-numero { color:var(--sur-marque); }
-.agenda-jour-numero { font-family:var(--font-titres), system-ui, sans-serif; font-variant-numeric:tabular-nums; font-size:15px; font-weight:600; }
+.agenda-jour-numero { font-family:var(--font-titres), system-ui, sans-serif; font-variant-numeric:tabular-nums; font-size:var(--pas-corps); font-weight:600; }
 .agenda-jour-compte {
   align-self:flex-end; min-width:22px; height:22px; padding:0 6px; border-radius:11px; display:inline-flex; align-items:center; justify-content:center;
-  font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; background:var(--marque); color:var(--sur-marque);
+  font-size:var(--pas-mention); font-weight:700; font-variant-numeric:tabular-nums; background:var(--marque); color:var(--sur-marque);
 }
 .agenda-jour.actif .agenda-jour-compte { background:var(--sur-marque); color:var(--marque); }
 /* Audit du 10/12 (ADM-04) : le repère des échéances (agenda-proprietaire.module.css) dans la case pleine du jour ouvert. */
@@ -1796,8 +1668,8 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
 @media (max-width:640px) {
   .agenda-calendrier { gap:4px; }
   .agenda-jour { min-height:48px; padding:5px 6px; border-radius:9px; }
-  .agenda-jour-numero { font-size:13px; }
-  .agenda-jour-compte { min-width:18px; height:18px; font-size:11px; padding:0 4px; }
+  .agenda-jour-numero { font-size:var(--pas-mention); }
+  .agenda-jour-compte { min-width:18px; height:18px; font-size:var(--pas-mention); padding:0 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .agenda-jour { transition:none; } }
 
@@ -1815,7 +1687,7 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
 .portail-ecrans > main,
 .loc-corps > *,
 .artisan-corps > * {
-  animation: apparition 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: var(--animations-reduites, apparition var(--duree-lente) cubic-bezier(0.2, 0.7, 0.2, 1) both);
 }
 @media (prefers-reduced-motion: reduce) {
   .portail-ecrans > main, .loc-corps > *, .artisan-corps > * { animation: none; }
@@ -1843,7 +1715,7 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
   border: 1px solid var(--filet);
   border-radius: 16px;
   padding: 24px;
-  transition: transform 0.17s ease, box-shadow 0.17s ease, border-color 0.17s ease;
+  transition: transform var(--duree) ease, box-shadow var(--duree) ease, border-color var(--duree) ease;
 }
 .vitrine-carte:hover { transform: translateY(-2px); box-shadow: var(--ombre-portee); border-color: var(--or-filet); }
 .vitrine-carte-mise-en-avant { border-color: var(--marque); box-shadow: 0 0 0 3px var(--marque-clair); }
@@ -1884,13 +1756,13 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: var(--cible-tactile);
   padding: 7px 10px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: var(--pas-mention);
   font-weight: 500;
   color: var(--texte-secondaire);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--duree) ease, color var(--duree) ease;
 }
 .lien-bandeau:hover,
 .lien-bandeau:focus-visible { background: var(--survol); color: var(--encre); }
@@ -1916,7 +1788,7 @@ body:has(.recherche-dialog[open]) { overflow:hidden; }
   background: var(--carte);
   border: 1px solid var(--filet);
   border-radius: 14px;
-  transition: transform 0.17s ease, box-shadow 0.17s ease, border-color 0.17s ease;
+  transition: transform var(--duree) ease, box-shadow var(--duree) ease, border-color var(--duree) ease;
 }
 a:hover > .carte-espace,
 a:focus-visible > .carte-espace {
@@ -1924,7 +1796,8 @@ a:focus-visible > .carte-espace {
   box-shadow: var(--ombre-portee);
   border-color: var(--marque);
 }
-.carte-espace.indisponible { opacity: 0.6; }
+/* Sans transparence : à 60 %, le nom et l'explication passaient sous 4,5:1. */
+.carte-espace.indisponible { background: var(--palette-panneau); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   a:hover > .carte-espace, a:focus-visible > .carte-espace { transform: none; }
 }
@@ -1954,28 +1827,6 @@ a:focus-visible > .carte-espace {
    dérivé posé sur :root — un jeton dérivé se calcule sur :root, et ne
    suivrait pas une agence qui redéfinit --marque sur son espace.
    ═══════════════════════════════════════════════════════════════════════════ */
-
-:root {
-  /* Jetons sémantiques de la coquille — tous mappés sur la charte. */
-  --surface: var(--carte);
-  --surface-2: var(--creme);
-  --trait: var(--filet);
-  --trait-doux: var(--filet-leger);
-  --texte: var(--corps);
-  --texte-2: var(--texte-secondaire);
-  --texte-3: var(--libelle);
-  /* Le bleu de marque s'écrit `--marque` / `--marque-clair` / `--marque-sombre`
-     directement : un alias `--accent` écrasait le jeton shadcn du même nom
-     (fond pâle + texte encre, `bg-accent`) — relevé par la sonde a11y le 19/09. */
-
-  /* La seconde couleur : le turquoise dit « information » (v4.3, 19/09). */
-  --turquoise: #0d9488;
-  --turquoise-doux: #d7f3ee;
-  --turquoise-texte: #0b6b62;
-
-  --largeur-late: 232px;
-  --hauteur-haut: 56px;
-}
 
 /* ——— La grille de l'espace ——— */
 .coquille {
@@ -2022,7 +1873,7 @@ a:focus-visible > .carte-espace {
   padding: 0 10px;
   border-radius: 8px;
   color: var(--texte-2);
-  font-size: 13.5px;
+  font-size: var(--pas-appui);
   font-weight: 500;
   line-height: 1;
   transition: background var(--duree-rapide) ease, color var(--duree-rapide) ease;
@@ -2070,7 +1921,7 @@ a:focus-visible > .carte-espace {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10.5px;
+  font-size: var(--pas-mention);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--marque);
@@ -2083,11 +1934,10 @@ a:focus-visible > .carte-espace {
    Un titre de section dans le même esprit que ceux de la console, puis ses
    entrées toujours visibles — plus d'accordéon. */
 .coquille-groupe { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--trait-doux); }
-.coquille-separateur-entete { flex: none; height: 1px; margin: 0 14px; background: color-mix(in srgb, var(--encre) 22%, transparent); }
 .coquille-groupe[data-sans-filet] { display: contents; }
 .coquille-groupe[data-sans-filet] > p { display: none; }
 .coquille-groupe[data-sans-filet] > div { display: contents; }
-.coquille-groupe > p { display: none; align-items: center; padding: 4px 12px 6px; font-family: var(--font-interface), system-ui, sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texte-secondaire); }
+.coquille-groupe > p { display: none; align-items: center; padding: 4px 12px 6px; font-family: var(--font-interface), system-ui, sans-serif; font-size: var(--pas-mention); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texte-secondaire); }
 @media (min-width: 1024px) { .coquille-groupe > p { display: flex; } }
 .coquille-groupe > div { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
 
@@ -2102,7 +1952,7 @@ a:focus-visible > .carte-espace {
   padding: 8px 10px;
   border-radius: 8px;
   background: var(--surface-2);
-  font-size: 12px;
+  font-size: var(--pas-mention);
   color: var(--texte-2);
   transition: background var(--duree-rapide) ease;
 }
@@ -2127,7 +1977,7 @@ a:focus-visible > .carte-espace {
   min-height: 34px;
   padding: 6px 10px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: var(--pas-mention);
   color: var(--texte-2);
   max-width: 22rem;
   box-shadow: none;
@@ -2136,21 +1986,21 @@ a:focus-visible > .carte-espace {
 /* Zoom fort ou téléphone couché (audit #264, TRV-08) : à 400 %, l'en-tête collant et la barre basse prenaient
    54 à 61 % de la hauteur visible. Sous 500 px de haut, l'en-tête défile avec la page ; la barre basse reste. */
 @media (max-height: 500px) { .coquille-haut { position: relative; } }
-.coquille-haut .lien-bandeau { min-height: 34px; padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+.coquille-haut .lien-bandeau { min-height: 34px; padding: 6px 10px; border-radius: 8px; font-size: var(--pas-mention); }
   /* Sur écran tactile ou téléphone, « Rechercher », « Alertes » et « Aide »
      de la barre haute reçoivent la cible de 44 px (24/09). */
   @media (pointer: coarse), (max-width: 640px) {
     .coquille-haut .recherche-ouvrir,
     .coquille-haut .lien-bandeau { min-height: var(--cible-tactile); }
   }
-.coquille-haut .loc-avat { width: 30px; height: 30px; font-size: 11px; }
+.coquille-haut .loc-avat { width: 30px; height: 30px; font-size: var(--pas-mention); }
 .coquille-marque-mobile { display: none; }
 
 /* ——— Le corps ——— */
 .coquille-corps { min-width: 0; position: relative; isolation: isolate; }
 .coquille-corps > main {
   position: relative;
-  animation: apparition var(--duree) var(--courbe) both;
+  animation: var(--animations-reduites, apparition var(--duree) var(--courbe) both);
 }
 /* Dans la coquille, un titre de page est un titre, pas une carte : un filet
    dessous, rien d'autre. */
@@ -2170,7 +2020,7 @@ a:focus-visible > .carte-espace {
   inset: 0;
   z-index: 50;
   background: color-mix(in srgb, var(--encre) 35%, transparent);
-  animation: apparition-voile var(--duree-rapide) ease both;
+  animation: var(--animations-reduites, apparition-voile var(--duree-rapide) ease both);
 }
 .tiroir {
   position: absolute;
@@ -2182,7 +2032,7 @@ a:focus-visible > .carte-espace {
   border-radius: 16px 16px 0 0;
   box-shadow: var(--ombre-flottante);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  animation: tiroir-monte var(--duree) var(--courbe) both;
+  animation: var(--animations-reduites, tiroir-monte var(--duree) var(--courbe) both);
 }
 .tiroir-tete {
   display: flex;
@@ -2192,10 +2042,10 @@ a:focus-visible > .carte-espace {
   padding: 12px 12px 8px 18px;
   border-bottom: 1px solid var(--trait-doux);
 }
-.tiroir-tete h2 { font-size: 15px; font-weight: 600; color: var(--texte); }
+.tiroir-tete h2 { font-size: var(--pas-corps); font-weight: 600; color: var(--texte); }
 .tiroir-corps { overflow-y: auto; padding: 8px 10px 12px; }
 .tiroir-corps .coquille-menu { padding: 0; }
-.tiroir-corps .coquille-menu a { min-height: var(--cible-tactile); font-size: 15px; }
+.tiroir-corps .coquille-menu a { min-height: var(--cible-tactile); font-size: var(--pas-corps); }
 @keyframes apparition-voile { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tiroir-monte { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 
@@ -2227,18 +2077,18 @@ a:focus-visible > .carte-espace {
        que si la césure est impossible. */
     hyphens: auto;
     overflow-wrap: break-word;
-    font-size: 10.5px;
+    font-size: var(--pas-mention);
     line-height: 1.15;
     letter-spacing: 0.01em;
     text-align: center;
   }
-  .coquille-late .coquille-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; font-size: 10px; }
+  .coquille-late .coquille-badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; font-size: var(--pas-mention); }
   .coquille-late .coquille-groupe > div { display: flex; }
   /* Le nom d'organisation ne tient pas dans la cellule du rail (« Par… ») :
      on y met ses initiales (`data-initiales`, posé par MarqueOrganisation) ;
      le nom entier reste en infobulle (`title`). */
   .coquille-late .coquille-marque [data-initiales] { font-size: 0; }
-  .coquille-late .coquille-marque [data-initiales]::before { content: attr(data-initiales); font-size: 1rem; }
+  .coquille-late .coquille-marque [data-initiales]::before { content: attr(data-initiales); font-size: var(--pas-sous-titre); }
 }
 
 /* Téléphone : plus de colonne. Une barre basse de quatre entrées + « Menu »,
@@ -2277,7 +2127,7 @@ a:focus-visible > .carte-espace {
     justify-content: center;
     gap: 3px;
     min-height: 56px;
-    font-size: 10.5px;
+    font-size: var(--pas-mention);
     font-weight: 500;
     /* « Tableau de bord » (15/12) passe sur deux lignes sous son icône : centrées et serrées. */
     line-height: 1.15;
@@ -2358,7 +2208,7 @@ a:focus-visible > .carte-espace {
 /* L'accueil humain : une phrase, pas un tableau. */
 .accueil-phrase {
   margin-top: 6px;
-  font-size: 15px;
+  font-size: var(--pas-corps);
   color: var(--texte-2);
 }
 .accueil-phrase.ok { color: var(--success-soft-foreground); }
@@ -2374,11 +2224,11 @@ a:focus-visible > .carte-espace {
   border-radius: 50%;
   background: var(--success-soft);
   color: var(--success-soft-foreground);
-  font-size: 11px;
+  font-size: var(--pas-mention);
   font-weight: 700;
   vertical-align: -3px;
 }
-.accueil-bandeau .accueil-phrase { color: color-mix(in srgb, var(--sur-marque) 92%, var(--marque)); font-size: 15.5px; }
+.accueil-bandeau .accueil-phrase { color: color-mix(in srgb, var(--sur-marque) 92%, var(--marque)); font-size: var(--pas-corps); }
 .accueil-bandeau .accueil-phrase b { color: var(--sur-marque); font-weight: 700; }
 .accueil-bandeau .accueil-phrase.ok { color: var(--sur-marque); }
 .accueil-bandeau .accueil-phrase.ok::before { background: var(--sur-marque); color: var(--success); }
@@ -2433,7 +2283,7 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
 /* Le point de statut reste devant le PREMIER mot quand le libellé se plie sur
    deux ou trois lignes (tuile de 170 px sur téléphone) : aligné en haut, pas
    au milieu du bloc (tour du 24/09). */
-.tuile .lib { display: flex; align-items: flex-start; gap: 6px; padding-right: 38px; font-size: 12.5px; line-height: 1.3; color: var(--texte-2); }
+.tuile .lib { display: flex; align-items: flex-start; gap: 6px; padding-right: 38px; font-size: var(--pas-mention); line-height: 1.3; color: var(--texte-2); }
 .tuile .lib::before {
   content: "";
   width: 7px;
@@ -2454,7 +2304,7 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
   margin-top: 6px;
   font-family: var(--font-titres), system-ui, sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
-  font-size: clamp(22px, 15cqi, 28px);
+  font-size: clamp(var(--pas-section), 15cqi, var(--pas-titre));
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -2465,7 +2315,7 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
 .tuile.ok .val { color: var(--success-soft-foreground); }
 .tuile.attention .val { color: var(--warning-soft-foreground); }
 .tuile.probleme .val { color: var(--destructive-soft-foreground); }
-.tuile .sous { display: block; margin-top: 4px; font-size: 12px; color: var(--texte-2); }
+.tuile .sous { display: block; margin-top: 4px; font-size: var(--pas-mention); color: var(--texte-2); }
 
 .tuile .ico {
   position: absolute;
@@ -2522,9 +2372,9 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
   color: var(--sur-marque);
   font-family: var(--font-titres), system-ui, sans-serif;
   font-weight: 800;
-  font-size: 13px;
+  font-size: var(--pas-mention);
 }
-.assistant-tete p { margin: 0; font-size: 14px; color: var(--texte); }
+.assistant-tete p { margin: 0; font-size: var(--pas-appui); color: var(--texte); }
 .assistant-tete p b { font-weight: 600; color: var(--encre); }
 .assistant-tete .lien-discret { margin-left: auto; white-space: nowrap; align-self: center; }
 .assistant .colonne-liste { border: 0; border-radius: 0; }
@@ -2547,7 +2397,7 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
   padding: 12px 16px;
   border-bottom: 1px solid var(--trait-doux);
   background: color-mix(in srgb, var(--turquoise-doux) 55%, var(--surface));
-  font-size: 13.5px;
+  font-size: var(--pas-appui);
   color: var(--texte-2);
 }
 .assistant-suggestion p { margin: 0; flex: 1 1 320px; }
@@ -2562,9 +2412,9 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
   flex-wrap: wrap; /* sur téléphone, le sous-titre passe dessous, le titre reste entier */
   align-items: center;
   gap: 4px 8px;
-  min-height: 40px;
+  min-height: var(--cible-tactile);
   color: var(--texte-2);
-  font-size: 13.5px;
+  font-size: var(--pas-appui);
   font-weight: 500;
 }
 .details-calme > summary::-webkit-details-marker { display: none; }
@@ -2584,7 +2434,7 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
   height: 7px;
   border-radius: 50%;
   background: var(--turquoise);
-  animation: pouls 2.2s ease-out infinite;
+  animation: var(--animations-reduites, pouls var(--duree-lente) ease-out both);
 }
 @keyframes pouls {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--turquoise) 45%, transparent); }
@@ -2649,7 +2499,7 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
   .admin-bandeau-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; }
   .admin-contexte {
     color: var(--encre);
-    font-size: 12px;
+    font-size: var(--pas-mention);
     font-weight: 700;
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -2675,7 +2525,7 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
     padding: 9px 12px;
     border-radius: 9px;
     color: var(--texte-secondaire);
-    font-size: 13px;
+    font-size: var(--pas-mention);
     font-weight: 600;
     white-space: normal;
   }
@@ -2808,7 +2658,7 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
         au-delà, la cascade se ferait attendre. */
   .tuiles > *,
   .grille-kpi > * {
-    animation: monte-doux var(--duree-lente) var(--courbe) both;
+    animation: var(--animations-reduites, monte-doux var(--duree-lente) var(--courbe) both);
   }
   :is(.tuiles, .grille-kpi) > :nth-child(2) { animation-delay: 50ms; }
   :is(.tuiles, .grille-kpi) > :nth-child(3) { animation-delay: 100ms; }
@@ -2819,22 +2669,22 @@ a.tuile:hover { box-shadow: var(--ombre-flottante); transform: translateY(-2px);
   /* 2. Ce qui se déplie glisse au lieu de sauter : sections repliées, groupes
         du plan du jour, statistiques, rubriques du dossier de bail. */
   details[open] > :not(summary) {
-    animation: deplie-doux var(--duree) var(--courbe) both;
+    animation: var(--animations-reduites, deplie-doux var(--duree) var(--courbe) both);
   }
 
   /* 3. Une fenêtre se pose : voile en fondu, fenêtre qui monte d'un souffle. */
   [role="dialog"][aria-modal="true"]:not(.tiroir),
   .recherche-dialog[open] {
-    animation: fenetre-arrive var(--duree) var(--courbe) both;
+    animation: var(--animations-reduites, fenetre-arrive var(--duree) var(--courbe) both);
   }
   div:has(> [role="dialog"][aria-modal="true"]:not(.tiroir)) {
-    animation: voile-arrive var(--duree-rapide) ease both;
+    animation: var(--animations-reduites, voile-arrive var(--duree-rapide) ease both);
   }
 
   /* 4. Une jauge se remplit depuis la gauche : complétude, répartition. */
   .barre i {
     transform-origin: left center;
-    animation: jauge-remplit 0.6s var(--courbe) 0.1s both;
+    animation: var(--animations-reduites, jauge-remplit var(--duree-lente) var(--courbe) var(--duree-rapide) both);
   }
 
   /* 6. Le geste est pris : un bouton s'enfonce d'un pixel à l'appui. Les
@@ -2890,7 +2740,7 @@ select[id^="m-titulaire-"] { scroll-margin-top: 96px; }
 .admin-menu-groupes { width: 100%; min-width: 0; }
 .admin-menu-groupe { margin-top: 14px; }
 /* Menu fixe (25/09 au soir) : le titre d'une rubrique n'est plus un bouton. */
-.admin-menu-titre { display: flex; align-items: center; padding: 4px 14px; font-family: var(--font-interface), system-ui, sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texte-secondaire); }
+.admin-menu-titre { display: flex; align-items: center; padding: 4px 14px; font-family: var(--font-interface), system-ui, sans-serif; font-size: var(--pas-mention); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texte-secondaire); }
 .admin-menu-groupe > div { display: flex; flex-direction: column; gap: 2px; }
 @media (max-width: 900px) {
   .admin-nav:has(.admin-menu-groupes) { overflow: visible; display: block; }
@@ -2919,7 +2769,7 @@ select[id^="m-titulaire-"] { scroll-margin-top: 96px; }
 .admin-onglets { border-bottom: 1px solid var(--filet); margin-block: 0 20px; }
 .admin-onglets-interieur { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .admin-onglets-interieur::-webkit-scrollbar { display: none; }
-.admin-onglet { display: inline-flex; align-items: center; flex: none; min-height: 48px; padding: 0 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--texte-secondaire); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.admin-onglet { display: inline-flex; align-items: center; flex: none; min-height: 48px; padding: 0 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--texte-secondaire); font-size: var(--pas-appui); font-weight: 600; white-space: nowrap; }
 .admin-onglet:hover { color: var(--encre); }
 .admin-onglet[aria-current="page"] { color: var(--marque); border-bottom-color: var(--marque); }
 .admin-onglet:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
@@ -2928,7 +2778,7 @@ select[id^="m-titulaire-"] { scroll-margin-top: 96px; }
    onglets restent tous visibles d'emblée, sans deviner qu'il faut glisser. Audit visuel du 15/12/2026, lot B : passés à
    la ligne, ils s'empilaient un par ligne (trois lignes pour « Développement commercial », deux pour deux onglets) ;
    ils vont désormais deux par ligne, le libellé revenant à la ligne dans sa case au besoin. */
-@media (max-width: 640px) { .admin-onglets-interieur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow-x: visible; } .admin-onglet { justify-content: center; padding: 6px 8px; font-size: 13.5px; line-height: 1.25; text-align: center; white-space: normal; } }
+@media (max-width: 640px) { .admin-onglets-interieur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow-x: visible; } .admin-onglet { justify-content: center; padding: 6px 8px; font-size: var(--pas-appui); line-height: 1.25; text-align: center; white-space: normal; } }
 
 .admin-menu-conteneur { width: 100%; min-width: 0; }
 .admin-menu-mobile { display: none; }
@@ -2976,25 +2826,18 @@ select[id^="m-titulaire-"] { scroll-margin-top: 96px; }
    colonnes de la console et des espaces plus larges. Les composants ne
    changent pas ; seul l'air entre eux. La charte du 24/09 reste la référence.
    ══════════════════════════════════════════════════════════════════════════ */
-:root {
-  --filet: #e2e8f3;
-  --filet-leger: #eef2f9;
-  --rythme-3: 1.125rem; /* 18 px — dans une carte */
-  --rythme-4: 1.75rem;  /* 28 px — entre cartes */
-  --rythme-5: 3rem;     /* 48 px — entre sections d'un écran */
-}
-body { font-size: 15px; line-height: 1.6; }
-h1 { font-size: 1.875rem; letter-spacing: -0.012em; }
-h2 { font-size: 1.3125rem; }
+body { font-size: var(--pas-corps); line-height: 1.6; }
+h1 { font-size: var(--pas-titre); letter-spacing: -0.012em; }
+h2 { font-size: var(--pas-section); }
 .entete-page { padding-bottom: 20px; margin-bottom: 28px; gap: 18px; }
 .entete-carte { margin-bottom: 18px; }
 .loc-carte, .section-ecran.loc-carte { padding: 26px 28px; border-radius: 18px; }
 .rang { padding: 16px 18px; gap: 14px; }
-.rang b { font-size: 14.5px; }
-.rang small { font-size: 12.5px; }
+.rang b { font-size: var(--pas-appui); }
+.rang small { font-size: var(--pas-mention); }
 .tuiles { gap: 14px; }
 .tuile { padding: 18px 20px; border-radius: 14px; }
-.puce { padding: 5px 12px; font-size: 12.5px; }
+.puce { padding: 5px 12px; font-size: var(--pas-mention); }
 .btn-or, .btn-secondaire { padding: 10px 18px; border-radius: 11px; }
 .loc-corps { padding: 32px 36px 72px; }
 @media (max-width: 640px) { .loc-corps { padding: 20px 16px 56px; } }
@@ -3003,7 +2846,7 @@ h2 { font-size: 1.3125rem; }
   .admin-corps > main, .coquille-corps > main, .portail-ecrans > main { padding: 36px 44px 80px; }
   .admin-nav { padding: 18px 14px; gap: 4px; }
 }
-.admin-nav-lien { min-height: 42px; padding: 10px 14px; font-size: 13.5px; }
+.admin-nav-lien { min-height: 42px; padding: 10px 14px; font-size: var(--pas-appui); }
 /* Cartes empilées avec `mt-4` (16 px) : 28 px entre deux cartes. */
 .loc-carte + .loc-carte, .loc-carte + section.loc-carte, .section-ecran + .loc-carte { margin-top: var(--rythme-4); }
 /* …mais pas dans une grille de tuiles : la grille a déjà son `gap`, et la
@@ -3014,7 +2857,7 @@ h2 { font-size: 1.3125rem; }
 .entete-carte h2 { font-size: var(--pas-sous-titre); }
 /* La rangée libellé ↔ valeur suit la respiration des rangs ; au téléphone,
    la valeur descend sous le libellé plutôt que d'écraser l'un ou l'autre. */
-.ligne-info { padding-block: 11px; font-size: 13.5px; }
+.ligne-info { padding-block: 11px; font-size: var(--pas-appui); }
 @media (max-width: 640px) {
   .ligne-info { flex-wrap: wrap; row-gap: 6px; }
   /* Le libellé ne se laisse pas écraser par la valeur, mais il ne dépasse jamais la rangée : sans ce plafond, un
@@ -3024,14 +2867,14 @@ h2 { font-size: 1.3125rem; }
 }
 /* Un tableau respire aussi : lignes plus hautes. */
 .tableau td, .tableau th { padding-block: 12px; }
-.tableau td { font-size: 13.5px; }
+.tableau td { font-size: var(--pas-appui); }
 /* Colonne de liste des écrans en deux volets (Documents, Incidents, Artisans) :
    un peu plus large dès qu'on a la place, la flèche « → » coupait les titres. */
 @media (min-width: 1100px) { .split { grid-template-columns: minmax(0, 384px) minmax(0, 1fr); gap: 20px; } }
 /* Accès rapide de la fiche bail : 13 px, comme le menu. */
-.dossier-nav a { font-size: 13px; }
+.dossier-nav a { font-size: var(--pas-mention); }
 /* Doctrine repliée dans la console : le même résumé partout, au pas du titre de carte. */
-.portail-ecrans details.section-ecran > summary { cursor: pointer; font-family: var(--font-titres), system-ui, sans-serif; font-size: 1.0625rem; font-weight: 600; color: var(--encre); }
+.portail-ecrans details.section-ecran > summary { cursor: pointer; font-family: var(--font-titres), system-ui, sans-serif; font-size: var(--pas-sous-titre); font-weight: 600; color: var(--encre); }
 /* Les cartes de l'espace artisan respirent comme les autres. */
 .artisan-carte { padding: 26px 28px; border-radius: 18px; }
 @media (max-width: 640px) { .artisan-carte { padding: 20px; border-radius: 16px; } }
@@ -3042,7 +2885,7 @@ h2 { font-size: 1.3125rem; }
   .tableau-fiches .tableau tr { display: block; padding-block: 14px; border-bottom: 1px solid var(--filet); }
   .tableau-fiches .tableau td { display: block; padding: 4px 0; border: 0; }
   .tableau-fiches .tableau td:first-child { font-weight: 600; color: var(--encre); padding-bottom: 6px; }
-  .tableau-fiches .tableau td[data-libelle]::before { content: attr(data-libelle); display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--libelle); margin-bottom: 2px; }
+  .tableau-fiches .tableau td[data-libelle]::before { content: attr(data-libelle); display: block; font-size: var(--pas-mention); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--libelle); margin-bottom: 2px; }
 }
 
 
@@ -3075,7 +2918,7 @@ h2 { font-size: 1.3125rem; }
   gap: 6px;
   border-radius: 999px;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: var(--pas-mention);
   font-weight: 600;
   background: var(--success-soft);
   color: var(--success-soft-foreground);
@@ -3099,7 +2942,7 @@ h2 { font-size: 1.3125rem; }
 }
 .outil-carte-titre {
   font-family: var(--font-titres), system-ui, sans-serif;
-  font-size: 19px !important;
+  font-size: var(--pas-section);
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--encre);
@@ -3110,7 +2953,7 @@ h2 { font-size: 1.3125rem; }
   float: left;
   width: 100%;
   margin-bottom: 14px;
-  font-size: 11px;
+  font-size: var(--pas-mention);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3125,7 +2968,7 @@ h2 { font-size: 1.3125rem; }
   border: 1px solid var(--filet);
   background: var(--ivoire);
   padding-inline: 13px;
-  font-size: 15px;
+  font-size: var(--pas-corps);
   color: var(--corps);
   transition: border-color var(--duree-rapide) ease, box-shadow var(--duree-rapide) ease;
 }
@@ -3158,7 +3001,7 @@ h2 { font-size: 1.3125rem; }
   border-radius: 8px;
   background: var(--filet-leger);
   padding-inline: 8px;
-  font-size: 12.5px;
+  font-size: var(--pas-mention);
   font-weight: 600;
   color: var(--texte-secondaire);
 }
@@ -3183,7 +3026,7 @@ h2 { font-size: 1.3125rem; }
   border-radius: 9px;
   padding: 6px 10px;
   text-align: center;
-  font-size: 13.5px;
+  font-size: var(--pas-appui);
   font-weight: 600;
   line-height: 1.2;
   color: var(--texte-secondaire);
@@ -3255,7 +3098,7 @@ h2 { font-size: 1.3125rem; }
 .outil-hero {
   margin-top: 2px;
   font-family: var(--font-titres), system-ui, sans-serif;
-  font-size: clamp(34px, 8vw, 46px);
+  font-size: clamp(var(--pas-titre), 8vw, var(--pas-affiche));
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -3273,7 +3116,7 @@ h2 { font-size: 1.3125rem; }
   gap: 7px;
   border-radius: 999px;
   padding: 4px 11px;
-  font-size: 12.5px;
+  font-size: var(--pas-mention);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -3292,13 +3135,13 @@ h2 { font-size: 1.3125rem; }
   gap: 16px;
   padding-block: 9px;
   border-bottom: 1px solid var(--filet-leger);
-  font-size: 13.5px;
+  font-size: var(--pas-appui);
 }
 .outil-detail-ligne dt { min-width: 0; color: var(--texte-secondaire); }
 .outil-detail-ligne dd { flex-shrink: 0; text-align: right; font-weight: 600; color: var(--encre); }
 .outil-detail-total { border-bottom: 0; padding-top: 11px; }
 .outil-detail-total dt { font-weight: 600; color: var(--encre); }
-.outil-detail-total dd { font-family: var(--font-titres), system-ui, sans-serif; font-weight: 800; font-size: 15px; }
+.outil-detail-total dd { font-family: var(--font-titres), system-ui, sans-serif; font-weight: 800; font-size: var(--pas-corps); }
 
 .outil-piste {
   height: 10px;
@@ -3342,7 +3185,7 @@ h2 { font-size: 1.3125rem; }
 .outil-repli-corps {
   border-top: 1px solid var(--filet-leger);
   padding: 16px 20px 20px;
-  font-size: 14px;
+  font-size: var(--pas-appui);
   line-height: 1.65;
   color: var(--texte-secondaire);
 }
@@ -3354,7 +3197,7 @@ h2 { font-size: 1.3125rem; }
   border: 1px solid var(--filet-leger);
   padding: 12px 14px;
   font-family: var(--font-titres), system-ui, sans-serif;
-  font-size: 14px;
+  font-size: var(--pas-appui);
   font-weight: 600;
   color: var(--encre);
 }
@@ -3364,7 +3207,7 @@ h2 { font-size: 1.3125rem; }
   background: color-mix(in srgb, var(--turquoise-doux) 38%, var(--ivoire));
   padding: 18px 20px 20px;
 }
-.outil-prose { font-size: 14px; line-height: 1.65; color: var(--corps); }
+.outil-prose { font-size: var(--pas-appui); line-height: 1.65; color: var(--corps); }
 .outil-prose ul { list-style: none; padding: 0; }
 .outil-prose li { position: relative; padding-left: 18px; }
 .outil-prose li + li { margin-top: 8px; }
@@ -3426,18 +3269,18 @@ h2 { font-size: 1.3125rem; }
     0 10px 30px color-mix(in srgb, var(--encre) 12%, transparent),
     0 0 0 1px color-mix(in srgb, var(--encre) 5%, transparent);
   padding: 56px 64px 64px;
-  font-size: 15.5px;
+  font-size: var(--pas-corps);
   line-height: 1.6;
 }
 .outil-papier .papier-titre {
   font-family: inherit;
   font-weight: 700;
-  font-size: 26px;
+  font-size: var(--pas-titre);
   line-height: 1.2;
   letter-spacing: 0.005em;
   color: var(--encre);
 }
-.outil-papier .papier-mention { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--libelle); }
+.outil-papier .papier-mention { font-size: var(--pas-mention); letter-spacing: 0.08em; text-transform: uppercase; color: var(--libelle); }
 .outil-papier .papier-filet { border-top: 1px solid color-mix(in srgb, var(--encre) 18%, transparent); }
 .outil-papier .papier-montants { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
 .outil-papier .papier-montants td { padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--encre) 10%, transparent); }
@@ -3449,8 +3292,8 @@ h2 { font-size: 1.3125rem; }
   .outil-saisie { padding: 20px 18px 22px; border-radius: 18px; }
   .outil-resultat { padding: 20px 18px 22px; border-radius: 18px; }
   .outil-bureau { padding: 12px 8px; border-radius: 16px; }
-  .outil-papier { padding: 26px 20px 30px; font-size: 14.5px; }
-  .outil-papier .papier-titre { font-size: 21px; }
+  .outil-papier { padding: 26px 20px 30px; font-size: var(--pas-appui); }
+  .outil-papier .papier-titre { font-size: var(--pas-section); }
 }
 @media (prefers-reduced-motion: reduce) {
   .outil-barre, .outil-interrupteur, .outil-interrupteur::before, .outil-repli-chevron, .outil-segment, .outil-champ, .outil-lien-carte { transition: none; }
@@ -3458,21 +3301,21 @@ h2 { font-size: 1.3125rem; }
 }
 @media print {
   .outil-bureau { border: 0; background: none; padding: 0; border-radius: 0; }
-  .outil-papier { max-width: none; box-shadow: none; border-radius: 0; padding: 0; font-size: 12pt; color: #000; }
+  .outil-papier { max-width: none; box-shadow: none; border-radius: 0; padding: 0; font-size: var(--pas-corps); color: var(--palette-encre); }
 }
 
 /* Les titres des outils : leur taille est portée par une classe, pas par un
    utilitaire (les règles h1/h2 de la RESPIRATION, hors couche, gagneraient). */
-.outil-titre { font-size: 27px; letter-spacing: -0.02em; }
-.outil-h2 { font-size: 19px; }
-.outil-h3 { font-size: 16px; }
-.outil-panneau-titre { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--marque-sombre); }
-.outil-appel h2 { font-size: 24px; }
-.outil-vitrine-titre { font-size: 30px; letter-spacing: -0.025em; }
+.outil-titre { font-size: var(--pas-titre); letter-spacing: -0.02em; }
+.outil-h2 { font-size: var(--pas-section); }
+.outil-h3 { font-size: var(--pas-sous-titre); }
+.outil-panneau-titre { font-size: var(--pas-mention); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--marque-sombre); }
+.outil-appel h2 { font-size: var(--pas-section); }
+.outil-vitrine-titre { font-size: var(--pas-titre); letter-spacing: -0.025em; }
 @media (min-width: 640px) {
-  .outil-titre { font-size: 36px; }
-  .outil-appel h2 { font-size: 30px; }
-  .outil-vitrine-titre { font-size: 44px; }
+  .outil-titre { font-size: var(--pas-affiche); }
+  .outil-appel h2 { font-size: var(--pas-titre); }
+  .outil-vitrine-titre { font-size: var(--pas-affiche); }
 }
 
 /* Direction visuelle octobre : dossiers lisibles, bleu Gerimmo et repères de saisie.
@@ -3490,13 +3333,13 @@ h2 { font-size: 1.3125rem; }
 .coquille-corps .tableau th:last-child { border-radius: 0 8px 8px 0; padding-right: 10px; }
 .coquille-corps .tableau td:first-child { padding-left: 10px; }
 .coquille-corps .tableau td:last-child { padding-right: 10px; }
-.dossier-surtitre { color: var(--marque-sombre); font-size: 12px; font-weight: 650; margin-bottom: 8px; }
+.dossier-surtitre { color: var(--marque-sombre); font-size: var(--pas-mention); font-weight: 650; margin-bottom: 8px; }
 .dossier-grille { display: grid; grid-template-columns: minmax(0, 1fr) 275px; gap: 22px; align-items: start; }
 .dossier-grille > * { min-width: 0; }
 .dossier-reperes { display: grid; gap: 16px; position: sticky; top: 76px; }
 .dossier-panneau { border: 1px solid var(--trait); border-radius: 14px; background: var(--surface); padding: 20px; box-shadow: 0 5px 22px color-mix(in srgb, var(--encre) 4%, transparent); }
 .dossier-panneau-titre { display: flex; align-items: center; gap: 8px; color: var(--marque-sombre); margin-bottom: 12px; }
-.dossier-panneau-titre h2, .dossier-conseil h2 { font-size: 15px; font-weight: 650; margin: 0; }
+.dossier-panneau-titre h2, .dossier-conseil h2 { font-size: var(--pas-corps); font-weight: 650; margin: 0; }
 .dossier-progression { display: block; width: 100%; height: 7px; margin: 16px 0; border: 0; border-radius: 99px; overflow: hidden; background: var(--marque-clair); accent-color: var(--marque); }
 .dossier-progression::-webkit-progress-bar { background: var(--marque-clair); }
 .dossier-progression::-webkit-progress-value { background: var(--marque); border-radius: 99px; }
@@ -3504,31 +3347,31 @@ h2 { font-size: 1.3125rem; }
 .dossier-etapes { display: grid; gap: 5px; list-style: none; padding: 0; margin: 14px 0; }
 .dossier-etapes a, .dossier-plan > li { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px; border-radius: 9px; }
 .dossier-etapes a:hover, .dossier-etapes .a-poursuivre { background: color-mix(in srgb, var(--marque) 7%, var(--surface)); }
-.dossier-etapes strong { display: block; font-size: 13px; line-height: 1.4; color: var(--encre); }
-.dossier-etapes small { display: block; font-size: 11.5px; line-height: 1.5; color: var(--texte-secondaire); margin-top: 3px; }
+.dossier-etapes strong { display: block; font-size: var(--pas-mention); line-height: 1.4; color: var(--encre); }
+.dossier-etapes small { display: block; font-size: var(--pas-mention); line-height: 1.5; color: var(--texte-secondaire); margin-top: 3px; }
 .dossier-etapes a > svg { margin-left: auto; flex-shrink: 0; color: var(--texte-secondaire); }
-.dossier-numero { display: inline-flex; width: 25px; height: 25px; flex-shrink: 0; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border-radius: 50%; background: var(--marque-clair); color: var(--marque-sombre); }
+.dossier-numero { display: inline-flex; width: 25px; height: 25px; flex-shrink: 0; align-items: center; justify-content: center; font-size: var(--pas-mention); font-weight: 700; border-radius: 50%; background: var(--marque-clair); color: var(--marque-sombre); }
 .dossier-numero.fait { background: var(--success-soft); color: var(--success-soft-foreground); }
 .dossier-numero.courant { background: var(--marque); color: var(--sur-marque); }
-.dossier-poursuivre { display: flex; justify-content: center; gap: 8px; width: 100%; font-size: 12px; }
+.dossier-poursuivre { display: flex; justify-content: center; gap: 8px; width: 100%; font-size: var(--pas-mention); }
 .dossier-conseil { display: flex; gap: 10px; padding: 18px; border-radius: 12px; background: color-mix(in srgb, var(--marque) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--marque) 16%, var(--surface)); }
 .dossier-conseil > svg { flex-shrink: 0; color: var(--marque-sombre); }
-.dossier-conseil p { margin-top: 8px; font-size: 12px; line-height: 1.65; color: var(--texte-secondaire); }
+.dossier-conseil p { margin-top: 8px; font-size: var(--pas-mention); line-height: 1.65; color: var(--texte-secondaire); }
 .dossier-raccourcis { display: flex; flex-wrap: wrap; gap: 4px 20px; border-bottom: 1px solid var(--trait); }
-.dossier-raccourcis a { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 550; border-bottom: 2px solid transparent; padding: 0 2px; }
+.dossier-raccourcis a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--pas-mention); font-weight: 550; border-bottom: 2px solid transparent; padding: 0 2px; }
 .dossier-raccourcis a:hover, .dossier-raccourcis a:focus-visible { color: var(--marque-sombre); border-bottom-color: var(--marque); }
 .dossier-chiffres { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
 .dossier-chiffres > div { display: grid; grid-template-columns: 26px minmax(0,1fr); align-content: start; column-gap: 10px; row-gap: 5px; padding: 18px; border: 1px solid var(--trait); border-radius: 12px; background: var(--surface); }
 .dossier-chiffres svg { grid-row: span 3; width: 23px; height: 23px; color: var(--marque); margin-top: 2px; }
-.dossier-chiffres span { font-size: 12px; color: var(--texte-secondaire); }
-.dossier-chiffres strong { font-size: 16px; color: var(--encre); overflow-wrap: anywhere; }
-.dossier-chiffres small, .dossier-chiffres a { font-size: 12px; color: var(--texte-secondaire); }
-.dossier-chiffres a { color: var(--marque-sombre); min-height: 30px; display: flex; align-items: center; }
+.dossier-chiffres span { font-size: var(--pas-mention); color: var(--texte-secondaire); }
+.dossier-chiffres strong { font-size: var(--pas-sous-titre); color: var(--encre); overflow-wrap: anywhere; }
+.dossier-chiffres small, .dossier-chiffres a { font-size: var(--pas-mention); color: var(--texte-secondaire); }
+.dossier-chiffres a { color: var(--marque-sombre); min-height: var(--cible-tactile); display: flex; align-items: center; }
 .saisie-repere { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--trait); }
 .saisie-repere > span { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; color: var(--sur-marque); background: var(--marque); font-weight: 650; }
-.saisie-repere h2 { font-size: 16px; font-weight: 650; }
-.saisie-repere p { font-size: 12px; color: var(--texte-secondaire); margin-top: 3px; }
-.saisie-bien input:not([type=checkbox]), .saisie-bien select { min-height: 42px; border-radius: 8px; background: var(--surface); }
+.saisie-repere h2 { font-size: var(--pas-sous-titre); font-weight: 650; }
+.saisie-repere p { font-size: var(--pas-mention); color: var(--texte-secondaire); margin-top: 3px; }
+.saisie-bien input:not([type=checkbox]), .saisie-bien select { min-height: var(--cible-tactile); border-radius: 8px; background: var(--surface); }
 .dossier-location .rang-section { min-height: 68px; }
 .dossier-location .rang-section[aria-expanded=true] { background: color-mix(in srgb, var(--marque) 5%, var(--surface)); margin-bottom: 15px; }
 @media (max-width: 1199px) { .dossier-grille { grid-template-columns: minmax(0,1fr); } .dossier-reperes { position: static; grid-template-columns: repeat(2,minmax(0,1fr)); } .dossier-chiffres { grid-template-columns: repeat(2,minmax(0,1fr)); } }
@@ -3539,8 +3382,8 @@ h2 { font-size: 1.3125rem; }
 .assistant-etapes { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 12px; margin: 24px 0; }
 .assistant-etapes button { display: flex; align-items: center; gap: 9px; text-align: left; min-height: 60px; border-bottom: 3px solid var(--trait); padding-bottom: 12px; }
 .assistant-etapes button[aria-current=step] { border-color: var(--marque); color: var(--marque-sombre); }
-.assistant-etapes strong { display: block; font-size: 13px; }
-.assistant-etapes small { display: block; font-size: 11px; line-height: 1.45; color: var(--texte-secondaire); margin-top: 4px; }
+.assistant-etapes strong { display: block; font-size: var(--pas-mention); }
+.assistant-etapes small { display: block; font-size: var(--pas-mention); line-height: 1.45; color: var(--texte-secondaire); margin-top: 4px; }
 .assistant-etapes button:disabled { opacity: .55; cursor: default; }
 .assistant-rond { display: grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--marque-clair); color: var(--marque-sombre); font-weight: 650; }
 [aria-current=step] > .assistant-rond { background: var(--marque); color: var(--sur-marque); box-shadow: 0 0 0 4px var(--marque-clair); }
@@ -3548,31 +3391,31 @@ h2 { font-size: 1.3125rem; }
 .assistant-contenu { min-width: 0; }
 .assistant-carte { padding: 24px; border: 1px solid var(--trait); border-radius: 12px; background: var(--surface); box-shadow: 0 4px 18px color-mix(in srgb,var(--encre) 3%,transparent); }
 .assistant-resume { display: grid; gap: 16px; position: sticky; top: 78px; }
-.assistant-resume h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 650; margin-bottom: 10px; }
-.assistant-resume p { font-size: 13px; line-height: 1.6; color: var(--texte-secondaire); }
+.assistant-resume h2 { display: flex; align-items: center; gap: 8px; font-size: var(--pas-corps); font-weight: 650; margin-bottom: 10px; }
+.assistant-resume p { font-size: var(--pas-mention); line-height: 1.6; color: var(--texte-secondaire); }
 .assistant-conseil { padding: 20px; border-radius: 12px; background: var(--marque-clair); }
-.assistant-titre { display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 650; scroll-margin-top: 85px; }
-.assistant-titre > span { display: grid; place-items: center; height: 36px; width: 36px; border-radius: 50%; background: var(--marque); color: var(--sur-marque); font-size: 17px; }
-.assistant-introduction { color: var(--texte-secondaire); font-size: 13px; margin: 12px 0 24px; padding-bottom: 18px; border-bottom: 1px solid var(--trait); }
+.assistant-titre { display: flex; align-items: center; gap: 12px; font-size: var(--pas-section); font-weight: 650; scroll-margin-top: 85px; }
+.assistant-titre > span { display: grid; place-items: center; height: 36px; width: 36px; border-radius: 50%; background: var(--marque); color: var(--sur-marque); font-size: var(--pas-sous-titre); }
+.assistant-introduction { color: var(--texte-secondaire); font-size: var(--pas-mention); margin: 12px 0 24px; padding-bottom: 18px; border-bottom: 1px solid var(--trait); }
 .assistant-panneau:not([hidden]) { display: grid; gap: 20px; }
 .assistant-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 22px; margin-top: 24px; border-top: 1px solid var(--trait); }
 .assistant-pied button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
 @media (max-width: 1100px) { .assistant-grille { grid-template-columns: minmax(0,1fr); } .assistant-resume { position: static; grid-template-columns: repeat(2,minmax(0,1fr)); } .assistant-etapes { gap: 8px; } .assistant-etapes small { display: none; } .assistant-etapes button { flex-direction: column; align-items: flex-start; } }
-@media (max-width: 640px) { .assistant-etapes { display: flex; overflow-x: auto; padding: 5px 3px 8px; } .assistant-etapes button { min-width: 88px; } .assistant-carte { padding: 16px; } .assistant-resume { grid-template-columns: minmax(0,1fr); } .assistant-titre { font-size: 19px; } }
+@media (max-width: 640px) { .assistant-etapes { display: flex; overflow-x: auto; padding: 5px 3px 8px; } .assistant-etapes button { min-width: 88px; } .assistant-carte { padding: 16px; } .assistant-resume { grid-template-columns: minmax(0,1fr); } .assistant-titre { font-size: var(--pas-section); } }
 
 
 /* Repères doux : les informations à compléter ne sont pas des erreurs. */
 .assistant-contenu > .assistant-carte { border-top: 3px solid color-mix(in srgb,var(--marque) 45%,var(--surface)); }
-.assistant-logement { background: linear-gradient(145deg,#eefaf7,var(--surface) 75%); border-color: #d5eae4; }
-.assistant-logement h2 { color: #226757; }
-.assistant-conseil { background: #f3f0fc; border: 1px solid #e6dff4; }
-.assistant-conseil h2 { color: #615080; }
+.assistant-logement { background: linear-gradient(145deg,color-mix(in srgb, var(--palette-blanc) 95%, var(--palette-turquoise)),var(--surface) 75%); border-color: color-mix(in srgb, var(--palette-blanc) 85%, var(--palette-turquoise)); }
+.assistant-logement h2 { color: color-mix(in srgb, var(--palette-or-texte) 20%, var(--palette-turquoise)); }
+.assistant-conseil { background: color-mix(in srgb, var(--palette-blanc) 70%, var(--palette-bleu-clair)); border: 1px solid color-mix(in srgb, var(--palette-alerte-claire) 55%, var(--palette-bleu-clair)); }
+.assistant-conseil h2 { color: color-mix(in srgb, var(--palette-texte-doux) 85%, var(--palette-alerte)); }
 .assistant-location .rang-section.a-completer { border-left-color: transparent; }
-.assistant-location .rang-section .puce-prep { background: #edf2fa; color: #50617d; }
+.assistant-location .rang-section .puce-prep { background: color-mix(in srgb, var(--palette-blanc) 70%, var(--palette-bleu-clair)); color: color-mix(in srgb, var(--palette-nuit) 75%, var(--palette-blanc)); }
 .assistant-location .rang-section { padding-left: 12px; padding-right: 12px; }
 .assistant-location .assistant-panneau > section { border-radius: 10px; }
 
-.assistant-location .fiche-informations-attendues { background: #f3f6fb; color: #50617d; border: 1px solid #e1e8f2; border-radius: 10px; }
+.assistant-location .fiche-informations-attendues { background: color-mix(in srgb, var(--palette-blanc) 80%, var(--palette-bleu-clair)); color: color-mix(in srgb, var(--palette-nuit) 75%, var(--palette-blanc)); border: 1px solid color-mix(in srgb, var(--palette-blanc) 45%, var(--palette-bleu-clair)); border-radius: 10px; }
 
 /* Fiche bien : repères visuels et dossier compact, sans modifier les fiches lot. */
 .bien-visuel-entete { border: 1px solid var(--filet); border-radius: 18px; padding: 22px; background: linear-gradient(120deg, var(--surface) 45%, color-mix(in srgb, var(--marque) 8%, var(--surface))); }
@@ -3587,8 +3430,8 @@ h2 { font-size: 1.3125rem; }
 .bien-visuel-chiffres > div { min-width: 0; }
 .bien-visuel-chiffres svg { position: absolute; left: 0; top: 2px; width: 18px; height: 18px; color: var(--marque); }
 .bien-visuel-chiffres dt, .bien-visuel-chiffres dd { padding-left: 27px; }
-.bien-visuel-chiffres dt { position: relative; font-size: 12px; color: var(--texte-secondaire); }
-.bien-visuel-chiffres dd { font-size: 16px; font-weight: 600; margin-top: 3px; }
+.bien-visuel-chiffres dt { position: relative; font-size: var(--pas-mention); color: var(--texte-secondaire); }
+.bien-visuel-chiffres dd { font-size: var(--pas-corps); font-weight: 600; margin-top: 3px; }
 .bien-visuel-titre { display: flex; align-items: center; gap: 9px; }
 .bien-visuel-titre svg { width: 20px; height: 20px; flex: none; color: var(--marque); }
 .bien-visuel-vide { display: flex; align-items: center; gap: 14px; border: 1px dashed var(--filet); border-radius: 12px; padding: 16px; background: var(--filet-leger); }
@@ -3612,11 +3455,11 @@ h2 { font-size: 1.3125rem; }
 .assistant-bail [data-slot="card"] { border: 0; box-shadow: none; background: transparent; }
 .assistant-bail [data-slot="card-header"], .assistant-bail [data-slot="card-content"] { padding-left: 0; padding-right: 0; }
 
-.assistant-etape-statut { display:block; margin-top:5px; font-size:11px; font-weight:600; color:#946016; }
-.assistant-etapes [data-statut="complet"] .assistant-etape-statut { color:#19704a; }
-.assistant-etapes [data-statut="complet"]:not([aria-current="step"]) .assistant-rond { background:#e7f6ee; color:#19704a; }
-.bail-etape-validee { padding:12px 16px; margin-bottom:20px; border-radius:10px; color:#176041; background:#edf9f2; font-size:13px; }
-.assistant-bail form > [role="status"], .assistant-bail form > .text-success-soft-foreground { border-radius:8px; background:#edf9f2; padding:10px 12px; }
+.assistant-etape-statut { display:block; margin-top:5px; font-size:var(--pas-mention); font-weight:600; color:color-mix(in srgb, var(--palette-or-vif) 20%, var(--palette-attente)); }
+.assistant-etapes [data-statut="complet"] .assistant-etape-statut { color:color-mix(in srgb, var(--palette-sauge-clair) 10%, var(--palette-positif)); }
+.assistant-etapes [data-statut="complet"]:not([aria-current="step"]) .assistant-rond { background:color-mix(in srgb, var(--palette-blanc) 10%, var(--palette-sauge-clair)); color:color-mix(in srgb, var(--palette-sauge-clair) 10%, var(--palette-positif)); }
+.bail-etape-validee { padding:12px 16px; margin-bottom:20px; border-radius:10px; color:color-mix(in srgb, var(--palette-or-vif) 5%, var(--palette-positif)); background:color-mix(in srgb, var(--palette-blanc) 35%, var(--palette-sauge-clair)); font-size:var(--pas-mention); }
+.assistant-bail form > [role="status"], .assistant-bail form > .text-success-soft-foreground { border-radius:8px; background:color-mix(in srgb, var(--palette-blanc) 35%, var(--palette-sauge-clair)); padding:10px 12px; }
 
 .assistant-bail form button[type="submit"] { min-height:44px; padding:10px 18px; border-radius:9px; font-weight:600; }
 
@@ -3631,7 +3474,7 @@ h2 { font-size: 1.3125rem; }
 /* Sur les écrans prioritaires, les textes du parcours restent lisibles sans modifier la taille des titres. */
 .texte-lisible {
   min-inline-size: 0;
-  font-size: 1rem;
+  font-size: var(--pas-corps);
   overflow-wrap: break-word;
 }
 .texte-lisible :is(
@@ -3641,14 +3484,14 @@ h2 { font-size: 1.3125rem; }
   .public-page-intro p:not(.eyebrow, .public-essai), .offre-publique p:not(.offre-prix), .public-note,
   label, input, select, textarea
 ) {
-  font-size: 1rem;
+  font-size: var(--pas-corps);
 }
 .texte-lisible :is(
   .dossier-chiffres span, .dossier-chiffres small, .dossier-chiffres a, .ligne-info small, .rang small,
-  .bouton-gerimmo:not(.bouton-gerimmo-icone), [role="tab"], .btn-or, .btn-secondaire,
+  .bouton-thira:not(.bouton-thira-icone), [role="tab"], .btn-or, .btn-secondaire,
   .offre-publique th, .offre-prix small, .outil-lien-carte span span, .public-lien, .offres-choix button
 ) {
-  font-size: 1rem;
+  font-size: var(--pas-corps);
 }
 /* Deuxième relecture de la M7 (03/12/2026) : à 200 % de zoom sur un téléphone (195 px), « Mensuel » et « Annuel » se
    coupaient au milieu du mot ; sous 240 px, les deux boutons s'empilent sur toute la largeur. */
@@ -3656,7 +3499,7 @@ h2 { font-size: 1.3125rem; }
   .texte-lisible .offres-choix { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
 }
 .texte-lisible :is(button, [role="tab"], [role="button"], summary, a.inline-flex, a.btn-secondaire, a.btn-or, input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, .dossier-chiffres a) {
-  min-block-size: 44px;
+  min-block-size: var(--cible-tactile);
 }
 /* Les onglets gardent leur largeur minimale intrinsèque et se répartissent sur plusieurs lignes. */
 .texte-lisible :is(button, [role="button"], summary, a.inline-flex, a.btn-secondaire, a.btn-or, input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, .dossier-chiffres a):not([role="tab"]) {
@@ -3696,19 +3539,19 @@ h2 { font-size: 1.3125rem; }
   html:has(.coquille-basse):has(.texte-lisible) :is(.loc-corps, .coquille-corps) {
     padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px));
   }
-  /* /tarifs pendant le lancement gratuit (07/12/2026) n'a plus de grille : son encadré prend le même en-tête replié. */
-  .site-public:has(.texte-lisible :is(.offre-publique, [data-lancement-gratuit])) .public-navigation-interieur {
+  /* L'en-tête public se replie sur toutes les pages, pas seulement /tarifs (30/12/2026) : à 200 % de zoom, il dépassait de 76 px. */
+  .site-public .public-navigation-interieur {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 8px;
     padding-block: 6px;
   }
-  .site-public:has(.texte-lisible :is(.offre-publique, [data-lancement-gratuit])) .public-acces {
+  .site-public .public-acces {
     grid-area: 2 / 1 / 3 / -1;
     margin-inline: 0;
   }
-  .site-public:has(.texte-lisible :is(.offre-publique, [data-lancement-gratuit])) .public-menu-mobile { grid-area: 1 / 2; }
-  .site-public:has(.texte-lisible :is(.offre-publique, [data-lancement-gratuit])) .public-menu-mobile nav { grid-template-columns: minmax(0, 1fr); }
+  .site-public .public-menu-mobile { grid-area: 1 / 2; }
+  .site-public .public-menu-mobile nav { grid-template-columns: minmax(0, 1fr); }
   .texte-lisible .public-conteneur:has(.offre-publique) { width: calc(100% - 16px); }
   .texte-lisible .offre-publique:has(#exemples-prelevement) { padding-inline: 6px; }
 }

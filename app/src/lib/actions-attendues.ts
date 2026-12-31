@@ -47,6 +47,8 @@ export type ActionAttendue = {
   detail: string | null;
   href: string;
   critique: boolean;
+  /** Le dernier jour utile quand il existe : la révision du loyer se perd passé sa date limite. « À faire » range par là. */
+  echeance?: string;
   bailClotureId?: string;
   /**
    * Les diagnostics expirés que porte un item « DPE/ERP absent ou expiré » :
@@ -395,6 +397,7 @@ export async function lireActionsAttendues(
             detail: `Révision prévue le ${formaterDate(revision.echeance)}, pas encore demandée : passé le ${formaterDate(revision.limite)}, elle n’est plus possible pour cette année-là`,
             href: `${base}/baux/${bail.id}#revision-loyer`,
             critique: false,
+            echeance: revision.limite,
           });
         } else if (revision.premierRappel) {
           revisionsPossibles.push({

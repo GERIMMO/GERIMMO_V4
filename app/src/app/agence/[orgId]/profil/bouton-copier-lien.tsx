@@ -30,7 +30,7 @@ export function BoutonsLienParrainage({ lien }: { lien: string }) {
     } catch {
       // Presse-papiers refusé (page non sécurisée, permission) : le lien reste
       // affiché juste au-dessus, on le dit plutôt que de faire croire à la copie.
-      afficherToast("Copie impossible : sélectionnez le lien ci-dessus.");
+      afficherToast("Copie impossible : sélectionnez le lien ci-dessus.", "information");
     }
   };
 

@@ -62,6 +62,8 @@ export async function enregistrerEncaissement(pool: Pool, commande: CommandeEnca
     await db.query("begin");
     await verifierBail(db, compteId, c);
     const avant = await lireCouverture(db, c);
+    // Le serveur figera aussi les imputations et livrera 05 après validation.
+    await db.query("set local socle.circuit_loyer = 'imputations'");
     const paiement = await enregistrer(db, compteId, c);
     // Seul le serveur peut écrire dans la file privée. Un ancien paiement
     // sans événement ne doit jamais être repris comme une nouvelle commande.
@@ -71,7 +73,9 @@ export async function enregistrerEncaissement(pool: Pool, commande: CommandeEnca
       paiement.nouveau
         ? "select socle.emettre($1,'loyer.recu',$2,$3) as id"
         : `select id from socle.evenements where organization_id = $1 and type = 'loyer.recu'
-             and cle = $2 and donnees = $3`,
+             and cle = $2 and donnees = $3
+             and exists (select 1 from socle.imputations_loyer i
+               where i.organization_id=$1 and i.evenement_id=socle.evenements.id)`,
       [c.organisationId, c.cle, donnees],
     );
     if (!resultat.rows.length) throw new Error("Commande historique sans événement correspondant.");

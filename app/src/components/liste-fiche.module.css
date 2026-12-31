@@ -1,0 +1,97 @@
+/* Une liste à gauche, la fiche de la ligne choisie à droite : Biens et locations, Personnes, Finances du propriétaire
+   (maquette validée le 30/12/2026). Jetons uniquement. */
+.page { display: grid; gap: 18px; }
+.carte { min-width: 0; padding: var(--marge-carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); scroll-margin-top: 90px; }
+.carte:focus { outline: none; }
+.carte:focus-visible { outline: 3px solid var(--prestige-champagne-texte); outline-offset: 3px; }
+.page [data-ton="urgent"] { color: var(--destructive-soft-foreground); }
+.page [data-ton="attente"] { color: var(--warning-soft-foreground); }
+.page [data-ton="bon"] { color: var(--success-soft-foreground); }
+.vide { padding: 14px 0; color: var(--texte-secondaire); font-size: var(--pas-corps); }
+.vide :is(a, button) { min-height: var(--cible-tactile); color: var(--palette-bleu); text-decoration: underline; text-underline-offset: 3px; }
+
+.recherche { display: flex; align-items: center; gap: 8px; max-width: 520px; padding-inline: 14px 4px; border: 1px solid var(--filet-champ); border-radius: var(--rayon-champ); background: var(--carte); }
+.recherche:focus-within { border-color: var(--palette-bleu); box-shadow: 0 0 0 1px var(--palette-bleu); }
+.recherche > svg { flex: none; color: var(--texte-secondaire); }
+.recherche input { flex: 1; min-width: 0; min-height: var(--cible-tactile); padding: 0; border: 0; outline: 0; background: none; font-size: var(--pas-corps); }
+.page .recherche input:focus-visible { outline: none; }
+.recherche input::-webkit-search-cancel-button { appearance: none; }
+.recherche button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; }
+.trouves { flex: none; padding-inline-end: 10px; color: var(--texte-secondaire); font-size: var(--pas-appui); }
+
+/* La liste à gauche, la fiche à droite. */
+.duo { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 48px; margin-bottom: 8px; }
+.entete h2, .enteteFiche h2 { margin: 0; font-size: var(--titre-2); line-height: 1.25; overflow-wrap: anywhere; }
+.entete h2 a:hover, .enteteFiche h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.lien { display: inline-flex; align-items: center; min-height: var(--cible-tactile); font-size: var(--pas-appui); text-decoration: underline; text-underline-offset: 4px; }
+.filtres { display: inline-flex; padding: 3px; border-radius: 13px; background: var(--palette-panneau); box-shadow: inset 0 0 0 1px var(--filet); }
+.filtres button { min-height: var(--cible-tactile); padding: 0 13px; border-radius: 10px; font-size: var(--pas-appui); font-weight: 600; white-space: nowrap; }
+.filtres button[aria-pressed="true"] { background: var(--carte); box-shadow: var(--ombre-1); }
+
+.tableau { width: 100%; border-collapse: collapse; font-size: var(--pas-corps); font-variant-numeric: tabular-nums; }
+.tableau thead th { padding: 8px; border-bottom: 1px solid var(--filet-champ); color: var(--texte-secondaire); font-size: var(--pas-appui); font-weight: 500; text-align: left; }
+.tableau :is(td, th[scope="row"]) { padding: 7px 8px; text-align: left; }
+.tableau :is(td, th):nth-child(n + 3) { text-align: right; white-space: nowrap; }
+.tableau td:nth-child(2) { overflow-wrap: break-word; }
+.tableau tbody tr { position: relative; border-bottom: 1px solid var(--filet); }
+.tableau tbody tr:last-child { border-bottom: 0; }
+.tableau tbody tr:hover { background: var(--survol); }
+.tableau tbody tr[data-choisi] { background: var(--palette-bleu-fond); }
+/* Toute la ligne se clique ; le bouton reste le nom. */
+.tableau th[scope="row"] :is(a, button) { min-height: 24px; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: var(--filet-champ); text-underline-offset: 4px; overflow-wrap: break-word; }
+.tableau th[scope="row"] :is(a, button)::after { position: absolute; inset: 0; content: ""; cursor: pointer; }
+.tableau th[scope="row"] :is(a, button):focus-visible { outline: none; }
+.tableau tr:has(th :is(a, button):focus-visible) { outline: 3px solid var(--prestige-champagne-texte); outline-offset: -3px; }
+.tableau th small { display: block; color: var(--texte-secondaire); font-size: var(--pas-appui); font-weight: 400; }
+.tableau td[data-ton] { font-weight: 600; }
+.tableau th .quiTelephone { display: none; }
+.aucun { color: var(--texte-secondaire); }
+
+.enteteFiche:has(> .lien) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
+.enteteFiche:has(> .lien) > p { grid-column: 1 / -1; }
+.enteteFiche p { margin-top: 2px; color: var(--texte-secondaire); font-size: var(--pas-corps); }
+.reperes { margin: 14px 0 0; }
+.reperes > div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--filet); font-size: var(--pas-corps); }
+.reperes dt { color: var(--texte-secondaire); }
+.reperes dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.gestes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.gestes :is(a, button) { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 8px; min-height: var(--cible-tactile); padding: 0 14px; border: 1px solid var(--filet-champ); border-radius: 11px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; text-align: center; cursor: pointer; }
+.gestes > :is(a, button):hover { border-color: var(--marque); background: var(--survol); }
+.gestes [data-principal] { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
+.gestes [data-principal]:hover { background: color-mix(in srgb, var(--marque) 88%, var(--palette-blanc)); }
+
+@media (max-width: 959px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .page { gap: 14px; }
+  .carte { padding: 16px; }
+  /* Plus de trois choix : la rangée défile, aucun mot ne se coupe. */
+  .filtres { width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .filtres button { flex: 1 0 auto; padding-inline: 12px; }
+  .tableau :is(td, th) { padding-inline: 4px; }
+  .tableau td:last-child { white-space: normal; }
+  .tableau th .quiTelephone { display: block; }
+  .gestes > :is(a, button) { flex: 1 1 auto; }
+}
+@media (max-width: 240px) { .filtres { flex-wrap: wrap; } .filtres button { white-space: normal; flex-shrink: 1; } .reperes > div { flex-wrap: wrap; } }
+
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .page { gap: 12px; }
+  .duo { gap: 12px; }
+  .entete { min-height: 32px; margin-bottom: 4px; }
+  .filtres { padding: 2px; border-radius: 9px; }
+  .filtres button { min-height: calc(var(--cible-tactile) - 6px); padding-inline: 11px; border-radius: 7px; font-weight: 500; }
+  .filtres button[aria-pressed="true"] { font-weight: 600; }
+  .tableau thead th { padding-block: 5px; border-color: var(--filet); }
+  .tableau :is(td, th[scope="row"]) { padding-block: 5px; line-height: 1.35; }
+  .tableau th[scope="row"] :is(a, button) { min-height: 0; font-weight: 600; text-decoration: none; }
+  .tableau tr:is(:hover, [data-choisi]) th :is(a, button) { text-decoration: underline; }
+  .recherche { padding-inline: 10px 2px; }
+  .enteteFiche p { margin-top: 0; }
+  .reperes { margin-top: 8px; }
+  .reperes > div { padding-block: 5px; }
+  .gestes { gap: 6px; margin-top: 8px; }
+  .gestes :is(a, button) { padding-inline: 11px; border-color: var(--filet); border-radius: 8px; }
+}
+/* La fiche sous le tableau a toute la largeur : ses repères se lisent sur deux colonnes. */
+@media (min-width: 641px) and (max-width: 959px) { .reperes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }

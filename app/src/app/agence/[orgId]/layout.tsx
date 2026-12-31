@@ -4,15 +4,20 @@ import { lireEnvoisProposes } from "@/lib/envois-suspendus";
 import { lireToutesLesPages } from "@/lib/lecture-complete";
 import { SelecteurPatrimoine } from "@/components/selecteur-patrimoine";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Bell, MessageCircle } from "lucide-react";
+import { CompteAFaire } from "@/components/compte-a-faire";
 import { verifierAccesEspace } from "@/lib/espace";
 import { identiteDuCompte, initialesDe } from "@/lib/identite-compte";
 import { chargerSyntheseAlertes } from "@/lib/alertes";
 import { chargerVerificationsProprietaire } from "@/lib/lecture-verifications-proprietaire";
 import { compterActionsDuJour } from "@/lib/actions-du-jour";
 import { totalMessagesNonLus } from "@/lib/messagerie";
+import { compterIncidentsOuverts } from "@/lib/incidents-verifications";
 import { lotsDuPortefeuille, PortefeuilleIndisponible } from "@/lib/portefeuille";
 import { ROLES_RESPONSABLES, aujourdhuiParis } from "@/lib/ged";
 import { navigationEspace, type RoleEspace } from "@/lib/navigation-espace";
+import { FournisseurDetenteur, LienDetenteur } from "@/components/detenteur-courant";
 import { BarreBasse, BarreLaterale } from "@/components/barre-laterale";
 import { MarqueOrganisation } from "@/components/marque-organisation";
 import { styleMarque } from "@/lib/marque-organisation";
@@ -107,26 +112,14 @@ export default async function LayoutAgence({
 
   const [
     alertes,
-    { data: incidentsOuverts },
+    badgeIncidents,
     { data: donneesMembres },
     messagesNonLus,
     actionsDuJour,
     { data: etatAbonnementBrut },
   ] = await Promise.all([
     traverseeLectureSeule ? Promise.resolve([]) : chargerSyntheseAlertes(supabase, { orgId }),
-    // Badge maquette : les incidents encore ouverts (tout sauf clos).
-    // Les lignes plutôt que le compte : le badge doit compter la MÊME chose
-    // que la tuile du tableau de bord, à 200 px de là — c'est-à-dire les
-    // incidents de MON portefeuille (RM-18.1.3). La RLS des incidents, elle,
-    // n'est pas restreinte au portefeuille : le compte brut montrait à
-    // l'agent des dossiers qu'aucun de ses écrans ne lui listait.
-    portefeuilleIllisible
-      ? Promise.resolve({ data: [] as { lot_id: string | null }[] })
-      : supabase
-          .from("incidents")
-          .select("lot_id")
-          .eq("organization_id", orgId)
-          .neq("etat", "clos"),
+    compterIncidentsOuverts(supabase, orgId, portefeuille),
     // « Traiter » depuis la synthèse ouvre la pop-up sur place (recette
     // 24/08) : il lui faut la liste des gérants pour « Confier à »
     supabase.rpc("org_membres_gerants", { org: orgId }),
@@ -153,9 +146,6 @@ export default async function LayoutAgence({
   // Fermée seulement si la base le dit : une lecture en échec ne ferme rien à
   // l'écran (la base, elle, refuse déjà les écritures si c'est le cas).
   const ecritureFermee = etatAbonnement?.ecriture_ouverte === false;
-  const badgeIncidents = ((incidentsOuverts ?? []) as { lot_id: string | null }[]).filter(
-    (i) => !portefeuille || (i.lot_id != null && portefeuille.has(i.lot_id))
-  ).length;
   const membres = (donneesMembres ?? []) as {
     account_id: string;
     email: string;
@@ -202,11 +192,12 @@ export default async function LayoutAgence({
     badges: portefeuilleIllisible
       ? { messages: messagesNonLus ?? 0 }
       : {
-          incidents: badgeIncidents,
+          incidents: badgeIncidents ?? undefined,
           alertes: actionsDuJour.total,
           // Rouge dès qu'un rang est critique — un impayé sur un bail compris.
           alertesCritiques: actionsDuJour.critiques,
           messages: messagesNonLus ?? 0,
+          ...(estProprietaire && !traverseeLectureSeule ? { aFaire: <Suspense fallback={null}><CompteAFaire supabase={supabase} orgId={orgId} userId={user.id} base={base} aujourdHui={aujourdhuiParis()} /></Suspense> } : {}),
         },
   });
   const espace = estProprietaire ? "Mon espace" : "Espace agence";
@@ -253,9 +244,16 @@ export default async function LayoutAgence({
         { href: "/espaces", libelle: "Mes espaces" },
       ];
 
-  return (
+  // Le propriétaire, c'est une personne (27/09) : ses initiales, pas celle de son « Parc ».
+  const initiales =
+    (traverseeLectureSeule ? "SA" : estProprietaire ? initialesDe(await identiteDuCompte(supabase, orgId, user)) : null) ??
+    (organisation.name?.[0] ?? "◇").toUpperCase();
+  const aFaire = portefeuilleIllisible ? 0 : actionsDuJour.total;
+  const messagesALire = messagesNonLus ?? 0;
+
+  const coquille = (
     <FournisseurRacineEspace racine={racine}>
-    <div className={`coquille gerimmo-prestige ${estProprietaire ? "espace-proprietaire" : "experience-unifiee"}`} style={estProprietaire ? undefined : styleMarque(organisation)}>
+    <div className={`coquille theme-thira ${estProprietaire ? "espace-proprietaire" : "experience-unifiee"}`} style={estProprietaire ? undefined : styleMarque(organisation)}>
       {estProprietaire && <LienContenu />}
       <aside className="coquille-late">
         <BarreLaterale
@@ -266,6 +264,7 @@ export default async function LayoutAgence({
           organisations={estProprietaire ? [] : organisations}
           essai={essai}
           marque={estProprietaire ? undefined : { nom: organisation.nom_portail || organisation.name, logoUrl: organisation.logo_url }}
+          compte={traverseeLectureSeule ? null : { initiales, href: `${base}/profil` }}
         />
       </aside>
       <div className="coquille-corps">
@@ -276,7 +275,6 @@ export default async function LayoutAgence({
             <MarqueOrganisation marque={estProprietaire ? undefined : organisation} tuile />
           </span>
           <RechercheEspace orgId={orgId} racine={racine} />
-          <span className="ambiance-repere" aria-hidden="true" />
           {!traverseeLectureSeule && !estProprietaire && <SyntheseAlertes
             alertes={actionsDuJour.alertes ? alertes.filter(a => actionsDuJour.alertes?.has(a.id)) : alertes}
             demandes={actionsDuJour.incomplet !== null ? { total: actionsDuJour.total, incomplet: actionsDuJour.incomplet, href: `${base}/alertes` } : undefined}
@@ -289,13 +287,20 @@ export default async function LayoutAgence({
             <IconeTrait nom="quest" className="size-4 shrink-0" />
             <span className="hidden lg:inline">Aide et retours</span>
           </LienAssistance>}
+          {/* Maquette du 30/12/2026 : messages et choses à faire, à portée de main sur chaque page. Les compteurs sont ceux
+              du menu ; un téléphone les lit dans sa barre basse. */}
+          <LienDetenteur href={`${base}/messages`} className="raccourci-haut max-[640px]:hidden!">
+            <MessageCircle aria-hidden="true" />
+            <span className="sr-only">Messages{messagesALire > 0 ? ` : ${messagesALire} à lire` : ""}</span>
+            {messagesALire > 0 && <span className="raccourci-haut-compteur" aria-hidden="true">{messagesALire > 99 ? "99+" : messagesALire}</span>}
+          </LienDetenteur>
+          {estProprietaire && <LienDetenteur href={`${base}/alertes`} className="raccourci-haut max-[640px]:hidden!">
+            <Bell aria-hidden="true" />
+            <span className="sr-only">À faire{aFaire > 0 ? " : des actions vous attendent" : ""}</span>
+            {aFaire > 0 && <span className="raccourci-haut-point" aria-hidden="true" />}
+          </LienDetenteur>}
           <MenuCompte
-            // Le propriétaire, c'est une personne (27/09) : ses initiales, pas
-            // celle de son « Parc ».
-            initiales={
-              (traverseeLectureSeule ? "SA" : estProprietaire ? initialesDe(await identiteDuCompte(supabase, orgId, user)) : null) ??
-              (organisation.name?.[0] ?? "◇").toUpperCase()
-            }
+            initiales={initiales}
             titre={traverseeLectureSeule ? "Superadmin · consultation" : estProprietaire ? "Espace propriétaire" : organisation.name}
             sousTitre={
               traverseeLectureSeule ? undefined : estProprietaire ? undefined : role === "admin_agence" ? "Admin d’agence" : "Agent"
@@ -361,4 +366,6 @@ export default async function LayoutAgence({
     </div>
     </FournisseurRacineEspace>
   );
+  // Le détenteur choisi suit le menu : chez le propriétaire seulement, les autres espaces n'ont pas ce filtre.
+  return estProprietaire && !traverseeLectureSeule ? <FournisseurDetenteur base={base}>{coquille}</FournisseurDetenteur> : coquille;
 }

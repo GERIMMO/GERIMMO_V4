@@ -84,7 +84,7 @@ function PhotoModifiable({ orgId, bailId, edlId, ligne }: Props) {
   }
 
   return (
-    <span className="flex basis-full flex-wrap items-center gap-2 text-xs" data-photo-ligne={photo ? "oui" : "non"}>
+    <span className="flex basis-full flex-wrap items-center gap-2 text-xs sm:basis-auto" data-photo-ligne={photo ? "oui" : "non"}>
       <LienPhoto orgId={orgId} ligne={ligne} />
       <input
         ref={champ}

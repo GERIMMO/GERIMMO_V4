@@ -8,6 +8,7 @@ import { MarqueEnTeteLocataire } from "./marque-en-tete";
 import { styleMarque } from "@/lib/marque-organisation";
 import { SidebarLocataire } from "@/components/nav-locataire";
 import { MenuCompte } from "@/components/menu-compte";
+import { PastilleCompte } from "@/components/pastille-compte";
 import { nomComplet } from "@/lib/roles-personnes";
 import { etatAssuranceLocataire } from "@/lib/assurance-locataire";
 import { aEchoue } from "./panne-lecture";
@@ -115,8 +116,13 @@ export default async function LayoutLocataire({
     echangesNonLus.erreur ? true : null
   );
 
+  // Lot 61 (E137) : nom puis prénom, comme le nom affiché à côté (« Dupont Alice » → « DA », pas « AD »).
+  const initiales = personne
+    ? `${(personne.nom?.[0] ?? "").toUpperCase()}${(personne.prenom?.[0] ?? "").toUpperCase()}`
+    : "◇";
+
   return (
-    <div className="loc-app gerimmo-prestige experience-unifiee" style={styleMarque(apparence)}>
+    <div className="loc-app theme-thira experience-unifiee" style={styleMarque(apparence)}>
       <LienContenu />
       <aside className="loc-late">
         <div className="loc-logo min-w-0">
@@ -138,21 +144,16 @@ export default async function LayoutLocataire({
           badgeDemandes={demandesEnCours + echangesNonLus.lignes.length}
           badgeMessages={Number(nonLus ?? 0)}
         />
+        <div className="coquille-pied loc-pied"><PastilleCompte initiales={initiales} href="/compte" /></div>
       </aside>
       <div className="min-w-0">
         <header className="loc-haut">
-          <span className="ambiance-repere" aria-hidden="true" />
           {/* Audit du 10/12 (ESP-17) : même règle que « Signaler un problème » (situationLocataire) — pas de bouton
               rouge avant l'entrée dans les lieux. Une lecture du bail en échec le laisse affiché : une urgence ne doit
               pas dépendre d'une lecture ratée. */}
           {adhesionActive && depart !== true && (Boolean(eBaux) || signalementOuvert(baux as { etat: string }[] | null)) && <Link href={`/locataire/${orgId}/incident#consignes-urgence`} className={BOUTON_URGENCE}>Urgence</Link>}
           <MenuCompte
-            initiales={
-              personne
-                ? // Lot 61 (E137) : nom puis prénom, comme le nom affiché à côté (« Dupont Alice » → « DA », pas « AD »).
-                  `${(personne.nom?.[0] ?? "").toUpperCase()}${(personne.prenom?.[0] ?? "").toUpperCase()}`
-                : "◇"
-            }
+            initiales={initiales}
             // Plus de « Locataire » sous le nom (25/09, D39) : la barre
             // latérale dit déjà « Espace locataire ».
             titre={personne ? nomComplet(personne) : "Mon compte"}

@@ -17,7 +17,7 @@ export async function SuiviEcheanciersCharges({org,bauxIds,proprietaire,base,rap
  if(plans.echec)return <p role="alert" className={styles.erreur}>Le suivi des échéanciers est indisponible. Les montants ne peuvent pas être confirmés.</p>;
  const visibles=plans.lignes.filter(p=>!rappelsSeulement||(resteEcheancierCharges(p)>0&&(proprietaire?!!p.accepte_le:p.publie_le)&&p.echeances.some(e=>e.date<=jour&&e.recu_cents<e.du_cents))||(!proprietaire&&p.publie_le&&!p.accepte_le));
  const connus=new Set(plans.lignes.filter(p=>p.document_id).map(p=>p.regularisation_id));
- const regularisations=proprietaire&&bauxIds?await lireToutesLesPages<{id:string;annee:number;ecart:number;tardive:boolean}>((debut,fin)=>db.from('regularisations_charges').select('id,annee,ecart,tardive',{count:'exact'}).eq('organization_id',org).in('bail_id',bauxIds).lt('ecart',0).order('id').range(debut,fin),r=>r.id):null;
+ const regularisations=proprietaire&&bauxIds&&!rappelsSeulement?await lireToutesLesPages<{id:string;annee:number;ecart:number;tardive:boolean}>((debut,fin)=>db.from('regularisations_charges').select('id,annee,ecart,tardive',{count:'exact'}).eq('organization_id',org).in('bail_id',bauxIds).lt('ecart',0).order('id').range(debut,fin),r=>r.id):null;
  if(!visibles.length&&!regularisations?.echec&&!(regularisations?.lignes?.length))return null;
  const Titre=`h${niveauTitre}` as const;
  return <section className={styles.suivi} aria-label={rappelsSeulement?'Rappels de charges':'Échéanciers de charges'}>

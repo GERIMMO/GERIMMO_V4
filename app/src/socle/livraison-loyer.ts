@@ -60,6 +60,15 @@ export async function figerImputations(
 export function livrerLoyer(pool: Pool, organisationId: string) {
   return traiterUneLivraison(pool, organisationId, "01", "loyer.recu", async (db, fait) => {
     const { bail_id, encaissement_id } = fait.donnees;
+    // Le formulaire historique a déjà produit ses pièces dans la transaction SQL.
+    // Ne jamais lancer une seconde remise lors du passage dans la file de 01.
+    const historique = await db.query(`select 1 from socle.sources_livre
+      where organization_id=$1 and evenement_id=$2 and bail_id=$3 and encaissement_id=$4 and circuit_historique`,
+      [organisationId, fait.id, bail_id, encaissement_id]);
+    if (historique.rowCount) {
+      await actualiserApresPaiement(db, { organisationId, bailId: bail_id });
+      return;
+    }
     const { rows: [controle] } = await db.query(
       `select p.montant * 100 = sum(i.montant_centimes) as complet,
               bool_and(i.bail_id = p.bail_id and i.encaissement_id = p.id

@@ -15,6 +15,7 @@ import { lirePresentationSignatures } from "@/lib/lecture-presentation-signature
 import { archiveSignee, signatureDuBail } from "@/lib/presentation-signatures";
 import { FinaliserParcoursBail } from "./finaliser-parcours-bail";
 import { EtapePersonnesBail } from "./etape-personnes-bail";
+import { AvertissementLocataireMineur } from "./avertissement-locataire-mineur";
 import { AssistantBail } from "./assistant-bail";
 import { AnnonceDossierBail } from "./annonce-dossier-bail";
 import { logementPretPourBail } from "@/lib/annonce-dossier-bail";
@@ -172,7 +173,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
         .select("id", { count: "exact", head: true })
         .eq("lot_id", bail.lot_id),
       bail.locataire_principal
-        ? supabase.from("persons").select("nom, prenom, email").eq("id", bail.locataire_principal).maybeSingle()
+        ? supabase.from("persons").select("nom, prenom, email, date_naissance, qualite").eq("id", bail.locataire_principal).maybeSingle()
         : Promise.resolve({ data: null, error: null }),
       supabase
         .from("etats_des_lieux")
@@ -197,7 +198,7 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
         .order("nom"),
       supabase
         .from("bail_personnes")
-        .select("id, person_id, role, quote_part, surface_privative, garant_de, date_depart, date_solidarite_fin")
+        .select("id, person_id, role, quote_part, surface_privative, garant_de, date_depart, date_solidarite_fin, person:persons!bail_personnes_person_meme_org_fk(date_naissance, qualite)")
         .eq("bail_id", bailId),
       // Intention de congé transmise depuis l'espace locataire, en attente de
       // la lettre recommandée (le congé s'enregistre à sa réception)
@@ -1423,7 +1424,15 @@ export default async function PageBail(props: PageProps<"/agence/[orgId]/baux/[b
           bail.chambre_id && lot ? <div key="plafond" id="loyer-plafond-colocation"><ChambresLogement orgId={orgId} lotId={bail.lot_id} bienId={lot.bien_id} chambres={[]} plafond={lot.colocation_loyer_reference} mode="plafond" /></div> : null,
           lot ? <DocumentsParcoursBail key="documents" orgId={orgId} bailId={bailId} lotId={bail.lot_id} bienId={lot.bien_id} copropriete={premier(lot.bien)?.copropriete ?? null} reglementId={bail.reglement_copropriete} annexes={annexesContrat} dateDebut={bail.date_debut} edlEntree={(edls ?? []).find(e => e.type === "entree") ?? null} erreurEdl={Boolean(erreurEdls)} /> : <p key="documents">Le logement est indisponible.</p>,
           null,
-          <div key="recapitulatif" className="space-y-4"><AvertissementsLoyer avertissements={avertissementsCoherenceLoyer(bail, lot?.surface_m2)} /><RecapitulatifParcoursBail orgId={orgId} lotId={bail.lot_id} bailId={bailId} bail={bail} estProprietaire={estProprietaire} erreurPersonnes={Boolean(erreurLocataire || erreurPersonnes || erreurBailPersonnes)} piecesLues={annonceBail?.pieces}
+          <div key="recapitulatif" className="space-y-4">
+            <AvertissementsLoyer avertissements={avertissementsCoherenceLoyer(bail, lot?.surface_m2)} />
+            {locataire && <AvertissementLocataireMineur nom={nomComplet(locataire)} dateNaissance={locataire.date_naissance} qualite={locataire.qualite} />}
+            {(bailPersonnes ?? []).filter(l => l.role === "colocataire" && !l.date_depart).map(l => {
+              const personne = premier(l.person);
+              const nom = nomsPersonnes.get(l.person_id);
+              return personne && nom && <AvertissementLocataireMineur key={l.id} nom={nom} dateNaissance={personne.date_naissance} qualite={personne.qualite} />;
+            })}
+            <RecapitulatifParcoursBail orgId={orgId} lotId={bail.lot_id} bailId={bailId} bail={bail} estProprietaire={estProprietaire} erreurPersonnes={Boolean(erreurLocataire || erreurPersonnes || erreurBailPersonnes)} piecesLues={annonceBail?.pieces}
             personnes={[...(locataire ? [{nom:nomComplet(locataire),role:"Locataire principal"}]:[]),...lignesColoc.filter(p=>!p.date_depart).map(p=>({nom:p.person_nom,role:p.role === "garant"?"Garant":"Colocataire"}))]}
             documents={null}
             signature={<FinaliserParcoursBail recapitulatifStructure key={JSON.stringify([bail,lignesColoc,inventaire])} orgId={orgId} bailId={bailId}

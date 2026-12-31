@@ -202,7 +202,7 @@ export function FormulaireReprise({ orgId, ouverte = null }: { orgId: string; ou
                 {resultats.map((r) => (
                   <tr key={r.ligne} className="border-t border-[var(--filet)] align-top">
                     <td className="py-2 pr-3 tabular-nums">{r.ligne}</td>
-                    <td className="py-2 pr-3 text-[13px]">{libelleTypeSolde(r.type)}</td>
+                    <td className="py-2 pr-3 text-[length:var(--pas-mention)]">{libelleTypeSolde(r.type)}</td>
                     <td className="montant py-2 pr-3 text-right tabular-nums">{eur(r.montant)}</td>
                     <td className="py-2 pr-3">
                       <span
@@ -223,7 +223,7 @@ export function FormulaireReprise({ orgId, ouverte = null }: { orgId: string; ou
                               : "prête"}
                       </span>
                     </td>
-                    <td className="py-2 text-[13px]">{r.message}</td>
+                    <td className="py-2 text-[length:var(--pas-mention)]">{r.message}</td>
                   </tr>
                 ))}
               </tbody>

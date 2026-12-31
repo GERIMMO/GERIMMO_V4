@@ -23,13 +23,16 @@ export function InteretReseau({ orgId, bienId, disponibilite: d }: { orgId: stri
   </form>;
 }
 
-export function MessageReseau({ orgId, bienId, disponibilite: d, communeSeuleManquante = false }: {
+export function MessageReseau({ orgId, bienId, disponibilite: d, communeSeuleManquante = false, artisanPropose = false }: {
   orgId: string; bienId: string; disponibilite: DisponibiliteReseau;
   /** L'adresse du bien est complète, seule sa commune reste à confirmer (`seuleLaCommuneManque`). */
   communeSeuleManquante?: boolean;
+  /** Une recherche dans l'incident peut aboutir grâce au carnet malgré l'absence de candidat public. */
+  artisanPropose?: boolean;
 }) {
   // Décision D27 : chez le propriétaire direct, les liens de cet espace vivent sous /espace/<id>.
   const base = useBaseEspace(orgId);
+  if (d.etat === "sans_artisan" && artisanPropose) return null;
   return <div className={`rounded-xl border p-4 ${d.etat === "ouverte" ? "border-success/30 bg-success-soft" : "border-warning/30 bg-warning-soft"}`}>
     <p className="text-sm font-medium">{messageDisponibilite(d, communeSeuleManquante)}</p>
     {d.etat === "adresse_incomplete" && <Link href={`${base}/reseau?bien=${bienId}`} className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4">Compléter la localisation du bien</Link>}

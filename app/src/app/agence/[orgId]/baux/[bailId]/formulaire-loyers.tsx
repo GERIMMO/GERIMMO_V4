@@ -21,6 +21,7 @@ import {
   type EtatLoyers,
 } from "@/app/actions/loyers";
 import { BoutonEnvoi } from "@/components/ui/bouton-envoi";
+import { afficherToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { BoutonGenererDocument } from "@/components/bouton-generer-document";
 import { Input } from "@/components/ui/input";
@@ -237,7 +238,7 @@ function BoutonRetirerEncaissement({
   const [ouvert, setOuvert] = useState(false);
   if (!ouvert && !etat.erreur)
     return (
-      <Button type="button" size="sm" onClick={() => setOuvert(true)} variant="outline" className="btn-retirer">
+      <Button type="button" size="sm" onClick={() => setOuvert(true)} variant="ghost" className="text-muted-foreground">
         Retirer l’encaissement
       </Button>
     );
@@ -365,7 +366,11 @@ export function FormulaireLoyers({
 }) {
   const base = baseDepuisRacine(orgId, racine);
   const [etatEnc, formEnc] = useActionState<EtatLoyers, FormData>(
-    ajouterEncaissement.bind(null, orgId, bailId),
+    async (avant, donnees) => {
+      const resultat = await ajouterEncaissement(orgId, bailId, avant, donnees);
+      if (resultat.succes) afficherToast(resultat.succes);
+      return resultat;
+    },
     {}
   );
   const [modeEncaissement, choisirModeEncaissement] = useState("virement");
@@ -651,7 +656,7 @@ export function FormulaireLoyers({
             return (
               <li
                 key={l.appel_id}
-                className={`rang-echeance text-sm ${
+                className={`rang-echeance text-sm ${montants ? "avec-montants " : ""}${
                   l.statut === "paye"
                     ? "terme-paye"
                     : l.statut === "impaye"
@@ -668,7 +673,7 @@ export function FormulaireLoyers({
                     {!proprietaire && <> · couvert {eur(l.montant_couvert)}</>}
                   </span>
                 </span>
-                {montants ? <div className="col-span-full min-w-0"><MontantsDuLoyer montants={montants} enDecompte={!recouvrementOuvert} /></div> : <span className="montant-terme">{eur(l.montant_du)}</span>}
+                {montants ? <div className="montants-terme min-w-0"><MontantsDuLoyer montants={montants} enDecompte={!recouvrementOuvert} /></div> : <span className="montant-terme">{eur(l.montant_du)}</span>}
                 {!repriseDejaAffichee && <span className={`max-w-full !whitespace-normal ${decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? "puce puce-grise" : COULEURS_STATUT_APPEL_LOYER[l.statut] ?? COULEURS_STATUT_APPEL_LOYER.attendu}`}>
                   {decompteSortie === "finalise" && l.montant_couvert < l.montant_du ? LIBELLE_REPRIS_AU_DECOMPTE : STATUTS_APPEL_LOYER[l.statut] ?? "État du paiement à vérifier"}
                 </span>}

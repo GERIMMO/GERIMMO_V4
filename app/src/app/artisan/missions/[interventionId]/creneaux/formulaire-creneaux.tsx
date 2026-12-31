@@ -122,7 +122,7 @@ export function FormulaireCreneaux({ interventionId, semaineType = null, absence
 
       <div className="rounded-[var(--rayon-carte)] border border-[var(--filet)] bg-[var(--carte)] p-4 shadow-[var(--ombre-1)]" role="status">
         <p className="font-semibold">{Math.min(prets.length,3)} / 3 propositions prêtes</p>
-        <p className="mt-1 text-[0.9375rem] text-[var(--texte-secondaire)]">Choisissez trois dates et horaires possibles. Rien n’est confirmé avant l’accord du locataire.</p>
+        <p className="mt-1 text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">Choisissez trois dates et horaires possibles. Rien n’est confirmé avant l’accord du locataire.</p>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--filet-leger)]" aria-hidden="true"><div className="h-full rounded-full bg-[var(--prestige-champagne)] transition-[width] duration-[var(--duree-lente)] ease-[var(--courbe)] motion-reduce:transition-none" style={{width:`${Math.min(prets.length/3,1)*100}%`}} /></div>
       </div>
       {semaineType && (semaineType.length > 0 ? (
@@ -135,7 +135,7 @@ export function FormulaireCreneaux({ interventionId, semaineType = null, absence
             </InfoContextuelle>
           </div>
           {preremplis !== null && (
-            <p role="status" className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+            <p role="status" className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
               {preremplis >= 3
                 ? "Trois créneaux préremplis d’après votre semaine type. Relisez-les : ils ne tiennent pas compte de vos autres rendez-vous."
                 : preremplis === 0
@@ -145,7 +145,7 @@ export function FormulaireCreneaux({ interventionId, semaineType = null, absence
           )}
         </div>
       ) : (
-        <p className="text-[0.9375rem] text-[var(--texte-secondaire)]" data-preremplissage="a-regler">
+        <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]" data-preremplissage="a-regler">
           Pour préremplir ces créneaux, <Link href="/artisan/entreprise#entreprise-disponibilites" className="underline underline-offset-4">réglez votre semaine type</Link>.
         </p>
       ))}
@@ -155,14 +155,14 @@ export function FormulaireCreneaux({ interventionId, semaineType = null, absence
         // légende reste, pour l'accessibilité, mais flotte dans la carte comme
         // un titre de section au lieu de couper le filet.
         <fieldset key={i} className="artisan-carte min-w-0">
-          <legend className="float-left mb-3 w-full p-0 font-[family-name:var(--font-titres)] text-[1.0625rem] font-medium text-[var(--encre)]">
+          <legend className="float-left mb-3 w-full p-0 font-[family-name:var(--font-titres)] text-[length:var(--pas-sous-titre)] font-medium text-[var(--encre)]">
             Créneau {i + 1}
           </legend>
           <div className="clear-both space-y-3">
             <div className="space-y-1">
               <label
                 htmlFor={`${base}-jour-${i}`}
-                className="block text-[0.8125rem] font-medium text-[var(--texte-secondaire)]"
+                className="block text-[length:var(--pas-mention)] font-medium text-[var(--texte-secondaire)]"
               >
                 Date
               </label>
@@ -186,7 +186,7 @@ export function FormulaireCreneaux({ interventionId, semaineType = null, absence
               <div className="min-w-0 flex-1 space-y-1">
                 <label
                   htmlFor={`${base}-debut-${i}`}
-                  className="block text-[0.8125rem] font-medium text-[var(--texte-secondaire)]"
+                  className="block text-[length:var(--pas-mention)] font-medium text-[var(--texte-secondaire)]"
                 >
                   De
                 </label>
@@ -202,7 +202,7 @@ export function FormulaireCreneaux({ interventionId, semaineType = null, absence
               <div className="min-w-0 flex-1 space-y-1">
                 <label
                   htmlFor={`${base}-fin-${i}`}
-                  className="block text-[0.8125rem] font-medium text-[var(--texte-secondaire)]"
+                  className="block text-[length:var(--pas-mention)] font-medium text-[var(--texte-secondaire)]"
                 >
                   À
                 </label>
@@ -224,7 +224,7 @@ export function FormulaireCreneaux({ interventionId, semaineType = null, absence
             <button
               type="button"
               onClick={() => setCreneaux((l) => l.filter((_, j) => j !== i))}
-              className="mt-3 inline-flex min-h-11 items-center text-[0.9375rem] text-[var(--destructive)] underline underline-offset-4"
+              className="mt-3 inline-flex min-h-11 items-center text-[length:var(--pas-corps)] text-[var(--destructive)] underline underline-offset-4"
             >
               Retirer ce créneau
             </button>

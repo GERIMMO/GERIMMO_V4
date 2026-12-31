@@ -1,0 +1,22 @@
+/* « Mon compte » du propriétaire (maquette du 30/12/2026) : tout sur une page, deux colonnes sur un poste. */
+.colonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.pile { display: grid; gap: 14px; min-width: 0; }
+.pile > * { margin-block: 0; }
+.carte { min-width: 0; padding: 16px 18px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); scroll-margin-top: 80px; }
+.carte > p { margin-top: 3px; color: var(--texte-secondaire); font-size: var(--pas-appui); line-height: 1.5; }
+.carte > :is(ul, div) { margin-top: 12px; }
+.carte > :global(.btn-secondaire) { display: inline-flex; margin-top: 12px; }
+.carte li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--filet-leger); }
+.carte li > span { min-width: 0; overflow-wrap: anywhere; }
+.carte li strong { display: block; font-size: var(--pas-corps); font-weight: 600; }
+.carte li small { display: block; color: var(--texte-secondaire); font-size: var(--pas-mention); }
+.carte li > a { display: inline-flex; align-items: center; flex-shrink: 0; min-height: var(--cible-tactile); font-size: var(--pas-appui); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.enregistrer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 14px; padding: 11px 18px; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); box-shadow: var(--ombre-1); }
+.lancement { padding: 16px 18px; border-radius: var(--rayon-carte); background: var(--marque); color: var(--sur-marque); }
+.lancement h2 { color: inherit; line-height: 1.4; }
+.lancement p { margin-top: 6px; font-size: var(--pas-appui); line-height: 1.5; }
+@media (min-width: 1000px) {
+  .colonnes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Le bouton reste sous les yeux pendant qu'on règle l'une ou l'autre colonne. */
+  .enregistrer { position: sticky; bottom: 12px; z-index: 2; }
+}

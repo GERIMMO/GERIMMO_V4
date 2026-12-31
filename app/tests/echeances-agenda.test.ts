@@ -15,8 +15,13 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { compteEcheances, construireEcheances, echeancesParJour } from "@/lib/echeances-agenda";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { RepereEcheances } from "@/app/agence/[orgId]/agenda/agenda-proprietaire";
+import { compteEcheances, construireEcheances, echeancesParJour, type EcheanceAgenda } from "@/lib/echeances-agenda";
+import { releverTexteBrut } from "../e2e/local/texte-brut";
 import { chargerEcheancesAgenda, dansLePortefeuille, echeancesDuTerme } from "@/lib/echeances-agenda-lecture";
+import { chargerRappelsAgenda } from "@/lib/rappels-agenda";
 import { dateLimiteCongeBailleur } from "@/lib/delai-conge-bailleur";
 import { PortefeuilleIndisponible } from "@/lib/portefeuille";
 
@@ -104,7 +109,7 @@ describe("échéances : ce que dit chaque ligne", () => {
 
   it("le module ne dépend d'aucune API serveur", () => {
     const agenda = readFileSync("src/lib/echeances-agenda.ts", "utf8");
-    const imports = agenda.match(/^import .*$/gm) ?? [];
+    const imports = agenda.match(/^import (?!type ).*$/gm) ?? [];
     expect(imports).toEqual(['import { LIBELLE_REPRIS_AU_DECOMPTE } from "./libelle-decompte-depart";']);
     expect(readFileSync("src/lib/libelle-decompte-depart.ts", "utf8").trim()).toMatch(
       /^export const LIBELLE_REPRIS_AU_DECOMPTE = "[^"]+";$/,
@@ -125,7 +130,7 @@ describe("échéances : la lecture", () => {
         const appel: Appel = { table, filtres: [] };
         appels.push(appel);
         const q: Record<string, unknown> = {};
-        for (const m of ["select", "eq", "in", "is", "gte", "lt", "order", "limit"])
+        for (const m of ["select", "eq", "in", "is", "or", "gte", "lt", "order", "limit"])
           q[m] = (...a: unknown[]) => { appel.filtres.push([m, String(a[0]), a[1]]); return q; };
         q.then = (ok: (v: unknown) => unknown) => {
           const prevue = reponses[table];
@@ -140,6 +145,25 @@ describe("échéances : la lecture", () => {
   }
   const MOIS = { premier: "2026-11-01", suivant: "2026-12-01" };
   const bail = (etat = "actif") => ({ id: "bail", etat, locataire: { nom: "Fictif", prenom: "Camille" }, lot: [{ id: "lot", nom: "Appartement T2" }] });
+
+  it("lit les rappels ouverts, de l’espace, du mois et confiés au compte ou à tous", async () => {
+    const { client, appels } = faux({ alerts: { data: [{ id: "a1", titre: "Préparer les clés", echeance: JOUR }] } });
+    const resultat = await chargerRappelsAgenda(client, "org", "compte", MOIS, BASE, JOUR);
+    expect(appels).toHaveLength(1);
+    expect(appels[0].table).toBe("alerts");
+    expect(appels[0].filtres).toEqual(expect.arrayContaining([
+      ["eq", "organization_id", "org"],
+      ["eq", "type", "manuelle"],
+      ["eq", "statut", "ouverte"],
+      ["or", "assigned_all.eq.true,assignee_account_id.eq.compte", undefined],
+      ["gte", "echeance", MOIS.premier],
+      ["lt", "echeance", MOIS.suivant],
+    ]));
+    expect(resultat).toEqual({ liste: [{
+      cle: "rappel-a1", jour: JOUR, nature: "rappel", titre: "Préparer les clés", detail: "Rappel manuel",
+      etat: null, aFaire: true, href: `${BASE}/alertes?traiter=a1`,
+    }], erreur: false });
+  });
 
   it("borne chaque lecture à l'espace et au mois, et rassemble les quatre natures", async () => {
     const f = faux({
@@ -505,7 +529,9 @@ describe("échéances : le calendrier du propriétaire", () => {
     const html = await rendre({ liste, erreur: false });
     // Décision Q34 du 24/11/2026 : l'en-tête nomme aussi les dates limites de révision du loyer.
     // Audit du 10/12 (ADM-03) : et les termes des baux, avec la date limite du congé.
-    expect(html).toContain("Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer.");
+    // Maquette du 30/12/2026 : l'en-tête tient en une ligne ; la liste des échéances suivies est sous la journée.
+    expect(html).toContain("Vos rendez-vous et vos échéances, au même endroit.");
+    expect(html).toContain("le terme du bail et les dates limites sont calculés comme sur la fiche du bail");
     expect(html).toMatch(/<p data-compte-mois="true">0 rendez-vous ce mois-ci · 3 échéances<\/p>/);
     expect(html).toContain('aria-label="dimanche 22 novembre 2026, aujourd’hui, 0 rendez-vous, 2 échéances"');
     expect(html).toContain('aria-label="lundi 30 novembre 2026, 0 rendez-vous, 1 échéance"');
@@ -520,7 +546,7 @@ describe("échéances : le calendrier du propriétaire", () => {
     expect(panneau).toContain("Camille Fictif · Appartement T2");
     expect(panneau).not.toContain("Date de fin inscrite au bail");
     expect(html).toContain("Aucun rendez-vous d’intervention ce jour.");
-    expect(html).toContain("Échéance</span>");
+    expect(html).toContain("Date limite</span>");
     expect(html).toContain("Les échéances viennent de vos baux");
     expect(html).not.toContain("data-echeances-illisibles");
   });
@@ -562,9 +588,10 @@ describe("échéances : le calendrier du propriétaire", () => {
   // tests/agenda-gestion.test.ts.
   it("chaque rôle gérant reçoit les échéances, seulement dans la vue du mois ; celles de l'agent sont bornées à son portefeuille", () => {
     const page = readFileSync("src/app/agence/[orgId]/agenda/page.tsx", "utf8");
-    const bloc = page.slice(page.indexOf("const echeances ="), page.indexOf('if (role === "proprietaire_direct") {'));
+    const bloc = page.slice(page.indexOf("const [echeances, rappels]"), page.indexOf('if (role === "proprietaire_direct") {'));
     expect(bloc).toContain('agenda.vue === "mois" && !agenda.erreur');
-    expect(bloc).toContain("await chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, await lotsDuPortefeuille(supabase, orgId, role, user.id))");
+    expect(bloc).toContain("lotsDuPortefeuille(supabase, orgId, role, user.id).then((portefeuille)");
+    expect(bloc).toContain("chargerEcheancesAgenda(supabase, orgId, agenda.mois, base, aujourdhui, portefeuille)");
     expect(page.match(/chargerEcheancesAgenda\(/g)).toHaveLength(1);
     // Le même affichage que le propriétaire : les morceaux du calendrier du propriétaire, réutilisés.
     expect(page).toContain("<EcheancesDuJour echeances={echeancesDuMois.get(agenda.jour) ?? []} base={base} />");
@@ -573,5 +600,17 @@ describe("échéances : le calendrier du propriétaire", () => {
     // La lecture ne fait qu'interroger : aucune écriture, aucune action serveur.
     const lecture = readFileSync("src/lib/echeances-agenda-lecture.ts", "utf8");
     expect(lecture).not.toMatch(/\.(insert|update|delete|upsert)\(|use server/);
+  });
+});
+
+describe("case du calendrier : le nom d'une échéance ne se lit pas comme un montant", () => {
+  const natures = ["loyer", "edl", "conge", "fin_bail", "limite_revision", "terme_bail", "limite_conge_bailleur", "rappel"] as const;
+  it.each(natures.flatMap((nature) => [1, 2].map((n) => [nature, n] as const)))("%s × %i, suivi du numéro du jour d'après", (nature, n) => {
+    const echeances = Array.from({ length: n }, (_, i) => ({ cle: `${nature}-${i}`, jour: JOUR, nature }) as unknown as EcheanceAgenda);
+    const html = renderToStaticMarkup(createElement(RepereEcheances, { nombre: n, echeances }));
+    // À partir de 820 px la case montre les noms ; `nombreSeul` les remplace en dessous.
+    const nom = /data-ton="[^"]+">([^<]+)</.exec(html)?.[1];
+    expect(nom).toBeTruthy();
+    expect(releverTexteBrut(`15\n${nom}\n16`)).toEqual([]);
   });
 });

@@ -173,6 +173,38 @@ test("un relevé du propriétaire est rapproché et le dossier annuel exige les 
     await db.query(`insert into fiscal_profils_detenteurs(organization_id,person_id,annee,version,qualite,imposition,location_nue,location_meublee,justification,auteur)
       values($1,$2,2025,3,'SCI','ir','reel','non_concerne','Données fictives SCI',$3)`, [org, bailleur, owner]);
     await page.goto(`/espace/${org}/comptabilite/fiscal?annee=2025&entite=${bailleur}`);
+    // Sans registre, garder le parcours de saisie libre et son calcul complet.
+    await page.getByRole("link", { name: "Préparer la déclaration SCI 2072-C" }).click();
+    await expect(page.getByRole("heading", { name: "Déclaration SCI 2072-C" })).toBeVisible();
+    expect(await page.getByLabel("Nom de l’immeuble 1").inputValue()).toBeTruthy();
+    await expect(page.getByText(/Aucune répartition enregistrée pour cette année/)).toBeVisible();
+    await page.getByLabel("Nombre total de parts du capital").fill("100");
+    await page.getByLabel("Nom ou dénomination 1").fill("Associée fictive");
+    await page.getByLabel("Parts en pleine propriété 1").fill("60");
+    await page.getByRole("button", { name: "Ajouter un associé ou usufruitier" }).click();
+    await page.getByLabel("Nom ou dénomination 2").fill("Entreprise fictive");
+    await page.getByRole("combobox", { name: "Régime 2", exact: true }).selectOption("is");
+    await page.getByLabel("SIREN 2").fill("123456782");
+    await page.getByLabel("Parts en pleine propriété 2").fill("40");
+    await page.getByText("Résultat professionnel · BIC et IS").click();
+    await page.getByLabel(/RE01 · Revenus des immeubles/).first().fill("1000");
+    await page.getByLabel("Références des statuts, actes et justificatifs").fill("Statuts fictifs et arrêté de comptes");
+    await page.getByLabel(/J’ai vérifié le régime de la SCI/).check();
+    await page.getByRole("button", { name: "Calculer la 2072-C" }).click();
+    await expect(page.getByText(/Entreprise fictive · IS · 400,00/)).toBeVisible();
+    const [ficheComplete] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Télécharger le dossier 2072-C (PDF)" }).click(),
+    ]);
+    expect(ficheComplete.suggestedFilename()).toBe("fiche-sci-2072c-revenus-2025.pdf");
+    for (const largeur of [390, 1440]) {
+      await page.setViewportSize({ width: largeur, height: 900 });
+      expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
+      await page.getByRole("region", { name: "Résultats fiscaux et répartition" }).screenshot({ path: info.outputPath(`sci-complete-${largeur}.png`) });
+    }
+
+    await page.getByRole("link", { name: /Récapitulatif fiscal/ }).click();
+
     const societe = page.locator("#fiche-sci");
     await expect(societe.getByRole("heading", { name: /Fiche SCI préremplie/ })).toBeVisible();
     await societe.getByLabel("Associé 1", { exact: false }).fill("Jo Exemple");
@@ -227,34 +259,32 @@ test("un relevé du propriétaire est rapproché et le dossier annuel exige les 
       await droits.screenshot({ path: info.outputPath(`droits-sci-${largeur}.png`) });
     }
 
+    // La fiche détaillée reprend les droits confirmés, sans rejouer la cession.
     await page.getByRole("link", { name: "Préparer la déclaration SCI 2072-C" }).click();
-    await expect(page.getByRole("heading", { name: "Déclaration SCI 2072-C" })).toBeVisible();
-    expect(await page.getByLabel("Nom de l’immeuble 1").inputValue()).toBeTruthy();
-    await page.getByLabel("Nombre total de parts du capital").fill("100");
-    await page.getByLabel("Nom ou dénomination 1").fill("Associée fictive");
-    await page.getByLabel("Parts en pleine propriété 1").fill("60");
-    await page.getByRole("button", { name: "Ajouter un associé ou usufruitier" }).click();
-    await page.getByLabel("Nom ou dénomination 2").fill("Entreprise fictive");
-    await page.getByRole("combobox", { name: "Régime 2", exact: true }).selectOption("is");
-    await page.getByLabel("SIREN 2").fill("123456782");
-    await page.getByLabel("Parts en pleine propriété 2").fill("40");
-    await page.getByText("Résultat professionnel · BIC et IS").click();
-    await page.getByLabel(/RE01 · Revenus des immeubles/).first().fill("1000");
-    await page.getByLabel("Références des statuts, actes et justificatifs").fill("Statuts fictifs et arrêté de comptes");
-    await page.getByLabel(/J’ai vérifié le régime de la SCI/).check();
-    await page.getByRole("button", { name: "Calculer la 2072-C" }).click();
-    await expect(page.getByText(/Entreprise fictive · IS · 400,00/)).toBeVisible();
-    const [ficheComplete] = await Promise.all([
-      page.waitForEvent("download"),
-      page.getByRole("button", { name: "Télécharger le dossier 2072-C (PDF)" }).click(),
-    ]);
-    expect(ficheComplete.suggestedFilename()).toBe("fiche-sci-2072c-revenus-2025.pdf");
+    await expect(page.getByText(/Parts reprises de la répartition/)).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel("Nombre total de parts du capital")).toHaveValue("100");
+    await expect(page.getByLabel("Nom ou dénomination 1")).toHaveValue("Jo Exemple");
+    await expect(page.getByLabel("Nom ou dénomination 2")).toHaveValue("Kim Exemple");
+    await expect(page.getByLabel("Nom ou dénomination 3")).toHaveValue("Lee Exemple");
+    await expect(page.getByLabel("Parts en pleine propriété 2")).toHaveValue("20");
+    await expect(page.getByLabel("Parts en nue-propriété 1")).toHaveValue("20");
+    await expect(page.getByLabel("Parts en usufruit 3")).toHaveValue("20");
+    await expect(page.getByLabel("Parts en pleine propriété 2")).not.toBeEditable();
+    await expect(page.getByRole("button", { name: "Ajouter un associé ou usufruitier" })).toHaveCount(0);
     for (const largeur of [390, 1440]) {
       await page.setViewportSize({ width: largeur, height: 900 });
       expect(await debordementHorizontal(page)).toBeLessThanOrEqual(1);
-      await page.getByRole("region", { name: "Résultats fiscaux et répartition" }).screenshot({ path: info.outputPath(`sci-complete-${largeur}.png`) });
+      await page.locator("section").filter({ has: page.getByRole("heading", { name: "Associés et usufruitiers" }) })
+        .last().screenshot({ path: info.outputPath(`registre-sci-${largeur}.png`) });
     }
-
+    await page.getByLabel("Références des statuts, actes et justificatifs").fill("Actes fictifs contrôlés");
+    await page.getByLabel(/J’ai vérifié le régime de la SCI/).check();
+    const [ficheRegistre] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("button", { name: "Télécharger le dossier 2072-C (PDF)" }).click(),
+    ]);
+    expect(ficheRegistre.suggestedFilename()).toBe("fiche-sci-2072c-revenus-2025.pdf");
     await page.getByRole("link", { name: /Récapitulatif fiscal/ }).click();
     await page.getByRole("link", { name: "Calculer une plus-value immobilière" }).click();
     await page.getByLabel("Date d’acquisition").fill("2020-06-02");

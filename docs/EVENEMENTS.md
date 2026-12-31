@@ -26,7 +26,9 @@ Un fait passé par organisation. Les numéros correspondent à ARCHITECTURE.md. 
 |edl_sortie.signe|01|01,11|edl_id,bail_id|
 |depot.restitue|01|02,05|restitution_id,bail_id|
 |lot.vacant|01|03,11|lot_id|
+|fiche_location.actualisee|01|03|fiche_id,lot_id|
 |candidat.inscrit|12|03|candidat_id|
+|candidature.actualisee|12|03|projection_id,candidature_id,offre_id|
 |candidature.retenue|03|01,04,12|candidature_id,lot_id|
 |visite.demandee|03|09|demande_id,offre_id,creneau_id,candidat_id|
 |visite.planifiee|09|03|demande_id,visite_id,creneau_id|
@@ -135,8 +137,55 @@ Sur le banc local uniquement, la transaction du dernier accord des occupants ou 
 
 La réservation d’une visite ne choisit pas le futur locataire. Les créneaux de visite sont distincts des interventions d’artisans. Aucune adresse, coordonnée, pièce ou information financière dans les faits.
 
-1. Après contrôle de l’offre ouverte et du candidat, 03 émet `visite.demandee`. Sa clé est `demande_id`. Le candidat est une référence opaque, sans droit de lecture. En phase 1 bis, seuls les essais isolés simulent ce message de 03. Le raccordement des annonces est prévu en phase 3.
-2. À réception, 09 vérifie l’organisation, la plage et l’offre, puis fait contrôler les droits actuels du bailleur sur le lot par 00. Une référence incohérente donne un échec traçable et reprenable. Une place déjà prise ou passée donne une réponse métier `visite.indisponible` à 03. Pour une place libre, 09 réserve et envoie `visite.planifiee` à 03. Les deux réponses possibles utilisent la clé de la demande. La décision et son émission sont enregistrées ensemble.
-3. Quand le bailleur habilité annule une visite future, 09 libère la place et émet `visite.annulee` vers 03 avec `visite_id` pour clé. Une annulation reçue avant la confirmation du même identifiant reste prioritaire. 03 devra en tenir compte à la livraison. Le rejeu d’une ancienne demande ne réserve jamais de nouveau. Une nouvelle tentative nécessite une autre clé. Aucun message d’intervention n’est produit.
+1. Après contrôle de l’offre ouverte et du candidat, 03 émet `visite.demandee`. Sa clé est `demande_id`. Le serveur déduit la référence opaque du candidat de sa session et de l’accès accordé pour cette seule annonce. Aucun droit sur le dossier. Pour déplacer une visite, 00 lie la demande à la visite antérieure de cette personne dans la même transaction, sans ajouter de champ au fait.
+2. À réception, 09 vérifie l’organisation, la plage, l’offre et le droit de visite toujours actif, puis fait contrôler les droits actuels du bailleur sur le lot par 00. Une référence incohérente donne un échec traçable et reprenable. Une place déjà prise ou passée donne une réponse métier `visite.indisponible` à 03. Pour une place libre, 09 réserve et envoie `visite.planifiee` à 03. Les deux réponses possibles utilisent la clé de la demande. La décision et son émission sont enregistrées ensemble.
+3. Le déplacement exige la même visite encore active et la nouvelle place libre. Il libère et réserve ensemble. Une réponse négative conserve la première réservation. Une panne annule les deux opérations.
+4. Le bailleur habilité ou le visiteur concerné peut annuler une visite future. 09 libère la place et émet `visite.annulee` vers 03 avec `visite_id` pour clé. Le rejeu d’une ancienne demande ne réserve jamais de nouveau. Une nouvelle tentative nécessite une autre clé. Aucun message d’intervention n’est produit.
 
-Les réponses vers 03 restent dans la file en attendant son raccordement. Aucun envoi réel.
+Le [service de 00](../app/src/socle/visites.ts) traite jusqu’à 64 demandes puis 64 réponses par passe. La livraison réussie à 03 vaut avis dans le fil privé du candidat. Une annulation reste prioritaire sur une confirmation tardive. Après correction de la cause, appeler `socle.reprendre` avec le ticket, la référence du fait, son organisation et le domaine en échec, puis `traiterVisites`. Q127 reste ouverte. Banc SQL isolé uniquement, aucun envoi réel.
+
+### Livre du propriétaire · 05-05 · 28 décembre 2026
+
+Les quatre messages v1 de 05 gardent leurs champs et leurs destinataires. Le [serveur de livraison](../app/src/socle/livraison-livre.ts) contrôle l'organisation et les preuves déjà enregistrées par 00. Il rattache `bail.signe` au lot, `facture.validee` à l'intervention et `depot.restitue` au bail. Ces trois références ne déclenchent aucune écriture de paiement.
+
+Sur un versement identifié du propriétaire direct, le déclencheur fige la source au moment de `loyer.recu`. Le formulaire historique a déjà produit ses pièces en base. Il rapproche la recette dans la transaction du versement. Pour la commande avec imputations, le serveur livre séparément après validation. Les deux chemins retrouvent la ligne d'origine sans la recréer. Le lien et `ecriture.creee` sont enregistrés ensemble. La clé de sortie est la référence de cette ligne. Seule `ecriture_id` part vers 06.
+
+Un échec de rapprochement annule le lien et l'émission. La trace d'échec ne contient pas le message d'erreur. Après correction, l'opérateur utilise `socle.reprendre` pour 05 avec le ticket, puis la passe privée `traiterLivre` reprend les livraisons en attente de l'organisation, au plus 64 à la fois. Une réussite ne repart pas. Une ancienne saisie sans événement reste dans le journal historique.
+
+### SCI · 06-03
+
+00 livre à 06 les deux événements v1 sans changer leur contenu. Pour `bail.signe`, l'archive du bail signé doit confirmer le fait, le bail et son lot dans la même organisation. Aucun montant ne provient de la signature. Pour `ecriture.creee`, la clé est celle de la recette. Le lien du livre et la source du versement doivent confirmer la ligne. Un ancien bail sans signature enregistrée peut donc être pris en compte.
+
+La migration traite aussi les livraisons de ce circuit encore en attente. En cas de panne, le paiement ou le bail reste enregistré et la livraison échouée est tracée sans message brut. Après correction, l'opérateur appelle `socle.reprendre` avec l'organisation, le fait, la cible `06` et le ticket. La trace de reprise déclenche immédiatement une nouvelle tentative sous verrou. Une référence déjà livrée n'est jamais ajoutée deux fois.
+
+### Mise en location · 03-14 · Contrat de projection du 29 décembre 2026
+
+Les deux faits `lot.vacant` et `bail.signe` restent inchangés. Le premier désigne le cycle d’occupation par sa clé. Pour le second, 00 vérifie le bail suivant de ce cycle et l’exemplaire signé du même bail sur le même lot. Sans ce lien, une signature reste en attente. L’arrivée du lien relance les livraisons. Une référence contradictoire provoque un échec reprenable.
+
+01 transmet par 00 `fiche_location.actualisee` en version 1, une fois par vacance et révision source. Sa clé est `fiche_id`. La [copie privée v1](../app/src/socle/fiche-location.ts) porte la référence de vacance, la révision, la date de la fiche, le logement sans adresse précise, les références de médias autorisés, la date cible du bail, le diagnostic, les contrôles de loyer et les mentions applicables. Une source qualifiée relue sous verrou fournit ces données. Seuls les deux UUID circulent dans le fait.
+
+À réception, 03 reprend les contrôles à la date du traitement. Une correction plus ancienne ne modifie rien. Deux contenus distincts de même révision sont refusés à la source. Une correction invalide retire l’aperçu publiable et suspend une annonce ouverte. Ni ouverture automatique d’un brouillon ni réouverture d’une offre retenue ou clôturée. Les contrôles sont aussi rejoués avant une sortie par 03. Les échéances et corrections de la source doivent être transmises sous une nouvelle révision.
+
+La [livraison](../app/src/socle/livraison-offres.ts) traite jusqu’à 64 faits par passe, chacun dans sa transaction. Après un échec, corriger la cause, appeler `socle.reprendre` avec l’organisation, l’événement, le domaine `03` et un ticket, puis `traiterOffres`. Aucune notification, diffusion ni ouverture des candidatures en attente de Q127.
+
+## Dossiers de location · 29 décembre 2026
+
+`candidat.inscrit` de 12 reçu par 03 reste un accusé de réception. Il ne crée ni dossier ni droit de lecture. `candidature.actualisee` en version 1 relie une candidature à son offre et à une révision privée. Clé `projection_id`. Aucun lien de consultation, document, montant ou nom dans le message.
+
+- La [source de 12 simulée par 00](../app/src/socle/transmission-candidatures.ts) confirme la visite effectuée, la portée et l’accord de partage. La visite doit aussi être réservée par ce compte, terminée et non annulée dans le planning. La première transmission est active et porte la révision 1. Les corrections portent une révision strictement supérieure. Même révision et même contenu redonnent le même fait.
+- Une révocation coupe la consultation. La ligne reste à compléter, sans rejet. Le retrait empêche une nouvelle sélection. Une mise à jour en attente rend immédiatement l’ancienne copie inaccessible. Une révision dépassée ne peut ni rétablir un partage ni remplacer un choix humain. La livraison n’émet jamais `candidature.retenue`.
+- Chaque livraison à 03 est isolée. Après correction de la cause, demander la reprise avec `socle.reprendre` en précisant l’organisation, le fait, le domaine 03 et le ticket, puis [relivrer ce seul fait](../app/src/socle/livraison-candidatures.ts). Q127 reste ouverte. Essais fictifs locaux uniquement.
+
+## Confirmation du bailleur · 29 décembre 2026
+
+Sur le banc fictif uniquement, [la confirmation du propriétaire](../app/src/socle/selection-location.ts) vérifie ses droits sous verrou et relit le cycle de vacance, la version de l’annonce et celle du dossier. Une correction en attente bloque le choix périmé. Le classement ne déclenche rien. Q127 reste fermée hors essais.
+
+Le choix, son auteur, l’heure, le passage de l’offre à l’état retenu et `candidature.retenue` sont enregistrés ensemble. Le fait v1 prend pour clé l’UUID de la sélection, avec les deux seules références de la candidature et du lot. Les trois livraisons à 01, 04 et 12 commencent en attente. Après une panne avant validation, le propriétaire peut confirmer de nouveau. Si seule la réponse a été perdue, la même confirmation par le même auteur habilité retrouve le fait sans rouvrir le dossier, sans nouvel envoi et sans remplacement de la personne choisie.
+
+## Diffusion sur partenaires fictifs · 29 décembre 2026
+
+Le [service d’essai](../app/src/socle/diffusion-location.ts) est fermé hors du banc local. Il réserve les opérations dans le suivi privé de l’offre. La publication porte la référence du fait de fiche et la clé de 03 par destination, opération et version. L’annonce et les accords sont relus avant l’essai. Un export seul ne justifie aucun retrait.
+
+La même transaction enregistre le choix humain, [réserve les retraits](../app/src/socle/fermeture-location.ts) et annule les seules visites futures encore réservées. Les retraits prennent la référence de `candidature.retenue` et la clé de 03 par sélection, destination, opération et version. Même une publication sans réponse peut avoir été acceptée. Chaque visite annulée produit son propre `visite.annulee` selon le contrat existant.
+
+Après validation, les avis vont dans le fil privé et le simulateur traite les retraits. Le suivi de chaque action conserve les heures, états, une référence opaque ou un motif neutre. Pour reprendre, rappeler `diffuserSurBanc` sur la version encore ouverte ou `reprendreRetraits` après choix. Le simulateur doit reconnaître la même clé. Les confirmations acquises ne sont pas rejouées. Aucun nouvel événement de choix, aucun envoi réel. Les avis en échec se reprennent selon la procédure des visites.

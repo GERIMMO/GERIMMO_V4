@@ -140,7 +140,7 @@ export default async function PageRepriseComptable(
           Dans la colonne <code className="mono-discret sans-majuscules">type</code>,
           écrivez l’un de ces quatre mots, tel quel :
         </p>
-        <dl className="mt-2 space-y-2 text-[13px]">
+        <dl className="mt-2 space-y-2 text-[length:var(--pas-mention)]">
           {TYPES_SOLDE.map(([cle, quoi]) => (
             <div key={cle} className="grid gap-x-3 sm:grid-cols-[10rem_1fr]">
               <dt>
@@ -156,7 +156,7 @@ export default async function PageRepriseComptable(
         {/* DES-A-03 : sous les <h2> de cette page, un <h3> (le <h4> sautait un niveau) ; `!` garde les 14 px et l'interlettrage du <h4>
             d'origine, que les règles de `h3` (prestige.css, base) lui retireraient. */}
         <h3 className="mt-5 !text-sm font-semibold !tracking-normal text-[var(--encre)]">Les colonnes du fichier</h3>
-        <ul className="mt-2 grid gap-x-6 gap-y-1 text-[13px] text-muted-foreground sm:grid-cols-2">
+        <ul className="mt-2 grid gap-x-6 gap-y-1 text-[length:var(--pas-mention)] text-muted-foreground sm:grid-cols-2">
           {COLONNES.map(([cle, libelle, requise]) => (
             <li key={cle}>
               <span className={requise ? "font-medium text-[var(--corps)]" : ""}>
@@ -169,7 +169,7 @@ export default async function PageRepriseComptable(
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[13px] text-muted-foreground">
+        <p className="mt-2 text-[length:var(--pas-mention)] text-muted-foreground">
           Le locataire se retrouve par son e-mail, ou par le nom de son lot (et
           de son bien). Le propriétaire, par son e-mail. Un dépôt exige son
           détenteur : sans lui, personne ne sait qui le rendra.

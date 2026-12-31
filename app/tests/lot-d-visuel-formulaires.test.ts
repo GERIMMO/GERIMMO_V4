@@ -34,7 +34,7 @@ describe("Une seule marque « obligatoire »", () => {
   });
 
   it("la pastille rouge des champs obligatoires a disparu des feuilles de style", () => {
-    expect(lire("app/harmonie.css")).not.toMatch(/:required:invalid\)::after/);
+    expect(lire("app/composants.css")).not.toMatch(/:required:invalid\)::after/);
     expect(lire("components/presentation-parcours.module.css")).not.toMatch(/:required:invalid\)::after/);
     expect(lire("components/presentation-parcours.module.css")).not.toMatch(/legendePastille/);
   });

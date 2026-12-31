@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { deposerFichierGed } from "../src/lib/ged-depot";
@@ -9,10 +10,33 @@ function client(erreur: { code?: string; message: string } | null) {
   const lien = vi.fn().mockResolvedValue({ error: { message: "rattachement refusé" } });
   const upload = vi.fn().mockResolvedValue({ error: null });
   const rpc = vi.fn().mockResolvedValue({ error: null });
-  return { db: { from: (table: string) => table === "documents" ? q : { insert: lien }, storage: { from: () => ({ upload }) }, rpc } as unknown as SupabaseClient, upload, rpc };
+  return { db: { from: (table: string) => table === "documents" ? q : { insert: lien }, storage: { from: () => ({ upload }) }, rpc } as unknown as SupabaseClient, upload, rpc, q };
 }
 afterEach(() => vi.restoreAllMocks());
 describe("nettoyage après échec du dépôt GED", () => {
+  it("refuse les mêmes octets sous un nouveau titre avant de téléverser une seconde copie", async () => {
+    const { db, upload, q } = client(null);
+    const empreinteExistante = createHash("sha256").update(Buffer.from(await pdf().arrayBuffer())).digest("hex");
+    q.maybeSingle.mockImplementation(async () => ({
+      data: q.eq.mock.calls.some(([colonne, valeur]) => colonne === "empreinte" && valeur === empreinteExistante)
+        ? { id: "piece-existante", titre: "Bail signé", type: "bail" }
+        : null,
+      error: null,
+    }));
+    const resultat = await deposerFichierGed(db, user, "org", pdf(), "bail", "Autre titre");
+    expect(resultat).toMatchObject({ erreur: expect.stringMatching(/contenu strictement identique.*Bail signé/), doublonId: "piece-existante" });
+    expect(upload).not.toHaveBeenCalled();
+    expect(q.insert).not.toHaveBeenCalled();
+  });
+  it("arrête le dépôt avant tout téléversement si la vérification des doublons échoue", async () => {
+    const { db, upload, rpc, q } = client(null);
+    q.maybeSingle.mockResolvedValue({ data: null, error: { message: "erreur PostgREST interne" } });
+    const resultat = await deposerFichierGed(db, user, "org", pdf(), "bail", "Bail");
+    expect(resultat).toEqual({ erreur: "La vérification des doublons est indisponible. Réessayez le dépôt dans un instant." });
+    expect(upload).not.toHaveBeenCalled();
+    expect(q.insert).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+  });
   it.each([
     { code: "23505", message: "documents_empreinte_unique" },
     { code: "23505", message: "documents_remplace_id_key" },

@@ -49,9 +49,8 @@ export default async function PageConfirmerLien({ searchParams }: { searchParams
 
   return (
     <CoquilleAuth
-      promesse="La gestion locative, tenue au carré."
-      sousPromesse="Baux, quittances, régularisations et interventions — pour les propriétaires bailleurs, leurs locataires et les artisans."
-      mention="Un seul compte, tous vos espaces"
+      promesse="Vos loyers, vos locataires et vos travaux au même endroit."
+      sousPromesse="Pour les propriétaires bailleurs, leurs locataires et les artisans."
       titre={inscription ? "Confirmez votre adresse" : motDePasse ? "Votre mot de passe" : "Accéder à votre compte"}
       chapo={
         jeton && type

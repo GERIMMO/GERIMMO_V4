@@ -147,8 +147,21 @@ describe("Détention refusée : reprendre la fiche effectivement créée", () =>
     saisie.set("nouveau_date_naissance", "");
     saisie.set("nouveau_commune_naissance", "");
     saisie.set("nouveau_qualite", "SCI familiale");
+    saisie.set("nouveau_siren", "012 345 674");
     expect((await enregistrer(saisie)).succes).toBe("Détention enregistrée.");
-    expect(banc.creerPersonne).toHaveBeenCalledWith(expect.objectContaining({ nom: "SCI familiale Roux", prenom: null, qualite: "SCI familiale" }));
+    expect(banc.creerPersonne).toHaveBeenCalledWith(expect.objectContaining({
+      nom: "SCI familiale Roux", prenom: null, qualite: "SCI familiale", siren: "012345674",
+    }));
+  });
+
+  it("refuse une clé SIREN incorrecte avant de créer la SCI ou sa détention", async () => {
+    const saisie = nouvellePersonne();
+    saisie.set("nouveau_prenom", "");
+    saisie.set("nouveau_qualite", "SCI");
+    saisie.set("nouveau_siren", "012 345 678");
+    expect((await enregistrer(saisie)).erreur).toBe("La clé de contrôle de ce SIREN est incorrecte.");
+    expect(banc.creerPersonne).not.toHaveBeenCalled();
+    expect(banc.creerDetention).not.toHaveBeenCalled();
   });
 
   it("FL-04 : sans prénom ni qualité choisie, la fiche n'est pas créée", async () => {

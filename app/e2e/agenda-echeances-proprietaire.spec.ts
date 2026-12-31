@@ -44,6 +44,7 @@ test("l'agenda du propriétaire montre loyers, états des lieux, congé et fin d
   const db = new Client({ connectionString: url });
   await db.connect();
   const [ORG, compte, bailleur, bien, lotA, lotB, camille, zoe, bailA, bailB, appel, edl, conge, lotC, hugo, bailC] = Array.from({ length: 16 }, () => randomUUID());
+  const [orgVoisine, bienVoisin] = [randomUUID(), randomUUID()];
   const email = `agenda-${compte}@example.invalid`;
   const motDePasse = randomUUID();
   const suffixe = lotA.slice(0, 6);
@@ -57,6 +58,8 @@ test("l'agenda du propriétaire montre loyers, états des lieux, congé et fin d
   try {
     await db.query("begin");
     await db.query("insert into organizations(id,name,type,status,essai_fin,address_line1,postal_code,city) values($1,$2,'proprietaire_direct','essai',current_date+14,'2 rue de recette','75001','Paris')", [ORG, `TEST Agenda ${suffixe}`]);
+    await db.query("insert into organizations(id,name,type,status,essai_fin) values($1,'TEST Agenda autre espace','proprietaire_direct','essai',current_date+14)", [orgVoisine]);
+    await db.query("insert into biens(id,organization_id,nom,type,address_line1,postal_code,city) values($1,$2,'TEST Bien voisin','appartement','3 rue de recette','75001','Paris')", [bienVoisin, orgVoisine]);
     await db.query("insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values($1,'authenticated','authenticated',$2,extensions.crypt($3,extensions.gen_salt('bf')),now(),'{}','{}')", [compte, email, motDePasse]);
     await db.query("insert into memberships(organization_id,account_id,role) values($1,$2,'proprietaire_direct')", [ORG, compte]);
     await db.query("insert into persons(id,organization_id,nom,prenom,address_line1,postal_code,city) values($1,$2,'Exemple','Jo','2 rue de recette','75001','Paris')", [bailleur, ORG]);
@@ -92,7 +95,9 @@ test("l'agenda du propriétaire montre loyers, états des lieux, congé et fin d
     // Audit du 10/12 (ADM-03) : il nomme aussi les termes des baux et la date limite du congé. Les baux nus de Camille
     // (entrée il y a dix jours) et de Hugo (entrée il y a deux ans) ont leur terme au plus tôt dans un an, sa date limite
     // au plus tôt dans six mois : rien de nouveau dans ce mois ni dans le suivant, les comptes ne changent pas.
-    await expect(page.locator("main:visible").first()).toContainText("Vos rendez-vous d’intervention et vos échéances : loyers, états des lieux, fins et termes des baux, dates limites de congé et de révision du loyer.");
+    // Maquette du 30/12/2026 : l'en-tête tient en une ligne, la liste des échéances suivies se lit sous la journée.
+    await expect(page.locator("main:visible").first()).toContainText("Vos rendez-vous et vos échéances, au même endroit.");
+    await expect(page.locator("#rendez-vous-du-jour")).toContainText("le terme du bail et les dates limites sont calculés comme sur la fiche du bail");
     await expect(page.locator("[data-compte-mois]:visible")).toHaveText("0 rendez-vous ce mois-ci · 5 échéances");
     const caseDuJour = page.locator('a[aria-current="date"]:visible');
     await expect(caseDuJour).toHaveAttribute("aria-label", /aujourd’hui, 0 rendez-vous, 2 échéances$/);
@@ -168,6 +173,57 @@ test("l'agenda du propriétaire montre loyers, états des lieux, congé et fin d
     await page.getByRole("link", { name: "Mois suivant", exact: true }).click();
     await expect(page.locator("[data-compte-mois]:visible")).toHaveText("0 rendez-vous ce mois-ci · 0 échéance", { timeout: 30_000 });
     await expect(page.locator("[data-echeances-du-jour]")).toHaveCount(0);
+
+    // Deux rappels datés créés dans « À faire », dont un essai de rattachement à un bien d'un autre espace.
+    const titreRappel = `Rappeler le syndic ${suffixe}`;
+    const titreRappelLot = `Vérifier les clés ${suffixe}`;
+    const avantRappel = await compter();
+    await page.goto(`/espace/${ORG}/alertes`);
+    await page.getByText("Créer un rappel", { exact: true }).click();
+    const champTitre = page.getByLabel("Que devez-vous faire ?");
+    const champDate = page.getByLabel("Échéance (facultatif)");
+    const champCible = page.getByLabel("Bien ou lot (facultatif)");
+    const creerRappel = page.getByRole("button", { name: "Créer le rappel" });
+    await expect(champCible.locator(`option[value="bien:${bienVoisin}"]`)).toHaveCount(0);
+    await champTitre.fill(titreRappel);
+    await champDate.fill(autreJour);
+    await champCible.evaluate((select: HTMLSelectElement, id) => {
+      select.add(new Option("Bien d’un autre espace", `bien:${id}`, false, true));
+    }, bienVoisin);
+    await creerRappel.click();
+    await expect(page.getByText("Ce bien ou ce lot n’est pas disponible dans votre espace.", { exact: true })).toBeVisible();
+    expect(await compter()).toMatchObject({ alertes: avantRappel.alertes });
+    await expect(champTitre).toHaveValue(titreRappel);
+    await expect(champDate).toHaveValue(autreJour);
+    await champCible.selectOption(`bien:${bien}`);
+    await creerRappel.click();
+    const lienBien = `/espace/${ORG}/parc/${bien}`;
+    const lienLot = `${lienBien}/lots/${lotA}`;
+    const texteBien = `Bien — TEST Agenda ${suffixe}`;
+    const texteLot = `Lot — TEST Agenda ${suffixe} · ${nomA}`;
+    await expect(page.getByRole("link", { name: texteBien, exact: true })).toHaveAttribute("href", lienBien);
+    await expect(champTitre).toHaveValue("");
+    await champTitre.fill(titreRappelLot);
+    await champDate.fill(autreJour);
+    await champCible.selectOption(`lot:${lotA}`);
+    await creerRappel.click();
+    await expect(page.getByRole("link", { name: texteLot, exact: true })).toHaveAttribute("href", lienLot);
+    await page.goto(`/espace/${ORG}/agenda`);
+    const rappels = panneau.locator('[data-echeance="rappel"]');
+    await expect(rappels).toHaveCount(0);
+    await expect(autreCase.locator('[data-echeances-jour="5"]')).toBeVisible();
+    await autreCase.click();
+    const rappelBien = rappels.filter({ hasText: titreRappel });
+    await expect(rappelBien).toBeVisible();
+    await page.reload();
+    await expect(rappels).toHaveCount(2);
+    await expect(panneau.getByRole("link", { name: texteBien, exact: true })).toHaveAttribute("href", lienBien);
+    await expect(panneau.getByRole("link", { name: texteLot, exact: true })).toHaveAttribute("href", lienLot);
+    await page.screenshot({ path: info.outputPath("agenda-rappels-rattaches.png"), fullPage: true });
+    await rappelBien.click();
+    const dialogue = page.getByRole("dialog");
+    await expect(dialogue).toContainText(titreRappel);
+    await expect(dialogue.getByRole("link", { name: texteBien, exact: true })).toHaveAttribute("href", lienBien);
   } finally {
     await db.query("rollback").catch(() => undefined);
     try {
@@ -188,12 +244,14 @@ test("l'agenda du propriétaire montre loyers, états des lieux, congé et fin d
       await db.query("delete from baux where id in ($1,$2,$3)", [bailA, bailB, bailC]);
       await db.query("delete from lots where id in ($1,$2,$3)", [lotA, lotB, lotC]);
       await db.query("delete from biens where id=$1", [bien]);
+      await db.query("delete from biens where id=$1 and organization_id=$2", [bienVoisin, orgVoisine]);
       await db.query("delete from persons where id in ($1,$2,$3)", [camille, zoe, hugo]);
       await db.query("delete from memberships where organization_id=$1", [ORG]);
       await db.query("delete from persons where id=$1", [bailleur]);
       await db.query("delete from audit_log where organization_id=$1 or account_id=$2", [ORG, compte]);
       await db.query("delete from alerts where organization_id=$1", [ORG]);
       await db.query("delete from organizations where id=$1", [ORG]);
+      await db.query("delete from organizations where id=$1", [orgVoisine]);
       await db.query("delete from auth.users where id=$1", [compte]);
       await db.query("commit");
     } catch (e) { await db.query("rollback"); throw e; } finally { await db.end(); }

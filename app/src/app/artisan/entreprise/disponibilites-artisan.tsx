@@ -61,12 +61,12 @@ export function AbsencesArtisan({ absences, aujourdhui }: { absences: AbsenceArt
         vous êtes absent. Vos demandes, vos devis et vos interventions déjà en cours ne changent pas.
       </p>
       {absences.length === 0 ? (
-        <p className="mt-4 text-[0.9375rem]" data-absences="aucune">Aucune absence déclarée.</p>
+        <p className="mt-4 text-[length:var(--pas-corps)]" data-absences="aucune">Aucune absence déclarée.</p>
       ) : (
         <ul className="mt-4 divide-y divide-[var(--filet-leger)]" data-absences={absences.length}>
           {absences.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3" data-absence={a.en_cours ? "en-cours" : "a-venir"}>
-              <span className="flex flex-wrap items-center gap-2 text-[0.9375rem]">
+              <span className="flex flex-wrap items-center gap-2 text-[length:var(--pas-corps)]">
                 <span className="first-letter:uppercase">{libelleAbsence(a)}</span>
                 {a.en_cours && <Etiquette ton="attente">En cours</Etiquette>}
               </span>
@@ -112,19 +112,19 @@ export function SemaineTypeArtisan({ semaine }: { semaine: PlageJour[] }) {
             const coche = Boolean(travailles[jour]);
             return (
               <li key={jour} className="grid grid-cols-[minmax(0,1fr)] items-center gap-3 py-3 sm:grid-cols-[10rem_minmax(0,1fr)]" data-jour-semaine={jour}>
-                <label className="flex min-h-11 items-center gap-3 text-[0.9375rem] font-medium">
+                <label className="flex min-h-11 items-center gap-3 text-[length:var(--pas-corps)] font-medium">
                   <input type="checkbox" name={`jour_${jour}`} checked={coche} onChange={(e) => setTravailles((t) => ({ ...t, [jour]: e.target.checked }))} className="size-5 shrink-0 accent-[var(--encre)]" />
                   {nom}
                 </label>
                 {coche ? (
                   <div className="grid grid-cols-2 gap-3">
-                    <label className="space-y-1"><span className="block text-[0.8125rem] font-medium text-[var(--texte-secondaire)]">De<span className="sr-only"> — {nom}</span></span>
+                    <label className="space-y-1"><span className="block text-[length:var(--pas-mention)] font-medium text-[var(--texte-secondaire)]">De<span className="sr-only"> — {nom}</span></span>
                       <input type="time" name={`debut_${jour}`} required defaultValue={plage(jour)?.debut ?? "08:00"} className={CLASSE_CHAMP} /></label>
-                    <label className="space-y-1"><span className="block text-[0.8125rem] font-medium text-[var(--texte-secondaire)]">À<span className="sr-only"> — {nom}</span></span>
+                    <label className="space-y-1"><span className="block text-[length:var(--pas-mention)] font-medium text-[var(--texte-secondaire)]">À<span className="sr-only"> — {nom}</span></span>
                       <input type="time" name={`fin_${jour}`} required defaultValue={plage(jour)?.fin ?? "18:00"} className={CLASSE_CHAMP} /></label>
                   </div>
                 ) : (
-                  <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">Non travaillé</p>
+                  <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">Non travaillé</p>
                 )}
               </li>
             );

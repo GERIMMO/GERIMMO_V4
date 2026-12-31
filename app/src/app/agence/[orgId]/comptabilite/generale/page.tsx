@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { lireDetenteurs } from "@/lib/lmnp/lecture";
 import { TitreEcran } from "@/components/titre-ecran";
 import { REGIMES_COMPTABLES, type ExerciceComptable } from "@/lib/comptabilite-generale";
 import { verifierAccesEspace } from "@/lib/espace";
@@ -19,14 +20,18 @@ export default async function PageComptabiliteGenerale({ params }: { params: Pro
   if (traverseeLectureSeule || (role !== "proprietaire_direct" && role !== "admin_agence")) notFound();
   const espace = baseEspace(orgId, estProprietaire);
   const base = `${espace}/comptabilite/generale`;
-  const [exercices, personnes] = await Promise.all([
+  const [exercices, personnes, detenteurs] = await Promise.all([
     lireToutesLesPages<ExerciceComptable>((debut, fin) => supabase.from("compta_exercices")
       .select("id,person_id,siren,denomination,regime,debut,fin,demarrage,clos_le", { count: "exact" })
       .eq("organization_id", orgId).order("debut", { ascending: false }).order("id").range(debut, fin), e => e.id),
     estProprietaire ? lireToutesLesPages<Personne>((debut, fin) => supabase.from("persons")
       .select("id,nom,prenom,siren", { count: "exact" }).eq("organization_id", orgId)
       .order("nom").order("id").range(debut, fin), p => p.id) : null,
+    estProprietaire ? lireDetenteurs(supabase, orgId) : null,
   ]);
+  // L'entité qui déclare détient un lot, ou porte un SIREN : ni un locataire ni un garant. Lecture en échec : toutes les fiches.
+  const idsDetenteurs = detenteurs && new Set(detenteurs.map(d => d.id));
+  const entites = (personnes?.lignes ?? []).filter(p => !idsDetenteurs || idsDetenteurs.has(p.id) || p.siren);
   return (
     <main className="mx-auto w-full max-w-5xl space-y-5 p-4 sm:p-7">
       <header>
@@ -47,7 +52,7 @@ export default async function PageComptabiliteGenerale({ params }: { params: Pro
             </Link>
           </li>)}</ul> : <p className="text-sm">Vous pouvez ouvrir le premier exercice de l’entité.</p>}
         </section>
-        <OuvrirUnExercice orgId={orgId} estProprietaire={estProprietaire} personnes={(personnes?.lignes ?? []).map(p => ({
+        <OuvrirUnExercice orgId={orgId} estProprietaire={estProprietaire} personnes={entites.map(p => ({
           id: p.id, nom: [p.prenom, p.nom].filter(Boolean).join(" "), siren: p.siren,
         }))} aujourdhui={aujourdhuiParis()} lienFiscal={`${espace}/comptabilite/fiscal`} />
       </>}

@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {recapitulatifFiscal,rubriqueDe,ventilerLoyer,estFondsTravauxAlur,type EcritureFiscale,type QualificationFiscale,type ExerciceFiscalLot,type OptionsFiscales} from '../src/lib/fiscal';
+import {CATEGORIES_DEPENSE_SAISIE,recapitulatifFiscal,rubriqueDe,ventilerLoyer,estFondsTravauxAlur,type EcritureFiscale,type QualificationFiscale,type ExerciceFiscalLot,type OptionsFiscales} from '../src/lib/fiscal';
 const piece=(id:string,categorie:string,montant:number,sens='depense',extra:Partial<EcritureFiscale>={}):EcritureFiscale=>({id,categorie,montant,sens,date_piece:'2026-10-12',lot_id:'lot',...extra});
 const q=(id:string,nature:QualificationFiscale['nature'],rubrique:string|null,extra:Partial<QualificationFiscale>={}):[string,QualificationFiscale]=>[id,{ecriture_id:id,nature,rubrique,justification:'Pièce et traitement vérifiés',...extra}];
 const exercice=(extra:Partial<ExerciceFiscalLot>={}):ExerciceFiscalLot=>({lot_id:'lot',annee:2026,periodes:[{debut:'2026-01-01',fin:'2026-12-31',quote_part:100,regime:'nu'}],justification:'Acte et bail vérifiés',regularisation230:0,quote_part230:100,justification230:'Décompte N−1 : zéro confirmé',...extra});
@@ -37,6 +37,17 @@ describe('FISC02 composantes historiques',()=>{
  });
 });
 describe('FISC03 choix explicites',()=>{
+ it('propose les rubriques de saisie du journal sans déduire une dépense catégorisée',()=>{
+  const rubriques=CATEGORIES_DEPENSE_SAISIE.filter(categorie=>/^\d+$/.test(categorie.rubrique));
+  expect(rubriques.map(categorie=>categorie.rubrique)).toEqual(['221','223','224','225','227','229','250']);
+  const ecritures=rubriques.map(({valeur,rubrique})=>{
+   expect(rubriqueDe(valeur,'depense')).toBe(rubrique);
+   return piece(rubrique,valeur,100);
+  });
+  expect(recapitulatifFiscal(ecritures,2026,options())).toMatchObject({totalCharges:0,aQualifier:700});
+  expect(rubriqueDe('TEOM','depense')).toBe('hors');
+  expect(rubriqueDe('Autre dépense à qualifier','depense')).toBe('autres');
+ });
  it.each(['Achat terrain','Travaux construction nouvel étage'])('ne déduit pas automatiquement %s',categorie=>{const r=recapitulatifFiscal([piece('x',categorie,10000)],2026,options());expect(rubriqueDe(categorie,'depense')).toBe('non_deductible');expect(r.totalCharges).toBe(0);expect(r.aQualifier).toBe(10000);});
  it('inconnue visible hors total puis exclue après choix non déductible',()=>{const e=piece('x','Divers',1000),r=recapitulatifFiscal([e],2026,options({qualifications:new Map([q('x','non_deductible',null)])}));expect(r.totalCharges).toBe(0);expect(r.nonDeductible).toBe(1000);expect(r.aQualifier).toBe(0);});
  it('proposition indicative ne vaut jamais qualification',()=>{const e=piece('x','Assurance PNO',100);expect(rubriqueDe(e.categorie,e.sens)).toBe('223');expect(recapitulatifFiscal([e],2026,options()).totalCharges).toBe(0);expect(recapitulatifFiscal([e],2026,options({qualifications:new Map([q('x','deductible','223')])})).totalCharges).toBe(100);});

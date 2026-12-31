@@ -57,17 +57,20 @@ test('propriétaire : un refus d’enregistrement reste visible sans perdre la s
   const href = await (await lienLotProprietaire(page)).getAttribute('href');
   await page.goto(href! + '?parcours=1&etape=bien');
   const formulaire = page.locator('form.saisie-bien');
-  await formulaire.locator('[name="nom"]').fill('   ');
+  const reference = formulaire.locator('[name="nom"]');
+  await reference.fill('   ');
   await formulaire.locator('[name="annee_construction"]').fill('1990');
   await formulaire.locator('[name="parties_communes"]').fill('Néant — essai de refus');
   await formulaire.locator('[name="acces_tic"]').fill('Fibre — saisie à conserver');
-  // Les espaces passent le contrôle HTML required, mais le serveur les refuse
-  // avant toute écriture. Aucune donnée du bien n’est changée par cet essai.
+  // Le formulaire traite les espaces seuls comme un champ vide avant l’envoi.
+  // Le propriétaire peut corriger ce champ sans ressaisir le reste.
   for (let tentative = 0; tentative < 2; tentative++) {
     await formulaire.getByRole('button', { name: 'Enregistrer', exact: true }).click();
     const erreur = formulaire.getByRole('alert');
     await expect(erreur).toHaveText('La référence du bien est obligatoire.');
-    await expect(erreur).toBeFocused();
+    await expect(reference).toHaveAttribute('aria-invalid', 'true');
+    await expect(reference).toHaveAccessibleDescription('La référence du bien est obligatoire.');
+    await expect(reference).toBeFocused();
     await expect(erreur).toBeInViewport();
     await expect(formulaire.locator('[name="parties_communes"]')).toHaveValue('Néant — essai de refus');
     await expect(formulaire.locator('[name="acces_tic"]')).toHaveValue('Fibre — saisie à conserver');
@@ -249,18 +252,43 @@ test('propriétaire : fiches et liste des personnes d’un bail de chambre en pr
     await page.goto(`/espace/${ORG}/personnes/${garantId}`);
     await expect(page.locator('#rattachements')).toContainText(`Garant de Inès Coloc${suffixe}`);
     await page.goto(`/espace/${ORG}/personnes`);
-    const ligne = (nom: string) => page.locator('li').filter({ hasText: nom }).first();
+    const ligne = (nom: string) => page.getByRole('row').filter({ hasText: nom }).first();
+    // Au-delà de onze fiches, la suite de la liste s'ouvre d'un clic, comme pour le propriétaire.
+    await expect(page.getByRole('row').nth(1)).toBeVisible();
+    const suite = page.getByRole('button', { name: /^Voir les \d+ fiches$/ });
+    if (await suite.isVisible()) await suite.click();
     await expect(ligne(`Coloc${suffixe}`)).toContainText('Locataire · Bail en préparation');
     await expect(ligne(`Garant${suffixe}`)).toContainText('Garant · Bail en préparation');
     await expect(ligne(`Coloc${suffixe}`)).not.toContainText('Sans bail en cours');
     // Un bail seulement en préparation n'est pas un bail en cours : les deux fiches restent dans ce filtre,
-    // pas sous « Locataires » ni « Garants » (relecture de l’audit #264, FL-09).
-    const filtre = (nom: string) => page.getByRole('group', { name: 'Filtrer par rôle' }).getByRole('button').filter({ hasText: nom });
-    await filtre('Sans bail en cours').click();
+    // pas sous « Locataires » (relecture de l’audit #264, FL-09).
+    const filtre = (nom: string) => page.getByRole('group', { name: 'Filtrer les fiches' }).getByRole('button').filter({ hasText: nom });
+    await filtre('Autres').click();
     await expect(ligne(`Coloc${suffixe}`)).toBeVisible();
     await expect(ligne(`Garant${suffixe}`)).toBeVisible();
     await filtre('Locataires').click();
-    await expect(page.locator('li').filter({ hasText: `Coloc${suffixe}` })).toHaveCount(0);
+    await expect(page.getByRole('row').filter({ hasText: `Coloc${suffixe}` })).toHaveCount(0);
+    const recherche = page.getByRole('searchbox', { name: 'Filtrer les fiches' });
+    await recherche.fill(suffixe);
+    await expect(filtre('Toutes')).toHaveText('Toutes, 2');
+    await expect(filtre('Locataires')).toHaveText('Locataires, 0');
+    await expect(filtre('Autres')).toHaveText('Autres, 2');
+    // Le rôle se cherche aussi : « bail en préparation » retrouve les deux fiches.
+    await recherche.fill(`${suffixe} bail en préparation`);
+    await filtre('Autres').click();
+    await expect(ligne(`Coloc${suffixe}`)).toBeVisible();
+    await expect(ligne(`Garant${suffixe}`)).toBeVisible();
+    await recherche.fill(`Garant${suffixe}`);
+    await expect(filtre('Autres')).toHaveText('Autres, 1');
+    await expect(ligne(`Coloc${suffixe}`)).toHaveCount(0);
+    await expect(ligne(`Garant${suffixe}`)).toBeVisible();
+    // La fiche à droite ne reste pas sur une personne que la liste ne montre plus (audit du 31/12/2026).
+    if ((page.viewportSize()?.width ?? 0) >= 960) {
+      await expect(page.getByText('Choisissez une personne dans la liste pour ouvrir sa fiche.')).toBeVisible();
+      await expect(page.locator('#apercu-personne-titre')).toHaveCount(0);
+      await page.getByRole('link', { name: new RegExp(`^Ouvrir .*Garant${suffixe}`) }).click();
+      await expect(page.locator('#apercu-personne-titre')).toContainText(`Garant${suffixe}`);
+    }
     expect(await debordementHorizontal(page)).toBe(0);
   } finally {
     await db.query('delete from public.bail_personnes where bail_id=$1 and organization_id=$2', [bailId, ORG]);

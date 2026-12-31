@@ -192,3 +192,47 @@ Le raccordement à la [fiche de supervision](../app/src/app/admin/clients/artisa
 09 utilise le [service de réservation](../app/src/socle/visites.ts) de 00. Les [tables privées](../app/supabase/migrations/20261225165721_socle_reservations_visites.sql) `socle.plages_visites` et `socle.demandes_visites` restent isolées par organisation, sans accès direct des rôles de l’application. La référence du lot est contrôlée avec son organisation. Chaque plage proposée par le détenteur du lot porte la référence d’une offre fictive. Deux plages du même bailleur ne se chevauchent pas. Une place ne reçoit qu’une visite active. L’annulation vérifie aussi la visite précise et le compte du bailleur. Un ancien message ne peut donc pas libérer la réservation suivante.
 
 [Contrat des visites](EVENEMENTS.md#visites-de-logement--09-09) et [essais du socle](../app/tests/socle/visites.ts). Les faits circulent uniquement entre 03 et 09. Ni lecture des annonces, ni accès aux dossiers des candidats, ni intervention artisan. Seuls les essais simulent l’émetteur 03 en phase 1 bis. Les écrans, les contrôles d’ouverture de l’annonce, les droits du visiteur et son information restent prévus avec 03 en phase 3.
+
+### Livre fiscal · 05-05 · décision du 28 décembre 2026
+
+Le [raccordement de 00](../app/supabase/migrations/20261228175510_socle_livre_fiscal.sql) conserve les origines de versement et les références dans `socle.sources_livre` et `socle.pieces_livre`. L'API ne dispose d'aucun droit sur ces tables. Les vérifications de 05 portent sur la source figée, même si le versement a été annulé avant la livraison. Aucune mise à jour des écritures existantes. Les faits déjà en file sont repris seulement sur concordance du paiement et des imputations.
+
+Le propriétaire lit les liens dans `fiscal_loyers_rapproches` et le détail dans la vue `fiscal_controles_livre` avec ses droits ordinaires. Le [contrôle](../app/src/socle/controle-livre.ts) exige une lecture complète avant de regrouper les pièces et leurs inverses. Q73 reste fermée. Le contrôle porte uniquement sur les loyers rapprochés. Il ne remplace ni le journal complet ni la déclaration.
+
+[Retour à vide](../app/supabase/retours-arriere/20261228175510_socle_livre_fiscal.retour.sql) après arrêt des traitements. Dès qu'une source ou un lien existe, conserver les données et corriger en avant. Les [essais SQL](../app/tests/socle/livre-fiscal.ts) couvrent notamment ce refus, la reprise après interruption, le double envoi et l'isolation.
+
+### Références SCI · 06-03 · décision du 29 décembre 2026
+
+Le [raccordement de 00](../app/supabase/migrations/20261228235347_socle_livraison_sci.sql) conserve dans `public.sci_references` le fait livré, la référence et le lot dans la même organisation. Seul le propriétaire direct, hors traversée de supervision, peut lire les références d'écritures qu'il voit déjà. Les références de signature restent privées. Aucun rôle applicatif ne peut écrire dans cette table ni exécuter les deux fonctions internes.
+
+Le [serveur de 00](../app/src/socle/controle-sci.ts) relit les références, les mouvements, les détentions et les exercices sous les droits de l'utilisateur. Il refuse une lecture incomplète ou une annulation antérieure au loyer. Une période ambiguë sur l'une des deux lignes écarte la paire du total et laisse une alerte. 06 reçoit uniquement les copies privées prévues par [R1 et R3](domaines/06-sci/SPEC.md).
+
+[Retour à vide](../app/supabase/retours-arriere/20261228235347_socle_livraison_sci.retour.sql) après arrêt des traitements. Dès la première référence, corriger en avant. Les [essais SQL](../app/tests/socle/livraison-sci.ts) vérifient le refus, la reprise, l'isolation et le rattrapage.
+
+### Offres de location · 00 pour 03-14 · 29 décembre 2026
+
+Le [raccordement de 00](../app/supabase/migrations/20261229152136_socle_projection_offres.sql) garde sous RLS dans le schéma privé `socle` les copies versionnées `fiches_location` et la projection `offres_location` de 03. Aucun rôle API ne peut les lire ou écrire. L’organisation, le lot et le fait de vacance doivent concorder. Un seul cycle non clôturé par lot. Les dates, révisions et références des faits restent distinctes. Les anciens écrans ne sont pas basculés.
+
+Le [contrat des événements](EVENEMENTS.md) ajoute une correction sans enrichir les anciens faits. Après arrêt des traitements, [retour à vide](../app/supabase/retours-arriere/20261229152136_socle_projection_offres.retour.sql) uniquement. Le retour conserve le journal et les événements. Dès la première copie ou offre, corriger en avant. Les [essais SQL](../app/tests/socle/projection-offres.ts) couvrent notamment les droits, la reprise et la corrélation.
+
+### 03 et 09 · Réservation de visite · 29 décembre 2026
+
+00 conserve dans [deux tables privées](../app/supabase/migrations/20261229172050_socle_acces_visites.sql) le droit révocable pour un compte et une offre (`socle.acces_visites`) et le lien du fait avec une éventuelle réservation précédente (`socle.intentions_visite`). RLS active et aucun droit direct. Ni adhésion à l’organisation du bailleur ni accès à la candidature. Les [contrôles serveur](../app/src/socle/demande-visite.ts) permettent uniquement les essais fictifs du banc local en attendant Q127.
+
+Le verrou du lot protège la décision du planning. La confirmation et l’annulation de l’ancienne place partagent une transaction. Les messages du fil privé reposent sur les livraisons de 03, sans copie des contacts. [Retour à vide](../app/supabase/retours-arriere/20261229172050_socle_acces_visites.retour.sql) avant les offres et le planning. Corriger en avant dès le premier droit ou la première intention.
+
+### 12 et 03 · Transmission au propriétaire · 29 décembre 2026
+
+Les [révisions de transmission](../app/supabase/migrations/20261229191301_socle_projections_candidatures.sql) de 12 sont isolées dans `socle.projections_candidatures`. 03 suit dans `socle.selections_location` une référence par candidature, avec numéro stable par offre, état et version livrée. Une seule candidature peut être retenue par offre. Les agrégats restent sur la révision, sans recopier les pièces. Aucun compte de l’API ne peut accéder aux deux tables sous RLS. Le [lecteur du socle](../app/src/socle/lecture-candidatures.ts) vérifie la détention du lot, l’offre et la dernière révision. Le partage doit encore être autorisé à la consultation. Les usages réels restent fermés en attente de Q127, sans échéance inventée.
+
+Arrêter les livraisons avant le [retour à vide](../app/supabase/retours-arriere/20261229191301_socle_projections_candidatures.retour.sql). Le jouer avant les accès de visite. Il rétablit le contrat précédent en préservant les faits. Corriger en avant dès la première projection.
+
+### 00 · Fin de la comparaison des candidatures · 30 décembre 2026
+
+La [migration des échéances](../app/supabase/migrations/20261230002608_socle_echeances_candidatures.sql) ajoute deux dates facultatives à chaque projection privée, sans changer l’accès. La projection existe même si la livraison à 03 a échoué. L’échéance de comparaison est distincte de celle d’une éventuelle preuve de sélection. Aucun délai par défaut.
+
+Le [service interne](../app/src/socle/conservation-candidatures.ts) est fermé hors du banc SQL fictif. La source autorisée de 00 doit fournir une date pour l’organisation, l’offre, la candidature et son premier événement. La date s’applique à toutes les révisions et ne peut pas être prolongée par un rejeu. À échéance, la lecture, une nouvelle transmission et une sélection sont refusées, même avant le passage d’effacement.
+
+Sur le banc, relancer `effacerProjectionsEchues` pour l’organisation concernée jusqu’à épuisement des lots de 64 offres. Chaque offre est traitée dans une transaction. Une panne laisse les dates en place pour la reprise. La passe efface ressources, rubriques, mode et référence de partage. Elle conserve les dates, les états, les références techniques de rapprochement et le choix humain. Elle ne modifie ni les pièces sources, ni l’historique des visites. Les durées, finalités et preuves minimales restent à confirmer dans [Q127](../QUESTIONS.md). Aucun traitement réel planifié.
+
+Pour revenir en arrière, arrêter ce service et appliquer le [retour protégé](../app/supabase/retours-arriere/20261230002608_socle_echeances_candidatures.retour.sql) avant celui des projections. Dès qu’une date a été enregistrée, corriger en avant pour conserver la preuve.

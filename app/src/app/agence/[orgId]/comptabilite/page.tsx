@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { ControleLoyers, ControleSci } from "@/socle/controle-loyers";
 import { InfoContextuelle } from "@/components/info-contextuelle";
 import { deElide } from "@/lib/elision";
 import { TitreEcran } from "@/components/titre-ecran";
@@ -82,6 +84,8 @@ export default async function PageComptabilite(props: {
   const recherche = await props.searchParams ?? {};
   const vues = [
     { id: "journal", libelle: "Journal" },
+    ...(estProprietaire && role === "proprietaire_direct" && !traverseeLectureSeule
+      ? [{ id: "controle", libelle: "Contrôle des loyers" }] : []),
     { id: "saisie", libelle: "Ajouter une écriture" },
     ...(role !== "agent" ? [{ id: "cloture", libelle: "Clôture" }] : []),
     ...(!estProprietaire ? [{ id: "rapports", libelle: "Rapports" }] : []),
@@ -423,15 +427,20 @@ export default async function PageComptabilite(props: {
         )}
       </div>
 
-      <nav aria-label="Comptabilité" className="flex flex-wrap gap-2 border-b border-border pb-3">
+      <nav aria-label="Comptabilité" className="dossier-nav">
         {vues.map((v) => (
-          <Link key={v.id} href={hrefVue(v.id)} aria-current={vue === v.id ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-[var(--rayon-bouton)] px-4 py-2 text-sm font-semibold transition-colors ${vue === v.id
-              ? "bg-primary text-primary-foreground" : "border border-[var(--filet)] bg-card text-foreground hover:bg-[var(--survol)]"}`}>
+          <Link key={v.id} href={hrefVue(v.id)} aria-current={vue === v.id ? "page" : undefined} className="inline-flex min-h-11 items-center">
             {v.libelle}
           </Link>
         ))}
       </nav>
+
+      {vue === "controle" && (
+        <Suspense fallback={<p role="status">Vérification des loyers en cours…</p>}>
+          <ControleLoyers orgId={orgId} base={base} lots={lotsEcriture} />
+          <ControleSci orgId={orgId} base={base} />
+        </Suspense>
+      )}
 
       {vue === "journal" && <>
       {/* Solde en tuiles KPI (maquette) — même motif que le tableau de bord.

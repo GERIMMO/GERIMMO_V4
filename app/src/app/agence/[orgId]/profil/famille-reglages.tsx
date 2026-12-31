@@ -40,14 +40,14 @@ export function EnteteReglages({
         </Link>
       )}
       <div className="entete-page">
-        <TitreEcran rubrique={rubrique}>{titre}</TitreEcran>
+        <div>
+          <TitreEcran rubrique={rubrique}>{titre}</TitreEcran>
+          {children && <p className="mesure-lecture text-sm text-muted-foreground">{children}</p>}
+        </div>
         {mention && (
           <span className="mono-discret sans-majuscules">{mention}</span>
         )}
       </div>
-      {children && (
-        <p className="mesure-lecture text-sm text-muted-foreground">{children}</p>
-      )}
     </header>
   );
 }

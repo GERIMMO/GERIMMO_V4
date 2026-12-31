@@ -11,16 +11,13 @@ import { seuleLaCommuneManque, type DisponibiliteReseau } from "@/lib/reseau";
 import { descriptionDevisLisible, libelleQuantite, libelleTauxTva, type LigneDevisCalculee } from "@/lib/devis-structure";
 import Link from "next/link";
 import { signatureEnEssai } from "@/lib/signature-essai";
+import { voieElectronique } from "@/lib/signature-ouverture";
 import { SignatureDevisClient } from "@/components/signature-devis-client";
 import { servicePayantOuvert } from "@/lib/services-payants-serveur";
 import { createClient } from "@/lib/supabase/server";
 import { aujourdhuiParis, eur, formaterDate, formaterDateHeure } from "@/lib/ged";
 import { formaterTelephone } from "@/app/artisan/libelles";
-import {
-  IMPUTATIONS_INCIDENT,
-  categorieIncident,
-  titreIncident,
-} from "@/lib/incidents";
+import { IMPUTATIONS_INCIDENT } from "@/lib/incidents";
 import {
   Card,
   CardContent,
@@ -340,8 +337,6 @@ export async function VoletArtisan({
   }
 
   const supabase = await createClient();
-  // Mission Thira, phase 2 : la signature électronique d'un devis est un service payant que le superviseur ouvre.
-  const signatureOuverte = await servicePayantOuvert(supabase, "signature_electronique");
   const aujourdhui = aujourdhuiParis();
   // P2-04 : l'instant du rendu, pour ne proposer « rendez-vous manqué » qu'une fois l'heure du rendez-vous passée.
   const maintenant = new Date().getTime();
@@ -390,6 +385,21 @@ export async function VoletArtisan({
   const interventions = (interventionsBrutes ?? []) as Intervention[];
 
   const consultationOuverte = consultations.find((c) => c.statut === "ouverte") ?? null;
+  let signatureOuverte = false;
+  let devisAvecCircuit: ReadonlySet<string> = new Set();
+  if (estProprietaire && consultationOuverte && devis.some((offre) => offre.statut === "depose")) {
+    const [{ data: exigee }, { data: circuits }, essaiOuvert] = await Promise.all([
+      supabase.rpc("signature_devis_ouverte"),
+      supabase.from("bail_signature_circuits").select("cible_id")
+        .eq("organization_id", orgId).eq("incident_id", incidentId).eq("modele", "devis_artisan")
+        .in("etat", ["pret", "preparation", "en_cours", "a_verifier", "termine"]),
+      signatureEnEssai(orgId) && servicePayantOuvert(supabase, "signature_electronique"),
+    ]);
+    // Même lecture du prestataire que l'action de sélection. Les circuits déjà préparés restent accessibles,
+    // notamment pour pouvoir annuler un brouillon après la fermeture du service.
+    signatureOuverte = (exigee === true || essaiOuvert) && voieElectronique("devis_artisan", orgId, true) === "ouverte";
+    devisAvecCircuit = new Set((circuits ?? []).map(({ cible_id }) => cible_id));
+  }
   // La mission COURANTE : la vivante s'il y en a une (un index unique partiel
   // garantit qu'il n'y en a jamais deux), sinon la plus récente — celle qu'on
   // vient de terminer, de refuser ou d'annuler.
@@ -815,7 +825,7 @@ export async function VoletArtisan({
                     // la ligne.
                     <div key={c.id} className="ligne-info">
                       <span className="min-w-0">
-                        <b className="block text-[13px] font-medium text-foreground">
+                        <b className="block text-[length:var(--pas-mention)] font-medium text-foreground">
                           {formaterDateHeure(c.debut)}
                         </b>
                         {/* 24/09 : « tour 1 » était le vocabulaire interne de
@@ -1020,7 +1030,11 @@ export async function VoletArtisan({
       {estProprietaire && devisRetenu && <RubriqueIncident rubrique="devis"><section className="rounded-xl border border-border bg-card p-4 space-y-2"><h3 className="font-semibold">Devis retenu — {montant(devisRetenu.montant_ttc_cents)}</h3><p className="text-sm">{nom(devisRetenu.artisan_id)}</p><GarantieAnnoncee texte={devisRetenu.garantie_annoncee} />{devisRetenu.document_id && <Link className="inline-flex min-h-11 items-center text-sm underline" href={`${base}/documents/${devisRetenu.document_id}/fichier`}>Consulter le devis retenu</Link>}</section></RubriqueIncident>}
       {consultationOuverte && (
         <RubriqueIncident rubrique="devis"><div id="devis-incident" className="space-y-3">
-        {bienId && disponibiliteOuverte && <><MessageReseau orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte} communeSeuleManquante={communeSeuleManquante} /><InteretReseau key={`${bienId}-${disponibiliteOuverte.metier}-${disponibiliteOuverte.nature}`} orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte} /></>}
+        {bienId && disponibiliteOuverte && <>
+          <MessageReseau orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte}
+            communeSeuleManquante={communeSeuleManquante} artisanPropose={affectables.length > 0} />
+          <InteretReseau key={`${bienId}-${disponibiliteOuverte.metier}-${disponibiliteOuverte.nature}`} orgId={orgId} bienId={bienId} disponibilite={disponibiliteOuverte} />
+        </>}
         <ConsultationOuverte
           orgId={orgId}
           base={base}
@@ -1037,6 +1051,7 @@ export async function VoletArtisan({
           absentsJusquAu={absentsJusquAu}
           imputation={imputation}
           signatureOuverte={signatureOuverte}
+          devisAvecCircuit={devisAvecCircuit}
         />
         </div></RubriqueIncident>
       )}
@@ -1063,9 +1078,7 @@ export async function VoletArtisan({
               communeSeuleManquante={communeSeuleManquante}
               estProprietaire={estProprietaire}
               carnetBien={carnetBien}
-              categorieLibelle={
-                categorieIncident(categorie)?.libelle ?? titreIncident(categorie)
-              }
+              categorie={categorie}
             />
             {estProprietaire && <div className="incident-solution-alternative"><LienSectionIncident cible="cloture">Le problème est déjà réglé →</LienSectionIncident></div>}
           </CardContent>
@@ -1109,14 +1122,16 @@ export function ConsultationOuverte({
   absentsJusquAu = AUCUN_ABSENT,
   imputation = null,
   signatureOuverte = false,
+  devisAvecCircuit,
 }: {
   orgId: string;
   /** « /espace/<id> » chez le propriétaire direct, « /agence/<id> » chez une agence (décision D27). */
   base?: string;
   /** Qui paie l'intervention : redit dans la fenêtre « Retenir le devis » (audit des écrans du 05/12, P-42). */
   imputation?: string | null;
-  /** Mission Thira, phase 2 : le superviseur a ouvert la signature électronique (sinon : « Retenir ce devis », sans signature). */
+  /** Le superviseur a ouvert le service et les devis, ou cet espace de test peut essayer la signature. */
   signatureOuverte?: boolean;
+  devisAvecCircuit?: ReadonlySet<string>;
   consultation: Consultation;
   sollicitations: Sollicitation[];
   devis: Devis[];
@@ -1308,7 +1323,11 @@ export function ConsultationOuverte({
                       </p>
                     )}
                     <div className="space-y-2">
-                      {estProprietaire && signatureOuverte && (process.env.ZOHO_SIGN_DEVIS_ACTIF === "true" || signatureEnEssai(orgId)) ? <SignatureDevisClient orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/> : <BoutonRetenirDevis orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/>}
+                      {estProprietaire && (signatureOuverte || devisAvecCircuit?.has(d.id)) ? (
+                        <SignatureDevisClient orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/>
+                      ) : (
+                        <BoutonRetenirDevis orgId={orgId} devisId={d.id} raisonSociale={nom(d.artisan_id)} montantTtcCents={d.montant_ttc_cents} imputation={imputation} estProprietaire={estProprietaire}/>
+                      )}
                       <div className="flex flex-wrap items-start gap-2">
                         {/* D18 (livraison 2) : demander une révision, trois versions au plus. */}
                         {(d.version ?? 1) < VERSIONS_DEVIS_MAX ? (

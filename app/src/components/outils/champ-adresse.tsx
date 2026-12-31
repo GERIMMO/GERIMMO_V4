@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { lireSuggestionsAdresse, urlRechercheAdresse, type SuggestionAdresse } from "@/lib/outils/irl-logement";
+import { lireSuggestionsAdresse, urlRechercheAdresse, type SuggestionAdresse } from "@/lib/geocodage-adresses";
 
 // L'ADRESSE DU LOGEMENT, AVEC LES SUGGESTIONS DE LA BASE ADRESSE NATIONALE
 // (30/09). Même appel que l'écran « Ajouter un bien » (agence/parc) :
-// api-adresse.data.gouv.fr, 5 suggestions, après 4 caractères et 300 ms de
+// Géoplateforme IGN, 5 suggestions, après 4 caractères et 300 ms de
 // pause ; la CSP l'autorise déjà (connect-src). Hors ligne ou API muette, la
 // saisie libre reste possible. Motif « combobox » de l'ARIA : flèches,
 // Entrée pour choisir, Échap pour fermer.
@@ -74,7 +74,7 @@ export function ChampAdresse({
 
   return (
     <div className="relative min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold text-[var(--encre)]">
+      <label htmlFor={id} className="mb-1.5 block text-[length:var(--pas-mention)] font-semibold text-[var(--encre)]">
         {libelle}
       </label>
       <div className="relative">
@@ -141,19 +141,19 @@ export function ChampAdresse({
               e.preventDefault();
               choisir(s);
             }}
-            className={`flex min-h-11 cursor-pointer flex-col justify-center px-3.5 py-1.5 text-[14px] ${
+            className={`flex min-h-11 cursor-pointer flex-col justify-center px-3.5 py-1.5 text-[length:var(--pas-appui)] ${
               i === active ? "bg-[var(--survol)]" : "hover:bg-[var(--survol)]"
             }`}
           >
             <span className="font-medium text-[var(--encre)]">{s.name}</span>
-            <span className="text-[12.5px] text-[var(--texte-secondaire)]">
+            <span className="text-[length:var(--pas-mention)] text-[var(--texte-secondaire)]">
               {s.postcode} {s.city}
             </span>
           </li>
         ))}
       </ul>
       {aide && (
-        <p id={idAide} className="mt-1.5 text-[12.5px] leading-snug text-[var(--texte-secondaire)]">
+        <p id={idAide} className="mt-1.5 text-[length:var(--pas-mention)] leading-snug text-[var(--texte-secondaire)]">
           {aide}
         </p>
       )}

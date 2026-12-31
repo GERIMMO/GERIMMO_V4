@@ -52,8 +52,6 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await profil.getByLabel("Nom de votre espace").fill("Parc d’Élise Morel");
   await profil.getByLabel("E-mail de contact").fill("elise.morel@example.invalid");
   await profil.getByLabel("Téléphone", { exact: true }).fill("04 65 71 02 14");
-  await profil.getByRole("button", { name: /^Suivant/ }).click();
-  await profil.getByRole("button", { name: /^Suivant/ }).click();
   await profil.getByRole("button", { name: "Enregistrer mon profil" }).click();
   await expect(profil.getByText("Vos modifications ont bien été sauvegardées.")).toBeVisible();
   await page.goto(espace+"/parc/nouveau");
@@ -66,14 +64,16 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await page.getByRole("button",{name:"Créer le lot et continuer"}).click();
   await page.waitForURL(/\/lots\/[a-f0-9-]{36}/);
   const lot = new URL(page.url()).pathname;
-  for(const [nom,valeur] of Object.entries({etage:"2",identifiant_fiscal:"123456789012",chauffage:"Électrique individuel",eau_chaude:"Ballon électrique",locaux_privatifs:"Séjour et chambre",description:"Balcon sur cour"})) {
+  for(const [nom,valeur] of Object.entries({etage:"2",identifiant_fiscal:"123456789012",locaux_privatifs:"Séjour et chambre",description:"Balcon sur cour"})) {
     await page.locator("[name="+nom+"]:visible").fill(valeur);
   }
+  await page.locator("select[name=chauffage]:visible").selectOption("Individuel : Électricité");
+  await page.locator("select[name=eau_chaude]:visible").selectOption("Individuelle : Ballon électrique");
   await continuer();
   await expect(page.getByText("Étape 3 sur 6",{exact:true})).toBeVisible();
   await page.waitForLoadState("networkidle");
   await page.goto(espace+"/personnes");
-  await page.getByRole("link",{name:"Créer une fiche"}).click();
+  await page.getByRole("link",{name:"Ajouter une personne"}).click();
   await page.getByRole("button",{name:/Locataire /}).click();
   for (const [id,v] of Object.entries({nom:"Rivière",prenom:"Sam",date_naissance:"1990-04-02",commune_naissance:"Lyon"})) await page.locator("#p-"+id).fill(v);
   await suivant();
@@ -166,7 +166,7 @@ test("Résidence des Acacias : de la première inscription à la quittance du m�
   await page.getByRole("button",{name:"Générer l’échéancier",exact:true}).click();
   await expect(page.locator("#loyers")).toContainText("1 terme appelé");
   await page.goto(espace+"/loyers");
-  await page.locator("summary").filter({hasText:/^Voir le loyer /}).click();
+  await page.getByRole("link",{name:/^Envoyer les quittances d/}).click();
   await page.getByRole("button",{name:/^Encaisser 640/}).click();
   const lien=page.locator('a[href^="/quittance/"]:visible').first();
   const [document]=await Promise.all([context.waitForEvent("page"), lien.click()]);

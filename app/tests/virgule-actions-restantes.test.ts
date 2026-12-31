@@ -27,7 +27,7 @@ const banc = vi.hoisted(() => {
   function requete(table: string) {
     let ecriture = false;
     const q: Record<string, unknown> = {};
-    for (const methode of ["select", "eq", "is", "in", "order", "limit", "ilike", "neq", "gte", "lt"]) q[methode] = () => q;
+    for (const methode of ["select", "eq", "is", "in", "order", "limit", "ilike", "neq", "gte", "lt", "contains"]) q[methode] = () => q;
     const ecrire = (op: Ecriture["op"]) => (valeur: Ecriture["valeur"]) => {
       ecriture = true;
       etat.ecritures.push({ table, op, valeur });
@@ -66,6 +66,10 @@ vi.mock("@/lib/ged-acces", () => ({
   verifierGerant: async () => ({ user: { id: "gerant-test" }, role: "proprietaire_direct", supabase: banc.supabase }),
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => banc.supabase }));
+vi.mock("@/lib/validation-adresse-bien", async importOriginal => ({
+  ...await importOriginal<typeof import("@/lib/validation-adresse-bien")>(),
+  verifierAdresseBien: vi.fn().mockResolvedValue(null),
+}));
 
 import { ajouterLigneMandat } from "@/app/actions/mandats";
 import { ajouterBailPersonne, enregistrerConge } from "@/app/actions/baux";
@@ -141,7 +145,7 @@ const BIEN = {
 };
 
 const LOT_MODIFIE = {
-  nom: "Lot 1", identifiant_fiscal: "1234567890123", description: "Appartement", chauffage: "Collectif", eau_chaude: "Collective",
+  nom: "Lot 1", identifiant_fiscal: "123456789012", description: "Appartement", chauffage: "Collectif", eau_chaude: "Collective",
   locaux_privatifs: "Cave", surface_m2: "40", pieces: "2",
 };
 
@@ -268,9 +272,10 @@ const CAS: Cas[] = [
     },
     attendu: 45.5,
     formes: ["45,5", "45.5", "45.50"],
-    vide: { erreur: /surface habitable et le nombre de pièces sont obligatoires/ },
+    vide: { erreur: /La surface habitable est obligatoire/ },
     zero: "refuse",
     format: FORMAT_DECIMAL,
+    refus: ["abc", "1 234,50", "1.234,50", "1e2"],
   },
   {
     action: "modifierLot",
@@ -285,6 +290,7 @@ const CAS: Cas[] = [
     vide: { lu: null },
     zero: "refuse",
     format: FORMAT_DECIMAL,
+    refus: ["abc", "1 234,50", "1.234,50", "1e2"],
   },
   {
     action: "modifierLot",
@@ -620,7 +626,7 @@ describe("règles inchangées : « 7,5 » n’est ni 75 ni 7 500", () => {
   });
 
   it("un lot loué dont la surface est verrouillée : seuls les champs soumis sont écrits", async () => {
-    const f = formulaire({ nom: "Lot 1", identifiant_fiscal: "1234567890123", description: "A", chauffage: "C", eau_chaude: "C", locaux_privatifs: "Cave" });
+    const f = formulaire({ nom: "Lot 1", identifiant_fiscal: "123456789012", description: "A", chauffage: "C", eau_chaude: "C", locaux_privatifs: "Cave" });
     const r = await modifierLot(ORG, "bien-test", "lot-test", {}, f);
     expect(r.erreur).toBeUndefined();
     const ecrit = ecritureDe("lots");
@@ -632,6 +638,15 @@ describe("règles inchangées : « 7,5 » n’est ni 75 ni 7 500", () => {
   it("une surface au-delà du plafond reste refusée sur la valeur lue", async () => {
     const r = await modifierLot(ORG, "bien-test", "lot-test", {}, formulaire({ ...LOT_MODIFIE, surface_m2: "10000,5" }));
     expect(r.erreur).toMatch(/dépasse/);
+    expect(ecritureDe("lots")).toBeUndefined();
+  });
+
+  it.each([
+    ["surface_m2", "La surface doit être positive."],
+    ["surface_carrez", "La surface Carrez doit être positive."],
+  ])("associe le message à %s quand la surface est négative, sans écriture", async (champErreur, erreur) => {
+    const r = await modifierLot(ORG, "bien-test", "lot-test", {}, formulaire({ ...LOT_MODIFIE, [champErreur]: "-5" }));
+    expect(r).toMatchObject({ erreur, champErreur });
     expect(ecritureDe("lots")).toBeUndefined();
   });
 });

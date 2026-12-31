@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { relevesFactureComplets } from "./suivi-releves-facture";
 import type { CompteurConsommation, ReleveConsommation } from "./consommations";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -5,7 +6,8 @@ import type { TacheAccueil } from "./taches-accueil-proprietaire";
 import { alertesContrats, autorisationRegularisation, type ContratFourniture, type FactureFourniture } from "./consommations";
 import { lireCollectionConsommations, lireLiensConsommations } from "./lecture-consommations";
 
-export async function chargerTachesConsommations(db: SupabaseClient, orgId: string, base: string, jour: string): Promise<{ taches: TacheAccueil[]; indisponible: boolean }> {
+/** Mémorisée par requête : le menu (« À faire ») et la page la demandent. */
+export const chargerTachesConsommations = cache(async (db: SupabaseClient, orgId: string, base: string, jour: string): Promise<{ taches: TacheAccueil[]; indisponible: boolean }> => {
   const limite = new Date(Date.parse(`${jour}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10);
   const [cr, fr, mr, dr, rr, avis] = await Promise.all([
     lireCollectionConsommations<ContratFourniture>((debut, fin) => db.from("contrats_fourniture").select("*", { count: "exact" }).eq("organization_id", orgId).order("id").range(debut, fin)),
@@ -102,4 +104,4 @@ export async function chargerTachesConsommations(db: SupabaseClient, orgId: stri
     }
   }
   return { taches, indisponible: false };
-}
+});

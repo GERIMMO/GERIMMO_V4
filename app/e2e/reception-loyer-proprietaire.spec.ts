@@ -1,6 +1,7 @@
 import { ouvrirSuiviLoyers } from "./aides";
 import { test, expect, type Page } from "@playwright/test";
 import { Client } from "pg";
+import { verifierLiensLoyers, retirerLiensLoyers } from "./local/liens-loyers";
 import { randomUUID } from "node:crypto";
 import { connecterVers, sansSyntheseAlertes, debordementHorizontal } from "./aides";
 import AxeBuilder from "@axe-core/playwright";
@@ -158,10 +159,12 @@ for(const largeur of [390,1440]) test(`réception du loyer à ${largeur}px : éc
     expect(Date.parse((await statutEnvoi.locator("time").getAttribute("datetime"))!)).toBe(dateEnvoi.getTime());
     await fenetreDemandes(page).screenshot({path:info.outputPath(`quittance-envoyee-${largeur}.png`)});
     expect((await db.query("select sum(montant)::float montant from encaissements where bail_id=$1",[bail])).rows[0].montant).toBe(1600);
+    await verifierLiensLoyers(db, ORG, 160000);
   }finally{
     await db.query("rollback");
     try {
       await db.query("begin");
+      await retirerLiensLoyers(db, ORG);
       await db.query("delete from relances where organization_id=$1 and bail_id=$2",[ORG,bail]);
       await db.query("delete from commandes_encaissement_reste where bail_id=$1",[bail]);
       await db.query("delete from fiscal_encaissements_composantes where organization_id=$1 and ecriture_id in (select id from ecritures where bail_id=$2)",[ORG,bail]);

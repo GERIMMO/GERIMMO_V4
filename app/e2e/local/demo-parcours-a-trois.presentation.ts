@@ -90,6 +90,8 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
     await page.getByRole("link", { name: "Continuer — le bilan" }).click();
     const bilan = "Joint remplacé et écoulement vérifié. La fuite est arrêtée.";
     await page.getByLabel("Ce que vous avez fait").fill(bilan);
+    const confirmation = page.getByRole("group", { name: "L’intervention a eu lieu avant le créneau prévu ?" });
+    await confirmation.getByRole("checkbox", { name: "Oui, je confirme" }).check();
     await capture("06-compte-rendu")(page, page.getByLabel("Ce que vous avez fait"));
     await page.getByRole("button", { name: "Terminer l’intervention", exact: true }).click();
     await expect(page).toHaveURL(url => url.searchParams.get("termine") === "1");
@@ -106,14 +108,16 @@ test("de la fuite à l’aide à la 2044", async ({ browser, page }, info) => {
     const bailleur = await gestion.newPage();
     expect(await bailleur.evaluate(() => navigator.language)).toBe("fr-FR");
     await sansSyntheseAlertes(bailleur);
-    await bailleur.goto(`${racine}/incidents/${incidentId}`);
+    await bailleur.goto(`${racine}/incidents?sel=${incidentId}`);
     await bailleur.getByRole("link", { name: "Suivi", exact: true }).click();
     await expect(bailleur.getByText(`« ${bilan} »`, { exact: true })).toBeVisible();
     await bailleur.getByRole("link", { name: "Devis et facture", exact: true }).click();
     const titre = bailleur.getByRole("heading", { name: `Facture ${numero} — 100,00 € TTC` });
     await expect(titre).toBeVisible();
-    const justificatif = bailleur.getByRole("link", { name: "Consulter la facture avant de décider" });
-    expect((await bailleur.request.get((await justificatif.getAttribute("href"))!)).ok()).toBe(true);
+    await bailleur.getByRole("button", { name: "Consulter la facture avant de décider" }).click();
+    const lecteur = bailleur.getByRole("dialog", { name: `Facture ${numero}`, exact: true });
+    await expect(lecteur.getByRole("document")).toContainText("ESSAI FICTIF SANS ENGAGEMENT");
+    await lecteur.getByRole("button", { name: "Fermer", exact: true }).click();
     await bailleur.getByLabel("Résultat du contrôle de la facture").fill("Facture fictive et compte rendu vérifiés.");
     await bailleur.getByRole("button", { name: "Valider cette facture" }).click();
     await expect(bailleur.getByLabel("Montant réglé (€)")).toHaveValue("100,00");

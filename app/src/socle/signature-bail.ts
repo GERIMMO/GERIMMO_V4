@@ -5,6 +5,8 @@ import { exigerPouvoirSignature, type DossierBailleur } from "@/domaines/01-loca
 import { mentionCautionConforme } from "@/lib/mention-caution";
 import { compteConnecte } from "./encaissements";
 import { dansTransaction } from "./transaction";
+import { traiterLivre } from "./livraison-livre";
+import { traiterOffres } from "./livraison-offres";
 import { finaliserBail, type Activation } from "./activation-bail";
 
 type Cible = { organisationId: string; bailId: string };
@@ -218,7 +220,7 @@ export async function repondreInvitation(
   pool: Pool, source: SourceSignature, cible: Invitation, preuveId: string, activation?: Activation,
 ) {
   const compte = await compteConnecte();
-  return dansTransaction(pool, async db => {
+  const resultat = await dansTransaction(pool, async db => {
     const bail = await verrouiller(db, cible, compte, !!activation);
     const cle = [cible.organisationId, cible.bailId, cible.versionId];
     const { rows: [i] } = await db.query(
@@ -285,4 +287,9 @@ export async function repondreInvitation(
     }
     return { etat: etat.refuse ? "refuse" : etat.complet ? "complet" : "en_attente", reprise: !!i.preuve_id };
   });
+  if (resultat.etat === "actif") {
+    await traiterLivre(pool, cible.organisationId);
+    await traiterOffres(pool, cible.organisationId);
+  }
+  return resultat;
 }

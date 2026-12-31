@@ -9,7 +9,7 @@ import { ImageJournal } from "@/components/image-journal";
 import { FormulaireDevisVitrine } from "./formulaire-devis-vitrine";
 import { DemandeRappel } from "@/components/demande-rappel";
 import { AncreAuChargement } from "@/components/ancre-au-chargement";
-import { ApercuTableauDeBord, ApercuQuittance } from "./apercus-produit";
+import { ApercuBail, ApercuBiens, ApercuLoyers, ApercuQuittance, ApercuRappels, ApercuTableauDeBord } from "./apercus-produit";
 import { REGIME_TVA } from "@/lib/editeur";
 import { dureeEssai, etiquetteTaxes, mentionTaxesPubliques } from "@/lib/tarifs";
 import { LANCEMENT_GRATUIT, MENTION_LANCEMENT, TEXTE_LANCEMENT, badgeOffre } from "@/lib/lancement";
@@ -95,20 +95,21 @@ export default async function PageVitrine() {
             <div className="public-hero-texte">
               <p className="eyebrow">L’immobilier en confiance</p>
               <h1>Vos locations,<br /><em>l’esprit tranquille.</em></h1>
+              <p className="public-chapo">Du premier bail au suivi des loyers, retrouvez vos biens, vos locataires et vos documents dans un espace simple et organisé.</p>
               <div className="public-actions">
                 <Link href="/inscription" className="btn-or">Créer mon compte <ArrowUpRight size={18} aria-hidden /></Link>
                 <a href="#fonctionnalites" className="btn-secondaire">Découvrir {MARQUE.nom} <ArrowRight size={17} aria-hidden /></a>
               </div>
-              <p className="public-chapo">Du premier bail au suivi des loyers, retrouvez vos biens, vos locataires et vos documents dans un espace simple et organisé.</p>
               <Link href="/tarifs" className="public-essai"><span aria-hidden className="public-point" />{badgeOffre()}</Link>
               <p className="public-note">Sans carte bancaire · Gestion locative partout en France</p>
             </div>
             <div className="public-hero-visuel">
               <Image src="/illustrations/interieur-gerimmo-2026.jpg" alt="Un salon lumineux ouvert sur l’extérieur" width={1536} height={1024} sizes="(max-width: 900px) 100vw, 550px" preload className="public-hero-photo" />
               <div className="public-photo-legende"><House size={18} aria-hidden /><span>Des biens bien suivis.<br /><strong>Des propriétaires sereins.</strong></span></div>
-              <div className="public-hero-apercu"><ApercuTableauDeBord /></div>
             </div>
           </div>
+          {/* Le produit lui-même, en grand, posé sur la photo (30/12/2026) : le propriétaire garde l'esprit de la page. */}
+          <div className="public-conteneur public-hero-apercu"><ApercuTableauDeBord /><p className="public-note">Exemple d’affichage, données fictives</p></div>
           <div className="public-conteneur public-reperes">
             <span><House aria-hidden /> Propriétaires et SCI</span><span><Wrench aria-hidden /> Un réseau d’artisans</span><span><Smartphone aria-hidden /> Un espace pour vos locataires</span><span><ShieldCheck aria-hidden /> Vos dossiers au même endroit</span>
           </div>
@@ -123,14 +124,16 @@ export default async function PageVitrine() {
         <section id="fonctionnalites" className="public-section public-section-blanche">
           <div className="public-conteneur">
             <div className="public-titre-section"><div><p className="eyebrow">Votre gestion, au même endroit</p><h2>Moins de recherches.<br />Plus de clarté.</h2></div><p>Chaque information reste liée au bon logement. Vous savez où en est votre location et quelle est la prochaine action.</p></div>
-            <div className="public-fonctions">
+            {/* Sur téléphone, les quatre fonctions défilent de côté : tabIndex pour qui fait défiler au clavier. */}
+            <div className="public-fonctions" role="region" aria-label={`Les fonctions de ${MARQUE.nom}`} tabIndex={0}>
               {[
-                { Icone: House, titre: "Vos biens, en un regard", texte: "Adresse, caractéristiques, diagnostics : une fiche claire par lot, avec l’historique de sa location." },
-                { Icone: FileText, titre: "Un bail, étape par étape", texte: "Retrouvez vos personnes et les informations du logement. Complétez le contrat, puis générez son PDF." },
-                { Icone: Wallet, titre: "Des loyers bien suivis", texte: "Enregistrez les encaissements, retrouvez les quittances et consultez votre livre de recettes et dépenses." },
-                { Icone: Bell, titre: "Les bons rappels", texte: "Assurance, diagnostics, échéances : identifiez les éléments à compléter et accédez au dossier concerné." },
-              ].map(({ Icone, titre, texte }) => <article key={titre} className="public-fonction"><span className="public-icone"><Icone aria-hidden size={23} /></span><h3>{titre}</h3><p>{texte}</p></article>)}
+                { Icone: House, titre: "Vos biens, en un regard", texte: "Adresse, caractéristiques, diagnostics : une fiche claire par lot, avec l’historique de sa location.", visuel: <ApercuBiens /> },
+                { Icone: FileText, titre: "Un bail, étape par étape", texte: "Retrouvez vos personnes et les informations du logement. Complétez le contrat, puis générez son PDF.", visuel: <ApercuBail /> },
+                { Icone: Wallet, titre: "Des loyers bien suivis", texte: "Enregistrez les encaissements, retrouvez les quittances et consultez votre livre de recettes et dépenses.", visuel: <ApercuLoyers /> },
+                { Icone: Bell, titre: "Les bons rappels", texte: "Assurance, diagnostics, échéances : identifiez les éléments à compléter et accédez au dossier concerné.", visuel: <ApercuRappels /> },
+              ].map(({ Icone, titre, texte, visuel }) => <article key={titre} className="public-fonction"><div><h3><Icone aria-hidden size={20} />{titre}</h3><p>{texte}</p></div><div className="public-fonction-visuel">{visuel}</div></article>)}
             </div>
+            <p className="public-note">Extraits simplifiés de l’application, données fictives.</p>
             <div className="public-parcours">
               <div><p className="eyebrow">Simple dès le départ</p><h3>Votre première location en trois temps</h3></div>
               <ol><li><span>01</span><div><strong>Ajoutez votre lot</strong><p>Le logement et ses caractéristiques.</p></div></li><li><span>02</span><div><strong>Préparez votre bail</strong><p>Les personnes, les dates et le loyer.</p></div></li><li><span>03</span><div><strong>Suivez votre location</strong><p>Les loyers, les pièces et les échanges.</p></div></li></ol>
@@ -177,9 +180,14 @@ export default async function PageVitrine() {
             texte mot pour mot (lib/lancement.ts). La grille et le simulateur reviennent tels quels à la fin du lancement. */}
         {LANCEMENT_GRATUIT ? (
           <section id="tarifs" className="public-section public-conteneur">
-            <div className="public-titre-section"><div><p className="eyebrow">Particuliers et SCI</p><h2>Gratuit pendant<br />le lancement.</h2></div><EncadreLancement variante="public" /></div>
-            <div className="public-actions"><Link href="/inscription" className="btn-or">Créer mon compte <ArrowUpRight size={18} aria-hidden /></Link></div>
-            <p className="public-note">Travaux et interventions sur devis, facturés séparément.</p>
+            <div className="public-lancement">
+              <div><p className="eyebrow">Particuliers et SCI</p><h2>Gratuit pendant<br />le lancement.</h2></div>
+              <div>
+                <EncadreLancement variante="public" />
+                <div className="public-actions"><Link href="/inscription" className="public-appel-bouton">Créer mon compte <ArrowUpRight size={18} aria-hidden /></Link></div>
+                <p className="public-note">Travaux et interventions sur devis, facturés séparément.</p>
+              </div>
+            </div>
           </section>
         ) : (
           <section id="tarifs" className="public-section public-conteneur">
@@ -189,13 +197,24 @@ export default async function PageVitrine() {
           </section>
         )}
 
-        {articles && articles.length > 0 && <section className="public-section public-section-blanche"><div className="public-conteneur"><div className="public-titre-section"><div><p className="eyebrow">Le journal {MARQUE.nom}</p><h2>Des repères pour<br />mieux gérer.</h2></div><Link href="/journal" className="public-lien">Tout le journal <ArrowRight size={17} aria-hidden /></Link></div><div className="public-journal-grille">{articles.map(a => <Link key={a.id} href={`/journal/${a.slug}`} className="public-article"><ImageJournal url={a.facebook_image_url} titre={a.titre} tailles="(max-width: 700px) 100vw, 360px" /><div><p className="eyebrow">{a.publie_le ? new Date(a.publie_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Journal"}</p><h3>{titreSansDoublon(a.titre)}</h3>{a.chapo && <p>{a.chapo}</p>}<span className="public-lien">Lire l’article <ArrowUpRight size={16} aria-hidden /></span></div></Link>)}</div></div></section>}
+        {articles && articles.length > 0 && <section className="public-section public-section-blanche"><div className="public-conteneur"><div className="public-titre-section"><div><p className="eyebrow">Le journal {MARQUE.nom}</p><h2>Des repères pour<br />mieux gérer.</h2></div><Link href="/journal" className="public-lien">Tout le journal <ArrowRight size={17} aria-hidden /></Link></div><div className="public-journal-grille public-journal-accueil">{articles.map(a => <Link key={a.id} href={`/journal/${a.slug}`} className="public-article"><ImageJournal url={a.facebook_image_url} titre={a.titre} tailles="(max-width: 700px) 100vw, 360px" /><div><p className="eyebrow">{a.publie_le ? new Date(a.publie_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "Journal"}</p><h3>{titreSansDoublon(a.titre)}</h3>{a.chapo && <p>{a.chapo}</p>}<span className="public-lien">Lire l’article <ArrowUpRight size={16} aria-hidden /></span></div></Link>)}</div></div></section>}
 
-        {/* « Être rappelé » (20/11) : avant les questions fréquentes, pour qui préfère en parler de vive voix. */}
-        <div className="public-conteneur public-rappel"><DemandeRappel origine="/" titre="Vous préférez qu’on vous appelle ?" /></div>
         <section className="public-section public-conteneur public-faq"><div><p className="eyebrow">On vous répond</p><h2>Avant de<br />vous lancer.</h2><p className="public-description">Les réponses aux questions les plus fréquentes.</p></div><div>{faq(duree).map(([q, r]) => <details key={q}><summary>{q}<ChevronDown size={18} aria-hidden /></summary><p>{r}</p></details>)}</div></section>
         <AncreAuChargement />
-        <section id="contact" className="public-conteneur scroll-mt-28 public-contact"><div className="public-contact-interieur"><div><p className="eyebrow">Une question ?</p><h2>Écrivez-nous,<br />on vous répond.</h2><p>Une question sur {MARQUE.nom}, sur vos données ou sur votre compte ? Dites-nous en quelques mots de quoi il s’agit. Notre équipe vous répond par écrit.</p><ul className="public-liste"><li><Check aria-hidden /> Une réponse d’une personne, pas d’un robot.</li><li><Check aria-hidden /> Vos informations ne servent qu’à vous répondre.</li><li><Check aria-hidden /> Pour exercer vos droits sur vos données, indiquez-le dans votre message.</li></ul></div><FormulaireDevisVitrine /></div></section>
+        <section id="contact" className="public-conteneur scroll-mt-28 public-contact"><div className="public-contact-interieur"><div><p className="eyebrow">Une question ?</p><h2>Écrivez-nous,<br />on vous répond.</h2><p>Une question sur {MARQUE.nom}, sur vos données ou sur votre compte ? Dites-nous en quelques mots de quoi il s’agit. Notre équipe vous répond par écrit.</p><ul className="public-liste"><li><Check aria-hidden /> Une réponse d’une personne, pas d’un robot.</li><li><Check aria-hidden /> Vos informations ne servent qu’à vous répondre.</li><li><Check aria-hidden /> Pour exercer vos droits sur vos données, indiquez-le dans votre message.</li></ul></div>
+          {/* Un seul bloc pour écrire ou être rappelé (31/12/2026, le propriétaire trouvait la page longue). Deux boutons radio
+              et la feuille de style suffisent : le choix marche avant le chargement des scripts. « Écrire » s'ouvre d'abord,
+              car les pages légales renvoient ici pour le formulaire de contact. */}
+          <div className="public-contact-carte">
+            <fieldset className="public-contact-choix" data-appel-inscription>
+              <legend className="sr-only">Comment souhaitez-vous nous joindre ?</legend>
+              <label><input type="radio" name="voie-contact" id="voie-ecrire" defaultChecked /><span>Écrire</span></label>
+              <label><input type="radio" name="voie-contact" id="voie-rappel" /><span>Être rappelé</span></label>
+            </fieldset>
+            <div className="public-contact-ecrire"><FormulaireDevisVitrine /></div>
+            <div className="public-contact-rappel"><DemandeRappel origine="/" titre="Vous préférez qu’on vous appelle ?" /></div>
+          </div>
+        </div></section>
       </main>
       <PiedPublic />
     </div>

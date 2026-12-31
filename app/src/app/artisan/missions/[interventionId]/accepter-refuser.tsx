@@ -81,7 +81,7 @@ export function AccepterOuRefuser({ interventionId }: { interventionId: string }
             <label htmlFor={idMotif} className={CLASSE_LIBELLE}>
               Pourquoi refusez-vous ?
             </label>
-            <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+            <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
               Votre interlocuteur doit confier la mission à quelqu’un d’autre : dites-lui
               ce qui vous en empêche (délai, hors de votre zone, hors de votre
               métier…).

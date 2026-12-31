@@ -29,7 +29,7 @@ function enLigne(texte: string, cle: string): ReactNode {
     }
     if (/^`[^`]+`$/.test(m)) {
       return (
-        <code key={k} className="bg-[var(--filet-leger)] px-1 py-0.5 text-[0.9em]">
+        <code key={k} className="bg-[var(--filet-leger)] px-1 py-0.5 text-[length:var(--pas-appui)]">
           {m.slice(1, -1)}
         </code>
       );

@@ -159,7 +159,7 @@ function EnAttente({ invitation, invitant }: { invitation: InvitationRecue; invi
         {" "}{VISIBLE_APRES_ACCEPTATION}. Il pourra vous demander des devis pour ses biens situés dans votre zone
         d’intervention, une fois votre inscription validée par {MARQUE.nom}. Refuser ne partage rien.
       </p>
-      <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">Valable jusqu’au {valableJusquAu(invitation.expire_le)} inclus.</p>
+      <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">Valable jusqu’au {valableJusquAu(invitation.expire_le)} inclus.</p>
       <ReponseInvitationArtisan invitationId={invitation.id} accepter />
     </Carte>
   );
@@ -187,7 +187,7 @@ function SansSession({ invitationId }: { invitationId: string }) {
         </details>
       </Carte>
 
-      <p className="text-[0.9375rem] text-[var(--texte-secondaire)]">
+      <p className="text-[length:var(--pas-corps)] text-[var(--texte-secondaire)]">
         Ensuite : votre entreprise (SIRET, métiers, zone d’intervention), puis votre réponse à l’invitation. {MARQUE.nom}{" "}
         valide votre inscription avant toute intervention.
       </p>

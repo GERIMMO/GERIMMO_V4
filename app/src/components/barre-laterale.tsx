@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { MarqueOrganisation } from "@/components/marque-organisation";
+import { LienDetenteur } from "@/components/detenteur-courant";
+import { PastilleCompte } from "@/components/pastille-compte";
 import { Tiroir } from "@/components/ui/tiroir";
 import { IconeTrait } from "@/components/icone-trait";
 import { LienAssistance } from "@/components/bouton-assistance";
@@ -46,7 +48,7 @@ function Badge({ e }: { e: EntreeNav }) {
 function Entree({ e, active, onClick }: { e: EntreeNav; active: boolean; onClick?: () => void }) {
   const nb = e.badge ?? 0;
   return (
-    <Link
+    <LienDetenteur
       href={e.href}
       className={active ? "actif" : undefined}
       aria-current={active ? "page" : undefined}
@@ -55,9 +57,9 @@ function Entree({ e, active, onClick }: { e: EntreeNav; active: boolean; onClick
     >
       <Icone nom={e.icone} />
       <span className="lib">{e.libelle}</span>
-      <Badge e={e} />
+      {e.pastille ?? <Badge e={e} />}
       {nb > 0 && <span className="sr-only"> — {sensDuBadge(e)}</span>}
-    </Link>
+    </LienDetenteur>
   );
 }
 
@@ -71,6 +73,7 @@ export function BarreLaterale({
   organisations = [],
   essai,
   marque,
+  compte,
 }: {
   orgId: string;
   /** La racine des adresses de cet espace (décision D27) : « /espace » pour le propriétaire direct, « /agence » sinon. */
@@ -95,6 +98,8 @@ export function BarreLaterale({
     lancement?: string | null;
   } | null;
   marque?: { nom?: string | null; logoUrl?: string | null };
+  /** La pastille « Mon compte » au pied du menu ; sans elle (consultation par la supervision), le pied ne porte que l'essai. */
+  compte?: { initiales: string; href: string } | null;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -104,9 +109,9 @@ export function BarreLaterale({
   return (
     <>
       <div className="coquille-marque">
-        <Link href={`${racine}/${orgId}`} className="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden">
+        <LienDetenteur href={`${racine}/${orgId}`} className="flex min-w-0 max-w-full items-center gap-2.5 overflow-hidden">
           <MarqueOrganisation marque={{ nom_portail: marque?.nom, logo_url: marque?.logoUrl }} /><span className="sr-only"> — Tableau de bord</span>
-        </Link>
+        </LienDetenteur>
       </div>
 
       {organisations.length > 1 && (
@@ -118,7 +123,7 @@ export function BarreLaterale({
             id="selecteur-organisation"
             value={orgId}
             onChange={(ev) => router.push(`${racine}/${ev.target.value}`)}
-            className="w-full rounded-lg border border-[var(--trait)] bg-[var(--surface)] px-2 py-1.5 text-[12.5px] text-[var(--texte)]"
+            className="w-full rounded-lg border border-[var(--trait)] bg-[var(--surface)] px-2 py-1.5 text-[length:var(--pas-mention)] text-[var(--texte)]"
           >
             {organisations.map((o) => (
               <option key={o.id} value={o.id}>
@@ -129,7 +134,6 @@ export function BarreLaterale({
         </div>
       )}
 
-      {navigation.separateurEnTete && <div className="coquille-separateur-entete" aria-hidden="true" />}
       <nav className="coquille-menu" aria-label={espace}>
         {navigation.principales.map((e) => (
           <Entree key={e.href} e={e} active={e === active} />
@@ -153,9 +157,9 @@ export function BarreLaterale({
         )}
       </nav>
 
-      {essai && (
+      {(essai || compte) && (
         <div className="coquille-pied">
-          <Link
+          {essai && <Link
             href={essai.href}
             className={`coquille-essai${essai.jours < 0 && essai.ecritureFermee ? " termine" : ""}`}
             data-lancement={essai.lancement && !essai.ecritureFermee ? "" : undefined}
@@ -179,8 +183,8 @@ export function BarreLaterale({
                 <b>{`${essai.jours} jour${essai.jours > 1 ? "s" : ""} restant${essai.jours > 1 ? "s" : ""}`}</b>
               </span>
             )}
-            <span aria-hidden>›</span>
-          </Link>
+          </Link>}
+          {compte && <PastilleCompte {...compte} />}
         </div>
       )}
     </>
@@ -223,7 +227,7 @@ export function BarreBasse({
     <>
       <nav className="coquille-basse" aria-label={`${espace} (téléphone)`}>
         {rapides.map((e) => (
-          <Link
+          <LienDetenteur
             key={e.href}
             href={e.href}
             className={e === active ? "actif" : undefined}
@@ -233,7 +237,7 @@ export function BarreBasse({
             <span>{e.court ?? e.libelle}</span>
             <Badge e={e} />
             <span className="sr-only">{e.court && e.court !== e.libelle ? ` — ${e.libelle}` : ""}{(e.badge ?? 0) > 0 ? ` — ${sensDuBadge(e)}` : ""}</span>
-          </Link>
+          </LienDetenteur>
         ))}
         {/* `data-assistance` : sur téléphone, « Menu » est le chemin vers l'aide ;
             l'ouvrir ne remplace pas la dernière action rapportée avec la demande. */}
@@ -272,7 +276,7 @@ export function BarreBasse({
                   setOuvert(false);
                   router.push(`${racine}/${ev.target.value}`);
                 }}
-                className="w-full rounded-lg border border-[var(--trait)] bg-[var(--surface)] px-2 py-1.5 text-[12.5px] text-[var(--texte)]"
+                className="w-full rounded-lg border border-[var(--trait)] bg-[var(--surface)] px-2 py-1.5 text-[length:var(--pas-mention)] text-[var(--texte)]"
               >
                 {organisations.map((o) => (
                   <option key={o.id} value={o.id}>

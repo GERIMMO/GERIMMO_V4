@@ -1,0 +1,1493 @@
+/* Pages et coquilles */
+.loc-app { --illustration-vide: var(--sauge); }
+.artisan-app { --illustration-vide: var(--terre); }
+
+/* Thème commun à toutes les routes, activé dans le layout racine.
+ * Les couleurs d’état restent sémantiques et les marques d’organisation
+ * explicitement configurées conservent leurs propres jetons. */
+:root,
+body.theme-thira,
+.theme-thira {
+  /* Fonds chauds du Design System « Maison » (20/11/2026) : le papier du site public remplace le gris froid.
+     Les jetons ajoutés par le Design System (échelles, rayons, ombres, mouvement) sont dans systeme.css. */
+  background: var(--creme);
+  color: var(--corps);
+}
+
+.theme-thira :is(h1, h2) {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-weight: var(--graisse-titre, 480);
+  letter-spacing: -.02em;
+  color: var(--encre);
+  line-height: 1.2;
+}
+.theme-thira h1 { font-size: var(--titre-1, clamp(var(--pas-titre), 2.2vw, var(--pas-titre))); }
+.theme-thira h2 { font-size: var(--titre-2, var(--pas-section)); }
+.theme-thira h3 { font-family: var(--font-interface), sans-serif; font-size: var(--pas-sous-titre); }
+/* Audit du 13/10 (DES-A-03) : les titres de carte des espaces locataire et propriétaire étaient des <h3> sous le <h1>,
+   sans <h2> (WCAG 1.3.1, règle axe heading-order). Ils sont des <h2> et gardent le dessin d'un <h3> : sans cette règle,
+   `.theme-thira h2` (Georgia, 24 px, graisse 400) l'emporterait sur leurs classes utilitaires, qui sont étagées.
+   `revert-layer` rend la graisse et l'interligne aux classes posées (`font-medium`, `text-base`, `leading-…`), à défaut aux
+   titres de base. */
+.theme-thira h2.titre-carte {
+  font-family: var(--font-interface), sans-serif;
+  font-size: var(--pas-sous-titre);
+  font-weight: revert-layer;
+  letter-spacing: -0.015em;
+  line-height: revert-layer;
+}
+.theme-thira :is(.eyebrow, .dossier-surtitre) {
+  color: var(--prestige-champagne-texte);
+  font-size: var(--pas-mention);
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.theme-thira .coquille-corps { background: var(--creme); }
+/* Une largeur, une marge : `--gouttiere` est la distance entre le contenu et le bord de la colonne, pour le bandeau. */
+.theme-thira .coquille-corps > main,
+.theme-thira .loc-corps { width: 100%; max-width: var(--largeur-page); margin-inline: auto; padding: 20px var(--marge-page) 64px; }
+.theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 16px;
+  min-height: 84px;
+  padding: 0 0 20px;
+  margin-bottom: 18px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Maquette validée le 30/12/2026 : barre haute blanche de 74 px, menu bleu nuit de 248 px, entrées de 46 px en 16 px,
+   maison au crépuscule au pied du menu. Les quatre espaces lisent les mêmes règles. */
+.theme-thira :is(.coquille-haut, .loc-haut) {
+  min-height: var(--hauteur-haut);
+  padding: 13px var(--gouttiere);
+  background: var(--carte);
+  border-bottom: 0;
+}
+.theme-thira .coquille-haut .recherche-ouvrir {
+  flex: 0 1 460px;
+  max-width: 460px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--filet-champ);
+  border-radius: 14px;
+  background: var(--carte);
+  color: var(--texte-secondaire);
+  font-size: var(--pas-appui);
+}
+.theme-thira .coquille-haut .recherche-ouvrir:hover { border-color: var(--encre); background: var(--carte); }
+.theme-thira .coquille-haut .recherche-ouvrir > svg { width: 19px; height: 19px; color: var(--encre); }
+.theme-thira .coquille-haut .recherche-ouvrir kbd { margin-left: auto; font-weight: 600; }
+.theme-thira .loc-avat { background: var(--palette-bleu-fond); color: var(--palette-bleu-fort); font-weight: 700; }
+.theme-thira .menu-compte-nom { color: var(--encre); font-size: var(--pas-appui); font-weight: 600; }
+/* Le nom et un chevron ; l'avatar prend leur place quand le nom ne tient plus. */
+.menu-compte-chevron { display: none; }
+@media (min-width: 701px) { .menu-compte-bouton .loc-avat { display: none; } .menu-compte-chevron { display: block; } }
+.theme-thira :is(.coquille-late, .loc-late) {
+  background: var(--nuit-menu);
+  color: var(--sur-nuit-doux);
+  border-right: 0;
+}
+.theme-thira.loc-app { grid-template-columns: var(--largeur-late) minmax(0, 1fr); }
+.theme-thira .coquille-marque {
+  min-height: 100px;
+  padding: 20px;
+  background: none;
+}
+/* Le logo d'une agence garde sa plaque blanche ; celui de Thira se pose à nu sur le bleu nuit (règle plus bas). */
+.theme-thira :is(.coquille-marque > a, .loc-logo > a) {
+  background: var(--palette-blanc);
+  padding: 10px 12px;
+  border-radius: 7px;
+}
+.theme-thira .loc-logo { padding: 20px; gap: 14px; border-bottom: 1px solid var(--palette-menu-filet); }
+.theme-thira .loc-logo-texte { color: var(--sur-nuit-doux); }
+.theme-thira :is(.coquille-menu, .loc-menu) { padding: 8px 14px 24px; gap: 4px; }
+.theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a {
+  gap: 14px;
+  min-height: 46px;
+  padding: 0 16px;
+  color: var(--sur-nuit-doux);
+  font-size: var(--pas-corps);
+  font-weight: 500;
+  border-radius: var(--rayon-bouton);
+  box-shadow: none;
+}
+.theme-thira .loc-late .loc-menu > div { border-color: var(--palette-menu-filet); }
+.theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) svg { width: 20px; height: 20px; opacity: 1; }
+.theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a.actif {
+  background: var(--nuit-menu-actif);
+  color: var(--palette-blanc);
+  font-weight: 600;
+  box-shadow: inset 4px 0 0 var(--champagne-vif);
+}
+@media (hover: hover) {
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a:not(.actif):hover { background: var(--nuit-menu-survol); color: var(--palette-blanc); }
+}
+.theme-thira .coquille-late .coquille-groupe > p { color: var(--sur-nuit-doux); }
+.theme-thira .coquille-late :is(.coquille-pied, .coquille-groupe) { border-color: var(--palette-menu-filet); }
+.theme-thira .coquille-late .coquille-groupe { margin: 12px 4px 0; padding-top: 12px; }
+.theme-thira .coquille-late .coquille-groupe > div { margin-inline: -4px; }
+/* Au pied du menu : « Mon compte », dans une pastille posée sur la photo. */
+.theme-thira .coquille-pied { padding: 0 16px 20px; border-top: 0; }
+@media (max-width: 860px) { .loc-pied { display: none; } }
+.theme-thira .coquille-compte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 16px 6px 8px;
+  border: 1px solid var(--palette-menu-filet);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--palette-ardoise) 92%, transparent);
+  color: var(--palette-blanc);
+  font-size: var(--pas-corps);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.theme-thira .coquille-compte:hover { background: var(--nuit-menu-actif); }
+.theme-thira .coquille-compte > svg { flex: none; width: 18px; height: 18px; margin-left: auto; }
+.coquille-compte-initiales { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 1px solid var(--champagne-vif); border-radius: 50%; background: var(--nuit-menu); color: var(--palette-blanc); font-size: var(--pas-mention); font-weight: 700; }
+.theme-thira .coquille-essai { justify-content: center; margin-bottom: 10px; padding: 0 8px; min-height: var(--cible-tactile); background: color-mix(in srgb, var(--nuit-menu) 88%, transparent); color: var(--sur-nuit-doux); border-radius: var(--rayon-bouton); font-size: var(--pas-mention); }
+.theme-thira .coquille-essai b { color: var(--palette-blanc); }
+.theme-thira .coquille-essai.termine b { color: var(--palette-or-vif); }
+.theme-thira .coquille-essai:hover { background: var(--nuit-menu-survol); color: var(--palette-blanc); }
+.theme-thira :is(.coquille-badge, .loc-badge) { min-width: 28px; height: 22px; padding: 0 8px; border-radius: 11px; font-size: var(--pas-mention); font-weight: 700; }
+.theme-thira :is(.coquille-badge:not(.critique), .loc-badge) { background: var(--champagne-vif); color: var(--palette-encre); }
+
+/* Raccourcis de la barre haute : messages et choses à faire, avec leur compteur. */
+.raccourci-haut { position: relative; display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 14px; color: var(--encre); }
+.raccourci-haut:hover { background: var(--palette-panneau); }
+.raccourci-haut > svg { width: 22px; height: 22px; }
+.raccourci-haut-point { position: absolute; top: 9px; right: 9px; width: 11px; height: 11px; border: 2px solid var(--carte); border-radius: 50%; background: var(--destructive); box-sizing: content-box; }
+.raccourci-haut-compteur { position: absolute; top: 2px; right: 0; display: grid; place-items: center; min-width: 9px; height: 19px; padding: 0 5px; border: 2px solid var(--carte); border-radius: 12px; background: var(--destructive); color: var(--sur-encre); font-size: var(--pas-compteur); font-weight: 700; line-height: 1; box-sizing: content-box; }
+
+/* Tablette : un rail de 104 px dans les espaces du propriétaire et du locataire, des libellés entiers sous les icônes. */
+@media (min-width: 641px) and (max-width: 1023px) { .theme-thira .coquille-late { --pas-mention: var(--pas-compteur); } }
+@media (min-width: 641px) and (max-width: 860px) {
+  .theme-thira.loc-app { grid-template-columns: 104px minmax(0, 1fr); }
+  .theme-thira .loc-late { --pas-mention: var(--pas-compteur); }
+  .theme-thira .loc-late .loc-menu a { min-height: 58px; padding: 8px 4px; gap: 5px; justify-content: center; }
+  .theme-thira .loc-late .loc-menu .lib { hyphens: none; overflow-wrap: normal; text-wrap: balance; }
+}
+/* Téléphone : la marque garde sa place, la recherche prend le reste ; les libellés de la barre basse tiennent sur une ligne. */
+@media (max-width: 640px) {
+  .theme-thira .coquille-haut { min-height: 64px; padding: 9px var(--marge-page); }
+  .theme-thira .coquille-marque-mobile { flex: none; margin-right: 0; }
+  .theme-thira .coquille-haut .recherche-ouvrir { flex: 1 1 0; }
+  .theme-thira :is(.coquille-basse, .artisan-navigation) { --pas-mention: var(--pas-compteur); }
+  .theme-thira .coquille-basse :is(a, button).actif { color: var(--marque); font-weight: 700; }
+}
+
+/* --- Bandeau de page : la façade à droite, le titre à gauche, les actions en bas à droite --------------------------- */
+/* Le bandeau part de l'en-tête de chaque page et s'étend jusqu'à la barre haute et aux deux bords de la colonne ; il passe
+   sous un lien de retour ou le choix du patrimoine placés avant lui. Décor seul : masqué à l'impression. */
+.theme-thira .coquille-corps { overflow-x: clip; }
+.theme-thira :is(.loc-app > div, .corps-artisan, .admin-corps) { isolation: isolate; overflow: clip; }
+.theme-thira :is(.loc-corps, .artisan-corps) { background: transparent; }
+@media screen {
+  .theme-thira :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) :is(.entete-page, .incidents-entete):not(.accueil-bandeau) { position: relative; }
+  .theme-thira :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) :is(.entete-page, .incidents-entete):not(.accueil-bandeau)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -300px calc(-1 * var(--gouttiere)) 0;
+    background:
+      var(--voile-bandeau),
+      var(--photo-bandeau) right bottom calc(var(--taille-photo-bandeau) * -.2) / auto var(--taille-photo-bandeau) no-repeat,
+      var(--palette-bandeau);
+    pointer-events: none;
+  }
+  /* En tête de page, le bandeau s'arrête à la barre haute : la façade y tient tout entière, feuillage compris. */
+  .theme-thira :is(.coquille-corps > main, .coquille-corps > main > div:first-child, .loc-corps, .artisan-corps, .portail-ecrans > main) > :is(.entete-page, .incidents-entete):not(.accueil-bandeau):first-child::before {
+    top: -20px;
+    background-size: auto, auto max(100%, 170px), auto;
+    background-position: 0 0, right 42%, 0 0;
+  }
+}
+
+/* Panneaux, champs et actions : les mêmes proportions dans tous les dossiers. */
+.theme-thira :is([data-slot="card"], .loc-carte, .artisan-carte, .assistant-carte, .dossier-panneau) {
+  background: var(--palette-blanc);
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon-carte);
+  box-shadow: var(--ombre-1);
+}
+.theme-thira :is(.loc-carte, .artisan-carte, .assistant-carte, .dossier-panneau) { padding: 28px; }
+.theme-thira [data-slot="card"] { --tw-ring-shadow: 0 0 transparent; }
+.theme-thira [data-slot="card-title"] { font-family: var(--font-display, Georgia, "Times New Roman", serif); font-size: var(--titre-2, var(--pas-section)); font-weight: var(--graisse-titre, 480); letter-spacing: -.02em; }
+body.theme-thira :where(input, select, textarea):not(:where([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="submit"], [type="button"], [role="combobox"], [hidden], .sr-only)) {
+  min-height: 44px;
+  border: 1px solid var(--filet-champ, var(--filet));
+  border-radius: var(--rayon-champ);
+  background-color: var(--palette-blanc);
+  padding: 10px var(--champ-marge-droite, 12px) 10px 12px;
+  font-family: var(--font-interface), sans-serif;
+  font-size: var(--pas-appui);
+  font-weight: 400;
+  color: var(--corps);
+  box-shadow: none;
+}
+/* Les entrées masquées et les contrôles composés conservent leur géométrie. */
+body.theme-thira input[type="file"]::file-selector-button {
+  border: 0;
+  border-radius: 4px;
+  background: var(--filet-leger);
+  color: var(--encre);
+  padding: 4px 8px;
+  margin-right: 10px;
+}
+body.theme-thira textarea { min-height: 100px; }
+body.theme-thira :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--destructive); }
+body.theme-thira :is(input, select, textarea):disabled { background-color: var(--filet-leger); opacity: .65; }
+body.theme-thira :is(input, select, textarea, button, a, summary):focus-visible {
+  outline: 2px solid var(--prestige-champagne-texte);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.theme-thira :is(label, [data-slot="label"]) { font-size: var(--pas-mention); font-weight: 600; }
+.theme-thira :is(.btn-or, .btn-secondaire, .bouton-thira, [data-slot="button"]) {
+  min-height: var(--cible-tactile);
+  height: auto;
+  border-radius: var(--rayon-bouton);
+  padding: 10px 18px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  font-size: var(--pas-mention);
+  font-weight: 600;
+  box-shadow: none;
+}
+/* Action principale : bleu nuit partout (Design System « Maison »). La charte d'une agence pose --bouton-principal. */
+.theme-thira .btn-or { background: var(--action-principale); color: var(--action-principale-texte); border-color: var(--action-principale); }
+.theme-thira .btn-or:hover { background: var(--action-principale-survol); transform: none; }
+.theme-thira .btn-secondaire { background: var(--action-secondaire); border-color: var(--action-secondaire-filet); color: var(--action-secondaire-texte); }
+.theme-thira :is(.bouton-thira-icone, [data-slot="button"][data-size^="icon"]) { min-width: 44px; padding: 10px; }
+.theme-thira .tableau th { background: color-mix(in srgb, var(--palette-blanc) 85%, var(--palette-bleu-clair)); color: var(--texte-secondaire); }
+
+/* Les étapes gardent tous leurs libellés et états, y compris sur téléphone. */
+.theme-thira .assistant-etapes { gap: 10px; margin: 20px 0 26px; padding: 3px 3px 10px; scroll-padding: 3px; }
+.theme-thira .assistant-etapes button {
+  align-items: flex-start;
+  padding: 14px 12px;
+  border: 1px solid var(--filet);
+  border-radius: 9px;
+  background: var(--palette-blanc);
+  color: var(--texte-secondaire);
+  min-height: 88px;
+}
+.theme-thira .assistant-etapes button:hover:not(:disabled) { border-color: var(--prestige-champagne); }
+.theme-thira .assistant-etapes button[aria-current="step"] {
+  background: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or-vif));
+  border-color: var(--prestige-champagne);
+  box-shadow: inset 0 0 0 1px var(--prestige-champagne);
+  color: var(--encre);
+}
+.theme-thira .assistant-etapes strong { font-size: var(--pas-mention); font-weight: 600; }
+.theme-thira .assistant-rond { width: 25px; height: 25px; font-size: var(--pas-mention); background: var(--prestige-nuit); color: var(--palette-blanc); }
+.theme-thira .assistant-etapes button[data-statut="complet"] .assistant-rond { background: var(--success-soft); color: var(--success-soft-foreground); }
+.theme-thira .assistant-etapes button[aria-current="step"] .assistant-rond { background: var(--prestige-nuit); color: var(--palette-blanc); }
+.theme-thira .assistant-grille { grid-template-columns: minmax(0, 1fr) 290px; }
+.theme-thira :is(.assistant-resume, .dossier-reperes) { top: 98px; }
+.theme-thira .assistant-resume h2 { font-family: var(--font-interface), sans-serif; font-size: var(--pas-sous-titre); font-weight: 600; letter-spacing: 0; }
+.theme-thira .assistant-titre { font-size: var(--pas-titre); }
+.theme-thira .assistant-titre > span { font-family: var(--font-interface), sans-serif; }
+.theme-thira .assistant-contenu > .assistant-carte { border-top: 1px solid var(--filet); }
+.theme-thira .assistant-logement { background: linear-gradient(140deg, var(--palette-encre), color-mix(in srgb, var(--palette-nuit) 80%, var(--palette-alerte-claire))); border-color: var(--palette-ardoise); }
+.theme-thira .assistant-logement :is(h2, p, strong) { color: var(--palette-blanc); }
+.theme-thira .assistant-logement h2 { color: color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-or)); }
+.theme-thira :is(.assistant-conseil, .dossier-conseil) {
+  background: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or-vif));
+  border: 1px solid color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-or));
+  border-left: 3px solid var(--prestige-champagne);
+  border-radius: 9px;
+  padding: 20px;
+}
+.theme-thira :is(.assistant-conseil, .dossier-conseil) h2 { color: var(--encre); }
+.theme-thira .assistant-bail [data-slot="card"] { background: transparent; border: 0; box-shadow: none; }
+.theme-thira .assistant-bail [data-slot="card-title"] { font-family: var(--font-interface), sans-serif; font-size: var(--pas-sous-titre); font-weight: 600; letter-spacing: 0; }
+.theme-thira .saisie-repere h2 { font-size: var(--pas-section); }
+.theme-thira :is(.bien-visuel-entete, .loc-hero) { background: var(--palette-blanc); border-color: var(--filet); box-shadow: var(--ombre-portee); }
+
+@media (max-width: 1199px) {
+  .theme-thira { --largeur-late: 232px; }
+  .theme-thira.loc-app { grid-template-columns: 232px minmax(0, 1fr); }
+  .theme-thira .assistant-grille { grid-template-columns: minmax(0, 1fr); }
+  .theme-thira .assistant-resume { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .theme-thira { --largeur-late: 76px; }
+  .theme-thira .coquille-late .coquille-marque { padding: 12px 6px; }
+  .theme-thira .coquille-late .coquille-marque > a { padding: 8px; }
+  /* Rail à libellés sous les icônes (DES-A-13) : 76 px - 2 x 4 px de marge
+     - 2 x 2 px de remplissage laissent 64 px au mot le plus long du menu
+     (« Abonnement », 62 px à 10,5 px). Même gabarit que le rail locataire. */
+  .theme-thira .coquille-late .coquille-menu { padding: 10px 4px; }
+  .theme-thira .coquille-late .coquille-menu a { padding: 9px 2px; }
+}
+@media (min-width: 641px) and (max-width: 860px) {
+  .theme-thira.loc-app { grid-template-columns: 76px minmax(0, 1fr); }
+  .theme-thira .loc-logo { padding: 16px 6px; }
+  .theme-thira .loc-logo > a { padding: 8px; }
+  .theme-thira .loc-menu { padding: 10px 4px; }
+  .theme-thira .loc-late .loc-menu a { padding: 9px 2px; }
+}
+@media (max-width: 640px) {
+  .theme-thira.loc-app { grid-template-columns: minmax(0, 1fr); }
+  .theme-thira :is(.coquille-haut, .loc-haut) { min-height: 64px; padding: 10px 12px; }
+  .theme-thira .coquille-haut .recherche-ouvrir { padding: 10px; }
+  .theme-thira .coquille-corps > main,
+  .theme-thira .loc-corps { padding: 22px 16px 88px; }
+  .theme-thira :is(.loc-carte, .artisan-carte, .assistant-carte, .dossier-panneau) { padding: 20px 16px; }
+  .theme-thira .assistant-resume { grid-template-columns: minmax(0, 1fr); }
+  .theme-thira .assistant-etapes button { flex: 0 0 185px; }
+  .theme-thira h2 { font-size: var(--pas-section); }
+  .theme-thira .loc-late { background: var(--palette-blanc); border-bottom: 1px solid var(--filet); }
+  /* Le lien d'accueil de l'en-tête (le nom de l'espace) ne faisait que 24 px de
+     haut : une cible tactile de 44 px, sans grandir l'en-tête (DES-A-05). */
+  .theme-thira .loc-logo { padding: 6px 12px; border: 0; }
+  .theme-thira .loc-logo > a { display: flex; align-items: center; min-height: 44px; padding: 0; }
+  .theme-thira .loc-haut { background: transparent; border: 0; }
+  .theme-thira .assistant-pied { gap: 10px; }
+  .theme-thira .assistant-pied > :is(button, a) { flex: 1; }
+  body.theme-thira :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) { font-size: var(--pas-corps); }
+}
+
+@media print {
+  .theme-thira { background: var(--palette-blanc); }
+  .theme-thira :is(.assistant-carte, .loc-carte, .dossier-panneau) { box-shadow: none; }
+}
+
+/* Résumé du bail et fenêtres rendues dans un portail en dehors du layout. */
+.theme-thira .assistant-bail .assistant-resume > .assistant-carte:first-child {
+  background: linear-gradient(140deg, var(--palette-encre), color-mix(in srgb, var(--palette-nuit) 80%, var(--palette-alerte-claire)));
+  border-color: var(--palette-ardoise);
+}
+.theme-thira .assistant-bail .assistant-resume > .assistant-carte:first-child :is(p, strong) { color: var(--palette-blanc); }
+.theme-thira .assistant-bail .assistant-resume > .assistant-carte:first-child h2 { color: color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-or)); }
+.theme-thira .assistant-bail .assistant-resume > .assistant-carte + .assistant-carte {
+  background: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or-vif));
+  border-color: color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-or));
+  border-left: 3px solid var(--prestige-champagne);
+}
+body.theme-thira [role="dialog"] {
+  border-radius: var(--rayon-fenetre);
+  overflow: hidden;
+  box-shadow: 0 24px 80px color-mix(in srgb, var(--palette-nuit) 20%, transparent);
+}
+body.theme-thira [role="dialog"] > div:first-child :is(h2, h3) {
+  font-family: var(--font-display, Georgia, "Times New Roman", serif);
+  font-size: var(--titre-2, var(--pas-section));
+  font-weight: var(--graisse-titre, 480);
+}
+body.theme-thira .lot-resume-carte { background: var(--palette-blanc); border-color: var(--filet); }
+body.theme-thira .lot-monogramme { background: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or-vif)); border-color: color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-or)); color: var(--palette-or-texte); }
+body.theme-thira [role="dialog"] > div:last-child :is(a, button) { min-height: 44px; }
+
+.theme-thira :where([data-slot="card-header"], [data-slot="card-content"], [data-slot="card-footer"]) { padding-inline: 28px; }
+.theme-thira .formulaire-finances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.theme-thira .formulaire-finances > div { min-width: 0; width: 100%; }
+.theme-thira .formulaire-finances :is(input, select) { width: 100%; max-width: none; }
+.theme-thira .formulaire-finances > :is(p, div:has(#ec-teom)) { grid-column: 1 / -1; }
+.theme-thira .formulaire-finances > button { justify-self: end; align-self: end; }
+@media (max-width: 640px) {
+  .theme-thira :where([data-slot="card-header"], [data-slot="card-content"], [data-slot="card-footer"]) { padding-inline: 16px; }
+  .theme-thira .formulaire-finances { grid-template-columns: minmax(0, 1fr); }
+  .theme-thira .formulaire-finances > button { width: 100%; }
+}
+
+/* Identité officielle : même image et mêmes proportions sur chaque écran. */
+.marque-gerimmo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 96px;
+  max-width: 100%;
+  vertical-align: middle;
+  overflow: hidden;
+  border-radius: 4px;
+  background: transparent;
+}
+.marque-gerimmo img { display: block; width: 100%; height: auto; object-fit: contain; }
+/* Décision D28 A (DES-A-10, DES-B-10) : le logo doré posé à nu sur un fond clair se lit à ≈ 1,5:1 ; dans cette tuile
+   bleu nuit, celle de l'inscription artisan, ≈ 13,6:1. Une seule définition, pour tous les fonds clairs. Le logo garde
+   sa largeur (content-box) : la tuile s'y ajoute (4 px en haut et en bas, 12 px de chaque côté). */
+.marque-thira-tuile { box-sizing: content-box; padding: 4px 12px; border-radius: var(--radius-xl); background: var(--nuit-menu); }
+.theme-thira :is(.coquille-marque, .loc-logo, .admin-marque) .marque-gerimmo { width: 142px; }
+.theme-thira :is(.coquille-marque > a, .loc-logo > a):has(.marque-gerimmo) { padding: 0; background: transparent; }
+.theme-thira .coquille-marque { justify-content: center; padding: 22px 20px 12px; }
+.theme-thira .loc-logo:has(.marque-gerimmo) { align-items: center; padding: 22px 20px 12px; }
+/* Portes d'entrée (maquette du 30/12/2026) : la promesse sous le logo, la façade au pied du panneau, le formulaire à nu sur
+   le blanc. */
+.theme-thira .coquille-auth { background: var(--carte); }
+.theme-thira .coquille-auth .marque-gerimmo-sur-encre { width: 148px; }
+.theme-thira .coquille-auth .panneau-marque {
+  gap: 48px;
+  padding: 56px;
+  background: linear-gradient(180deg, var(--nuit-menu) 0, transparent 55%) center bottom / 100% min(38%, 340px) no-repeat, var(--photo-bandeau) 78% bottom / auto min(38%, 340px) no-repeat, var(--nuit-menu);
+}
+.theme-thira .coquille-auth h1 + p { margin-bottom: 26px; font-size: var(--pas-corps); }
+.theme-thira .coquille-auth form input:not([type="checkbox"], [type="radio"], [type="hidden"]) { min-height: 54px; padding-inline: 16px; border-radius: 14px; }
+.theme-thira .coquille-auth form > [type="submit"] { min-height: 54px; font-size: var(--pas-sous-titre); }
+.auth-afficher { display: flex; margin: -2px 0 0 auto; min-height: 44px; align-items: center; background: none; border: 0; color: var(--palette-bleu-fort); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.auth-ouvrir { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 8px; padding: 18px 16px; border-radius: var(--rayon-carte); background: var(--palette-panneau); color: var(--texte-secondaire); font-size: var(--pas-corps); line-height: 1.4; }
+.auth-ouvrir b { display: block; color: var(--encre); font-weight: 700; }
+.theme-thira :is(.bandeau-appli, .bandeau-public) { box-shadow: none; border-bottom: 1px solid var(--filet); }
+.theme-thira .bandeau-public .marque-gerimmo { width: 88px; }
+.theme-thira .vitrine-hero h1 { font-size: clamp(var(--pas-affiche), 4.5vw, var(--pas-affiche)); }
+.theme-thira :is(.accueil-bandeau, .vitrine-bandeau) :is(h1, h2) { color: var(--sur-encre); }
+.theme-thira .outil-papier .papier-titre { font-size: var(--pas-titre); }
+.theme-thira .artisan-carte h2 { font-family: var(--font-display, Georgia, "Times New Roman", serif); font-size: var(--pas-section); font-weight: 400; }
+.theme-thira .artisan-navigation { background: var(--carte); border-color: var(--filet); }
+.theme-thira .artisan-navigation a[aria-current="page"] { background: var(--marque-clair); color: var(--marque); }
+.theme-thira .portail-ecrans .section-ecran > h2 { border-left-color: var(--prestige-champagne); }
+.theme-thira .assistant-location .fiche-informations-attendues { background: var(--or-clair); color: var(--encre); border-color: var(--or-filet); }
+.theme-thira .assistant-location .rang-section .puce-prep { background: var(--warning-soft); color: var(--warning-soft-foreground); }
+
+/* La supervision garde sa navigation et rejoint la même charte. */
+@media (min-width: 901px) {
+  .theme-thira .admin-coquille { grid-template-columns: var(--largeur-late) minmax(0, 1fr); }
+  .theme-thira .admin-late { background: var(--nuit-menu); color: var(--sur-nuit-doux); border: 0; }
+  .theme-thira .admin-marque { justify-content: center; padding: 14px 20px; border-color: var(--palette-menu-filet); }
+  .theme-thira .admin-nav { padding: 18px 15px; gap: 5px; }
+  .theme-thira .admin-nav-lien { min-height: var(--cible-tactile); color: var(--sur-nuit-doux); border-radius: var(--rayon-bouton); }
+  .theme-thira .admin-nav-lien:hover { background: var(--nuit-menu-survol); color: var(--sur-encre); }
+  .theme-thira .admin-nav-lien[aria-current="page"] { background: var(--nuit-menu-actif); color: var(--sur-encre); box-shadow: inset 4px 0 0 var(--champagne-vif); font-weight: 600; }
+  .theme-thira .admin-nav-lien-bas::before { border-color: var(--palette-menu-filet); }
+  .theme-thira .admin-bandeau-interieur { min-height: var(--hauteur-haut); }
+}
+.theme-thira .admin-bandeau { background: var(--carte); border-bottom: 0; z-index: 30; }
+/* Sous 1100 px, la barre de la supervision tient sur une ligne : l'avatar remplace l'adresse. */
+@media (max-width: 1099px) { .theme-thira .admin-bandeau .menu-compte-nom, .theme-thira .admin-bandeau .menu-compte-chevron { display: none; } .theme-thira .admin-bandeau .menu-compte-bouton .loc-avat { display: grid; } }
+@media (max-width: 640px) { .theme-thira .admin-bandeau .lien-bandeau { gap: 4px; padding-inline: 4px; font-size: var(--pas-compteur); white-space: nowrap; } }
+@media (min-width: 641px) and (max-width: 1023px) {
+  .theme-thira .coquille-late .coquille-marque { min-height: 76px; padding: 8px 4px; }
+  .theme-thira .coquille-late .coquille-marque .marque-gerimmo { width: 64px; }
+}
+@media (min-width: 641px) and (max-width: 860px) {
+  .theme-thira .loc-logo:has(.marque-gerimmo) { padding: 10px 4px; }
+  .theme-thira .loc-logo .marque-gerimmo { width: 64px; }
+}
+@media (max-width: 640px) {
+  .theme-thira .marque-gerimmo { width: 72px; }
+  .theme-thira :is(.bandeau-public, .coquille-marque-mobile, .loc-logo, .admin-bandeau) .marque-gerimmo { width: 64px; }
+  .theme-thira .loc-logo:has(.marque-gerimmo) { padding: 8px 12px; }
+  .theme-thira .artisan-carte h2 { font-size: var(--pas-section); }
+  .theme-thira .outil-papier .papier-titre { font-size: var(--pas-section); }
+}
+@media print {
+  .theme-thira .outil-papier .papier-titre { font-size: var(--pas-section); }
+}
+
+/* Les outils publics utilisent les mêmes cartes et gardent leurs unités. */
+.theme-thira :is(.vitrine-carte, .outil-saisie, .outil-resultat, .outil-lien-carte, .outil-repli, .outil-bon-a-savoir) { border-radius: 12px; box-shadow: var(--ombre-portee); }
+.theme-thira .outil-resultat::before { background: var(--prestige-champagne); }
+.theme-thira .outil-champ-suffixe { --champ-marge-droite: 46px; }
+.theme-thira .outil-champ-suffixe-large { --champ-marge-droite: 62px; }
+.theme-thira .grille-tarifaire-defilante { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+@media (max-width: 380px) {
+  .theme-thira .bandeau-public > div { padding-inline: 12px; }
+  .theme-thira .bandeau-public .marque-gerimmo { width: 56px; }
+}
+
+/* Un texte de contenu ne doit pas hériter de l’encre sur un bandeau sombre. */
+.theme-thira .portail-hero { border-radius: 12px; }
+.theme-thira .portail-hero > :is(h1, h2, h3, p) { color: var(--sur-marque); }
+.theme-thira .portail-hero > .portail-surtitre { color: color-mix(in srgb, var(--palette-blanc) 20%, var(--palette-bleu-clair)); }
+
+/* Accueil propriétaire : un fond lumineux, de bleu brume à champagne. */
+.theme-thira .portail-hero.portail-hero-accueil {
+  background: linear-gradient(115deg, color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-bleu-clair)) 0%, color-mix(in srgb, var(--palette-blanc) 95%, var(--palette-sauge)) 58%, color-mix(in srgb, var(--palette-or) 10%, var(--palette-creme-dore)) 100%);
+  border: 1px solid color-mix(in srgb, var(--palette-papier) 45%, var(--palette-bleu-clair));
+  box-shadow: var(--ombre-portee);
+  color: var(--encre);
+}
+.theme-thira .portail-hero-accueil > :is(h1, h2, h3, p) { color: var(--encre); }
+.theme-thira .portail-hero-accueil > p { color: color-mix(in srgb, var(--palette-ardoise) 75%, var(--palette-bleu-clair)); }
+.theme-thira .portail-hero-accueil > .portail-surtitre { color: var(--prestige-champagne-texte); }
+
+
+.theme-thira [data-slot="card"][data-tone="warning"] { border-left: 3px solid var(--warning); }
+.theme-thira [data-slot="card"][data-tone="critical"] { border-left: 3px solid var(--destructive); }
+.theme-thira .accueil-bandeau { border-radius: 12px; box-shadow: var(--ombre-portee); }
+.theme-thira .tuile { border-color: var(--filet); box-shadow: var(--ombre-portee); }
+.theme-thira .tuile .ico { box-shadow: none; }
+.theme-thira .tuile.neutre { background: var(--carte); }
+.theme-thira .tuile.neutre .val { color: var(--encre); }
+.theme-thira .tuile.neutre .lib::before { background: var(--prestige-champagne); }
+.theme-thira .tuile.neutre .ico { background: var(--marque-clair); color: var(--marque); }
+
+
+/* La façade reste décorative, sous un voile nuit qui protège les libellés.
+ * Le haut uni accueille le fichier officiel du logo sans raccord visible. */
+@media (min-width: 641px) {
+  .theme-thira :is(.coquille-late, .loc-late) { background-color: var(--nuit-menu); }
+}
+@media (min-width: 901px) {
+  .theme-thira .admin-late { background-color: var(--nuit-menu); }
+}
+
+/* Les biens retirés se distinguent aussi par leur motif, sans effacer le texte. */
+.theme-thira .rang-lot-retire {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--palette-texte-doux) 10%, var(--palette-blanc)) 0 12px, color-mix(in srgb, var(--palette-encre) 30%, var(--palette-blanc)) 12px 24px);
+  color: color-mix(in srgb, var(--palette-encre) 85%, var(--palette-or-vif));
+}
+.theme-thira .rang-lot-retire:hover {
+  border-left-color: color-mix(in srgb, var(--palette-ardoise) 70%, var(--palette-filet));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--palette-texte-doux) 70%, var(--palette-blanc));
+}
+
+.theme-thira .lot-etiquette-archive {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--palette-encre) 75%, var(--palette-sauge-clair));
+  color: var(--palette-blanc);
+  font-size: var(--pas-mention);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* L’étape Personnes privilégie la sélection et le résumé aux formulaires ouverts. */
+.theme-thira .bail-personnes-section {
+  --personnes-ton: color-mix(in srgb, var(--palette-nuit) 75%, var(--palette-blanc));
+  --personnes-fond: color-mix(in srgb, var(--palette-blanc) 70%, var(--palette-bleu-clair));
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--filet);
+  border-left: 3px solid var(--personnes-ton);
+  border-radius: 10px;
+  background: var(--carte);
+}
+.theme-thira .bail-personnes-proprietaires { --personnes-ton: color-mix(in srgb, var(--palette-or) 30%, var(--palette-or-texte)); --personnes-fond: color-mix(in srgb, var(--palette-papier) 65%, var(--palette-creme-dore)); }
+.theme-thira .bail-personnes-garants { --personnes-ton: color-mix(in srgb, var(--palette-filet-champ) 45%, var(--palette-positif)); --personnes-fond: color-mix(in srgb, var(--palette-blanc) 20%, var(--palette-sauge-clair)); }
+.theme-thira .bail-personnes-section > button { justify-self: start; }
+.theme-thira .bail-personnes-entete { display: flex; align-items: center; gap: 10px; }
+.theme-thira .bail-personnes-entete h3 { margin: 0; font-size: var(--pas-sous-titre); }
+.theme-thira .bail-personnes-entete p { margin-top: 3px; color: var(--texte-secondaire); font-size: var(--pas-mention); }
+.theme-thira .bail-personnes-icone { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 9px; color: var(--personnes-ton); background: var(--personnes-fond); }
+.theme-thira .bail-personne-resume { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 8px; background: var(--personnes-fond); }
+.theme-thira .bail-personne-avatar { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--carte); color: var(--personnes-ton); font-size: var(--pas-mention); font-weight: 600; }
+.theme-thira .bail-personne-resume > div.min-w-0 { flex-basis: 180px; }
+.theme-thira .bail-personne-formulaire { padding-top: 14px; border-top: 1px solid var(--filet); }
+.theme-thira .bail-repartition { padding: 14px; border: 1px solid var(--or-filet); border-radius: 8px; background: var(--or-clair); }
+.theme-thira .bail-repartition-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (max-width: 640px) {
+  .theme-thira .bail-personnes-section { padding: 12px; }
+  .theme-thira .bail-repartition { padding: 10px; }
+  .theme-thira .bail-repartition-ligne > label { flex-basis: 100%; }
+}
+
+/* Parcours du bail : sept étapes, champs regroupés et récapitulatif lisible. */
+.theme-thira .bail-groupe-champs { min-width: 0; border: 0; border-top: 1px solid var(--filet); padding: 20px 0 0; }
+.theme-thira .bail-groupe-champs > legend { float: left; width: 100%; margin-bottom: 14px; color: var(--encre); }
+.theme-thira .bail-groupe-champs > legend + * { clear: both; }
+.theme-thira .bail-groupe-champs h3 { font-size: var(--pas-sous-titre); font-weight: 600; margin-bottom: 10px; }
+.theme-thira .bail-formulaire-etape [hidden], .theme-thira .assistant-bail section[hidden], .theme-thira .assistant-bail form[hidden], .theme-thira .bail-formulaire-etape fieldset[hidden] { display: none; }
+.theme-thira .bail-batiment-resume { padding: 16px 18px; background: color-mix(in srgb, var(--palette-blanc) 70%, var(--palette-bleu-clair)); border-left: 3px solid var(--prestige-champagne); border-radius: 10px; font-size: var(--pas-appui); line-height: 1.65; }
+.theme-thira .bail-documents-liste { margin: 14px 0; }
+.theme-thira .bail-documents-liste li { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--filet); font-size: var(--pas-appui); }
+.theme-thira .bail-documents-liste li > span:first-child { flex: 1; min-width: 160px; }
+.theme-thira .bail-documents-liste small { display: block; color: var(--texte-secondaire); }
+.theme-thira .bail-recap-grille { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.theme-thira .bail-recap-carte { border: 1px solid var(--filet); border-radius: 14px; padding: 18px; min-width: 0; }
+.theme-thira .bail-recap-carte header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.theme-thira .bail-recap-carte h3 { font-size: var(--pas-sous-titre); }
+.theme-thira .bail-recap-carte a { font-size: var(--pas-mention); }
+.theme-thira .bail-recap-carte dl > div { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--filet); font-size: var(--pas-mention); }
+.theme-thira .bail-recap-carte dt { color: var(--texte-secondaire); }
+.theme-thira .bail-recap-carte dd { margin: 0; overflow-wrap: anywhere; }
+.theme-thira .bail-finalisation { border: 1px solid color-mix(in srgb, var(--palette-filet) 55%, var(--palette-or-vif)); border-radius: 16px; padding: 22px; background: linear-gradient(130deg,color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-or-vif)),color-mix(in srgb, var(--palette-blanc) 75%, var(--palette-bleu-clair))); }
+.theme-thira .bail-finalisation > header { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+.theme-thira .bail-finalisation h3 { font-size: var(--pas-section); }
+.theme-thira .bail-finalisation header p { font-size: var(--pas-appui); color: var(--texte-secondaire); }
+.theme-thira .bail-finalisation h4 { display: flex; align-items: center; gap: 8px; font-size: var(--pas-corps); font-weight: 600; margin-bottom: 12px; }
+.theme-thira .bail-finalisation-docs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; padding: 22px 0; }
+.theme-thira .bail-envoi-signature { padding: 20px 0; border-top: 1px solid color-mix(in srgb, var(--palette-filet) 55%, var(--palette-or-vif)); }
+@media(max-width:900px){.theme-thira .bail-recap-grille,.theme-thira .bail-finalisation-docs{grid-template-columns:1fr;}}
+@media(max-width:640px){.theme-thira .bail-finalisation{padding:16px;}.theme-thira .bail-recap-carte dl>div{grid-template-columns:1fr;gap:3px;}.theme-thira .bail-formulaire-etape select{max-width:100%;}}
+
+.theme-thira #assistant-bail-titre { scroll-margin-top: calc(var(--hauteur-haut, 76px) + 20px); }
+.theme-thira .assistant-bail .saisie-repere > span,
+.theme-thira .assistant-bail #completer-logement > header { display: none; }
+.theme-thira .assistant-bail .saisie-repere h2 { font-size: var(--pas-sous-titre); }
+
+/* Dossiers privés : davantage de contenu utile dans le premier écran mobile. */
+@media screen and (max-width:640px) {
+  .theme-thira :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) h1 { font-size:var(--titre-1, var(--pas-titre)); line-height:1.2; overflow-wrap:anywhere; }
+  /* Lot C du visuel (17/12) : un titre de section garde la police des titres au téléphone, comme au bureau ; il
+     raccourcit seulement (22 → 20 px). Les titres de carte (h2.titre-carte, 16 px) restent ce qu'ils sont. */
+  .theme-thira :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) { --titre-2: var(--pas-section); }
+  .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) { min-height: 0; padding-bottom: 16px; margin-bottom: 16px; gap: 12px; }
+  /* Lot C du visuel (17/12) : le surtitre garde ses capitales au téléphone, comme au bureau (« RECETTES » ici,
+     « Recettes » là, relevé du 15/12) ; seul l'espacement des lettres se resserre. */
+  .theme-thira :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) :is(.eyebrow,.dossier-surtitre) { letter-spacing:.06em; font-size:var(--pas-mention); }
+  .theme-thira :is(.loc-carte,.artisan-carte,.dossier-panneau) { padding:16px; }
+}
+
+/* Navigation et formulaires */
+/* Règles partagées : les couleurs de rubrique ne remplacent jamais les états métier. */
+.theme-thira {
+  --ton-bleu-fond: color-mix(in srgb, var(--palette-blanc) 90%, var(--palette-turquoise));
+  --ton-bleu-fin: color-mix(in srgb, var(--palette-blanc) 85%, var(--palette-bleu-clair));
+  --ton-bleu-filet: color-mix(in srgb, var(--palette-sauge-clair) 15%, var(--palette-bleu-clair));
+  --ton-bleu-encre: color-mix(in srgb, var(--palette-nuit) 80%, var(--palette-bleu-clair));
+  --ton-or-fond: color-mix(in srgb, var(--palette-or-vif) 10%, var(--palette-creme-dore));
+  --ton-or-fin: color-mix(in srgb, var(--palette-blanc) 70%, var(--palette-creme-dore));
+  --ton-or-filet: color-mix(in srgb, var(--palette-papier) 45%, var(--palette-or-vif));
+  --ton-or-encre: color-mix(in srgb, var(--palette-or-texte) 70%, var(--palette-terre));
+  --ton-vert-fond: color-mix(in srgb, var(--palette-sauge-clair) 90%, var(--palette-bleu-clair));
+  --ton-vert-fin: color-mix(in srgb, var(--palette-blanc) 60%, var(--palette-sauge-clair));
+  --ton-vert-filet: color-mix(in srgb, var(--palette-sauge-clair) 85%, var(--palette-turquoise));
+  --ton-vert-encre: var(--palette-positif);
+  --ton-violet-fond: color-mix(in srgb, var(--palette-blanc) 65%, var(--palette-bleu-clair));
+  --ton-violet-fin: color-mix(in srgb, var(--palette-blanc) 85%, var(--palette-bleu-clair));
+  --ton-violet-filet: color-mix(in srgb, var(--palette-blanc) 20%, var(--palette-bleu-clair));
+  --ton-violet-encre: var(--palette-texte-doux);
+}
+.theme-thira [data-ton="bleu"] { --rubrique-fond: var(--ton-bleu-fond); --rubrique-fin: var(--ton-bleu-fin); --rubrique-filet: var(--ton-bleu-filet); --rubrique-encre: var(--ton-bleu-encre); }
+.theme-thira [data-ton="or"] { --rubrique-fond: var(--ton-or-fond); --rubrique-fin: var(--ton-or-fin); --rubrique-filet: var(--ton-or-filet); --rubrique-encre: var(--ton-or-encre); }
+.theme-thira [data-ton="vert"] { --rubrique-fond: var(--ton-vert-fond); --rubrique-fin: var(--ton-vert-fin); --rubrique-filet: var(--ton-vert-filet); --rubrique-encre: var(--ton-vert-encre); }
+.theme-thira [data-ton="violet"] { --rubrique-fond: var(--ton-violet-fond); --rubrique-fin: var(--ton-violet-fin); --rubrique-filet: var(--ton-violet-filet); --rubrique-encre: var(--ton-violet-encre); }
+.titre-ecran { min-width: 0; }
+.titre-ecran h1 { margin: 0; overflow-wrap: anywhere; }
+.theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) :is(p, .sous-titre) { max-width: 62ch; margin-top: 2px; font-size: var(--pas-sous-titre); line-height: 1.5; color: var(--encre); }
+/* Le haut des tableaux de bord : la date, « Bonjour », une phrase. */
+.theme-thira .bienvenue h1 { margin: 2px 0 0; font-size: var(--pas-bienvenue); line-height: 1.15; letter-spacing: -.01em; }
+.theme-thira .entete-page:not(.accueil-bandeau) .bienvenue-date { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--pas-corps); font-weight: 500; }
+.bienvenue-date time::first-letter { text-transform: uppercase; }
+.bienvenue-date time { display: inline-block; }
+/* À droite du titre, la photo : une mention y prend un fond clair pour rester lisible. */
+.theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) > :is(.mono-discret, .eyebrow, .puce, .badge-statut, p):not(:first-child),
+.theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) > div:not(:first-child) > .mono-discret { padding: 8px 14px; border-radius: 22px; background: color-mix(in srgb, var(--carte) 92%, transparent); color: var(--encre); }
+.theme-thira .barre-filtres { padding: 14px 16px; background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); }
+.theme-thira .barre-filtres label { text-transform: none; letter-spacing: 0; font-size: var(--pas-mention); }
+.theme-thira .barre-filtres select { max-width: 100%; }
+.theme-thira :is(.colonne-liste-split, .colonne-liste) { border-radius: var(--rayon-carte); }
+.theme-thira .lot-resume-carte[data-ton] h4 { color: var(--rubrique-encre); }
+.theme-thira .tete-liste { background: var(--filet-leger); border-radius: calc(var(--rayon-carte) - 1px) calc(var(--rayon-carte) - 1px) 0 0; }
+.theme-thira .rang { padding: 14px 16px; }
+.theme-thira .colonne-liste-split .rang:last-of-type { border-radius: 0 0 calc(var(--rayon-carte) - 1px) calc(var(--rayon-carte) - 1px); }
+.theme-thira .carte-rubrique { background: var(--carte); border: 1px solid var(--filet); border-radius: var(--rayon-carte); }
+.titre-rubrique { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.titre-rubrique > svg { flex-shrink: 0; color: var(--rubrique-encre, var(--prestige-champagne-texte)); }
+.theme-thira .vide-guide { padding: 22px 24px; text-align: left; border-radius: var(--rayon-carte); }
+.theme-thira .vide-guide .titre { font-size: var(--pas-sous-titre); margin-bottom: 6px; }
+.theme-thira .vide-guide .explication { max-width: 65ch; margin: 0 0 12px; font-size: var(--pas-mention); line-height: 1.6; }
+.theme-thira .vide-guide .explication:last-child { margin-bottom: 0; }
+.theme-thira .vide-guide .geste { margin-top: 2px; justify-content: flex-start; }
+.vide-icone { color: var(--rubrique-encre, var(--texte-secondaire)); margin-bottom: 10px; }
+.theme-thira .historique-carte { padding: 0; border: 1px solid var(--filet); border-radius: var(--rayon-carte); background: var(--carte); overflow: hidden; }
+.historique-carte > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 14px 18px; cursor: pointer; list-style: none; font-size: var(--pas-appui); font-weight: 600; }
+.historique-carte > summary::-webkit-details-marker { display: none; }
+.historique-carte > summary::after { content: "⌄"; color: var(--texte-secondaire); }
+.historique-carte[open] > summary { border-bottom: 1px solid var(--filet); }
+.historique-carte[open] > summary::after { content: "⌃"; }
+.historique-carte .historique-contenu { padding: 16px 18px; }
+.historique-carte .historique-contenu > p:first-child { margin-bottom: 12px; }
+.theme-thira .chiffres-finances { gap: 10px; }
+.chiffres-finances > div { padding: 12px; border: 1px solid var(--rubrique-filet); border-radius: 9px; background: color-mix(in srgb, var(--palette-blanc) 70%, transparent); min-width: 0; }
+.chiffres-finances dt { color: var(--rubrique-encre); }
+.chiffres-finances dd { overflow-wrap: anywhere; }
+.theme-thira .recherche-personnes { padding: 12px 14px; border: 1px solid var(--ton-violet-filet); background: var(--ton-violet-fin); border-radius: 12px; }
+/* Lot D du visuel (17/12) : la pastille rouge des champs obligatoires est retirée ; la seule marque est l’astérisque
+   du libellé, expliqué par LegendeChamps. La pastille rouge reste celle du bail (information manquante au contrat). */
+.legende-champs { font-size: var(--pas-mention); color: var(--texte-secondaire); line-height: 1.55; }
+.theme-thira .message-formulaire { padding: 12px 14px; border-radius: 8px; font-size: var(--pas-mention); line-height: 1.55; }
+.theme-thira .message-formulaire[role="alert"] { border: 1px solid color-mix(in srgb, var(--destructive) 30%, white); background: var(--destructive-soft); color: var(--destructive-soft-foreground); }
+.theme-thira .message-formulaire[data-succes] { border: 1px solid var(--ton-vert-filet); background: var(--ton-vert-fin); color: var(--ton-vert-encre); }
+@media (min-width: 901px) {
+  .theme-thira .split.split-apercu { grid-template-columns: minmax(0, 1fr) 300px; }
+  .theme-thira .split.split-sans-detail { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .theme-thira .barre-filtres { padding: 12px; }
+  .theme-thira .vide-guide { padding: 18px; }
+  .theme-thira .chiffres-finances { grid-template-columns: 1fr; gap: 7px; }
+  .chiffres-finances > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; }
+  .chiffres-finances dd { margin: 0; }
+}
+
+/* Les portails gardent leurs usages, avec les mêmes repères de rubrique. */
+.theme-thira .loc-bienvenue { padding: 22px 26px; }
+.theme-thira .loc-bienvenue h1 { font-size: clamp(var(--pas-titre), 3vw, var(--pas-titre)); }
+.theme-thira .loc-accueil-grille { grid-template-columns: minmax(0, 1fr); }
+.theme-thira .loc-accueil-grille > .grille-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.theme-thira .loc-accueil-grille > .space-y-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.theme-thira .loc-accueil-grille > .space-y-4 > * { margin: 0; }
+.theme-thira .loc-accueil-grille .loc-carte { padding: 20px; }
+.theme-thira .loc-kpi .v { font-size: var(--pas-titre); }
+.theme-thira .artisan-carte { padding: 22px; border-radius: var(--rayon-carte); }
+.theme-thira .artisan-app .portail-hero-accueil { padding: 22px 26px; }
+.theme-thira .artisan-app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) { font-size: var(--pas-corps); min-height: 52px; border-width: 2px; }
+.theme-thira .artisan-app :is(button, a).min-h-14 { min-height: 56px; font-size: var(--pas-corps); }
+.theme-thira .artisan-app :is(button, a).min-h-12 { min-height: 48px; font-size: var(--pas-corps); }
+.theme-thira .kpi { border-radius: var(--rayon-carte); padding: 18px 20px; }
+@media (max-width: 1100px) and (min-width: 901px) {
+  .theme-thira .loc-accueil-grille > .grille-kpi { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .theme-thira .loc-bienvenue, .theme-thira .artisan-app .portail-hero-accueil { padding: 18px; }
+  .theme-thira .loc-accueil-grille > .grille-kpi,
+  .theme-thira .loc-accueil-grille > .space-y-4 { grid-template-columns: minmax(0, 1fr); }
+  .theme-thira .loc-accueil-grille .loc-carte, .theme-thira .artisan-carte { padding: 18px; }
+}
+
+/* Espace propriétaire */
+/* Espace propriétaire : cadre commun à toutes les rubriques et dossiers.
+   Le périmètre explicite préserve les espaces agence, locataire et artisan. */
+.espace-proprietaire {
+  background: var(--creme);
+}
+.espace-proprietaire .coquille-corps > main { animation: none; }
+/* Les textes et champs restent immédiatement lisibles après ouverture. */
+.espace-proprietaire details[open] > :not(summary) { animation: none; }
+body:has(.espace-proprietaire) .tiroir:has(.coquille-menu) { background-color: var(--nuit-menu); }
+.espace-proprietaire .coquille-groupe[data-sans-filet] { display: block; border-top: 1px solid var(--palette-menu-filet); }
+.espace-proprietaire .coquille-groupe[data-sans-filet] > div { display: flex; flex-direction: column; gap: 4px; }
+.espace-proprietaire h1 { font-size: var(--titre-1); line-height: 1.15; letter-spacing: -.01em; }
+.espace-proprietaire h2 { line-height: 1.3; }
+.espace-proprietaire :is(.loc-carte, [data-slot="card"], .dossier-panneau, .colonne-liste-split, .colonne-liste, .historique-carte) { background: var(--carte); border-color: var(--filet); border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
+.espace-proprietaire :is(.barre-filtres, .recherche-personnes) { background: var(--carte); border-color: var(--filet); border-radius: var(--rayon-carte); padding: 16px; }
+/* Boutons et champs : une seule définition pour tous les espaces, dans systeme.css. */
+.espace-proprietaire .rang { gap: 14px; padding: 16px; }
+.espace-proprietaire a.rang:hover { background: var(--survol); }
+.espace-proprietaire .tete-liste { background: var(--filet-leger); }
+.espace-proprietaire .loc-tag { border-radius: 6px; font-weight: 600; }
+.espace-proprietaire .vide-guide { background: var(--carte); border-color: var(--filet); padding: 28px; }
+.espace-proprietaire .carte-rubrique { background: var(--carte); border-color: var(--filet); }
+.espace-proprietaire .loc-grille { grid-template-columns: minmax(0, 1fr) minmax(270px, 30%); gap: 22px; }
+.espace-proprietaire :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--prestige-champagne-texte); outline-offset: 3px; }
+.espace-proprietaire .coquille-late :is(a, button):focus-visible { outline-color: var(--champagne-vif); }
+@media (min-width: 641px) and (max-width: 1023px) {
+  .espace-proprietaire { --largeur-late: 104px; }
+  .espace-proprietaire .coquille-marque { padding: 16px 10px; }
+  .espace-proprietaire .coquille-late .coquille-menu { padding-inline: 6px; }
+  .espace-proprietaire .coquille-late .coquille-menu a { min-height: 64px; padding: 9px 4px; gap: 6px; justify-content: center; }
+  .espace-proprietaire .coquille-late .coquille-menu .lib { flex: none; width: 100%; font-size: var(--pas-mention); line-height: 1.25; hyphens: none; overflow-wrap: normal; text-wrap: balance; }
+  .espace-proprietaire .coquille-late .coquille-badge { top: 5px; right: 10px; }
+  .espace-proprietaire .coquille-groupe[data-sans-filet] { margin-top: 8px; padding-top: 8px; }
+  .espace-proprietaire .loc-grille { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .espace-proprietaire :is(.loc-carte, .dossier-panneau, .vide-guide) { padding: 18px; }
+  .espace-proprietaire .loc-grille { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .espace-proprietaire .rang { padding: 14px 8px; gap: 10px; }
+  .espace-proprietaire .coquille-basse { background: var(--carte); border-top: 1px solid var(--filet); box-shadow: 0 -4px 20px color-mix(in srgb, var(--encre) 3%, transparent); padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .espace-proprietaire *, .espace-proprietaire *::before, .espace-proprietaire *::after { animation: none; transition: none; scroll-behavior: auto; }
+}
+
+/* Les fenêtres sont montées dans body : elles héritent du même contexte propriétaire. */
+body:has(.espace-proprietaire) :is(.tiroir, [data-ui="modale"], .recherche-dialog) {
+  background: var(--carte);
+  border-color: var(--filet);
+  border-radius: var(--rayon-fenetre);
+  box-shadow: var(--ombre-3);
+}
+body:has(.espace-proprietaire) [data-ui="modale"] { overflow: hidden; }
+body:has(.espace-proprietaire) [data-ui="modale-entete"] { background: var(--filet-leger); padding: 18px 22px; }
+body:has(.espace-proprietaire) :is(.tiroir, [data-ui="modale"], .recherche-dialog) :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--prestige-champagne-texte); outline-offset: 3px; }
+body:has(.espace-proprietaire) .tiroir .coquille-menu a { min-height: 48px; border-radius: 9px; font-size: var(--pas-appui); }
+body:has(.espace-proprietaire) .tiroir .coquille-menu a.actif { background: var(--marque); color: var(--sur-marque); }
+body:has(.espace-proprietaire) .tiroir { border-radius: 18px 18px 0 0; }
+body:has(.espace-proprietaire) .tiroir-tete button { min-width: 44px; min-height: 44px; }
+/* Ce décor concerne le menu de navigation, pas les formulaires en tiroir. */
+body:has(.espace-proprietaire) .tiroir:has(.coquille-menu) {
+  --trait-doux: color-mix(in srgb, var(--palette-blanc) 13%, transparent);
+  --survol: var(--nuit-menu-survol);
+  color: var(--sur-nuit-doux);
+  border-color: color-mix(in srgb, var(--palette-blanc) 13%, transparent);
+}
+body:has(.espace-proprietaire) .tiroir:has(.coquille-menu) .tiroir-tete :is(h2, button) { color: var(--sur-marque); }
+body:has(.espace-proprietaire) .tiroir:has(.coquille-menu) .coquille-menu a { color: var(--sur-nuit-doux); }
+body:has(.espace-proprietaire) .tiroir:has(.coquille-menu) .coquille-menu a:hover { background: var(--nuit-menu-survol); color: var(--sur-marque); }
+body:has(.espace-proprietaire) .tiroir:has(.coquille-menu) .coquille-menu a.actif { background: var(--nuit-menu-actif); color: var(--sur-marque); box-shadow: inset 4px 0 0 var(--champagne-vif); }
+body:has(.espace-proprietaire) .tiroir:has(.coquille-menu) :is(a, button, select):focus-visible { outline-color: var(--champagne-vif); }
+@media (max-width: 640px) {
+  body:has(.espace-proprietaire) [data-ui="modale-entete"] { padding: 16px; }
+  body:has(.espace-proprietaire) [data-ui="modale-corps"] { padding: 16px; }
+}
+/* Le choix du patrimoine : des pastilles dans le bandeau de page, l'actif en bleu nuit. */
+.patrimoine-contexte { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; max-width: var(--largeur-page); margin-inline: auto; padding: 16px var(--marge-page) 0; }
+.patrimoine-contexte nav { display: contents; }
+.patrimoine-pastille { display: inline-flex; align-items: center; gap: 8px; min-height: var(--cible-tactile); max-width: 100%; padding: 0 16px; border: 1px solid var(--filet-champ); border-radius: 22px; background: var(--carte); color: var(--encre); font-size: var(--pas-appui); font-weight: 600; overflow-wrap: anywhere; }
+.patrimoine-pastille:hover { border-color: var(--encre); }
+.patrimoine-pastille[aria-current] { border-color: var(--marque); background: var(--marque); color: var(--sur-marque); }
+@media print { .patrimoine-contexte { display: none; } }
+.patrimoine-indisponible { color: var(--warning-soft-foreground); text-decoration: underline; text-underline-offset: 3px; min-height: var(--cible-tactile); display: inline-flex; align-items: center; }
+
+/* Cadre propriétaire : une carte respire (22 px), une barre de filtres un peu moins. */
+.espace-proprietaire :is(.loc-carte,[data-slot="card"],.dossier-panneau,.colonne-liste-split,.colonne-liste,.historique-carte,.carte-rubrique) { border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
+.espace-proprietaire :is(.loc-carte,.dossier-panneau) { padding: 22px; }
+.espace-proprietaire .vide-guide { padding: 22px; background: var(--carte); border-radius: var(--rayon-carte); }
+@media(max-width:640px) { .espace-proprietaire :is(.loc-carte,.dossier-panneau,.vide-guide) { padding: 16px; } }
+
+/* Composants communs des espaces */
+/* Les espaces métier partagent le langage visuel propriétaire, jamais ses droits. */
+.experience-unifiee {
+  background: var(--creme);
+}
+.experience-unifiee :is(.loc-corps,.admin-corps,.artisan-corps) { min-width: 0; }
+/* Le menu sombre seulement aux largeurs où la coquille le prévoit (prestige.css, ambiances.css) : en dessous,
+   l'en-tête du locataire (≤ 640 px) et le menu de la supervision (≤ 900 px) restent clairs, et leurs liens
+   gris lisibles (audit #264, ED-02 : 2 à 2,9:1 sur la photo ; ED-05 : tuile du nom collée sur la photo). */
+@media(min-width:641px) {
+  .experience-unifiee :is(.loc-late,[data-espace-menu]) {
+    /* Fond du menu : jetons et vignette de saison définis dans systeme.css. */
+    background-color: var(--nuit-menu);
+  }
+  .experience-unifiee :is(.loc-late,[data-espace-menu]) :is(a,button):focus-visible { outline-color: var(--champagne-vif); }
+}
+@media(min-width:901px) {
+  .experience-unifiee .admin-late {
+    /* Fond du menu : jetons et vignette de saison définis dans systeme.css. */
+    background-color: var(--nuit-menu);
+  }
+  .experience-unifiee .admin-late :is(a,button):focus-visible { outline-color: var(--champagne-vif); }
+}
+.experience-unifiee :is(.loc-haut,.admin-bandeau,[data-espace-entete]) { min-height: var(--hauteur-haut); border-color: transparent; }
+.experience-unifiee h1 { font-size: var(--titre-1); line-height: 1.15; letter-spacing: -.01em; }
+.experience-unifiee .entete-fiche { margin-bottom: 18px; padding-bottom: 16px; gap: 14px; }
+.experience-unifiee :is(.loc-carte,[data-slot="card"],.dossier-panneau,.colonne-liste,.colonne-liste-split,.historique-carte) { background: var(--carte); border-color: var(--filet); border-radius: var(--rayon-carte); box-shadow: var(--ombre-1); }
+.experience-unifiee :is(.barre-filtres,.recherche-personnes) { background: var(--carte); border-color: var(--filet); border-radius: 12px; }
+/* Boutons et champs : une seule définition pour tous les espaces, dans systeme.css. La charte d'une agence
+   (styleMarque) y pose toujours ses propres --bouton-principal (audit #264, ED-03). */
+.experience-unifiee :is(.loc-carte,.dossier-panneau) { padding: 22px; }
+.experience-unifiee .rang { gap: 14px; padding: 14px 16px; }
+.experience-unifiee a.rang:hover { background: var(--survol); }
+.experience-unifiee .tete-liste { background: var(--filet-leger); }
+.experience-unifiee details[open]>:not(summary) { animation: none; }
+.experience-unifiee :is(a,button,input,select,textarea,summary):focus-visible { outline: 3px solid var(--prestige-champagne-texte); outline-offset: 3px; }
+body:has(.experience-unifiee) :is([data-ui="modale"],.recherche-dialog) { --filet: var(--filet); --trait: var(--filet); background: var(--carte); border-color: var(--filet); border-radius: 16px; }
+body:has(.experience-unifiee) [data-ui="modale-entete"] { padding: 20px 24px; background: var(--creme); }
+body:has(.experience-unifiee) [data-ui="modale-corps"] { padding: 24px; }
+@media(min-width:1000px) { .experience-unifiee [data-aide-mobile] { display: none; } }
+@media(max-width:640px) {
+  .experience-unifiee :is(.loc-haut,.admin-bandeau,[data-espace-entete]) { min-height: 64px; }
+  .experience-unifiee h1 { font-size: var(--pas-titre); }
+  .experience-unifiee :is(.loc-carte,.dossier-panneau) { padding: 16px; }
+  .experience-unifiee .entete-fiche { flex-wrap: wrap; gap: 12px; }
+  body:has(.experience-unifiee) :is([data-ui="modale-entete"],[data-ui="modale-corps"]) { padding: 16px; }
+}
+@media(prefers-reduced-motion:reduce) { .experience-unifiee *,.experience-unifiee *::before,.experience-unifiee *::after { animation: none; transition: none; scroll-behavior: auto; } }
+
+/* Accès clavier commun aux quatre espaces. */
+.lien-contenu {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--marque);
+  color: var(--sur-marque);
+  font-weight: 650;
+  transform: translateY(calc(-100% - 20px));
+}
+
+.lien-contenu:focus {
+  transform: translateY(0);
+}
+
+/* Décors saisonniers */
+/* Couche décorative commune : aucun jeton de marque, d'alerte ou d'état métier
+   n'est réaffecté. Le calendrier est synchronisé sur Paris par AmbianceSite.
+   Tous les ornements sont limités à l'écran : jamais dans les courriers imprimés. */
+
+@media screen {
+  /* Un petit signe de saison, sans libellé supplémentaire ni cible interactive. */
+  .ambiance-repere {
+    display: inline-block;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    background: var(--ambiance-encre);
+    mask: var(--ambiance-motif) center / contain no-repeat;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  html[data-ambiance-site] .ambiance-repere { visibility: visible; }
+  html[data-ambiance-site] .theme-thira .public-navigation {
+    box-shadow: inset 0 -2px var(--ambiance-filet);
+  }
+  .ambiance-marque-auth { display: flex; align-items: center; gap: 24px; }
+  .public-logo .ambiance-repere { margin-left: 16px; width: 24px; height: 24px; flex-basis: 24px; }
+  html[data-ambiance-site] .theme-thira .public-pied {
+    background-image: linear-gradient(100deg, color-mix(in srgb, color-mix(in srgb, var(--palette-nuit) 15%, var(--palette-encre)) 96%, transparent) 15%, color-mix(in srgb, color-mix(in srgb, var(--palette-nuit) 15%, var(--palette-encre)) 90%, transparent) 100%), var(--ambiance-image);
+    background-position: center;
+    background-size: cover;
+    border-top: 2px solid var(--ambiance-accent);
+  }
+  html[data-ambiance-site] .theme-thira .public-hero {
+    background: linear-gradient(110deg, color-mix(in srgb, var(--palette-blanc) 50%, var(--palette-papier)) 25%, var(--ambiance-fond) 100%);
+  }
+}
+
+/* Le pied du menu est le même toute l'année (maquette du 30/12/2026) : la maison au crépuscule, fondue dans le bleu nuit. */
+@media screen and (min-width: 641px) { .theme-thira :is(.coquille-late, .loc-late) { background: var(--vignette-menu), var(--photo-menu) right bottom / auto 160px no-repeat, var(--nuit-menu); } }
+@media screen and (min-width: 901px) { .theme-thira .admin-late { background: var(--vignette-menu), var(--photo-menu) right bottom / auto 160px no-repeat, var(--nuit-menu); } }
+@media screen and (min-width: 1000px) { .theme-thira .ambiance-menu-artisan { background: var(--vignette-menu), var(--photo-menu) right bottom / auto 160px no-repeat, var(--nuit-menu); } }
+@media screen and (min-width: 1024px) {
+  .ambiance-marque-auth { display: none; }
+}
+@media screen and (max-width: 640px) {
+  .ambiance-repere { width: 22px; height: 22px; flex-basis: 22px; }
+  .public-logo .ambiance-repere { margin-left: 8px; width: 20px; height: 20px; flex-basis: 20px; }
+  html[data-ambiance-site] .theme-thira .public-navigation .public-inscription {
+    min-height: 44px;
+    padding: 10px 12px;
+    gap: 6px;
+    font-size: var(--pas-mention);
+    white-space: nowrap;
+  }
+}
+@media screen and (max-width: 360px) {
+  .public-navigation .public-inscription > svg { display: none; }
+}
+@media screen and (max-width: 420px) {
+  .public-logo .ambiance-repere { display: none; }
+}
+@media (forced-colors: active) {
+  .ambiance-repere { display: none; }
+}
+@media print {
+  :root { --ambiance-fond: var(--palette-blanc); --ambiance-encre: color-mix(in srgb, var(--palette-encre) 85%, var(--palette-ardoise)); }
+  .ambiance-repere { display: none; }
+}
+
+/* Éléments d’interface communs */
+/* =====================================================================================================================
+   DESIGN SYSTEM GERIMMO — « Maison » (20/11/2026)
+
+   Dernière feuille chargée par le layout racine. Elle porte ce qui est COMMUN à toutes les sessions
+   (propriétaire, agence, locataire, artisan, supervision, pages publiques et transversales).
+
+   Où vit quoi :
+   · couleurs de marque et d'état ............ prestige.css (bloc de jetons) et globals.css (états)
+   · échelles, rayons, ombres, mouvement ..... ICI
+   · règles communes des composants .......... ICI (boutons, champs, cartes, menus, listes, fenêtres)
+   · particularités d'un espace .............. proprietaire.css, experience-unifiee.css (géométrie seulement)
+   · documentation ........................... app/docs/design-system.md
+
+   Règles de conduite :
+   1. Aucune couleur en dur dans un composant : un jeton, toujours.
+   2. Le bleu nuit porte l'action principale ; le champagne est l'accent de la marque (repère, étape en cours, liseré).
+   3. Rouge, ambre et vert ne servent qu'aux états métier (retard, attention, à jour).
+   4. Un mouvement explique un changement ; il s'éteint sous `prefers-reduced-motion`.
+   ===================================================================================================================== */
+
+/* --- Titres : la même voix partout ---------------------------------------------------------------------------------- */
+.theme-thira :is(h1, h2) {
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
+}
+/* Pas d'italique dans les titres : la police de titre n'embarque pas de fichier italique (81 Ko pour une phrase), et une
+   oblique fabriquée par le navigateur dénature le dessin. L'emphase d'un titre se marque par la couleur. */
+.theme-thira :is(h1, h2) :is(em, i) {
+  font-family: inherit;
+  font-style: normal;
+  font-synthesis: none;
+}
+
+/* Lot C du visuel (17/12) : dans une rubrique de dossier (fiche bail, fiche bien…), le titre d'une carte est un titre
+   de carte (--titre-3) ; en police de titre à 22 px, « Bail signé » ou « Garants » paraissaient plus grands que la
+   rubrique qui les contient (« Bail signé et documents », « Informations du contrat »). */
+.theme-thira .dossier-rubrique-contenu [data-slot="card-title"] {
+  font-family: var(--font-interface), sans-serif;
+  font-size: var(--titre-3);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* --- Menus des quatre espaces --------------------------------------------------------------------------------------- */
+.theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a,
+.theme-thira .admin-nav-lien,
+.theme-thira [data-espace-menu] a {
+  transition: background-color var(--duree-rapide) ease, color var(--duree-rapide) ease, box-shadow var(--duree) var(--courbe);
+}
+
+/* --- Boutons : une forme, un retour au toucher ---------------------------------------------------------------------- */
+.theme-thira :is(.btn-or, .btn-secondaire, .bouton-thira, [data-slot="button"]) {
+  --action-principale: var(--bouton-principal, var(--marque));
+  --action-principale-texte: var(--sur-bouton-principal, var(--sur-marque));
+  --action-principale-survol: var(--bouton-principal-survol, var(--marque-sombre));
+  border-radius: var(--rayon-bouton);
+  font-weight: 600;
+  transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease, color var(--duree-rapide) ease, box-shadow var(--duree-rapide) ease, transform var(--duree-rapide) ease;
+}
+.theme-thira :is(.btn-or, .btn-secondaire, .bouton-thira, [data-slot="button"]):not(.bouton-thira-icone, [data-size^="icon"]) {
+  font-size: var(--texte-bouton);
+  min-height: var(--hauteur-bouton);
+}
+.texte-lisible { --texte-bouton: var(--pas-corps); }
+@media (max-width: 999px) {
+  .theme-thira .artisan-app { --texte-bouton: var(--pas-corps); --hauteur-bouton: 48px; }
+}
+/* Les utilitaires du composant gardent leur contrat, avec les couleurs Maison au niveau du bouton. */
+.theme-thira .bouton-thira {
+  --primary: var(--action-principale);
+  --primary-foreground: var(--action-principale-texte);
+}
+.theme-thira .bouton-thira.border-border { --border: var(--action-secondaire-filet); }
+.theme-thira :is(.btn-or, .btn-secondaire, .bouton-thira, [data-slot="button"]):active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(1px);
+}
+.theme-thira .btn-or:hover:not(:disabled) { box-shadow: var(--ombre-2); }
+.theme-thira .btn-secondaire:hover:not(:disabled) { border-color: var(--marque); background: var(--action-secondaire-survol); transform: none; }
+.theme-thira :is(.btn-or, .btn-secondaire):disabled { box-shadow: none; }
+
+/* Lot C du visuel (17/12) : une action qui RETIRE ou SUPPRIME a son dessin, le même partout. Contour et texte rouges sur
+   le blanc ; le rouge plein reste au bouton qui confirme la suppression. Avant : « Retirer du journal » avait le dessin de
+   « Voir dans le journal », ailleurs un simple texte gris, ailleurs un texte rouge sans cadre. */
+.theme-thira .btn-retirer {
+  border-color: color-mix(in srgb, var(--destructive) 60%, var(--filet-champ));
+  color: var(--destructive-soft-foreground);
+  background: var(--carte);
+}
+.theme-thira .btn-retirer:hover:not(:disabled) {
+  border-color: var(--destructive);
+  background: var(--destructive-soft);
+  color: var(--destructive-soft-foreground);
+}
+
+/* Le bouton de recherche des en-têtes faisait 42 à 43 px : une cible tactile fait 44 px (audit du 20/11). */
+.theme-thira .recherche-ouvrir { min-height: var(--cible-tactile); }
+
+/* --- Alertes ------------------------------------------------------------------------------------------------------- */
+:is(.outil-alerte, [data-alerte]) {
+  display: flex;
+  gap: 10px;
+  border-radius: var(--rayon-bouton);
+  border: 1px solid;
+  padding: 11px 13px;
+  font-size: var(--pas-appui);
+  line-height: 1.5;
+}
+:is(.outil-alerte-erreur, [data-alerte="erreur"]) { background: var(--destructive-soft); border-color: color-mix(in srgb, var(--destructive) 30%, transparent); color: var(--destructive-soft-foreground); }
+:is(.outil-alerte-attention, [data-alerte="attention"]) { background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 30%, transparent); color: var(--warning-soft-foreground); }
+:is(.outil-alerte-info, [data-alerte="info"]) { background: var(--marque-clair); border-color: color-mix(in srgb, var(--marque) 25%, transparent); color: var(--marque-sombre); }
+.outil-alerte-succes { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 25%, transparent); color: var(--success-soft-foreground); }
+
+/* --- Champs --------------------------------------------------------------------------------------------------------- */
+body.theme-thira :where(input, select, textarea):not(:where([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="submit"], [type="button"], [role="combobox"], [hidden], .sr-only)) {
+  transition: border-color var(--duree-rapide) ease, box-shadow var(--duree-rapide) ease;
+}
+body.theme-thira :where(input, select, textarea):not(:where([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="submit"], [type="button"], [hidden], .sr-only)):hover:not(:disabled, :focus) {
+  border-color: var(--encre);
+}
+body.theme-thira :where(input, select, textarea):not(:where([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="submit"], [type="button"], [hidden], .sr-only)):focus {
+  border-color: var(--marque);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--champagne-vif) 38%, transparent);
+}
+body.theme-thira :is(input, select, textarea)[aria-invalid="true"]:focus {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 18%, transparent);
+}
+
+/* --- Cartes --------------------------------------------------------------------------------------------------------- */
+/* Une carte qui EST un lien se soulève au survol : on voit qu'elle s'ouvre. */
+.theme-thira a:is(.loc-carte, [data-slot="card"], .tuile, .kpi, .carte-rubrique),
+.theme-thira :is(.loc-carte, [data-slot="card"]):has(> a.lien-carte) {
+  transition: transform var(--duree) var(--courbe), box-shadow var(--duree) var(--courbe), border-color var(--duree-rapide) ease;
+}
+.theme-thira a:is(.loc-carte, [data-slot="card"], .tuile, .kpi, .carte-rubrique):hover,
+.theme-thira :is(.loc-carte, [data-slot="card"]):has(> a.lien-carte):hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ombre-2);
+  border-color: color-mix(in srgb, var(--marque) 28%, var(--filet));
+}
+/* Plus de fonds en dégradé ni de bord gauche coloré sur les cartes de rubrique : le ton vit dans l'icône. */
+.theme-thira :is(.carte-rubrique, .lot-resume-carte[data-ton], .vide-guide[data-ton]) {
+  background: var(--palette-blanc);
+  border: 1px solid var(--filet);
+}
+.theme-thira .carte-rubrique[data-ton] { border-top: 1px solid var(--filet); }
+/* Chiffres clés et tuiles : un aplat. Le liseré gauche ne reste que s'il dit un ÉTAT (rouge, ambre, vert). */
+.theme-thira :is(.kpi, .kpi.bleu, .kpi.or, .kpi.ambre, .kpi.vert, .kpi.rouge) {
+  background: var(--carte);
+  border-radius: var(--rayon-carte);
+  box-shadow: var(--ombre-1);
+}
+.theme-thira .kpi:not(.rouge, .ambre, .vert) { border-left: 1px solid var(--filet); }
+.theme-thira :is(.tuile.accent, .tuile.neutre) { background: var(--carte); border-color: var(--filet); box-shadow: var(--ombre-1); }
+.theme-thira .tuile.ok { background: var(--success-soft); }
+.theme-thira .tuile.attention { background: var(--warning-soft); }
+.theme-thira .tuile.probleme { background: var(--destructive-soft); }
+.theme-thira .tuile { border-radius: var(--rayon-carte); }
+/* Espace locataire et accueils : carte blanche, plus de bord haut coloré ni de fond dégradé. */
+.theme-thira .loc-corps :is(.loc-carte.loc-kpi, .loc-kpi.carte-rubrique) {
+  background: var(--carte);
+  border: 1px solid var(--filet);
+}
+.theme-thira :is(.loc-hero, .portail-hero.portail-hero-accueil) {
+  background: var(--carte);
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon-carte);
+  box-shadow: var(--ombre-1);
+}
+.theme-thira .portail-hero:not(.portail-hero-accueil) { background: var(--marque); border-radius: var(--rayon-carte); }
+.theme-thira :is(.assistant-logement, .bien-visuel-entete) { background: var(--carte); border-color: var(--filet); border-radius: var(--rayon-carte); }
+/* Outils publics : papier et cartes blanches, comme partout. */
+.theme-thira :is(.outil-entete, .outil-bureau, .vitrine-hero) { background: var(--creme); }
+.theme-thira :is(.outil-tuile, .vitrine-cadre) { background: var(--carte); }
+.theme-thira .vitrine-bandeau { background: var(--marque); }
+.theme-thira :is(.assistant-conseil, .dossier-conseil) {
+  border: 1px solid var(--or-filet);
+  border-radius: var(--rayon-carte);
+}
+.theme-thira .assistant-bail .assistant-resume > .assistant-carte + .assistant-carte { border: 1px solid var(--or-filet); }
+
+/* --- Tableaux et listes --------------------------------------------------------------------------------------------- */
+.theme-thira .tableau th { background: var(--filet-leger); }
+.theme-thira :is(.rang, .rang-lot, .rang-alerte, .rang-echeance) { transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease; }
+.theme-thira :is(.puce, .badge-statut, .loc-tag) { font-variant-numeric: tabular-nums; }
+
+/* --- Montants : chiffres alignés, jamais de retour à la ligne au milieu d'une somme ---------------------------------- */
+.theme-thira :is(.montant, .chiffre, .loc-kpi .v, [data-montant]) { font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+
+/* --- Cartes d'état : le bord gauche dit un état métier, jamais un décor ------------------------------------------- */
+.theme-thira :is(.loc-carte, .artisan-carte)[data-tone="warning"] { border-left: 3px solid var(--warning); }
+.theme-thira :is(.loc-carte, .artisan-carte)[data-tone="destructive"] { border-left: 3px solid var(--destructive); }
+.theme-thira :is(.loc-carte, .artisan-carte)[data-tone="success"] { border-left: 3px solid var(--success); }
+
+/* --- Lien de retour : « ← Libellé de la page d'arrivée », au-dessus du titre, le même dans tous les espaces ---------- */
+.theme-thira .lien-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--cible-tactile);
+  color: var(--texte-secondaire);
+  font-size: var(--pas-appui);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--duree-rapide) ease;
+}
+.theme-thira .lien-retour:hover { color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
+
+/* --- Onglets d'un dossier : l'onglet courant se reconnaît par aria-current, sans classe à part ------------------------ */
+.theme-thira .dossier-nav a[aria-current="page"] { background: var(--marque); color: var(--sur-marque); border-color: var(--marque); }
+.theme-thira .dossier-nav a { border-radius: var(--rayon-bouton); transition: background-color var(--duree-rapide) ease, border-color var(--duree-rapide) ease, color var(--duree-rapide) ease; }
+
+/* --- Lisibilité : aucun libellé sous 12 px (les pastilles de compteur et les raccourcis clavier font exception) ------ */
+.theme-thira :is(.eyebrow, .mono-discret, .libelle-champ, .puce, .badge-statut, .dossier-surtitre, .portail-surtitre, .outil-groupe-titre, .outil-panneau-titre, .admin-menu-titre, .etiquette-alerte, .lot-etiquette-archive, .infobulle, .recherche-pied, .agenda-nom-jour, .assistant-etape-statut),
+.theme-thira .tableau th,
+.theme-thira .coquille-groupe > p,
+.theme-thira :is(.rang, .ligne-info, .dossier-etapes, .assistant-etapes) small,
+.theme-thira .tableau-fiches .tableau td[data-libelle]::before { font-size: var(--pas-mention); }
+
+/* Une mention longue en fin d'en-tête de carte revient à la ligne. La règle historique l'interdisait (`nowrap`) : à
+   12 px, « Biens localisés, quel que soit le siège de l'agence » dépassait l'écran de 12 px dans Safari à 390 px. */
+.theme-thira .entete-carte > .mono-discret:last-child:not(:first-child) { flex: 0 1 auto; min-width: 0; white-space: normal; }
+
+/* <small> vaut 80 % de son parent par défaut : sous un texte de 12 ou 14 px il tombait à 9,6 et 11,2 px. */
+@media screen { .theme-thira small { font-size: max(var(--pas-mention), var(--pas-appui)); } }
+
+/* Un bouton posé dans un paragraphe n'est pas un lien de texte : pas de soulignement. */
+.theme-thira p a:is(.btn-or, .btn-secondaire, .bouton-thira, [data-slot="button"]) { text-decoration: none; }
+
+/* Dépliants : au doigt, la ligne qui ouvre fait 44 px. */
+@media (pointer: coarse) {
+  .theme-thira :is(.coquille-corps, .loc-corps, .artisan-corps, .admin-corps) details > summary { min-height: var(--cible-tactile); align-content: center; }
+}
+
+/* --- Écrans d'erreur et « page introuvable » : le même titre dans tous les espaces ---------------------------------- */
+.theme-thira .vide-guide h1.titre {
+  font-family: var(--font-display);
+  font-weight: var(--graisse-titre);
+  font-size: var(--titre-2);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 4px 0 8px;
+}
+
+/* --- États vides : le motif du toit et de la clé, signature de la marque -------------------------------------------- */
+.theme-thira .vide-guide { position: relative; isolation: isolate; }
+.theme-thira .vide-guide::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 18px;
+  top: 14px;
+  width: 76px;
+  aspect-ratio: 120 / 92;
+  background: var(--illustration-vide, var(--or-texte));
+  opacity: .35;
+  pointer-events: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='92' viewBox='0 0 120 92' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 48 60 8l52 40'/%3E%3Ccircle cx='40' cy='66' r='8'/%3E%3Cpath d='M48 66h44m-12 0v9m-10-9v6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-width: 640px) {
+  .theme-thira .vide-guide::before { width:52px; right:12px; top:12px; }
+  .theme-thira .vide-guide .titre { padding-right: 60px; }
+}
+/* Lot C du visuel (17/12) : la phrase seule « Aucun… » (.vide) prend le cadre de l'état vide commun, sans motif ni geste.
+   Avant : un texte gris centré à 13,5 px, flottant dans 40 px de marge, à côté des cadres en pointillés des autres
+   états vides. */
+.theme-thira .vide {
+  padding: 16px 20px;
+  text-align: left;
+  border: 1px dashed var(--filet);
+  border-radius: var(--rayon-carte);
+  background: var(--ivoire);
+  font-size: var(--pas-mention);
+  line-height: 1.6;
+  color: var(--texte-secondaire);
+}
+
+/* --- Fenêtres et tiroirs -------------------------------------------------------------------------------------------- */
+body.theme-thira :is([data-ui="modale"], .recherche-dialog) { border-radius: var(--rayon-fenetre); box-shadow: var(--ombre-3); }
+
+/* --- Anneau de focus : visible partout, clair sur le bleu nuit ------------------------------------------------------ */
+/* Un conteneur que le code place sous le focus (tabindex="-1" : contenu principal, liste, titre) ne reçoit pas d'anneau :
+   il n'est pas actionnable, et l'anneau entourait toute une liste au chargement sur téléphone. */
+body.theme-thira :is(input, select, textarea, button, a, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid var(--prestige-champagne-texte);
+  outline-offset: 3px;
+}
+.theme-thira :is(.coquille-late, .loc-late, .admin-late, [data-espace-menu], .public-pied, .panneau-marque, .public-contact-interieur, .vitrine-bandeau, .public-suivi-etiquette, .accueil-bandeau, .portail-hero:not(.portail-hero-accueil)) :is(a, button, summary):focus-visible {
+  outline-color: var(--champagne-vif);
+}
+@media (max-width: 900px) {
+  body.theme-thira .admin-late .admin-nav :is(a, button, summary):focus-visible {
+    outline-color: var(--prestige-champagne-texte);
+  }
+}
+
+/* --- Bandeau de retour vers l'espace (pages publiques et transversales ouvertes depuis une session) ------------------ */
+.retour-espace {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 20px;
+  background: var(--nuit-menu);
+  color: color-mix(in srgb, var(--palette-blanc) 35%, var(--palette-bleu-clair));
+  font-size: var(--pas-mention);
+}
+.retour-espace a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--cible-tactile);
+  padding: 6px 12px;
+  border-radius: var(--rayon-bouton);
+  background: var(--palette-blanc);
+  color: var(--encre);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform var(--duree-rapide) ease, box-shadow var(--duree-rapide) ease;
+}
+.retour-espace a:hover { box-shadow: 0 4px 14px color-mix(in srgb, var(--palette-encre) 25%, transparent); }
+.retour-espace a:focus-visible { outline: 3px solid var(--champagne-vif); outline-offset: 2px; }
+.retour-espace span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .retour-espace { padding-inline: 12px; } .retour-espace span { display: none; } }
+/* Une personne venue de son espace n'a ni à se connecter ni à créer un compte : ces appels s'effacent, et les
+   en-têtes collants se rangent sous le bandeau de retour. */
+html[data-depuis-espace] :is(.public-acces, [data-appel-inscription]) { display: none; }
+html[data-depuis-espace] :is(.site-public, .public-pied, .bandeau-public) a:is([href="/connexion"], [href="/inscription"]) { display: none; }
+html[data-depuis-espace] .theme-thira :is(.bandeau-public, .bandeau-appli) { top: 48px; }
+@media print { .retour-espace { display: none; } }
+
+/* --- Mouvement ------------------------------------------------------------------------------------------------------ */
+/* Arrivée d'un écran : AUCUNE animation. Un fondu avait été posé le 20/11 ; pendant son quart de seconde le texte était
+   semi-transparent, donc sous le contraste requis, et les contrôles d'accessibilité qui passaient à cet instant
+   échouaient (e2e/alerte-impaye-proprietaire, e2e/a11y). Le contenu arrive net, lisible à la première image. */
+/* Valeur qui vient de changer (composant ValeurVivante) : un bref halo champagne, puis plus rien. */
+@keyframes ds-halo {
+  0% { background-color: color-mix(in srgb, var(--champagne-vif) 45%, transparent); }
+  100% { background-color: transparent; }
+}
+[data-valeur-vivante] { border-radius: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-valeur-vivante][data-change="1"] { animation: var(--animations-reduites, ds-halo var(--duree-lente) ease-out both); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Filet commun pour les styles de page, modules et utilitaires. Les états restent visibles instantanément. */
+  *, *::before, *::after {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+  .theme-thira :is(.btn-or, .btn-secondaire, .bouton-thira, [data-slot="button"]),
+  .theme-thira a:is(.loc-carte, [data-slot="card"], .tuile, .kpi, .carte-rubrique),
+  .retour-espace a { transition: none; transform: none; }
+}
+
+/* --- Le menu tient toujours dans la hauteur de l'écran (30/12/2026) --------------------------------------------------
+   Les entrées partagent la place disponible, de 42 px jusqu'à 26 px ; le logo et le pied se tassent avec la fenêtre. Le
+   défilement ne revient que sur un écran trop bas pour des entrées lisibles. */
+@media (min-width: 641px) {
+  .theme-thira .coquille-late :is(.coquille-menu, .coquille-groupe, .coquille-groupe > div),
+  .theme-thira .loc-late :is(.loc-menu, .loc-menu > div) { display: flex; flex-direction: column; gap: 2px; }
+  .theme-thira .coquille-late :is(.coquille-groupe, .coquille-groupe > div), .theme-thira .loc-late .loc-menu > div { flex: 0 1 auto; min-height: 0; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) { padding-block: 6px; min-height: 0; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a { flex: 0 1 max(42px, var(--cible-tactile)); min-height: 26px; }
+  /* L'accent de « À faire » dépasse une ligne de hauteur 1. */
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) .lib { line-height: 1.35; }
+  .theme-thira .coquille-late .coquille-groupe { margin-top: 6px; padding-top: 8px; }
+  .theme-thira .coquille-late :is(.coquille-marque, .coquille-pied) { flex: none; }
+}
+@media (min-width: 1024px) {
+  .theme-thira .coquille-late .coquille-marque { min-height: 0; padding: clamp(8px, 2dvh, 20px) 20px clamp(4px, 1dvh, 10px); }
+  .theme-thira .coquille-late .coquille-marque .marque-gerimmo { width: clamp(76px, 15dvh, 132px); }
+  .theme-thira .coquille-pied { padding: 0 14px clamp(8px, 1.6dvh, 16px); }
+  .theme-thira .coquille-late .coquille-essai { margin-bottom: 4px; }
+  .theme-thira .coquille-late .coquille-compte { min-height: clamp(42px, 6.4dvh, 54px); padding-block: 4px; }
+  .theme-thira .coquille-late .coquille-compte-initiales { width: 34px; height: 34px; }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .theme-thira .coquille-late .coquille-marque { min-height: 0; padding: 8px 4px; }
+  .theme-thira .coquille-late .coquille-menu a { flex-basis: 60px; min-height: 40px; padding: 3px 4px; gap: 3px; }
+}
+/* Rail du locataire (641 à 860 px) : l'icône et deux lignes de libellé demandent 56 px, sans quoi elles se chevauchent. */
+@media (min-width: 641px) and (max-width: 860px) {
+  .theme-thira .loc-late .loc-menu a { flex: 0 0 auto; min-height: 50px; padding: 5px 2px; gap: 3px; }
+  .theme-thira .loc-late .loc-menu .lib { line-height: 1.2; }
+}
+/* À la souris : barre haute, bandeau, menu et commandes d'une application de bureau (30/12/2026). */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .theme-thira { letter-spacing: -.003em; }
+  .theme-thira :is(h1, .bienvenue h1) { letter-spacing: -.022em; }
+  .theme-thira :is(h2, h3) { letter-spacing: -.014em; }
+  .theme-thira :is(.coquille-haut, .loc-haut) { padding-block: 8px; }
+  .theme-thira .coquille-haut .recherche-ouvrir { flex-basis: 420px; min-height: 34px; white-space: nowrap; overflow: hidden; padding-inline: 11px; border-color: transparent; border-radius: 9px; background: var(--palette-panneau); }
+  .theme-thira .coquille-haut .recherche-ouvrir > svg { width: 16px; height: 16px; }
+  .raccourci-haut { width: 34px; height: 34px; border-radius: 9px; }
+  .raccourci-haut > svg { width: 19px; height: 19px; }
+  .raccourci-haut-point { top: 5px; right: 5px; width: 8px; height: 8px; }
+  .raccourci-haut-compteur { top: -3px; right: -3px; height: 15px; padding: 0 4px; }
+  .theme-thira button.menu-compte-bouton { min-height: 34px; }
+  .theme-thira :is(.min-h-11, .min-h-12) { min-height: var(--cible-tactile); }
+  .theme-thira :is(.btn-or, .btn-secondaire, .bouton-thira, [data-slot="button"]):not(.bouton-thira-icone, [data-size^="icon"]) { padding: 5px 13px; }
+  .theme-thira :is(.btn-or, .btn-secondaire, .bouton-thira) > svg { width: 15px; height: 15px; }
+  /* Le contour d'un bouton n'est pas nécessaire pour le reconnaître (son texte suffit) : il s'allège. Les champs gardent 3:1. */
+  .theme-thira :is(.btn-secondaire, .patrimoine-pastille:not([aria-current])) { border-color: var(--filet); }
+  .theme-thira .patrimoine-pastille { padding-inline: 12px; font-weight: 500; }
+  .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) { padding-bottom: 12px; margin-bottom: 14px; gap: 8px 16px; }
+  .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) :is(p, .sous-titre) { margin-top: 3px; line-height: 1.4; }
+  .theme-thira .entete-page > .flex { gap: 8px; }
+  .theme-thira :is(.entete-page, .incidents-entete):not(.accueil-bandeau) { min-height: 0; }
+  body.theme-thira :where(input, select, textarea):not(:where([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="submit"], [type="button"], [role="combobox"], [hidden], .sr-only)) { min-height: 34px; padding-block: 5px; }
+  body.theme-thira textarea { min-height: 76px; }
+  .theme-thira :is(.loc-carte, .artisan-carte, .assistant-carte, .dossier-panneau, .carte-rubrique) { padding: 15px 18px; }
+  .theme-thira [data-slot="card"] { --card-spacing: 14px; }
+  .theme-thira .rang { padding: 8px 14px; }
+  .theme-thira .barre-filtres { padding: 9px 12px; }
+  .theme-thira :is(.vide-guide) { padding-block: 18px; }
+  .theme-thira :is(.colonne-liste-split, .colonne-liste) .tete-liste { min-height: 34px; }
+  .theme-thira .coquille-corps > main { padding-top: 14px; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) svg { width: 17px; height: 17px; }
+  .theme-thira :is(.coquille-badge, .loc-badge) { min-width: 20px; height: 18px; padding: 0 6px; }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .theme-thira { --largeur-late: 216px; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) { padding-inline: 10px; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a { flex-basis: 34px; gap: 11px; padding-inline: 11px; border-radius: 8px; box-shadow: none; }
+  .theme-thira :is(.coquille-late .coquille-menu, .loc-late .loc-menu) a.actif { box-shadow: inset 3px 0 0 var(--champagne-vif); }
+  .theme-thira .coquille-late .coquille-marque .marque-gerimmo { width: clamp(76px, 13dvh, 108px); }
+  .theme-thira .coquille-late .coquille-compte { min-height: 40px; }
+  .theme-thira .coquille-late .coquille-compte-initiales { width: 30px; height: 30px; }
+}
+@media (min-width: 641px) and (max-width: 1023px) and (hover: hover) and (pointer: fine) {
+  .espace-proprietaire { --largeur-late: 92px; }
+  .theme-thira .coquille-late .coquille-menu a { flex-basis: 50px; }
+}
+
+/* Un contenu principal et ce qui l'accompagne, côte à côte sur un poste, l'un sous l'autre ailleurs (30/12/2026). */
+.deux-colonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.deux-colonnes > * { margin-block: 0; }
+@media (min-width: 1100px) { .deux-colonnes:has(> :nth-child(2) > *, > :nth-child(2):is(section, aside, details)) { grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); } }
+
+/* Accueils du locataire et de l'artisan (maquette du 30/12/2026) : le travail à gauche, les repères à droite. */
+.loc-accueil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.theme-thira .loc-accueil .loc-carte { margin: 0; }
+.loc-accueil-principal, .loc-accueil-cote { display: grid; gap: 14px; min-width: 0; }
+@media (min-width: 1100px) { .loc-accueil:has(> .loc-accueil-cote > *) { grid-template-columns: minmax(0, 1fr) 340px; } }
+/* Les titres de carte se lisent d'un coup d'œil, comme sur la maquette. */
+.theme-thira :is(.loc-corps, .artisan-corps) :is(h2.titre-carte, .loc-carte h2, .artisan-carte h2) { font-weight: 700; }
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .theme-thira .loc-accueil-grille .loc-carte, .theme-thira .artisan-carte { padding: 14px 16px; }
+  .theme-thira .loc-accueil-grille > .grille-kpi { gap: 12px; }
+  .theme-thira .dossier-nav { width: fit-content; max-width: 100%; gap: 2px; padding: 3px; border: 0; border-radius: var(--rayon-bouton); background: var(--filet-leger); box-shadow: none; }
+  .theme-thira .dossier-nav > * { min-height: 28px; padding: 4px 14px; border: 0; background: transparent; color: var(--corps); }
+  .theme-thira .dossier-nav > :is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"], .agenda-onglet-actif) { background: var(--carte); color: var(--encre); font-weight: 650; box-shadow: var(--ombre-1); }
+}
+.theme-thira .loc-corps .entete-page p::first-letter { text-transform: uppercase; }
+
+/* Espace locataire à la souris (30/12/2026) : un mois par ligne, montant à côté. */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .historique-mois > li > :is(div, a) { padding-block: 6px; }
+  .historique-mois > li > :is(div, a) > span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .historique-mois > li > :is(div, a) > span:first-child > b { min-width: 9.5rem; }
+  .theme-thira .loc-corps .ligne-info { padding-block: 8px; }
+  .theme-thira :is(.loc-corps, .artisan-corps) .loc-tag { padding-block: 2px; }
+}
+
+/* L'avis sur les envois reste lisible au-dessus du bandeau de page (30/12/2026 : la façade le recouvrait sur Personnes,
+   Administration et Profil). */
+.theme-thira .coquille-corps > p[role="status"] { position: relative; z-index: 1; }
+/* Espace agence à la souris (30/12/2026) : une ligne par lot et par action, pour lire un grand parc sans défiler. */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  .theme-thira .rang-lot { padding-block: 8px; }
+  .theme-thira .rang-lot .avancement-lot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; margin-top: 6px; padding-top: 0; border-top: 0; }
+  .theme-thira .rang-lot .avancement-lot > span:first-child { grid-column: 2; margin: 0; }
+  .theme-thira .rang-lot .avancement-lot > span:first-child > span { display: none; }
+  .theme-thira .rang-lot .avancement-lot > [role="progressbar"] { grid-column: 1; grid-row: 1; }
+  .theme-thira .rang-lot .avancement-lot > span:last-child { grid-column: 1 / -1; margin-top: 3px; }
+  .theme-thira .rang-alerte { padding-block: 7px; }
+  .theme-thira .groupe-plan .rang-alerte > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .theme-thira .groupe-plan .rang-alerte > div:first-child > * { margin-top: 0; }
+  .theme-thira .groupe-plan .rang-alerte .etiquette-alerte { min-width: 7rem; text-align: center; }
+  .theme-thira .tableau :is(td, th) { padding-block: 7px; }
+}
+
+/* Un long formulaire sur un poste : deux champs par ligne, les phrases et les groupes sur toute la largeur. */
+@media (min-width: 1000px) {
+  .champs-deux-colonnes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; align-items: start; }
+  .champs-deux-colonnes > * { margin-block: 0; }
+  .champs-deux-colonnes > :not(.space-y-2, .grid) { grid-column: 1 / -1; }
+}
+
+/* Au téléphone, le bouton d'inscription doit rester visible sans défiler : l'air n'est ajouté que sur un poste. */
+@media (min-width: 641px) { .theme-thira .coquille-auth h1 + .auth-message { margin-top: 16px; } }
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  /* Onglet retenu en blanc, y compris quand il est un lien (la règle générale le peignait en bleu nuit). */
+  .theme-thira .dossier-nav a:is([aria-current="page"], .agenda-onglet-actif) { background: var(--carte); color: var(--encre); border-color: transparent; }
+}
+
+/* Mon bailleur : le contact, puis la conversation, puis l'aide ; sur un poste, la conversation occupe la colonne large. */
+.contact-colonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.theme-thira .contact-colonnes > * > * { margin-block: 0; }
+@media (min-width: 1100px) {
+  .contact-colonnes { grid-template-columns: minmax(0, 1fr) minmax(300px, 38%); grid-template-rows: auto 1fr; }
+  .contact-colonnes > :nth-child(1) { grid-area: 1 / 2; }
+  .contact-colonnes > :nth-child(2) { grid-area: 1 / 1 / span 2; }
+  .contact-colonnes > :nth-child(3) { grid-area: 2 / 2; }
+}
+
+/* Inscription au téléphone : le message de lancement et le bouton tiennent sur le premier écran (30/12/2026 ; les textes
+   passés à 16 px et les champs de 54 px avaient repoussé le bouton sous la limite). La connexion, plus courte, ne change pas. */
+@media (max-width: 640px) {
+  body.theme-thira .coquille-auth h1:has(+ .auth-message) { font-size: var(--pas-section); }
+  .theme-thira .coquille-auth h1 + .auth-message { margin-block: 10px 14px; padding: 10px 14px; font-size: var(--pas-appui); line-height: 1.45; }
+  .theme-thira .coquille-auth h1 + .auth-message ~ * input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+  .theme-thira .coquille-auth h1 + .auth-message ~ form input:not([type="checkbox"], [type="radio"], [type="hidden"]) { min-height: 46px; }
+}
+
+/* Mission d'un artisan : où, quoi et qui se lisent côte à côte sur un poste (30/12/2026). */
+.mission-reperes { display: grid; gap: 16px; }
+.mission-reperes > * { margin-block: 0; min-width: 0; }
+@media (min-width: 1100px) { .mission-reperes { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } }

@@ -50,7 +50,7 @@ test("appel de charges : chaque poste naît « à qualifier », la suggestion se
     await expect(rubrique.getByRole("button").first()).toHaveAttribute("aria-expanded", "true", { timeout: 30_000 });
     const neuf = rubrique.locator(`[data-appel-exercice="${annee}"]`);
     await expect(neuf).toBeVisible();
-    await expect(rubrique).toContainText("Chacun naît « à qualifier »");
+    await expect(rubrique).toContainText("Chaque poste reste « à qualifier » avant votre confirmation");
 
     // ── 1. Un poste au mot connu : « à qualifier », la suggestion à côté.
     const ajouter = async (libelle: string, montant: string) => {

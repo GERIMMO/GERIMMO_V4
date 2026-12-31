@@ -78,7 +78,7 @@ describe("P0-04 — pièces demandées", () => {
 
   it("avant tout bail signé, la carte dit que seules les pièces de la liste du décret peuvent être exigées", async () => {
     const html = await rendre({ annexes: ["I"] });
-    const rappel = /<p[^>]*data-rappel-pieces-avant-bail[^>]*>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
+    const rappel = /<div[^>]*data-rappel-pieces-avant-bail[^>]*>([\s\S]*?)<\/details>/.exec(html)?.[1] ?? "";
     expect(texteDe(rappel)).toContain("Avant la signature du bail, et pour une caution, seules les pièces de la liste ci-dessous peuvent être exigées (décret n° 2015-1437 du 5 novembre 2015, annexe I, en vigueur depuis le 1er janvier 2023).");
     expect(texteDe(rappel)).toContain("il ne contrôle pas ce que vous demandez par un autre moyen");
     expect(texteDe(rappel)).not.toMatch(/conforme/i);

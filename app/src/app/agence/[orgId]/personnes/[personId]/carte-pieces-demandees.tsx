@@ -168,11 +168,11 @@ export function CartePiecesDemandees({
             rien ne disait qu'on pouvait cliquer (24/09). `.puce` = un état. */}
         {avecListe ? (
           <>
-            <div>
-              <p className="text-sm">Avant la signature, demandez uniquement les pièces autorisées dans la liste ci-dessous.</p>
+            <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-rappel-pieces-avant-bail>
+              <p>Avant la signature, demandez uniquement les pièces autorisées dans la liste ci-dessous.</p>
               <details className="text-sm">
                 <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
-                <p className="rounded-lg border border-border bg-muted/30 p-3 text-sm" data-rappel-pieces-avant-bail>
+                <p>
                 Avant la signature du bail, et pour une caution, seules les pièces de la liste ci-dessous peuvent être
                 exigées ({REFERENCE_PIECES_DECRET}, {annexes.map((a) => `annexe ${a}`).join(" et ")}, en vigueur depuis le
                 1er janvier 2023). {MARQUE.nom} ne laisse pas en demander d’autre ici ; il ne contrôle pas ce que vous

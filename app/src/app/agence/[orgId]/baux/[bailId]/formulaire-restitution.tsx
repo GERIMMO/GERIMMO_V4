@@ -320,21 +320,22 @@ export function FormulaireRestitution({
       )}
       {/* Décision du 24/11/2026 (Q49) : chaque retenue a son justificatif ; sans lui, les deux décomptes sont bloqués. */}
       {retenues.some(r => !retenueJustifiee(r)) && (
-        <div>
-          <p className="text-sm">Joignez une pièce justificative à chaque retenue avant de générer le décompte.</p>
-          <details className="text-sm">
+        // Assemblage du 31/12 : l'avertissement et le délai qui court restent visibles ; seules les explications se replient.
+        <div className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground" data-retenues-sans-justificatif>
+          <p>Joignez une pièce justificative à chaque retenue avant de générer le décompte.{" "}
+            {/* Reprise du lot D3 (M1) : le blocage du PDF n'arrête pas le délai. Aucun article ni délai chiffré ajouté ici :
+                le délai de ce dossier est affiché plus haut (« Délai légal »). */}
+            <span data-delai-court-toujours>Ce blocage n’arrête pas le délai de restitution du dépôt : il continue de
+            courir depuis la remise des clés.</span></p>
+          <details>
             <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
-            <p className="border-l-[3px] border-l-warning bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground" data-retenues-sans-justificatif>
+            <p>
             Chaque retenue demande un justificatif : un devis suffit, comme une facture, un état des lieux ou des photos.
             Tant qu’une retenue n’a pas le sien, ni le décompte de restitution ni le décompte des retenues ne
             peuvent être générés.{" "}
             {/* Reprise du lot D3 (B1) : un devis pour plusieurs réparations, ou l'état des lieux de sortie déjà rangé. */}
             <span data-meme-piece>Une même pièce peut justifier plusieurs retenues : choisissez de nouveau le même fichier,
-            il est rattaché sans copie, même s’il est déjà rangé dans vos documents.</span>{" "}
-            {/* Reprise du lot D3 (M1) : le blocage du PDF n'arrête pas le délai. Aucun article ni délai chiffré ajouté ici :
-                le délai de ce dossier est affiché plus haut (« Délai légal »). */}
-            <span data-delai-court-toujours>Ce blocage n’arrête pas le délai de restitution du dépôt : il continue de
-            courir depuis la remise des clés.</span>
+            il est rattaché sans copie, même s’il est déjà rangé dans vos documents.</span>
           </p>
           </details>
         </div>

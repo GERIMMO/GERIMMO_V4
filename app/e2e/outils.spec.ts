@@ -422,7 +422,8 @@ test("rentabilité : rien de prérempli ; brute 5,29 %, nette 4,08 %, cash-flow 
   // Q123 : ce test lisait le résultat de l'exemple prérempli (EXEMPLE_RENTABILITE). Tout part vide ; l'exemple se saisit.
   await expect(page.getByLabel("Prix d’achat")).toHaveValue("");
   await expect(page.getByLabel("Loyer mensuel hors charges")).toHaveValue("");
-  await expect(page.locator("main").getByRole("radio", { checked: true })).toHaveCount(0);
+  // Lot C du 30/12/2026 : seul le financement a un choix de départ, « sans crédit » ; aucun montant n'est prérempli.
+  await expect(page.locator("main").getByRole("radio", { checked: true })).toHaveCount(1);
   await expect(page.getByTestId("rt-etat")).toHaveText("À compléter");
   await expect(page.getByTestId("rt-brute")).toHaveCount(0);
   await premiereSaisie(page, "Prix d’achat", "150000", "rt-manque", "le prix d’achat");

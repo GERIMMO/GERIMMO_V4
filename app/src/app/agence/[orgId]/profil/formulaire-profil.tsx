@@ -387,18 +387,15 @@ function Formulaire({
             <input id="pr-avis-auto" type="checkbox" name="appels_envoi_auto" defaultChecked={organisation.appels_envoi_auto} className={CASE} />
             Annoncer chaque échéance au locataire par e-mail
           </label>
-          <div>
-            <p className="text-sm">L’avis indique le montant à payer, la date d’échéance et le solde éventuel.</p>
-            <details className="text-sm">
-              <summary className="min-h-11 cursor-pointer py-3 font-semibold">En savoir plus</summary>
-              <p className="text-sm text-muted-foreground">
-              Le locataire reçoit le montant et la date de chaque échéance, avec son solde antérieur s’il en a un. Une
-              échéance déjà réglée n’est jamais réclamée, et cocher la case n’envoie pas l’historique : seuls les appels
-              de moins de 45 jours partent. Vérifiez l’adresse e-mail de vos locataires avant de cocher. Décochée, rien
-              ne part.
-            </p>
-            </details>
-          </div>
+          {/* Cocher vaut accord : ce qui partira, et ce qui ne partira pas, se lit sans rien déplier. */}
+          <p className="text-sm text-muted-foreground">
+            Le locataire reçoit le montant et la date de chaque échéance, avec son solde antérieur s’il en a un. Une
+            échéance déjà réglée n’est jamais réclamée.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Cocher la case n’envoie pas l’historique : seuls les appels de moins de 45 jours partent. Vérifiez l’adresse
+            e-mail de vos locataires avant de cocher. Décochée, rien ne part.
+          </p>
         </> : <p className="text-sm text-muted-foreground">L’envoi automatique des avis est suspendu. Les échéances restent consultables dans Loyers.</p>}
       </SousSection>
       <SousSection titre="Envoi des quittances" id="quittances">

@@ -209,7 +209,7 @@ test("artisan : rendez-vous manqué consigné des deux côtés, puis relance d'u
       await p.waitForLoadState("networkidle");
       await expect(async () => {
         if (!(await geste.isVisible())) await p.getByRole("navigation", { name: "Rubriques de l’incident" }).getByRole("link", { name: "Suivi", exact: true }).click({ timeout: 3_000 });
-        if (!(await geste.evaluate((d) => (d as HTMLDetailsElement).open))) await geste.locator("summary").click({ timeout: 3_000 });
+        if (!(await geste.evaluate((d) => (d as HTMLDetailsElement).open))) await geste.locator("summary").first().click({ timeout: 3_000 });
         await expect(duGerant).toBeVisible({ timeout: 3_000 });
       }).toPass({ timeout: 30_000 });
       await duGerant.getByRole("radio", { name: "L’artisan", exact: true }).check();

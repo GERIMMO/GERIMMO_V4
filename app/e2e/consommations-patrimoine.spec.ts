@@ -6,6 +6,30 @@ import { sansSyntheseAlertes, debordementHorizontal, connecterVers } from "./aid
 import { pdfFictif } from "./pdf-fictif";
 import { CONDITIONS_VERSION } from "../src/lib/editeur";
 
+// Deux index suffisent si toute la consommation appartient au même exercice.
+// La date de fin est exclue. Le 1er janvier, on solde donc l'exercice précédent.
+function periodeReleve(aujourd: string) {
+  const date = Date.parse(aujourd + "T00:00:00Z");
+  const avant = (jours: number) => new Date(date - jours * 86_400_000).toISOString().slice(0, 10);
+  const hier = avant(1);
+  const annee = hier.slice(0, 4);
+  const debut = avant(30) < `${annee}-01-01` ? `${annee}-01-01` : avant(30);
+  // La demande doit être postérieure à l'index initial et déjà exigible.
+  return { aujourd, debut, echeance: debut === hier ? aujourd : hier, annee };
+}
+
+test("les deux relevés fictifs encadrent un seul exercice, y compris au changement d’année", () => {
+  for (const [aujourd, debut, echeance, annee] of [
+    ["2027-01-01", "2026-12-02", "2026-12-31", "2026"],
+    ["2027-01-02", "2027-01-01", "2027-01-02", "2027"],
+    ["2027-01-15", "2027-01-01", "2027-01-14", "2027"],
+    ["2028-03-01", "2028-01-31", "2028-02-29", "2028"],
+    ["2027-12-31", "2027-12-01", "2027-12-30", "2027"],
+  ]) {
+    expect(periodeReleve(aujourd)).toEqual({ aujourd, debut, echeance, annee });
+  }
+});
+
 for (const largeur of [390, 768, 1440]) test(`consommations : relevé locataire, facture et décompte à ${largeur}px`, async ({ browser }, info) => {
   test.setTimeout(180000);
   const url = process.env.SUPALOCAL_DB;
@@ -21,7 +45,7 @@ for (const largeur of [390, 768, 1440]) test(`consommations : relevé locataire,
   const tenant = await browser.newContext({ viewport: { width: largeur, height: 900 }, isMobile: largeur < 640, hasTouch: largeur < 640, locale: "fr-FR", baseURL: process.env.E2E_BASE_URL });
   const tp = await tenant.newPage();
   try {
-    const dates = (await db.query("select aujourdhui_paris()::text aujourd, (aujourdhui_paris()-30)::text debut, (aujourdhui_paris()-1)::text echeance")).rows[0];
+    const dates = periodeReleve((await db.query("select aujourdhui_paris()::text aujourd")).rows[0].aujourd);
     await db.query("begin");
     // Chaque scénario possède ses comptes et son parc : rejouer les trois formats
     // ne modifie ni les lots de démonstration, ni les sessions des autres parcours.
@@ -117,12 +141,14 @@ for (const largeur of [390, 768, 1440]) test(`consommations : relevé locataire,
     const regularisation = page.locator("#regularisation-fournitures");
     await expect(regularisation).toHaveAttribute("open", "");
     await expect(regularisation.getByRole("button", { name: "Préparer depuis les factures" })).toBeVisible();
-    await regularisation.locator('[name="annee"]').fill(dates.aujourd.slice(0, 4));
+    await regularisation.locator('[name="annee"]').fill(dates.annee);
     await regularisation.getByRole("button", { name: "Préparer depuis les factures" }).click();
     await expect(regularisation.getByText(/Brouillon à vérifier/)).toBeVisible();
     await expect(regularisation.getByText("Provisions appelées", { exact: true })).toBeVisible();
     await regularisation.getByRole("checkbox", { name: /toutes les charges de cet exercice/ }).check();
-    await regularisation.getByRole("checkbox", { name: /L’année n’est pas terminée/ }).check();
+    const confirmation = regularisation.getByRole("checkbox", { name: /L’année n’est pas terminée/ });
+    if (dates.annee === dates.aujourd.slice(0, 4)) await confirmation.check();
+    else await expect(confirmation).toHaveCount(0);
     await regularisation.getByRole("button", { name: "Valider la régularisation et créer le décompte" }).click();
     await expect(regularisation.getByRole("status")).toContainText("Régularisation enregistrée", { timeout: 30000 });
     await expect(regularisation.getByText(/Régularisation validée/)).toBeVisible();
@@ -133,10 +159,10 @@ for (const largeur of [390, 768, 1440]) test(`consommations : relevé locataire,
     const reg = (await db.query("select justificatif_document from regularisations_charges where bail_id=$1", [bail])).rows;
     expect(reg).toHaveLength(1); expect(reg[0].justificatif_document).toBeTruthy();
     await regularisation.screenshot({ path: info.outputPath("regularisation-annuelle.png") });
-    await regularisation.locator('[name="annee"]').fill(String(Number(dates.aujourd.slice(0, 4)) - 1));
+    await regularisation.locator('[name="annee"]').fill(String(Number(dates.annee) - 1));
     await expect(regularisation.getByRole("button", { name: "Préparer depuis les factures" })).toBeVisible();
     await expect(regularisation.getByText(/Régularisation validée/)).toHaveCount(0);
-    await regularisation.locator('[name="annee"]').fill(dates.aujourd.slice(0, 4));
+    await regularisation.locator('[name="annee"]').fill(dates.annee);
     await expect(regularisation.getByRole("status")).toContainText("Régularisation enregistrée");
     await expect(regularisation.getByRole("button", { name: /Recalculer/ })).toHaveCount(0);
     await tp.goto(`/locataire/${org}/documents`);

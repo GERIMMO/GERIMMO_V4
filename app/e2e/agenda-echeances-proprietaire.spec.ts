@@ -126,7 +126,9 @@ test("l'agenda du propriétaire montre loyers, états des lieux, congé et fin d
     await page.screenshot({ path: info.outputPath("agenda-echeances-telephone.png"), fullPage: true });
 
     // L'autre jour : le congé de Zoé et la date de fin de son bail.
-    const autreCase = page.locator(`a[href*="jour=${autreJour}"]:visible`);
+    // Les liens de la liste « À venir » peuvent mener au même jour que la case du calendrier.
+    const autreCase = page.locator(`a[data-aujourdhui="false"][href*="jour=${autreJour}"]:visible`);
+    await expect(autreCase).toHaveCount(1);
     // Q34 : ce jour porte aussi la date limite de révision de Hugo (trois échéances au lieu de deux).
     await expect(autreCase).toHaveAttribute("aria-label", /, 0 rendez-vous, 3 échéances$/);
     await autreCase.click();

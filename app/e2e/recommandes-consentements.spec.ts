@@ -68,22 +68,23 @@ for(const largeur of [390,1440]) test.describe(`${largeur}px`,()=>{
   await db.query("insert into relances(organization_id,bail_id,niveau,date_envoi) values($1,$2,'relance_1',public.aujourdhui_paris()-165),($1,$2,'relance_2',public.aujourdhui_paris()-90)",[ORG,bail]);
   await db.query('commit');adhesionCreee=true;
   await page.setViewportSize({width:largeur,height:950});await sansSyntheseAlertes(page);await connecter(page,email,`/locataire/${ORG}/documents`);
-  await page.getByText('Réception de mes documents',{exact:true}).click();
-  const quittances=page.getByRole('form',{name:'Quittances et reçus de paiement'}),recommandes=page.getByRole('form',{name:'Recommandés électroniques'});
-  await quittances.getByRole('button',{name:'J’accepte la réception électronique'}).click();await expect(quittances.getByText('Accord électronique enregistré',{exact:true})).toBeVisible();
+  const quittances=page.getByRole('form',{name:'Recevoir mes quittances et reçus par e-mail'}),recommandes=page.getByRole('form',{name:'Recevoir mes recommandés par voie électronique'});
+  // Les explications et l'adresse se lisent derrière le « i », avant de choisir.
+  await quittances.getByRole('button',{name:'À propos de cet accord'}).click();await expect(page.getByRole('dialog').getByText(/J’accepte de recevoir mes quittances et reçus par voie électronique/)).toBeVisible();await expect(page.getByRole('dialog')).toContainText(email);
+  await page.getByRole('button',{name:'Fermer l’information'}).click();
+  await expect(quittances.getByRole('switch')).not.toBeChecked();await quittances.getByRole('switch').click();await expect(quittances.getByRole('status')).toContainText('Votre accord est enregistré.');await expect(quittances.getByRole('switch')).toBeChecked();
   // Audit palier 1 (P1-18) : le banc n'a aucun service de recommandé électronique relié — l'accord n'est pas demandé.
   await expect(recommandes).toHaveCount(0);
   // Un accord donné auparavant (fixture explicite) reste visible, pour être retiré seulement.
   await attendreReseauAuRepos(pageLocataire);
   await db.query("update consentements_documents_locataire set recommandes_electroniques=true,recommandes_modifie_le=now() where organization_id=$1 and person_id=$2",[ORG,personne]);
-  await rechargerApresFixture(page);await page.getByText('Réception de mes documents',{exact:true}).click();await expect(quittances.getByRole('button',{name:'Retirer mon accord'})).toBeVisible();
-  await expect(recommandes.getByText('Accord électronique enregistré',{exact:true})).toBeVisible();await expect(recommandes.getByRole('button',{name:'Retirer mon accord'})).toBeVisible();
-  await expect(recommandes.getByRole('button',{name:'J’accepte la réception électronique'})).toHaveCount(0);
-  await quittances.getByRole('button',{name:'Retirer mon accord'}).click();await expect(quittances.getByText('Aucun accord électronique enregistré',{exact:true})).toBeVisible();
+  await rechargerApresFixture(page);await expect(quittances.getByRole('switch')).toBeChecked();
+  await expect(recommandes.getByRole('switch')).toBeChecked();
+  await quittances.getByRole('switch').click();await expect(quittances.getByRole('status')).toContainText('Votre accord est retiré.');await expect(quittances.getByRole('switch')).not.toBeChecked();
   expect((await db.query('select quittances_electroniques,recommandes_electroniques from consentements_documents_locataire where person_id=$1',[personne])).rows[0]).toEqual({quittances_electroniques:false,recommandes_electroniques:true});
   await attendreReseauAuRepos(pageLocataire);
-  await db.query("update memberships set status='inactive' where account_id=$1 and organization_id=$2",[compte,ORG]);await rechargerApresFixture(page);await page.getByText('Réception de mes documents',{exact:true}).click();
-  await recommandes.getByRole('button',{name:'Retirer mon accord'}).click();await expect(recommandes.getByText('Aucun accord électronique enregistré',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'J’accepte la réception électronique'})).toHaveCount(0);
+  await db.query("update memberships set status='inactive' where account_id=$1 and organization_id=$2",[compte,ORG]);await rechargerApresFixture(page);
+  await recommandes.getByRole('switch').click();await expect(recommandes.getByRole('status')).toContainText('Votre accord est retiré.');await expect(recommandes.getByRole('switch')).not.toBeChecked();await expect(recommandes.getByRole('switch')).toBeDisabled();await expect(quittances.getByRole('switch')).toBeDisabled();
   expect((await db.query('select recommandes_electroniques from consentements_documents_locataire where person_id=$1',[personne])).rows[0].recommandes_electroniques).toBe(false);
   expect(await debordementHorizontal(page)).toBe(0);await page.screenshot({path:info.outputPath(`consentements-retires-${largeur}.png`),fullPage:true});
   await attendreReseauAuRepos(pageLocataire);

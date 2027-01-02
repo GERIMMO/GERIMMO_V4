@@ -105,32 +105,51 @@ describe("côté propriétaire : la relance arrivée au recommandé", () => {
   });
 });
 
+// Depuis le 02/01/2027, chaque accord est un interrupteur ; les explications sont derrière le « i ».
 describe("côté locataire : réception de mes documents", () => {
-  const rendre = (props: { recommandes: boolean; recommandesProposes?: boolean; retraitSeulement?: boolean }) =>
+  const QUITTANCES = "Recevoir mes quittances et reçus par e-mail";
+  const RECOMMANDES = "Recevoir mes recommandés par voie électronique";
+  const rendre = (props: { recommandes: boolean; quittances?: boolean; recommandesProposes?: boolean; retraitSeulement?: boolean; email?: string }) =>
     renderToStaticMarkup(createElement(ConsentementsDocuments, { orgId: "org", quittances: false, email: "locataire@test.local", interlocuteur: "bailleur", ...props }));
-  const blocRecommandes = (html: string) => html.split("Recommandés électroniques")[1] ?? "";
+  /** L'interrupteur d'un accord : sa position, s'il répond, et la valeur qu'un clic enverrait. */
+  const accord = (html: string, titre: string) => {
+    const bloc = html.split("<form").find((f) => f.includes(titre)) ?? "";
+    const bouton = bloc.match(/<button[^>]*role="switch"[^>]*>/)?.[0] ?? "";
+    return { bloc, active: bouton.includes('aria-checked="true"'), repond: bouton !== "" && !/ disabled=""/.test(bouton), envoie: bloc.match(/name="accepte" value="(oui|non)"/)?.[1] };
+  };
 
   it("service non relié, aucun accord : l'accord n'est pas demandé ; les quittances restent proposées", () => {
     for (const html of [rendre({ recommandes: false }), rendre({ recommandes: false, recommandesProposes: false })]) {
-      expect(html).not.toContain("Recommandés électroniques");
-      expect(html).not.toContain("lettres recommandées");
-      expect(html).toContain("Quittances et reçus de paiement");
-      expect(html).toContain("J’accepte la réception électronique");
+      expect(html).not.toContain(RECOMMANDES);
+      expect(html.match(/role="switch"/g)).toHaveLength(1);
+      expect(accord(html, QUITTANCES)).toMatchObject({ active: false, repond: true, envoie: "oui" });
     }
   });
 
   it("service non relié, accord déjà donné : il reste visible, pour être retiré seulement", () => {
-    const bloc = blocRecommandes(rendre({ recommandes: true, recommandesProposes: false }));
-    expect(bloc).toContain("Accord électronique enregistré");
-    expect(bloc).toContain("Retirer mon accord");
-    expect(bloc).not.toContain("J’accepte la réception électronique");
+    expect(accord(rendre({ recommandes: true, recommandesProposes: false }), RECOMMANDES)).toMatchObject({ active: true, repond: true, envoie: "non" });
   });
 
   it("service relié : l'accord est proposé, et se retire", () => {
-    expect(blocRecommandes(rendre({ recommandes: false, recommandesProposes: true }))).toContain("J’accepte la réception électronique");
-    expect(blocRecommandes(rendre({ recommandes: true, recommandesProposes: true }))).toContain("Retirer mon accord");
+    expect(accord(rendre({ recommandes: false, recommandesProposes: true }), RECOMMANDES)).toMatchObject({ active: false, repond: true, envoie: "oui" });
+    expect(accord(rendre({ recommandes: true, recommandesProposes: true }), RECOMMANDES)).toMatchObject({ active: true, repond: true, envoie: "non" });
     // Adhésion inactive : retrait seulement, comme avant.
-    expect(blocRecommandes(rendre({ recommandes: false, recommandesProposes: true, retraitSeulement: true }))).not.toContain("J’accepte la réception électronique");
+    const ferme = accord(rendre({ recommandes: false, recommandesProposes: true, retraitSeulement: true }), RECOMMANDES);
+    expect(ferme).toMatchObject({ active: false, repond: false });
+    expect(ferme.bloc).toContain("Cet accord ne peut pas être donné actuellement.");
+  });
+
+  it("sans adresse e-mail : l'interrupteur ne répond pas et la raison est écrite ; un accord donné se retire quand même", () => {
+    const sans = accord(rendre({ recommandes: false, email: "" }), QUITTANCES);
+    expect(sans.repond).toBe(false);
+    expect(sans.bloc).toContain("Adresse e-mail à renseigner auprès de votre bailleur.");
+    expect(accord(rendre({ recommandes: false, quittances: true, email: "" }), QUITTANCES)).toMatchObject({ active: true, repond: true, envoie: "non" });
+  });
+
+  it("les explications ne sont plus étalées sur la page : un « i » par accord", () => {
+    const html = rendre({ recommandes: true });
+    expect(html).not.toContain("J’accepte de recevoir");
+    expect(html.match(/aria-label="À propos de cet accord"/g)).toHaveLength(2);
   });
 });
 
